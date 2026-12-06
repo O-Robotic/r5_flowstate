@@ -2112,13 +2112,6 @@ void function Bomb_OnUse( entity bomb, entity player, int useInputFlags )
 	settings.duration = DEFUSE_BOMB_TIME
 	settings.useInputFlag = IN_USE_LONG
 
-	#if SERVER
-		if ( Gamemode() == eGamemodes.fs_snd )
-		{
-			Highlight_SetFriendlyHighlight( player, "hackers_wallhack" )
-		}
-	#endif
-
 	thread ExtendedUse( bomb, player, settings )
 }
 

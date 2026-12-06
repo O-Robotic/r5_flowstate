@@ -1,7 +1,6 @@
 globalize_all_functions
 
 global const NO_CHOICES = 2
-global const HACKERS_VS_PRO_MAX_KILLS = 15
 global const int NUMBER_OF_MAP_SLOTS_FSDM = 4
 
 global const ODDBALL_POINTS_TO_WIN = 150

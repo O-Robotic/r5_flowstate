@@ -1081,9 +1081,6 @@ global struct ServerPlayerStruct
 	int weapon1lvl = -1
 	int weapon2lvl = -1
 
-	// Hackers vs pros
-	bool enableAimbot = false
-
 	// mokey
 	// bool insideBubbleMokey = false
 

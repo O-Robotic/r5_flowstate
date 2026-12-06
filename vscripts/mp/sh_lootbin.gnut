@@ -96,7 +96,7 @@ void function ShLootBin_Init()
 #if SERVER
 	void function SetupLootbinPlaylistSettings()
 	{
-		if ( returnFromModesForRefreshBin.contains( Gamemode() ) || GetCurrentPlaylistVarBool( "flowstate_hackersVsPros", false ) )
+		if ( returnFromModesForRefreshBin.contains( Gamemode() ) )
 		{
 			file.returnFromModesForRefreshBinBool = true
 		}

@@ -2288,7 +2288,6 @@ void function FS_Scenarios_Main_Thread()
 					Remote_CallFunction_NonReplay( player, "FS_Scenarios_OnRingCreated", newGroup.ring )
 
 					Highlight_ClearEnemyHighlight( player )
-					Highlight_SetEnemyHighlight( player, "hackers_wallhack" )
 
 					if ( settings.fs_scenarios_characterselect_enabled )
 					{

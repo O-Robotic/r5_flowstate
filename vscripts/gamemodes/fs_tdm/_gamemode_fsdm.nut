@@ -219,7 +219,6 @@ struct
 	bool is_halo_gamemode
 	bool RandomCharacterOnSpawn
 	bool GiveAllOpticsToPlayer
-	bool hackersVsPros
 	bool enable_afk_thread
 	bool enable_ping_kick
 	bool BattleLogEnable
@@ -277,7 +276,6 @@ void function InitializePlaylistSettings()
 	flowstateSettings.is_halo_gamemode = GetCurrentPlaylistVarBool( "is_halo_gamemode", false )
 	flowstateSettings.RandomCharacterOnSpawn = GetCurrentPlaylistVarBool( "flowstateRandomCharacterOnSpawn", false )
 	flowstateSettings.GiveAllOpticsToPlayer = GetCurrentPlaylistVarBool( "flowstateGiveAllOpticsToPlayer", false )
-	flowstateSettings.hackersVsPros = GetCurrentPlaylistVarBool( "flowstate_hackersVsPros", false )
 	flowstateSettings.enable_afk_thread = GetCurrentPlaylistVarBool( "enable_afk_thread", false )
 	flowstateSettings.enable_ping_kick = GetCurrentPlaylistVarBool( "enable_ping_kick", false )
 	flowstateSettings.aimassist_magnet_pc = GetCurrentPlaylistVarFloat( "aimassist_magnet_pc", 0.0 )
@@ -522,12 +520,6 @@ void function _CustomTDM_Init()
 		AddClientCommandCallback( "resetguns", ClientCommand_ResetSavedWeapons )
 	}
 
-	if ( flowstateSettings.hackersVsPros )
-	{
-		AddClientCommandCallback( "startcameraman", ClientCommand_setspecplayer )
-		AddClientCommandCallback( "becomepro", ClientCommand_BecomePro )
-	}
-
 	for ( int i = 0; GetCurrentPlaylistVarString( "blacklisted_weapon_" + i.tostring(), "~~none~~" ) != "~~none~~"; i++ )
 	{
 		file.blacklistedWeapons.append( GetCurrentPlaylistVarString( "blacklisted_weapon_" + i.tostring(), "~~none~~" ) )
@@ -563,9 +555,6 @@ void function _CustomTDM_Init()
 
 	if ( is1v1EnabledAndAllowed() )
 		Gamemode1v1_Init( MapName() )
-
-	if ( flowstateSettings.hackersVsPros )
-		SetFSCallback_ShouldTimerEnd( HackerVsProsTimerFunc )
 
 	if ( flowstateSettings.enable_oddball_gamemode )
 	{
@@ -980,11 +969,6 @@ void function _OnPlayerConnected( entity player )
 	Survival_OnClientConnected( player )
 	player.SetMinimapZoomScale( 0.75, 3.0 )
 
-	if ( flowstateSettings.hackersVsPros )
-	{
-		AssignCharacter( player, characterslist.getrandom() )
-	}
-
 	if ( MapName() == eMaps.mp_rr_aqueduct )
 	{
 		CreatePanelText( player, "Flowstate", "", < 3705.10547, -4487.96484, 470.03302 >, < 0, 190, 0 >, false, 2 )
@@ -1082,22 +1066,6 @@ void function _OnPlayerConnected( entity player )
 					if ( FlowState_RandomGunsEverydie() )
 						UpgradeShields( player, true )
 
-					// if(FlowState_Gungame())
-					// KillStreakAnnouncer(player, true)
-					if ( flowstateSettings.hackersVsPros )
-					{
-						SetTeam( player, TEAM_IMC )
-						BecomeHacker( player )
-
-						thread function() : ( player )
-						{
-							wait 12
-							if ( !IsValid( player ) || player.GetTeam() != TEAM_IMC )
-								return
-							Message( player, "HACKERS VS PROS", "You're a Hacker" )
-						}()
-					}
-
 					if ( file.selectedLocation.name == "Lockout" )
 					{
 						Remote_CallFunction_Replay( player, "FS_ForceAdjustSunFlareParticleOnClient", 0 )
@@ -1124,8 +1092,7 @@ void function _OnPlayerConnected( entity player )
 		}
 	}
 
-	if ( !flowstateSettings.hackersVsPros )
-		thread __HighPingCheck( player )
+	thread __HighPingCheck( player )
 
 	if ( flowstateSettings.enable_afk_thread )
 	{
@@ -1763,26 +1730,6 @@ void function _HandleRespawn( entity player, bool isDroppodSpawn = false )
 		{
 			GiveGungameWeapon( player ) // !FIXME qué le pasó a esto? lol
 		}
-		else if ( flowstateSettings.hackersVsPros ) // Hackers vs pros (broken atm)
-		{
-			TakeAllWeapons( player )
-			GiveRandomPrimaryWeaponMetagame( player )
-			GiveRandomSecondaryWeaponMetagame( player )
-
-			FS_GiveRandomMelee( player )
-
-			entity tactical = player.GetOffhandWeapon( OFFHAND_TACTICAL )
-
-			if ( IsValid( tactical ) )
-				player.TakeOffhandWeapon( OFFHAND_TACTICAL )
-
-			entity ultimate = player.GetOffhandWeapon( OFFHAND_ULTIMATE )
-
-			if ( IsValid( ultimate ) )
-				player.TakeOffhandWeapon( OFFHAND_ULTIMATE )
-
-			player.GiveOffhandWeapon( "mp_ability_grapple", OFFHAND_TACTICAL, [] )
-		}
 		else if ( FlowState_RandomGunsMetagame() )
 		{
 			try
@@ -2037,8 +1984,7 @@ void function ReCheckGodMode( entity player )
 	player.MakeVisible()
 	player.ClearInvulnerable()
 	player.SetTakeDamageType( DAMAGE_YES )
-	if ( !flowstateSettings.hackersVsPros )
-		Highlight_ClearEnemyHighlight( player )
+	Highlight_ClearEnemyHighlight( player )
 }
 
 void function TpPlayerToSpawnPoint( entity player )
@@ -2067,8 +2013,7 @@ void function Flowstate_GrantSpawnImmunity( entity player, float duration )
 	StatusEffect_AddTimed( player, eStatusEffect.stim_visual_effect, 1.0, duration, duration )
 
 	player.SetTakeDamageType( DAMAGE_NO )
-	if ( !flowstateSettings.hackersVsPros )
-		Highlight_SetEnemyHighlight( player, "survival_enemy_skydiving" )
+	Highlight_SetEnemyHighlight( player, "survival_enemy_skydiving" )
 	player.SetInvulnerable()
 
 	float endTime = Time() + duration
@@ -2079,8 +2024,7 @@ void function Flowstate_GrantSpawnImmunity( entity player, float duration )
 	player.MakeVisible()
 	player.ClearInvulnerable()
 	player.SetTakeDamageType( DAMAGE_YES )
-	if ( !flowstateSettings.hackersVsPros )
-		Highlight_ClearEnemyHighlight( player )
+	Highlight_ClearEnemyHighlight( player )
 
 	StatusEffect_StopAllOfType( player, eStatusEffect.adrenaline_visuals )
 	StatusEffect_StopAllOfType( player, eStatusEffect.speed_boost )
@@ -3748,49 +3692,6 @@ void function SimpleChampionUI()
 	// printt("Flowstate DEBUG - TDM/FFA gameloop Round started.")
 
 	// printt("Flowstate DEBUG - TDM/FFA gameloop Round started.")
-
-	if ( flowstateSettings.hackersVsPros )
-	{
-		// ResetAllPlayerStats() //(mk): was already performed?
-		int i
-		int maxHackers = 3
-
-		array<entity> allplayers = GetPlayerArray()
-		allplayers.randomize()
-
-		foreach ( entity p in allplayers )
-		{
-			if ( !IsValid( p ) )
-				continue
-
-			// if(i >= maxHackers)
-			// {
-			// SetTeam(p, TEAM_MILITIA)
-			// ClearHackerOrBecomePro(p)
-
-			// thread function() : (p)
-			// {
-			// wait 12
-			// if ( !IsValid( p ) ) return
-			// Message(p, "HACKERS VS PROS", "You're a Pro")
-			// }()
-			// }
-			// else
-			// {
-			SetTeam( p, TEAM_IMC )
-			BecomeHacker( p )
-
-			thread function() : ( p )
-			{
-				wait 12
-				if ( !IsValid( p ) )
-					return
-				Message( p, "HACKERS VS PROS", "You're a Hacker" )
-			}()
-			// }
-			// i++
-		}
-	}
 
 	// //////////////////////////////
 	// // 		START DELAY 	////
@@ -6094,20 +5995,6 @@ bool function ClientCommand_RebalanceTeams( entity player, array<string> args )
 
 	return true
 }
-bool function ClientCommand_BecomePro( entity p, array<string> args )
-{
-	SetTeam( p, TEAM_MILITIA )
-	ClearHackerOrBecomePro( p )
-
-	thread function() : ( p )
-	{
-		wait 1
-		if ( !IsValid( p ) )
-			return
-		Message( p, "HACKERS VS PROS", "You're a Pro" )
-	}()
-	return true
-}
 
 void function CreateAnimatedLegend( asset a, vector pos, vector ang, int solidtype = 0, float size = 1.0 )
 {
@@ -6208,97 +6095,6 @@ void function highlightKdMoreThan2( entity player )
 	}
 }
 
-// Hackers vs pros
-
-void function BecomeHacker( entity player )
-{
-	if ( player.GetTeam() != TEAM_IMC )
-		return
-
-	// AddButtonPressedPlayerInputCallback( player, IN_USE, CheckForHoldInput_Thread )
-
-	// Remote_CallFunction_NonReplay( player, "DM_HintCatalog", 0, null )
-
-	// entity tactical = player.GetOffhandWeapon( OFFHAND_TACTICAL )
-
-	// if( IsValid( tactical ) )
-	// player.TakeOffhandWeapon( OFFHAND_TACTICAL )
-
-	// entity ultimate = player.GetOffhandWeapon( OFFHAND_ULTIMATE )
-
-	// if( IsValid( ultimate ) )
-	// player.TakeOffhandWeapon( OFFHAND_ULTIMATE )
-
-	// player.GiveOffhandWeapon("mp_ability_grapple", OFFHAND_TACTICAL, [])
-
-	Highlight_SetFriendlyHighlight( player, "infection_survivor_teammate" )
-	Highlight_ClearEnemyHighlight( player )
-
-	player.ClearFirstDeployForAllWeapons()
-}
-
-void function ClearHackerOrBecomePro( entity player )
-{
-	// if( player.GetTeam() != TEAM_MILITIA ) return
-
-	// RemoveButtonPressedPlayerInputCallback( player, IN_USE, CheckForHoldInput_Thread )
-
-	// entity tactical = player.GetOffhandWeapon( OFFHAND_TACTICAL )
-
-	// if( IsValid( tactical ) )
-	// player.TakeOffhandWeapon( OFFHAND_TACTICAL )
-
-	// entity ultimate = player.GetOffhandWeapon( OFFHAND_ULTIMATE )
-
-	// if( IsValid( ultimate ) )
-	// player.TakeOffhandWeapon( OFFHAND_ULTIMATE )
-
-	// player.GiveOffhandWeapon("mp_ability_grapple", OFFHAND_TACTICAL, [])
-
-	player.ClearFirstDeployForAllWeapons()
-
-	thread function() : ( player )
-	{
-		wait 1
-		if ( !IsValid( player ) )
-			return
-		Highlight_SetFriendlyHighlight( player, "infection_survivor_teammate" )
-		Highlight_ClearFriendlyHighlight( player )
-		Highlight_SetEnemyHighlight( player, "hackers_wallhack" )
-	}()
-
-	// Remote_CallFunction_NonReplay( player, "UpdateRUITest")
-	Remote_CallFunction_ByRef( player, "UpdateRUITest" )
-}
-
-void function CheckForHoldInput_Thread( entity player ) // , entity weapon )
-{
-	thread function() : ( player ) // , weapon)
-	{
-		player.EndSignal( "OnDeath" )
-		player.EndSignal( "OnDestroy" )
-
-		OnThreadEnd(
-			function() : ( player ) // , weapon  )
-			{
-				player.p.enableAimbot = false
-
-				Remote_CallFunction_NonReplay( player, "DM_HintCatalog", 0, null )
-			}
-		)
-
-		while ( player.IsInputCommandHeld( IN_USE ) )
-		{
-			if ( !player.p.enableAimbot )
-				Remote_CallFunction_NonReplay( player, "DM_HintCatalog", 1, null )
-
-			player.p.enableAimbot = true
-
-			WaitFrame()
-		}
-	}()
-}
-
 entity function GetNearestPlayer( entity player )
 {
 	entity returnEntity
@@ -6322,69 +6118,6 @@ entity function GetNearestPlayer( entity player )
 	}
 
 	return returnEntity
-}
-
-void function AimBot( entity player )
-// Made by my Chinese friend Makimakima
-{
-	while ( IsValid( player ) )
-	{
-		// printt("aimbot")
-		try
-		{
-			entity target = GetNearestPlayer( player )
-			if ( !player.p.enableAimbot || !IsValid( target ) )
-			{
-				WaitFrame()
-				continue
-			}
-			vector targetOrigin = target.GetOrigin()
-			vector playerOrigin = player.GetOrigin()
-
-			float tempAngleY = atan( ( playerOrigin.y - targetOrigin.y ) / ( playerOrigin.x - targetOrigin.x ) ) * 180 / PI // -90<x<90
-			float playerAnglesY = 0
-
-			// 判断象限
-			// ++1
-			if ( ( targetOrigin.x - playerOrigin.x ) > 0 && ( targetOrigin.y - playerOrigin.y ) > 0 )
-			{
-				// print("0<x<90")
-				playerAnglesY = tempAngleY
-			} // 第一象限
-
-			// -+2
-			if ( ( targetOrigin.x - playerOrigin.x ) < 0 && ( targetOrigin.y - playerOrigin.y ) > 0 )
-			{
-				// print("90<x<180")
-				playerAnglesY = 180 + tempAngleY
-			} // 第二象限
-
-			// --3
-			if ( ( targetOrigin.x - playerOrigin.x ) < 0 && ( targetOrigin.y - playerOrigin.y ) < 0 )
-			{
-				// print("-180<x<-90")
-				playerAnglesY = 180 + tempAngleY
-			} // 第三象限
-
-			// +-4
-			if ( ( targetOrigin.x - playerOrigin.x ) > 0 && ( targetOrigin.y - playerOrigin.y ) < 0 )
-			{
-				// print("-90<x<0")
-				playerAnglesY = tempAngleY
-			} // 第四象限
-
-			float playerAnglesZ
-			float zAngle = fabs( targetOrigin.z - 10 ) - fabs( playerOrigin.z )
-
-			float testv = sqrt( pow( targetOrigin.x - playerOrigin.x, 2 ) + pow( targetOrigin.y - playerOrigin.y, 2 ) )
-			playerAnglesZ = atan( zAngle / testv ) * 180 / PI // x轴角度
-			player.SetAbsAnglesSmooth( < playerAnglesZ, playerAnglesY, 0 > )
-		}
-		catch ( error )
-		{
-		}
-		WaitFrame()
-	}
 }
 
 bool function ClientCommand_setspecplayer( entity player, array<string> args )
@@ -7911,23 +7644,6 @@ void function FS_GiveRandomMelee( entity player, bool is1v1 = false )
 	player.TakeOffhandWeapon( OFFHAND_MELEE )
 	player.GiveWeapon( randomMelee.primary, WEAPON_INVENTORY_SLOT_PRIMARY_2, [] )
 	player.GiveOffhandWeapon( randomMelee.melee, OFFHAND_MELEE, [] )
-}
-
-bool function HackerVsProsTimerFunc( int timeRemaining )
-{
-	foreach ( player in GetPlayerArray() )
-	{
-		if ( !IsValid( player ) )
-			continue
-
-		if ( player.GetPlayerGameStat( PGS_KILLS ) >= HACKERS_VS_PRO_MAX_KILLS )
-		{
-			SetTdmStateToNextRound()
-			return true
-		}
-	}
-
-	return false
 }
 
 bool function HaloOddballTimerFunc( int timeRemaining )
