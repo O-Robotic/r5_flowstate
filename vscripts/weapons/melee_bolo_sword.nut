@@ -14,7 +14,7 @@ void function MeleeBoloSword_Init()
 // - activate = attack start; deactivate = attack finished
 void function OnWeaponActivate_melee_bolo_sword( entity weapon )
 {
-		//printt( "melee_bolo_sword activated" )
+	// printt( "melee_bolo_sword activated" )
 
 	entity owner = weapon.GetWeaponOwner()
 
@@ -25,7 +25,7 @@ void function Activate_melee_bolo_sword( entity weapon, entity owner )
 {
 	asset effect1P = EFFECT_BOLO_ATTACK_SWIPE_FP
 	wait 0.2
-	if ( !IsAlive( owner ) || !IsValid( owner ))
+	if ( !IsAlive( owner ) || !IsValid( owner ) )
 		return
 
 	weapon.PlayWeaponEffect( effect1P, $"", "muzzle_flash" )
@@ -33,7 +33,7 @@ void function Activate_melee_bolo_sword( entity weapon, entity owner )
 
 void function OnWeaponDeactivate_melee_bolo_sword( entity weapon )
 {
-	//printt( "melee_bolo_sword deactivated" )
+	// printt( "melee_bolo_sword deactivated" )
 
 	weapon.StopWeaponEffect( EFFECT_BOLO_ATTACK_SWIPE_FP, $"" )
 }

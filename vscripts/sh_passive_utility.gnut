@@ -18,23 +18,22 @@ void function ReloadPrimaryWeapons( entity player )
 void function ReloadPlayerDash( entity player )
 {
 	#if SERVER
-	player.Server_SetDodgePower( 100.0 )
+		player.Server_SetDodgePower( 100.0 )
 	#endif
 }
 
 void function ResetRegenTime( entity player )
 {
 	#if SERVER
-	entity soul = GetSoulFromPlayer( player )
-	if ( soul == null )
-		return
+		entity soul = GetSoulFromPlayer( player )
+		if ( soul == null )
+			return
 
-	soul.nextRegenTime = Time()
-	soul.nextHealthRegenTime = Time()
-	soul.e.forcedRegenTime = Time() + 0.5
+		soul.nextRegenTime = Time()
+		soul.nextHealthRegenTime = Time()
+		soul.e.forcedRegenTime = Time() + 0.5
 	#endif
 }
-
 
 void function ReloadTacticalAbility( entity player )
 {
@@ -42,17 +41,17 @@ void function ReloadTacticalAbility( entity player )
 		EmitSoundOnEntity( player, "Coop_AmmoBox_AmmoRefill" )
 	#endif
 	#if SERVER
-	entity weapon = player.GetOffhandWeapon( OFFHAND_LEFT )
-	if ( IsValid( weapon ) )
-	{
-		int max = weapon.GetWeaponPrimaryClipCountMax()
-		weapon.SetNextAttackAllowedTime( Time() )
+		entity weapon = player.GetOffhandWeapon( OFFHAND_LEFT )
+		if ( IsValid( weapon ) )
+		{
+			int max = weapon.GetWeaponPrimaryClipCountMax()
+			weapon.SetNextAttackAllowedTime( Time() )
 
-		if ( weapon.IsChargeWeapon() )
-			weapon.SetWeaponChargeFractionForced( 0 )
-		else if ( max > 0 )
-			weapon.SetWeaponPrimaryClipCount( max )
-	}
+			if ( weapon.IsChargeWeapon() )
+				weapon.SetWeaponChargeFractionForced( 0 )
+			else if ( max > 0 )
+				weapon.SetWeaponPrimaryClipCount( max )
+		}
 	#endif
 }
 
@@ -77,7 +76,7 @@ void function GiveShortUnlimitedDash( entity player )
 	#endif
 
 	OnThreadEnd(
-	function() : ( player, fxId )
+		function() : ( player, fxId )
 		{
 			if ( IsValid( player ) )
 			{
@@ -100,49 +99,49 @@ void function GiveShortUnlimitedDash( entity player )
 void function GiveOvershield( entity player )
 {
 	#if SERVER
-	entity soul = GetSoulFromPlayer( player )
-	if ( soul == null )
-		return
+		entity soul = GetSoulFromPlayer( player )
+		if ( soul == null )
+			return
 
-	soul.SetShieldHealth( soul.GetShieldHealthMax() )
-	DelayShieldDecayTime( soul, 1 )
+		soul.SetShieldHealth( soul.GetShieldHealthMax() )
+		DelayShieldDecayTime( soul, 1 )
 	#endif
 }
 
 void function GiveShortDomeShield( entity player )
 {
 	#if SERVER
-	player.EndSignal( "OnDeath" )
+		player.EndSignal( "OnDeath" )
 
-	entity soul = GetSoulFromPlayer( player )
-	if ( soul == null )
-		return
+		entity soul = GetSoulFromPlayer( player )
+		if ( soul == null )
+			return
 
-	soul.EndSignal( "OnTitanDeath" )
-	soul.EndSignal( "OnDestroy" )
-	soul.EndSignal( "TitanBrokeBubbleShield" )
+		soul.EndSignal( "OnTitanDeath" )
+		soul.EndSignal( "OnDestroy" )
+		soul.EndSignal( "TitanBrokeBubbleShield" )
 
-	float duration = 3.0
+		float duration = 3.0
 
-	thread CreateParentedBubbleShield( player, player.GetOrigin(), player.GetAngles(), duration )
+		thread CreateParentedBubbleShield( player, player.GetOrigin(), player.GetAngles(), duration )
 
-	OnThreadEnd(
-	function() : ( soul )
-		{
-			if ( IsValid( soul ) )
+		OnThreadEnd(
+			function() : ( soul )
 			{
-				if ( IsValid( soul.soul.bubbleShield ) )
-					soul.soul.bubbleShield.Destroy()
+				if ( IsValid( soul ) )
+				{
+					if ( IsValid( soul.soul.bubbleShield ) )
+						soul.soul.bubbleShield.Destroy()
+				}
 			}
-		}
-	)
+		)
 
-	soul.soul.bubbleShield.EndSignal( "OnDestroy" )
+		soul.soul.bubbleShield.EndSignal( "OnDestroy" )
 
-	wait 0.5
+		wait 0.5
 
-	LetTitanPlayerShootThroughBubbleShield( player )
+		LetTitanPlayerShootThroughBubbleShield( player )
 
-	wait duration
+		wait duration
 	#endif
 }

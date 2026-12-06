@@ -1,7 +1,7 @@
 global function Sh_PassiveVoices_Init
 
 #if CLIENT
-global function ServerCallback_PlayPassiveVoice
+	global function ServerCallback_PlayPassiveVoice
 #endif
 
 const asset WRAITH_SENSE_FX = $"P_voices_heard"
@@ -15,16 +15,16 @@ struct VoiceData
 
 struct
 {
-	//EVENT DESCRIPTORS
-	table< string, VoiceData > voiceData
+	// EVENT DESCRIPTORS
+	table<string, VoiceData> voiceData
 
 	#if CLIENT
-	float allowWarnTeammatesTime
-	int warnTeammatesCatId
-	var warnRui
+		float allowWarnTeammatesTime
+		int warnTeammatesCatId
+		var warnRui
 	#else
-		table< entity, table<int,float> > nextAllowSayTimes
-		table< entity, float > nextAllowWarnTimes
+		table<entity, table<int, float> > nextAllowSayTimes
+		table<entity, float> nextAllowWarnTimes
 	#endif
 } file
 
@@ -33,9 +33,9 @@ const string AUDIO_WARN_TEAMMATES_BEEP = "diag_mp_wraithvoid_comms_in"
 
 global enum eThreatDetectionZoneType
 {
-	VIEW, //From original internal enum, moved here so it makes more sense for me
-	PROXIMITY, //From original internal enum, moved here so it makes more sense for me
-	TRAP, //TDT_FIRST_ZONE is the first valid to create threat zones according to internal error
+	VIEW, // From original internal enum, moved here so it makes more sense for me
+	PROXIMITY, // From original internal enum, moved here so it makes more sense for me
+	TRAP, // TDT_FIRST_ZONE is the first valid to create threat zones according to internal error
 	AMBUSH,
 	PING,
 	KILLZONE,
@@ -69,37 +69,36 @@ enum ePassiveVoiceCategories
 	FLANKING
 }
 
-const table<int,string> passiveEnumToStringMap = {
-	[ ePassiveVoiceCategories.NEAR ] 		= "hostile_near",
-	[ ePassiveVoiceCategories.MID ] 		= "hostile_mid",
-	[ ePassiveVoiceCategories.FAR ] 		= "hostile_far",
-	[ ePassiveVoiceCategories.SURROUND ] 	= "hostile_surround",
-	[ ePassiveVoiceCategories.ADVANCING ] 	= "advancing",
-	[ ePassiveVoiceCategories.WITHDRAWING ] = "withdrawing",
-	[ ePassiveVoiceCategories.CHASING ] 	= "chasing",
-	[ ePassiveVoiceCategories.STATIC ] 		= "static",
-	[ ePassiveVoiceCategories.MULTIPLE ] 	= "multiple",
-	[ ePassiveVoiceCategories.WATCHING ] 	= "watching",
-	[ ePassiveVoiceCategories.AIMING ] 		= "aiming",
-	[ ePassiveVoiceCategories.SNIPING ] 	= "sniping",
-	[ ePassiveVoiceCategories.PING ] 		= "ping",
-	[ ePassiveVoiceCategories.TRAP ] 		= "trap",
-	[ ePassiveVoiceCategories.BOMBARDMENT ] = "bombardment",
-	[ ePassiveVoiceCategories.KILLZONE ] 	= "killzone",
-	[ ePassiveVoiceCategories.GRENADE ] 	= "grenade",
-	[ ePassiveVoiceCategories.ABOVE ] 		= "above",
-	[ ePassiveVoiceCategories.BELOW ] 		= "below",
-	[ ePassiveVoiceCategories.BEHIND ] 		= "behind",
-	[ ePassiveVoiceCategories.AHEAD ] 		= "ahead",
-	[ ePassiveVoiceCategories.FLANKING ] 	= "flanking",
+const table<int, string> passiveEnumToStringMap = {
+	[ePassiveVoiceCategories.NEAR] = "hostile_near",
+	[ePassiveVoiceCategories.MID] = "hostile_mid",
+	[ePassiveVoiceCategories.FAR] = "hostile_far",
+	[ePassiveVoiceCategories.SURROUND] = "hostile_surround",
+	[ePassiveVoiceCategories.ADVANCING] = "advancing",
+	[ePassiveVoiceCategories.WITHDRAWING] = "withdrawing",
+	[ePassiveVoiceCategories.CHASING] = "chasing",
+	[ePassiveVoiceCategories.STATIC] = "static",
+	[ePassiveVoiceCategories.MULTIPLE] = "multiple",
+	[ePassiveVoiceCategories.WATCHING] = "watching",
+	[ePassiveVoiceCategories.AIMING] = "aiming",
+	[ePassiveVoiceCategories.SNIPING] = "sniping",
+	[ePassiveVoiceCategories.PING] = "ping",
+	[ePassiveVoiceCategories.TRAP] = "trap",
+	[ePassiveVoiceCategories.BOMBARDMENT] = "bombardment",
+	[ePassiveVoiceCategories.KILLZONE] = "killzone",
+	[ePassiveVoiceCategories.GRENADE] = "grenade",
+	[ePassiveVoiceCategories.ABOVE] = "above",
+	[ePassiveVoiceCategories.BELOW] = "below",
+	[ePassiveVoiceCategories.BEHIND] = "behind",
+	[ePassiveVoiceCategories.AHEAD] = "ahead",
+	[ePassiveVoiceCategories.FLANKING] = "flanking",
 }
 
-
-//Taking a fairness pass at the passive. The Near/Mid/Far descriptions are being normalized to say the same thing.
-//The Above/Below/Flanking/Ahead/Behind should no longer get triggered.
-//A few lines are being updated for clarity/less spooky ghost voice.
-//Common Events have a shared CD ( so the VO can play ) ~ 10 seconds icd
-//Uncommon Events have a shared CD but will interrupt and player over common events. ~ 10 second icd
+// Taking a fairness pass at the passive. The Near/Mid/Far descriptions are being normalized to say the same thing.
+// The Above/Below/Flanking/Ahead/Behind should no longer get triggered.
+// A few lines are being updated for clarity/less spooky ghost voice.
+// Common Events have a shared CD ( so the VO can play ) ~ 10 seconds icd
+// Uncommon Events have a shared CD but will interrupt and player over common events. ~ 10 second icd
 
 void function Sh_PassiveVoices_Init()
 {
@@ -121,31 +120,31 @@ void function Sh_PassiveVoices_Init()
 		else
 			currentCategory = category
 
-		if (!( currentCategory in file.voiceData ))
+		if ( !( currentCategory in file.voiceData ) )
 		{
 			VoiceData data
 
 			string responseActionString = GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "responseId" ) )
-			int responseAction = eCommsAction[responseActionString]
+			int responseAction = eCommsAction[ responseActionString ]
 			data.responseId = responseAction
 
 			file.voiceData[ currentCategory ] <- data
 		}
 
 		string alias = GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "alias" ) )
-		
+
 		// #if DEVELOPER
 		// printt("Voices: " + alias)
 		// #endif
-		
+
 		file.voiceData[ currentCategory ].voiceDescriptors.append( alias )
 	}
 
-	foreach ( key,data in file.voiceData )
+	foreach ( key, data in file.voiceData )
 		data.voiceDescriptors.randomize()
 
 	#if SERVER
-	AddCallback_OnPassiveChanged( ePassives.PAS_VOICES, PassiveVoices_OnPassiveChanged )
+		AddCallback_OnPassiveChanged( ePassives.PAS_VOICES, PassiveVoices_OnPassiveChanged )
 	#endif
 }
 
@@ -163,251 +162,277 @@ bool function IsViewTypeCategory( int catId )
 }
 
 #if SERVER
-void function PassiveVoices_OnPassiveChanged( entity player, int passive, bool didHave, bool nowHas )
-{
-	if ( didHave )
+	void function PassiveVoices_OnPassiveChanged( entity player, int passive, bool didHave, bool nowHas )
 	{
-		player.Signal( "passive_voices_stop_plane_wait" )
-		ThreatDetection_StopForPlayer( player )
+		if ( didHave )
+		{
+			player.Signal( "passive_voices_stop_plane_wait" )
+			ThreatDetection_StopForPlayer( player )
+		}
+
+		if ( nowHas )
+		{
+			thread PassiveVoices_WaitForPlaneJump( player )
+		}
 	}
 
-	if ( nowHas )
+	void function PassiveVoices_WaitForPlaneJump( entity player )
 	{
-		thread PassiveVoices_WaitForPlaneJump( player )
-	}
-}
+		Assert( IsNewThread(), "Must be threaded off" )
+		player.EndSignal( "OnDeath" )
+		player.EndSignal( "OnDestroy" )
+		player.EndSignal( "passive_voices_stop_plane_wait" )
 
-void function PassiveVoices_WaitForPlaneJump( entity player )
-{
-	Assert ( IsNewThread(), "Must be threaded off" )
-	player.EndSignal( "OnDeath" )
-	player.EndSignal( "OnDestroy" )
-	player.EndSignal( "passive_voices_stop_plane_wait" )
+		while ( !Survival_HasPlayerJumpedOutOfPlane( player ) )
+		{
+			if ( !player.HasPassive( ePassives.PAS_VOICES ) || !Flowstate_PassivesAllowedForMode() )
+				return
 
-	while ( !Survival_HasPlayerJumpedOutOfPlane( player ) )
-	{
-		if ( !player.HasPassive( ePassives.PAS_VOICES ) || !Flowstate_PassivesAllowedForMode() )
+			WaitFrame()
+		}
+
+		// Starts threat detection for player
+		ThreatDetection_StartForPlayer( player )
+
+		// TDT_HOSTILE_ENTITY_VIEW = 0  :  changed with eThreatDetectionZoneType.VIEW so the whole shit makes more sense
+		// TDT_HOSTILE_ENTITY_PROXIMITY = 1 :  changed with eThreatDetectionZoneType.PROXIMITY so the whole shit makes more sense
+		// TDT_FIRST_ZONE = 2 up to TDT_MAX
+		// TDT_MAX = 30
+		// TDT_INVALID = -1
+
+		// TDS_NONE = 0
+		// TDS_VIEW_WATCH = 1
+		// TDS_VIEW_AIM = 2
+		// TDS_VIEW_SNIPE = 3
+		// TDS_PROXIMITY_FAR = 4
+		// TDS_PROXIMITY_MED = 5
+		// TDS_PROXIMITY_NEAR = 6
+
+		// HOSTILE PLAYER VIEW
+		AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.VIEW, PassiveVoices_OnThreatActivationHostileView )
+		AddCallback_OnThreatEventStateChange(
+			player,
+			eThreatDetectionZoneType.VIEW,
+			TDS_VIEW_WATCH,
+			TDS_VIEW_AIM,
+			PassiveVoices_OnThreatStateChangeFromHostileWatchingToAiming
+		)
+		AddCallback_OnThreatEventStateChange(
+			player,
+			eThreatDetectionZoneType.VIEW,
+			TDS_VIEW_WATCH,
+			TDS_VIEW_SNIPE,
+			PassiveVoices_OnThreatStateChangeFromHostileWatchingToSniping
+		)
+
+		// HOSTILE PLAYER PROXIMITY
+		AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.PROXIMITY, PassiveVoices_OnThreatActivationHostileProximity )
+		AddCallback_OnThreatEventStateChange(
+			player,
+			eThreatDetectionZoneType.PROXIMITY,
+			TDS_PROXIMITY_FAR,
+			TDS_PROXIMITY_MED,
+			PassiveVoices_OnThreatStateChangeFromHostileFarToMid
+		)
+		AddCallback_OnThreatEventStateChange(
+			player,
+			eThreatDetectionZoneType.PROXIMITY,
+			TDS_PROXIMITY_MED,
+			TDS_PROXIMITY_NEAR,
+			PassiveVoices_OnThreatStateChangeFromHostileMidToNear
+		)
+
+		// TRAPS
+		AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.TRAP, PassiveVoices_OnThreatActivationForTrap )
+
+		// BOMBARDMENT
+		AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.BOMBARDMENT, PassiveVoices_OnThreatActivationForBombardment )
+
+		// KILLZONE
+		// AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.KILLZONE, PassiveVoices_OnThreatActivationKillzone )
+
+		// BASIC GRENADES
+		// AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.GRENADE, SurvivalCommentary_OnThreatActivationGrenade )
+
+		// AMBUSHES
+		// AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.AMBUSH, PassiveVoices_OnThreatActivationForAmbush )
+
+		// PINGS
+		// AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.PING, PassiveVoices_OnThreatActivationPing )
+
+		if ( player in file.nextAllowSayTimes )
 			return
 
-		WaitFrame()
+		file.nextAllowWarnTimes[ player ] <- 0.0
+		file.nextAllowSayTimes[ player ] <- {}
+		foreach ( cat in ePassiveVoiceCategories )
+		{
+			file.nextAllowSayTimes[ player ][ cat ] <- 0.0
+		}
+
+		#if DEVELOPER
+			printt( "PassiveVoices_WaitForPlaneJump end", player )
+		#endif
 	}
-	
-	// Starts threat detection for player
-	ThreatDetection_StartForPlayer( player )
-	
-	// TDT_HOSTILE_ENTITY_VIEW = 0  :  changed with eThreatDetectionZoneType.VIEW so the whole shit makes more sense
-	// TDT_HOSTILE_ENTITY_PROXIMITY = 1 :  changed with eThreatDetectionZoneType.PROXIMITY so the whole shit makes more sense
-	// TDT_FIRST_ZONE = 2 up to TDT_MAX
-	// TDT_MAX = 30
-	// TDT_INVALID = -1
-	
-	// TDS_NONE = 0
-	// TDS_VIEW_WATCH = 1
-	// TDS_VIEW_AIM = 2
-	// TDS_VIEW_SNIPE = 3
-	// TDS_PROXIMITY_FAR = 4
-	// TDS_PROXIMITY_MED = 5
-	// TDS_PROXIMITY_NEAR = 6
-	
-	//HOSTILE PLAYER VIEW
-	AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.VIEW, PassiveVoices_OnThreatActivationHostileView )
-	AddCallback_OnThreatEventStateChange( player, eThreatDetectionZoneType.VIEW, TDS_VIEW_WATCH, TDS_VIEW_AIM, PassiveVoices_OnThreatStateChangeFromHostileWatchingToAiming )
-	AddCallback_OnThreatEventStateChange( player, eThreatDetectionZoneType.VIEW, TDS_VIEW_WATCH, TDS_VIEW_SNIPE, PassiveVoices_OnThreatStateChangeFromHostileWatchingToSniping )
-	
-	// HOSTILE PLAYER PROXIMITY
-	AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.PROXIMITY, PassiveVoices_OnThreatActivationHostileProximity )
-	AddCallback_OnThreatEventStateChange( player, eThreatDetectionZoneType.PROXIMITY, TDS_PROXIMITY_FAR, TDS_PROXIMITY_MED, PassiveVoices_OnThreatStateChangeFromHostileFarToMid )
-	AddCallback_OnThreatEventStateChange( player, eThreatDetectionZoneType.PROXIMITY, TDS_PROXIMITY_MED, TDS_PROXIMITY_NEAR, PassiveVoices_OnThreatStateChangeFromHostileMidToNear )
-	
-	//TRAPS 
-	AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.TRAP, PassiveVoices_OnThreatActivationForTrap )
 
-	//BOMBARDMENT
-	AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.BOMBARDMENT, PassiveVoices_OnThreatActivationForBombardment )
-
-	// KILLZONE
-	// AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.KILLZONE, PassiveVoices_OnThreatActivationKillzone )
-	
-	// BASIC GRENADES
-	// AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.GRENADE, SurvivalCommentary_OnThreatActivationGrenade )
-
-	// AMBUSHES
-	// AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.AMBUSH, PassiveVoices_OnThreatActivationForAmbush )
-
-	// PINGS
-	// AddCallback_OnThreatEventActivation( player, eThreatDetectionZoneType.PING, PassiveVoices_OnThreatActivationPing )
-
-	if ( player in file.nextAllowSayTimes )
-		return
-
-	file.nextAllowWarnTimes[ player ] <- 0.0
-	file.nextAllowSayTimes[ player ] <- {}
-	foreach ( cat in ePassiveVoiceCategories )
+	void function PassiveVoices_PlayEventFlagDescriptors( entity player, ThreatEventCallbackData data )
 	{
-		file.nextAllowSayTimes[ player ][ cat ] <- 0.0
+		// if ( ThreatDetection_IsThreatSurround( data ) )
+		// 	PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.SURROUND )
 	}
-	
-	#if DEVELOPER
-	printt("PassiveVoices_WaitForPlaneJump end", player)
-	#endif
-}
 
-void function PassiveVoices_PlayEventFlagDescriptors( entity player, ThreatEventCallbackData data )
-{
-	//if ( ThreatDetection_IsThreatSurround( data ) )
-	//	PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.SURROUND )
-}
-
-//HOSTILE PLAYER VIEW CALLBACKS
-void function PassiveVoices_OnThreatActivationHostileView( entity player, ThreatEventCallbackData data )
-{
-	switch ( data.typeState )
+	// HOSTILE PLAYER VIEW CALLBACKS
+	void function PassiveVoices_OnThreatActivationHostileView( entity player, ThreatEventCallbackData data )
 	{
-		case TDS_VIEW_WATCH:
-			#if DEVELOPER
-			printt( "PASSIVE VOICES: HOSTILE VIEW WATCHING." )
-			#endif
-			PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.WATCHING )
-			break
-		case TDS_VIEW_AIM:
-			#if DEVELOPER
-			printt( "PASSIVE VOICES: HOSTILE VIEW AIMING." )
-			#endif
-			PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.AIMING )
-			break
-		case TDS_VIEW_SNIPE:
-			#if DEVELOPER
-			printt( "PASSIVE VOICES: HOSTILE VIEW SNIPING." )
-			#endif
-			PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.SNIPING )
-			break
+		switch ( data.typeState )
+		{
+			case TDS_VIEW_WATCH:
+				#if DEVELOPER
+					printt( "PASSIVE VOICES: HOSTILE VIEW WATCHING." )
+				#endif
+				PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.WATCHING )
+				break
+
+			case TDS_VIEW_AIM:
+				#if DEVELOPER
+					printt( "PASSIVE VOICES: HOSTILE VIEW AIMING." )
+				#endif
+				PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.AIMING )
+				break
+
+			case TDS_VIEW_SNIPE:
+				#if DEVELOPER
+					printt( "PASSIVE VOICES: HOSTILE VIEW SNIPING." )
+				#endif
+				PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.SNIPING )
+				break
+		}
 	}
-}
 
-void function PassiveVoices_OnThreatStateChangeFromHostileWatchingToAiming( entity player, ThreatEventCallbackData data )
-{
-	if( data.typeState != TDS_VIEW_AIM )
-		return
-	
-	#if DEVELOPER
-	printt( "PASSIVE VOICES: THREAT STATE CHANGE CALLBACK FROM HOSTILE PLAYER WATCHING TO HOSTILE PLAYER AIMING." )
-	#endif
-
-	PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.AIMING )
-
-}
-
-void function PassiveVoices_OnThreatStateChangeFromHostileWatchingToSniping( entity player, ThreatEventCallbackData data )
-{
-	if( data.typeState != TDS_VIEW_SNIPE )
-		return
-	
-	#if DEVELOPER
-	printt( "PASSIVE VOICES: THREAT STATE CHANGE CALLBACK FROM HOSTILE PLAYER WATCHING TO HOSTILE PLAYER SNIPING." )
-	#endif
-	
-	PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.SNIPING )
-}
-
-//HOSTILE PLAYER PROXIMITY CALLBACKS
-void function PassiveVoices_OnThreatActivationHostileProximity( entity player, ThreatEventCallbackData data )
-{
-	switch ( data.typeState )
+	void function PassiveVoices_OnThreatStateChangeFromHostileWatchingToAiming( entity player, ThreatEventCallbackData data )
 	{
-		case TDS_PROXIMITY_FAR:
-			#if DEVELOPER
-			printt( "PASSIVE VOICES: HOSTILE PROXIMITY FAR." )
-			#endif
-			PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.FAR )
-			break
-		case TDS_PROXIMITY_MED:
-			#if DEVELOPER
-			printt( "PASSIVE VOICES: HOSTILE PROXIMITY MEDIUM." )
-			#endif
-			PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.MID )
-			break
-		case TDS_PROXIMITY_NEAR:
-			#if DEVELOPER
-			printt( "PASSIVE VOICES: HOSTILE PROXIMITY NEAR." )
-			#endif
-			PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.NEAR )
-			break
+		if ( data.typeState != TDS_VIEW_AIM )
+			return
+
+		#if DEVELOPER
+			printt( "PASSIVE VOICES: THREAT STATE CHANGE CALLBACK FROM HOSTILE PLAYER WATCHING TO HOSTILE PLAYER AIMING." )
+		#endif
+
+		PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.AIMING )
 	}
-}
 
-void function PassiveVoices_OnThreatStateChangeFromHostileFarToMid( entity player, ThreatEventCallbackData data )
-{
-	if( data.typeState != TDS_PROXIMITY_MED )
-		return
-	
-	#if DEVELOPER
-	printt( "PASSIVE VOICES: THREAT STATE CHANGE CALLBACK FROM HOSTILE FAR WATCHING TO HOSTILE MID." )
-	#endif
+	void function PassiveVoices_OnThreatStateChangeFromHostileWatchingToSniping( entity player, ThreatEventCallbackData data )
+	{
+		if ( data.typeState != TDS_VIEW_SNIPE )
+			return
 
-	PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.MID )
+		#if DEVELOPER
+			printt( "PASSIVE VOICES: THREAT STATE CHANGE CALLBACK FROM HOSTILE PLAYER WATCHING TO HOSTILE PLAYER SNIPING." )
+		#endif
 
-}
+		PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.SNIPING )
+	}
 
-void function PassiveVoices_OnThreatStateChangeFromHostileMidToNear( entity player, ThreatEventCallbackData data )
-{
-	if( data.typeState != TDS_PROXIMITY_NEAR )
-		return
-	
-	#if DEVELOPER
-	printt( "PASSIVE VOICES: THREAT STATE CHANGE CALLBACK FROM HOSTILE MID TO HOSTILE NEAR." )
-	#endif
-	
-	PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.NEAR )
-}
+	// HOSTILE PLAYER PROXIMITY CALLBACKS
+	void function PassiveVoices_OnThreatActivationHostileProximity( entity player, ThreatEventCallbackData data )
+	{
+		switch ( data.typeState )
+		{
+			case TDS_PROXIMITY_FAR:
+				#if DEVELOPER
+					printt( "PASSIVE VOICES: HOSTILE PROXIMITY FAR." )
+				#endif
+				PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.FAR )
+				break
 
-//TRAP CALLBACKS
-void function PassiveVoices_OnThreatActivationForTrap( entity player, ThreatEventCallbackData data )
-{
-	#if DEVELOPER
-	printt( "PASSIVE VOICES: THREAT ACTIVATION CALLBACK FOR TRAP." )
-	#endif
-	
-	PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.TRAP )
-}
+			case TDS_PROXIMITY_MED:
+				#if DEVELOPER
+					printt( "PASSIVE VOICES: HOSTILE PROXIMITY MEDIUM." )
+				#endif
+				PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.MID )
+				break
 
-//BOMBARDMENT CALLBACKS
-void function PassiveVoices_OnThreatActivationForBombardment( entity player, ThreatEventCallbackData data )
-{
-	#if DEVELOPER
-	printt( "PASSIVE VOICES: THREAT ACTIVATION CALLBACK FOR BOMBARDMENT." )
-	#endif
-	
-	PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.BOMBARDMENT )
-}
+			case TDS_PROXIMITY_NEAR:
+				#if DEVELOPER
+					printt( "PASSIVE VOICES: HOSTILE PROXIMITY NEAR." )
+				#endif
+				PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.NEAR )
+				break
+		}
+	}
 
-// AMBUSH CALLBACKS
-// void function PassiveVoices_OnThreatActivationForAmbush( entity player, ThreatEventCallbackData data )
-// {
+	void function PassiveVoices_OnThreatStateChangeFromHostileFarToMid( entity player, ThreatEventCallbackData data )
+	{
+		if ( data.typeState != TDS_PROXIMITY_MED )
+			return
+
+		#if DEVELOPER
+			printt( "PASSIVE VOICES: THREAT STATE CHANGE CALLBACK FROM HOSTILE FAR WATCHING TO HOSTILE MID." )
+		#endif
+
+		PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.MID )
+	}
+
+	void function PassiveVoices_OnThreatStateChangeFromHostileMidToNear( entity player, ThreatEventCallbackData data )
+	{
+		if ( data.typeState != TDS_PROXIMITY_NEAR )
+			return
+
+		#if DEVELOPER
+			printt( "PASSIVE VOICES: THREAT STATE CHANGE CALLBACK FROM HOSTILE MID TO HOSTILE NEAR." )
+		#endif
+
+		PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.NEAR )
+	}
+
+	// TRAP CALLBACKS
+	void function PassiveVoices_OnThreatActivationForTrap( entity player, ThreatEventCallbackData data )
+	{
+		#if DEVELOPER
+			printt( "PASSIVE VOICES: THREAT ACTIVATION CALLBACK FOR TRAP." )
+		#endif
+
+		PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.TRAP )
+	}
+
+	// BOMBARDMENT CALLBACKS
+	void function PassiveVoices_OnThreatActivationForBombardment( entity player, ThreatEventCallbackData data )
+	{
+		#if DEVELOPER
+			printt( "PASSIVE VOICES: THREAT ACTIVATION CALLBACK FOR BOMBARDMENT." )
+		#endif
+
+		PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.BOMBARDMENT )
+	}
+
+	// AMBUSH CALLBACKS
+	// void function PassiveVoices_OnThreatActivationForAmbush( entity player, ThreatEventCallbackData data )
+	// {
 	// printt( "PASSIVE VOICES: THREAT ACTIVATION CALLBACK FOR AMBUSH." )
 	// //string "IT'S AN AMBUSH"
-// }
+	// }
 
-// PING CALLBACKS
-// void function PassiveVoices_OnThreatActivationPing( entity player, ThreatEventCallbackData data )
-// {
+	// PING CALLBACKS
+	// void function PassiveVoices_OnThreatActivationPing( entity player, ThreatEventCallbackData data )
+	// {
 	// if( data.typeState != ePassiveVoiceCategories.PING )
-		// return
-	
+	// return
+
 	// printt( "PASSIVE VOICES: THREAT ACTIVATION CALLBACK FOR PING." )
 
 	// PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.PING )
-// }
+	// }
 
-// KILLZONE CALLBACKS
-// void function PassiveVoices_OnThreatActivationKillzone( entity player, ThreatEventCallbackData data )
-// {
+	// KILLZONE CALLBACKS
+	// void function PassiveVoices_OnThreatActivationKillzone( entity player, ThreatEventCallbackData data )
+	// {
 	// if( data.typeState != ePassiveVoiceCategories.KILLZONE )
-		// return
-	
+	// return
+
 	// printt( "PASSIVE VOICES: THREAT ACTIVATION CALLBACK FOR KILLZONE." )
 
 	// PassiveVoices_PlayRandomDescriptorFromCategory( player, ePassiveVoiceCategories.KILLZONE )
-// }
+	// }
 
 #endif
 
@@ -415,7 +440,7 @@ void function PassiveVoices_PlayRandomDescriptorFromCategory( entity player, int
 {
 	#if SERVER
 		bool isViewType = IsViewTypeCategory( catId )
-		
+
 		if ( isViewType )
 		{
 			if ( file.nextAllowWarnTimes[ player ] > Time() )
@@ -436,10 +461,9 @@ void function PassiveVoices_PlayRandomDescriptorFromCategory( entity player, int
 			int attachId = player.LookupAttachment( "HEADSHOT" )
 			entity fx = StartParticleEffectOnEntity_ReturnEntity( player, fxid, FX_PATTACH_POINT_FOLLOW, attachId )
 			fx.SetOwner( player )
-			fx.kv.VisibilityFlags = (ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY)	// everyone but owner
-			EffectSetControlPointVector( fx, 1, <255,255,255> )
+			fx.kv.VisibilityFlags = ( ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY ) // everyone but owner
+			EffectSetControlPointVector( fx, 1, < 255, 255, 255 > )
 		}
-
 
 		Remote_CallFunction_Replay( player, "ServerCallback_PlayPassiveVoice", catId )
 		StatsHook_PassiveVoices_VoiceHeard( player )
@@ -448,42 +472,42 @@ void function PassiveVoices_PlayRandomDescriptorFromCategory( entity player, int
 		array<string> descriptors = file.voiceData[ category ].voiceDescriptors
 		string descriptor = descriptors.remove( 0 )
 		descriptors.append( descriptor )
-		
+
 		#if DEVELOPER
-		printt( "Playing Voice! " + descriptor )
+			printt( "Playing Voice! " + descriptor )
 		#endif
-		
+
 		EmitSoundOnEntity( player, descriptor )
 	#endif
 }
 
 #if CLIENT
-void function ServerCallback_PlayPassiveVoice( int catId )
-{
-	entity player = GetLocalViewPlayer()
+	void function ServerCallback_PlayPassiveVoice( int catId )
+	{
+		entity player = GetLocalViewPlayer()
 
-	if ( !IsAlive( player ) )
-		return
+		if ( !IsAlive( player ) )
+			return
 
-	PassiveVoices_PlayRandomDescriptorFromCategory( GetLocalViewPlayer(), catId )
+		PassiveVoices_PlayRandomDescriptorFromCategory( GetLocalViewPlayer(), catId )
 
-	// no warning hint if you have no teammates
-	if ( GetPlayerArrayOfTeam_Alive( player.GetTeam() ).len() <= 1 )
-		return
+		// no warning hint if you have no teammates
+		if ( GetPlayerArrayOfTeam_Alive( player.GetTeam() ).len() <= 1 )
+			return
 
-	if ( IsSpectating() )
-		return
+		if ( IsSpectating() )
+			return
 
-	file.warnTeammatesCatId = catId
-	AddPingBlockingFunction( "quickchat", TryWraithWarnTeammates, WARN_TEAMMATES_DELAY,"#WRAITH_WARN_TEAMMATES", 100 )
-}
+		file.warnTeammatesCatId = catId
+		AddPingBlockingFunction( "quickchat", TryWraithWarnTeammates, WARN_TEAMMATES_DELAY, "#WRAITH_WARN_TEAMMATES", 100 )
+	}
 
-void function TryWraithWarnTeammates( entity player )
-{
-	string category = passiveEnumToStringMap[ file.warnTeammatesCatId ]
-	VoiceData data = file.voiceData[ category ]
-	int quickChatId = data.responseId
-	Quickchat( player, quickChatId )
-	EmitSoundOnEntity( player, AUDIO_WARN_TEAMMATES_BEEP )
-}
+	void function TryWraithWarnTeammates( entity player )
+	{
+		string category = passiveEnumToStringMap[ file.warnTeammatesCatId ]
+		VoiceData data = file.voiceData[ category ]
+		int quickChatId = data.responseId
+		Quickchat( player, quickChatId )
+		EmitSoundOnEntity( player, AUDIO_WARN_TEAMMATES_BEEP )
+	}
 #endif

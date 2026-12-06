@@ -1,4 +1,4 @@
-//global function ShGruntChatter_MP_Init
+// global function ShGruntChatter_MP_Init
 global function ShouldPlayGruntChatterMPLine
 global function GetAliasFromConversation
 
@@ -11,7 +11,8 @@ struct AliasData
 	float lastSayTime = -9999
 }
 
-struct {
+struct
+{
 	table<string, array<AliasData> > conversationAliases
 } file
 
@@ -54,7 +55,7 @@ bool function ShouldPlayGruntChatterMPLine( string conversationType, entity play
 
 	if ( IsForcedDialogueOnly( player ) )
 	{
-		//printt( "ForcedDialogueOnly, not playing Grunt Chatter MP:"  + conversationType )
+		// printt( "ForcedDialogueOnly, not playing Grunt Chatter MP:"  + conversationType )
 		return false
 	}
 
@@ -63,7 +64,7 @@ bool function ShouldPlayGruntChatterMPLine( string conversationType, entity play
 		float lastPlayedTime = GetConversationLastPlayedTime( conversationType )
 		if ( lastPlayedTime > 0 && lastPlayedTime + debounceTime > Time() )
 		{
-			//printt( "lastPlayedTime: " + lastPlayedTime + " debounce time: " + debounceTime + ", not playing Grunt Chatter MP:"  + conversationType )
+			// printt( "lastPlayedTime: " + lastPlayedTime + " debounce time: " + debounceTime + ", not playing Grunt Chatter MP:"  + conversationType )
 			return false
 		}
 	#endif
@@ -72,7 +73,9 @@ bool function ShouldPlayGruntChatterMPLine( string conversationType, entity play
 
 	if ( distSqr > GRUNT_CHATTER_MP_RANGE_SQUARED )
 	{
-		//printt( "DistanceSqr: " + distSqr + " larger than GRUNT_CHATTER_MP_RANGE_SQUARED: " + Grunt_CHATTER_MP_RANGE_SQUARED + ", not playing Battle Chatter:"  + conversationType )
+		// printt( "DistanceSqr: " + distSqr + " larger than GRUNT_CHATTER_MP_RANGE_SQUARED: " +
+		// Grunt_CHATTER_MP_RANGE_SQUARED + ", not playing Battle Chatter:"  + conversationType
+		// )
 		return false
 	}
 
@@ -88,7 +91,7 @@ string function GetAliasFromConversation( string conversationName )
 	{
 		for ( int i = 0; i < file.conversationAliases[ conversationName ].len(); i++ )
 		{
-			AliasData conv = file.conversationAliases[ conversationName ][i]
+			AliasData conv = file.conversationAliases[ conversationName ][ i ]
 			float gap = Time() - conv.lastSayTime
 			if ( gap > largestGap )
 			{
@@ -98,6 +101,6 @@ string function GetAliasFromConversation( string conversationName )
 		}
 	}
 
-	file.conversationAliases[ conversationName ][currentIndex].lastSayTime = Time()
-	return file.conversationAliases[ conversationName ][currentIndex].alias
+	file.conversationAliases[ conversationName ][ currentIndex ].lastSayTime = Time()
+	return file.conversationAliases[ conversationName ][ currentIndex ].alias
 }

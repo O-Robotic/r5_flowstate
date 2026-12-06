@@ -15,9 +15,8 @@ void function InitDeathScreenSpectatePanel( var panel )
 
 	SetPanelClearBlur( panel, true )
 
-	InitDeathScreenPanelFooter( panel, eDeathScreenPanel.SPECTATE)
+	InitDeathScreenPanelFooter( panel, eDeathScreenPanel.SPECTATE )
 }
-
 
 void function SpectateOnOpenPanel( var panel )
 {
@@ -29,16 +28,15 @@ void function SpectateOnOpenPanel( var panel )
 	RegisterButtonPressedCallback( KEY_LSHIFT, DeathScreenTryToggleGladCard )
 	RegisterButtonPressedCallback( KEY_RSHIFT, DeathScreenTryToggleGladCard )
 	RegisterButtonPressedCallback( KEY_SPACE, DeathScreenPingRespawn )
-	//RegisterButtonPressedCallback( KEY_R, DeathScreenOnReportButtonClick )
+	// RegisterButtonPressedCallback( KEY_R, DeathScreenOnReportButtonClick )
 	RegisterButtonPressedCallback( MOUSE_WHEEL_UP, DeathScreenSpectateNext )
 	RegisterButtonPressedCallback( MOUSE_WHEEL_DOWN, DeathScreenSpectatePrev )
 	RegisterButtonPressedCallback( KEY_TAB, DeathScreenSkipDeathCam )
 
 	DeathScreenUpdateCursor()
-	
+
 	RunClientScript( "UICallback_ShowSpectateTab", headerElement )
 }
-
 
 void function UI_UpdateDeathScreenSpectatePanel()
 {
@@ -49,13 +47,12 @@ void function UI_UpdateDeathScreenSpectatePanel()
 	RunClientScript( "UICallback_ShowSpectateTab", headerElement )
 }
 
-
 void function SpectateOnClosePanel( var panel )
 {
 	DeregisterButtonPressedCallback( KEY_LSHIFT, DeathScreenTryToggleGladCard )
 	DeregisterButtonPressedCallback( KEY_RSHIFT, DeathScreenTryToggleGladCard )
 	DeregisterButtonPressedCallback( KEY_SPACE, DeathScreenPingRespawn )
-	//DeregisterButtonPressedCallback( KEY_R, DeathScreenOnReportButtonClick )
+	// DeregisterButtonPressedCallback( KEY_R, DeathScreenOnReportButtonClick )
 	DeregisterButtonPressedCallback( MOUSE_WHEEL_UP, DeathScreenSpectateNext )
 	DeregisterButtonPressedCallback( MOUSE_WHEEL_DOWN, DeathScreenSpectatePrev )
 	DeregisterButtonPressedCallback( KEY_TAB, DeathScreenSkipDeathCam )

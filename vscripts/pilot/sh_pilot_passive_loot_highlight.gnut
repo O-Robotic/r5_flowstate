@@ -1,11 +1,11 @@
-global function ShPassiveLootHighlight_Init //todo: rename file - ask Steven, as I tried to do it and then the game failed to compule the client/server rsons :(
+global function ShPassiveLootHighlight_Init // todo: rename file - ask Steven, as I tried to do it and then the game failed to compule the client/server rsons :(
 #if CLIENT
-global function GetLootHighlightStringForItem
+	global function GetLootHighlightStringForItem
 #endif
 
-const float RANGE_ORDNANCE_HIGHLIGHT   = 30.0 * METERS_TO_INCHES
+const float RANGE_ORDNANCE_HIGHLIGHT = 30.0 * METERS_TO_INCHES
 const float RANGE_CONSUMABLE_HIGHLIGHT = 50.0 * METERS_TO_INCHES
-const float RANGE_SURVIVAL_HIGHLIGHT   = 75.0 * METERS_TO_INCHES
+const float RANGE_SURVIVAL_HIGHLIGHT = 75.0 * METERS_TO_INCHES
 
 struct ItemHighlightData
 {
@@ -17,8 +17,8 @@ struct ItemHighlightData
 
 struct
 {
-	table<int, ItemHighlightData > passiveToHighlightData
-}file
+	table<int, ItemHighlightData> passiveToHighlightData
+} file
 
 void function ShPassiveLootHighlight_Init()
 {
@@ -27,11 +27,8 @@ void function ShPassiveLootHighlight_Init()
 	RegisterItemHighlight( ePassives.PAS_ORDNANCE_HIGHLIGHT, eLootTier.COMMON, OrdnanceItemFilter, Ordnance_GetHighlightString, RANGE_ORDNANCE_HIGHLIGHT )
 	RegisterItemHighlight( ePassives.PAS_HEALING_ITEM_HIGHLIGHT, eLootTier.RARE, HealingItemFilter, HealingItem_GetHighlightString, RANGE_CONSUMABLE_HIGHLIGHT )
 
-	                    
 	RegisterItemHighlight( ePassives.PAS_ULTACCEL_HIGHLIGHT, eLootTier.RARE, UltAccelItemFilter, UltAccel_GetHighlightString, RANGE_CONSUMABLE_HIGHLIGHT )
 	RegisterItemHighlight( ePassives.PAS_OPTIC_HIGHLIGHT, eLootTier.RARE, OpticItemFilter, Optic_GetHighlightString, RANGE_CONSUMABLE_HIGHLIGHT )
-       
-
 }
 
 void function RegisterItemHighlight( int passive, int minTier, bool functionref( LootData ) spawnFilter, string functionref( LootData ) lootToHighlightType, float range )
@@ -41,10 +38,10 @@ void function RegisterItemHighlight( int passive, int minTier, bool functionref(
 	data.spawnFilter = spawnFilter
 	data.lootToHighlightType = lootToHighlightType
 	data.highlightRange = range
-	file.passiveToHighlightData[passive] <- data
+	file.passiveToHighlightData[ passive ] <- data
 
 	#if SERVER
-	//LootBin_RegisterRadiusSpawnFilter( passive, spawnFilter )//TODO: FIX BINS
+		// LootBin_RegisterRadiusSpawnFilter( passive, spawnFilter )//TODO: FIX BINS
 	#endif
 
 	AddCallback_OnPassiveChanged( passive, ItemHighlight_OnPassiveChanged )
@@ -60,7 +57,7 @@ void function ItemHighlight_OnPassiveChanged( entity player, int passive, bool d
 	if ( nowHas )
 	{
 		float range = GetHighlightRange( passive )
-		if( range == 0.0 )
+		if ( range == 0.0 )
 			return
 		#if SERVER
 			thread ServerThinkThread( player, range )
@@ -72,128 +69,128 @@ void function ItemHighlight_OnPassiveChanged( entity player, int passive, bool d
 
 float function GetHighlightRange( int passive )
 {
-	if( !( passive in file.passiveToHighlightData ) )
+	if ( !( passive in file.passiveToHighlightData ) )
 		return 0.0
 
-	return file.passiveToHighlightData[passive].highlightRange
+	return file.passiveToHighlightData[ passive ].highlightRange
 }
 
 #if SERVER
 
-void function ServerThinkThread( entity player, float range )
-{
-	EndSignal( player, "OnDestroy" )
-	Signal( player, "ShPassiveLootHighlight_StopThink" )
-	EndSignal( player, "ShPassiveLootHighlight_StopThink" )
-
-	while ( true )
+	void function ServerThinkThread( entity player, float range )
 	{
-		if ( Survival_HasPlayerJumpedOutOfPlane( player ) )
+		EndSignal( player, "OnDestroy" )
+		Signal( player, "ShPassiveLootHighlight_StopThink" )
+		EndSignal( player, "ShPassiveLootHighlight_StopThink" )
+
+		while ( true )
 		{
-			foreach( pass, data in file.passiveToHighlightData )
+			if ( Survival_HasPlayerJumpedOutOfPlane( player ) )
 			{
-				if ( PlayerHasPassive( player, pass ) )
+				foreach ( pass, data in file.passiveToHighlightData )
 				{
-				//	TriggerLootSpawnForLootBinsInRadius( player.EyePosition(), range, data.minTier, -1, pass )
+					if ( PlayerHasPassive( player, pass ) )
+					{
+						// 	TriggerLootSpawnForLootBinsInRadius( player.EyePosition(), range, data.minTier, -1, pass )
+					}
 				}
 			}
+			wait 0.4
 		}
-		wait 0.4
 	}
-}
 #endif
 
-
 #if CLIENT
-string function GetLootHighlightStringForItem( LootData lootData, entity highlightedEntity )
-{
-	entity player = GetLocalViewPlayer()
-	if( !IsValid( player ) )
+	string function GetLootHighlightStringForItem( LootData lootData, entity highlightedEntity )
+	{
+		entity player = GetLocalViewPlayer()
+		if ( !IsValid( player ) )
+			return ""
+		vector localPlayerOrigin = player.GetOrigin()
+		foreach ( pass, data in file.passiveToHighlightData )
+		{
+			if ( !PlayerHasPassive( player, pass ) )
+				continue
+
+			vector entOrigin = highlightedEntity.GetOrigin()
+			if ( DistanceSqr( entOrigin, localPlayerOrigin ) > ( data.highlightRange * data.highlightRange ) )
+				continue
+
+			string highlight = data.lootToHighlightType( lootData )
+			if ( highlight != "" )
+				return highlight
+		}
 		return ""
-	vector localPlayerOrigin = player.GetOrigin()
-	foreach( pass, data in file.passiveToHighlightData )
-	{
-		if ( !PlayerHasPassive( player, pass ) )
-			continue
-
-		vector entOrigin = highlightedEntity.GetOrigin()
-		if( DistanceSqr( entOrigin, localPlayerOrigin ) > ( data.highlightRange * data.highlightRange ) )
-			continue
-
-		string highlight = data.lootToHighlightType( lootData )
-		if( highlight != "" )
-			return highlight
 	}
-	return ""
-}
 
-void function ClientThinkThread( entity player, float range )
-{
-	EndSignal( player, "OnDestroy" )
-	Signal( player, "ShPassiveLootHighlight_StopThink" )
-	EndSignal( player, "ShPassiveLootHighlight_StopThink" )
-
-	if ( player != GetLocalViewPlayer() )
-		return
-
-	EntitySet currLootSet
-
-	OnThreadEnd( void function() : ( currLootSet ) {
-		foreach ( entity loot, void _ in currLootSet )
-		{
-			if ( !IsValid( loot ) )
-				continue
-
-			SURVIVAL_Loot_UpdateHighlightForLoot( loot )
-		}
-	} )
-
-
-	while ( true )
+	void function ClientThinkThread( entity player, float range )
 	{
-		EntitySet noLongerExistingLootSet = clone currLootSet
+		EndSignal( player, "OnDestroy" )
+		Signal( player, "ShPassiveLootHighlight_StopThink" )
+		EndSignal( player, "ShPassiveLootHighlight_StopThink" )
 
-		array<entity> newLootList
-		if ( IsAlive( player ) )
-			newLootList = GetSurvivalLootNearbyPlayer( player, range, false, false )
+		if ( player != GetLocalViewPlayer() )
+			return
 
-		foreach ( entity loot in newLootList )
-		{
-			if ( loot in noLongerExistingLootSet )
-				delete noLongerExistingLootSet[loot]
+		EntitySet currLootSet
 
-			if( !( loot in currLootSet ) )
+		OnThreadEnd(
+			void function() : ( currLootSet )
 			{
-				currLootSet[loot] <- IN_SET
-				SURVIVAL_Loot_UpdateHighlightForLoot( loot )
-				loot.SetFadeDistance( range )
+				foreach ( entity loot, void _ in currLootSet )
+				{
+					if ( !IsValid( loot ) )
+						continue
+
+					SURVIVAL_Loot_UpdateHighlightForLoot( loot )
+				}
 			}
-		}
+		)
 
-		foreach ( entity noLongerExistingLoot, void _ in noLongerExistingLootSet )
+		while ( true )
 		{
-			delete currLootSet[noLongerExistingLoot]
-			if ( !IsValid( noLongerExistingLoot ) )
-				continue
+			EntitySet noLongerExistingLootSet = clone currLootSet
 
-			SURVIVAL_Loot_UpdateHighlightForLoot( noLongerExistingLoot )
+			array<entity> newLootList
+			if ( IsAlive( player ) )
+				newLootList = GetSurvivalLootNearbyPlayer( player, range, false, false )
 
-			float fadeDist = range / 2.0
-			if ( SURVIVAL_Loot_IsLootIndexValid( noLongerExistingLoot.GetSurvivalInt() ) )
-				fadeDist = GetFadeDistForLoot( SURVIVAL_Loot_GetLootDataByIndex( noLongerExistingLoot.GetSurvivalInt() ) )
-			noLongerExistingLoot.SetFadeDistance( fadeDist )
+			foreach ( entity loot in newLootList )
+			{
+				if ( loot in noLongerExistingLootSet )
+					delete noLongerExistingLootSet[ loot ]
+
+				if ( !( loot in currLootSet ) )
+				{
+					currLootSet[ loot ] <- IN_SET
+					SURVIVAL_Loot_UpdateHighlightForLoot( loot )
+					loot.SetFadeDistance( range )
+				}
+			}
+
+			foreach ( entity noLongerExistingLoot, void _ in noLongerExistingLootSet )
+			{
+				delete currLootSet[ noLongerExistingLoot ]
+				if ( !IsValid( noLongerExistingLoot ) )
+					continue
+
+				SURVIVAL_Loot_UpdateHighlightForLoot( noLongerExistingLoot )
+
+				float fadeDist = range / 2.0
+				if ( SURVIVAL_Loot_IsLootIndexValid( noLongerExistingLoot.GetSurvivalInt() ) )
+					fadeDist = GetFadeDistForLoot( SURVIVAL_Loot_GetLootDataByIndex( noLongerExistingLoot.GetSurvivalInt() ) )
+				noLongerExistingLoot.SetFadeDistance( fadeDist )
+			}
+
+			WaitFrame()
 		}
-
-		WaitFrame()
 	}
-}
 #endif
 
 string function Ordnance_GetHighlightString( LootData lootData )
 {
 	return OrdnanceItemFilter( lootData ) ? "survival_item_common_no_los_check" : ""
 }
-
 
 bool function OrdnanceItemFilter( LootData lootData )
 {
@@ -202,7 +199,7 @@ bool function OrdnanceItemFilter( LootData lootData )
 
 string function HealingItem_GetHighlightString( LootData lootData )
 {
-	if( HealingItemFilter( lootData ) )
+	if ( HealingItemFilter( lootData ) )
 	{
 		if ( lootData.tier == eQuality.EPIC )
 			return "survival_item_rare_no_los_check"
@@ -214,10 +211,13 @@ string function HealingItem_GetHighlightString( LootData lootData )
 
 bool function HealingItemFilter( LootData lootData )
 {
-	return lootData.lootType == eLootType.HEALTH && ( lootData.ref == "health_pickup_health_small" || lootData.ref == "health_pickup_health_large" || lootData.ref == "health_pickup_combo_small" || lootData.ref == "health_pickup_combo_large" )
+	return lootData.lootType == eLootType.HEALTH &&
+		(
+			lootData.ref == "health_pickup_health_small" || lootData.ref == "health_pickup_health_large" || lootData.ref == "health_pickup_combo_small" ||
+				lootData.ref == "health_pickup_combo_large"
+		)
 }
 
-                    
 string function UltAccel_GetHighlightString( LootData lootData )
 {
 	return UltAccelItemFilter( lootData ) ? "survival_item_rare_no_los_check" : ""
@@ -225,12 +225,12 @@ string function UltAccel_GetHighlightString( LootData lootData )
 
 string function SurvivalSlot_GetHighlightString( LootData lootData )
 {
-	return SurvivalSlotItemFilter( lootData ) ?  "survival_item_rare_no_los_check" : ""
+	return SurvivalSlotItemFilter( lootData ) ? "survival_item_rare_no_los_check" : ""
 }
 
 string function Optic_GetHighlightString( LootData lootData )
 {
-	if( OpticItemFilter( lootData ) )
+	if ( OpticItemFilter( lootData ) )
 	{
 		if ( lootData.tier - 1 == eQuality.LEGENDARY )
 			return "survival_item_legendary_no_los_check"
@@ -254,5 +254,6 @@ bool function SurvivalSlotItemFilter( LootData lootData )
 
 bool function OpticItemFilter( LootData lootData )
 {
-	return lootData.lootType == eLootType.ATTACHMENT && lootData.attachmentStyle == "sight" && lootData.ref != "optic_cq_threat" && ( lootData.tier - 1 ) >= eQuality.RARE
+	return lootData.lootType == eLootType.ATTACHMENT && lootData.attachmentStyle == "sight" && lootData.ref != "optic_cq_threat" &&
+		( lootData.tier - 1 ) >= eQuality.RARE
 }

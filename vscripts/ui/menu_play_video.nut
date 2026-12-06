@@ -1,4 +1,3 @@
-
 global function InitPlayVideoMenu
 global function PlayVideoMenu
 global function SetVideoCompleteFunc

@@ -12,7 +12,7 @@ struct Timer
 
 struct
 {
-	table<string,Timer> timers
+	table<string, Timer> timers
 } file
 
 void function TimerInit( string timerAlias, float timerLimit )
@@ -21,7 +21,7 @@ void function TimerInit( string timerAlias, float timerLimit )
 
 	Timer timer
 	timer.lastResetTime = -1
-	timer.limit 		= timerLimit
+	timer.limit = timerLimit
 
 	file.timers[ timerAlias ] <- timer
 }

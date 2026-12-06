@@ -1,4 +1,4 @@
-untyped																											//mkos
+untyped // mkos
 global function Tracker_ClientStats_Init
 
 global function Tracker_SetPlayerStatBool
@@ -16,14 +16,14 @@ global function Tracker_StatExists
 
 global const float MAX_PRELOAD_TIMEOUT = 0.35
 
-typedef PlayerStatStruct table < string, table < string, var > >
+typedef PlayerStatStruct table<string, table<string, var> >
 const bool DEBUG_CL_STATS = false
 const float MAX_FETCH_TIMEOUT = 5.0
 
 struct StatKeyData
 {
-	bool 	_bkeyInProcess
-	string	_currentKey
+	bool _bkeyInProcess
+	string _currentKey
 }
 
 struct StatData
@@ -36,25 +36,24 @@ struct
 {
 	PlayerStatStruct playerStatTables
 	array<StatData> statDataQueue
-	table< entity, table<string, bool> > lockTable
+	table<entity, table<string, bool> > lockTable
 	table infoSignal
-	table< string, StatKeyData > _currentStatKey
-	array< string > registeredPreloadStats
-	
+	table<string, StatKeyData> _currentStatKey
+	array<string> registeredPreloadStats
 } file
 
-// In order to use this feature on the client, 
+// In order to use this feature on the client,
 // stats need preloaded on the client before fetching.
 
-// Use the entity of the player to lookup and the statname. 
+// Use the entity of the player to lookup and the statname.
 
-// If you call Tracker_FetchStat on a stat not preloaded, it will return null and 
-// preload the stat for you in the background via the stat queue thread. 
-// Use Tracker_StatExists( player, "statname" ) to check 
+// If you call Tracker_FetchStat on a stat not preloaded, it will return null and
+// preload the stat for you in the background via the stat queue thread.
+// Use Tracker_StatExists( player, "statname" ) to check
 
-// You can preload all of the stats you want from other connected players 
+// You can preload all of the stats you want from other connected players
 // by iterating with Tracker_PreloadStatArray( [ player1 ], [ "stat1","stat2" ] ) for example.
-// This should only be done when a player is ready to be stat fetch requested. 
+// This should only be done when a player is ready to be stat fetch requested.
 // The preloader waits for this by default foreach player if not done before called.
 // Use Tracker_IsStatsReadyFor( player ) to get a bool of the status for that player.
 
@@ -63,22 +62,22 @@ void function Tracker_ClientStats_Init()
 	RegisterSignal( "StatDataReceived" )
 	RegisterSignal( "RequestStatFailed" )
 	RegisterSignal( "PreloadStat" )
-	
-	if( GetCurrentPlaylistVarBool( "disable_r5rdev_clientstats", false ) )
+
+	if ( GetCurrentPlaylistVarBool( "disable_r5rdev_clientstats", false ) )
 		return
-	
+
 	AddCallback_OnPlayerConnected( OnPlayerJoined )
-	
+
 	thread ClientStats_Think()
-	
+
 	#if DEVELOPER && DEBUG_CL_STATS
 		printw( "NOTICE: DEBUG_CL_STATS is set to true in", FILE_NAME() )
 	#endif
 }
 
-void function Tracker_RegisterPreloadStats( array< string > statNames )
+void function Tracker_RegisterPreloadStats( array<string> statNames )
 {
-	foreach( string statName in statNames )
+	foreach ( string statName in statNames )
 	{
 		mAssert( !file.registeredPreloadStats.contains( statName ), "Stat \"%s\" was already registered for preload", statName )
 		file.registeredPreloadStats.append( statName )
@@ -101,12 +100,12 @@ void function Tracker_SetPlayerStatFloat( entity player, float value )
 }
 
 void function OnPlayerJoined( entity newPlayer )
-{	
+{
 	entity localPlayer = GetLocalClientPlayer()
-	if( !IsValid( newPlayer ) || localPlayer != GetLocalViewPlayer() )
+	if ( !IsValid( newPlayer ) || localPlayer != GetLocalViewPlayer() )
 		return
-	
-	if( newPlayer == localPlayer )
+
+	if ( newPlayer == localPlayer )
 		Tracker_PreloadStatArray( GetPlayerArray(), file.registeredPreloadStats )
 	else
 		Tracker_PreloadStatArray( [ newPlayer ], file.registeredPreloadStats )
@@ -115,41 +114,41 @@ void function OnPlayerJoined( entity newPlayer )
 void function ClientStats_Think()
 {
 	FlagWait( "EntitiesDidLoad" )
-	if( !GetServerVar( "tracker_enabled" ) )
+	if ( !GetServerVar( "tracker_enabled" ) )
 	{
-		#if DEVELOPER 
+		#if DEVELOPER
 			printl( "Connected server is not running tracker. ending ClientStats_Think()" )
 		#endif
-		
+
 		return
 	}
-	
+
 	OnPlayerJoined( GetLocalClientPlayer() )
 
-	for( ; ; )
+	for ( ; ; )
 	{
-		if( !StatQueueHasItems() )
+		if ( !StatQueueHasItems() )
 			WaitSignal( file.infoSignal, "PreloadStat" )
-			
-		while( StatQueueHasItems() )
+
+		while ( StatQueueHasItems() )
 		{
 			__StatQueueRemoveDuplicatesAndInvalid()
-			if( !StatQueueHasItems() )
+			if ( !StatQueueHasItems() )
 				break
-			
-			StatData statData 	= __DequeueStatQueue()
-			
+
+			StatData statData = __DequeueStatQueue()
+
 			entity lookupPlayer = statData.player
-			string stat 		= statData.statname
-			
-			while( IsValid( lookupPlayer ) && !Tracker_IsStatsReadyFor( lookupPlayer ) )
+			string stat = statData.statname
+
+			while ( IsValid( lookupPlayer ) && !Tracker_IsStatsReadyFor( lookupPlayer ) )
 				WaitFrames( 5 )
-				
-			if( !IsValid( lookupPlayer ) )
+
+			if ( !IsValid( lookupPlayer ) )
 				continue
-			
+
 			var data = __FetchPlayerStatInThread( lookupPlayer, stat )
-			
+
 			#if DEVELOPER && DEBUG_CL_STATS
 				printw( "stat", stat, "=", data, "was preloaded on the client for player ", lookupPlayer )
 			#endif
@@ -166,45 +165,45 @@ void function __StatQueueRemoveDuplicatesAndInvalid()
 {
 	array<StatData> returnQueue = []
 	table<string, bool> keyMap = {}
-	
-	foreach( StatData data in file.statDataQueue )
+
+	foreach ( StatData data in file.statDataQueue )
 	{
-		if( !IsValid( data.player ) )
+		if ( !IsValid( data.player ) )
 			continue
-	
+
 		string key = format( "%s_%s", data.player.GetPlatformUID(), data.statname )
-		
-		if( !( key in keyMap ) )
+
+		if ( !( key in keyMap ) )
 		{
-			keyMap[ key ] <- true 
+			keyMap[ key ] <- true
 			returnQueue.append( data )
 		}
 	}
-	
+
 	file.statDataQueue = returnQueue
 }
 
 var function Tracker_FetchStat( entity player, string stat )
 {
-	if( !IsValid( player ) )
-		return null 
-		
+	if ( !IsValid( player ) )
+		return null
+
 	ValidatePlayerStatTable( player )
 	string playerUID = player.GetPlatformUID()
-	
-	if( !( stat in file.playerStatTables[ playerUID ] ) )
+
+	if ( !( stat in file.playerStatTables[ playerUID ] ) )
 	{
 		#if DEVELOPER && DEBUG_CL_STATS
 			Warning( "Stat \"%s\" was not fetched for \"%s\" and is being preloaded now.", stat, string( player ) )
-		#endif 
-		
+		#endif
+
 		Tracker_PreloadStat( player, stat )
 	}
 	else
 	{
 		return file.playerStatTables[ playerUID ][ stat ]
 	}
-	
+
 	return null
 }
 
@@ -216,29 +215,29 @@ void function Tracker_PreloadStat( entity player, string stat )
 
 void function Tracker_PreloadStatArray( array<entity> players, array<string> stats )
 {
-	foreach( player in players )
+	foreach ( player in players )
 	{
-		if( !IsValid( player ) )
-			continue 
-			
-		foreach( statname in stats )
+		if ( !IsValid( player ) )
+			continue
+
+		foreach ( statname in stats )
 			__AddToStatQueue( player, statname )
 	}
-		
+
 	Signal( file.infoSignal, "PreloadStat" )
 }
 
 void function __AddToStatQueue( entity player, string stat )
-{	
+{
 	#if DEVELOPER && DEBUG_CL_STATS
 		printf( "Adding stat \"%s\" to statqueue for \"%s\"", stat, string( player ) )
 	#endif
-	
+
 	StatData data
-	
-	data.player = player 
-	data.statname = stat 
-	
+
+	data.player = player
+	data.statname = stat
+
 	file.statDataQueue.append( data )
 }
 
@@ -262,99 +261,98 @@ void function LockStat( entity player, string stat )
 void function UnlockStat( entity player, string stat )
 {
 	CheckPlayerForLock( player )
-	
-	if( stat in file.lockTable[ player ] )
+
+	if ( stat in file.lockTable[ player ] )
 		file.lockTable[ player ][ stat ] = false
 }
 
 void function CheckPlayerForLock( entity player )
 {
-	if( !( player in file.lockTable ) )
+	if ( !( player in file.lockTable ) )
 		file.lockTable[ player ] <- {}
 }
 
 var function __FetchPlayerStatInThread( entity player, string stat )
 {
 	float startTime = Time()
-	while( !Tracker_IsStatsReadyFor( player ) )
+	while ( !Tracker_IsStatsReadyFor( player ) )
 	{
 		#if DEVELOPER && DEBUG_CL_STATS
 			printw( "Waiting for player stats to load for lookup: \"" + stat + "\" Player:", player )
 		#endif
-		
+
 		WaitFrames( 5 )
-		
-		if( Time() > startTime + MAX_FETCH_TIMEOUT )
+
+		if ( Time() > startTime + MAX_FETCH_TIMEOUT )
 		{
 			#if DEVELOPER && DEBUG_CL_STATS
 				printw( "Timeout during fetch for stat:", stat, "on player:", player )
 			#endif
-			
+
 			return null
 		}
 	}
-		
+
 	ValidatePlayerStatTable( player )
-	
-	string playerUID = player.GetPlatformUID()	
-	if( !( stat in file.playerStatTables[ playerUID ] ) )
+
+	string playerUID = player.GetPlatformUID()
+	if ( !( stat in file.playerStatTables[ playerUID ] ) )
 	{
 		waitthread __RequestPlayerStat( player, stat )
 		WaitFrame()
 	}
-	
-	if( ( stat in file.playerStatTables[ playerUID ] ) )
+
+	if ( ( stat in file.playerStatTables[ playerUID ] ) )
 		return file.playerStatTables[ playerUID ][ stat ]
-		
+
 	return null
 }
 
 void function ValidatePlayerStatTable( entity player )
 {
 	string playerUID = player.GetPlatformUID()
-	if( !PlayerStatTableExists( playerUID ) )
-		file.playerStatTables[ playerUID ] <- {}	
+	if ( !PlayerStatTableExists( playerUID ) )
+		file.playerStatTables[ playerUID ] <- {}
 }
 
 bool function PlayerStatTableExists( string playerUID )
 {
-	return( playerUID in file.playerStatTables )	
+	return ( playerUID in file.playerStatTables )
 }
 
 void function __RequestPlayerStat( entity player, string stat )
 {
-	OnThreadEnd
-	(
+	OnThreadEnd(
 		void function() : ( player, stat )
 		{
-			if( IsValid( player ) )
+			if ( IsValid( player ) )
 				UnlockStat( player, stat )
 		}
 	)
 
 	player.EndSignal( "OnDestroy" )
-	//EndSignal( file.infoSignal, "RequestStatFailed" )
-	
+	// EndSignal( file.infoSignal, "RequestStatFailed" )
+
 	ValidatePlayerStatTable( player )
-	
+
 	entity localPlayer = GetLocalClientPlayer()
-	if( !IsValid( localPlayer ) )
-		return 
-		
-	if( IsLocked( player, stat ) )
+	if ( !IsValid( localPlayer ) )
 		return
-	
+
+	if ( IsLocked( player, stat ) )
+		return
+
 	LockStat( player, stat )
-	
+
 	localPlayer.ClientCommand( format( "requestStat %s %s", string( player.GetEncodedEHandle() ), stat ) )
 	table statData = WaitSignal( file.infoSignal, "StatDataReceived", "RequestStatFailed" )
-	
+
 	string playerUID = player.GetPlatformUID()
-	if( expect string( statData.signal ) == "RequestStatFailed" )
+	if ( expect string( statData.signal ) == "RequestStatFailed" )
 		__SetStatValue( playerUID, stat, null )
 	else
 		__SetStatValue( playerUID, stat, statData.value )
-		
+
 	#if DEVELOPER && DEBUG_CL_STATS
 		printw( "Stat set for player: ", player, "UID:", playerUID, " ", stat, "=", __GetStatValue( playerUID, stat ) )
 	#endif
@@ -362,19 +360,19 @@ void function __RequestPlayerStat( entity player, string stat )
 
 void function __SetStatValue( string playerUID, string stat, var value )
 {
-	if( stat in file.playerStatTables[ playerUID ] )
+	if ( stat in file.playerStatTables[ playerUID ] )
 		file.playerStatTables[ playerUID ][ stat ] = value
-	else 
+	else
 		file.playerStatTables[ playerUID ][ stat ] <- value
 }
 
 var function __GetStatValue( string playerUID, string stat )
 {
-	if( stat in file.playerStatTables[ playerUID ] )
+	if ( stat in file.playerStatTables[ playerUID ] )
 		return file.playerStatTables[ playerUID ][ stat ]
-	else 
-		return null 
-		
+	else
+		return null
+
 	unreachable
 }
 
@@ -383,38 +381,38 @@ void function Tracker_StatRequestFailed()
 	#if DEVELOPER && DEBUG_CL_STATS
 		printw( "Stat request failed" )
 	#endif
-	
+
 	Signal( file.infoSignal, "RequestStatFailed" )
 }
 
 bool function Tracker_StatExists( entity player, string statname )
 {
 	string playerUID = player.GetPlatformUID()
-	if( !( playerUID in file.playerStatTables ) )
-		return false 
-	
+	if ( !( playerUID in file.playerStatTables ) )
+		return false
+
 	return ( statname in file.playerStatTables[ playerUID ] )
 }
 
-void function Tracker_ResyncAllForPlayer( entity remotePlayer ) //this is more expensive. if only updating one key, call "Tracker_ResyncStatForPlayer" on server instead
+void function Tracker_ResyncAllForPlayer( entity remotePlayer ) // this is more expensive. if only updating one key, call "Tracker_ResyncStatForPlayer" on server instead
 {
-	if( !IsValid( remotePlayer ) )
-		return 
-		
+	if ( !IsValid( remotePlayer ) )
+		return
+
 	string remotePlayerUID = remotePlayer.GetPlatformUID()
-	
-	if( PlayerStatTableExists( remotePlayerUID ) )
+
+	if ( PlayerStatTableExists( remotePlayerUID ) )
 	{
 		array<string> resyncKeys
-		
-		foreach( string statKey, var statValue in file.playerStatTables[ remotePlayerUID ]  )
+
+		foreach ( string statKey, var statValue in file.playerStatTables[ remotePlayerUID ] )
 			resyncKeys.append( statKey )
-		
+
 		file.playerStatTables[ remotePlayerUID ] = {}
-		
-		foreach( int idx, string key in resyncKeys )
+
+		foreach ( int idx, string key in resyncKeys )
 			__AddToStatQueue( remotePlayer, key )
-			
+
 		Signal( file.infoSignal, "PreloadStat" )
 	}
 }
@@ -422,48 +420,48 @@ void function Tracker_ResyncAllForPlayer( entity remotePlayer ) //this is more e
 void function Tracker_ResyncStatForPlayer( int remotePlayerEHandle, ... )
 {
 	entity remotePlayer = GetEntityFromEncodedEHandle( remotePlayerEHandle )
-	if( !IsValid( remotePlayer ) )
+	if ( !IsValid( remotePlayer ) )
 		return
-	
+
 	string remotePlayerUID = remotePlayer.GetPlatformUID()
-	
+
 	__CheckCurrentStatKey( remotePlayerUID )
-	
-	if( file._currentStatKey[ remotePlayerUID ]._bkeyInProcess )
+
+	if ( file._currentStatKey[ remotePlayerUID ]._bkeyInProcess )
 		return
-	
+
 	file._currentStatKey[ remotePlayerUID ]._bkeyInProcess = true
-			
+
 	int charCount = expect int( vargc )
 	array chars = [ this, RepeatString( "%c", charCount ) ]
-	
-	for( int i = 0; i < vargc; i++ )
+
+	for ( int i = 0; i < vargc; i++ )
 		chars.append( vargv[ i ] )
-		
+
 	file._currentStatKey[ remotePlayerUID ]._currentKey = expect string( format.acall( chars ) )
-	
+
 	string currentKey = file._currentStatKey[ remotePlayerUID ]._currentKey
-	
+
 	ValidatePlayerStatTable( remotePlayer )
-	
-	if( currentKey in file.playerStatTables[ remotePlayerUID ] )
+
+	if ( currentKey in file.playerStatTables[ remotePlayerUID ] )
 		delete file.playerStatTables[ remotePlayerUID ][ currentKey ]
-	
+
 	Tracker_PreloadStat( remotePlayer, currentKey )
-	
-	file._currentStatKey[ remotePlayerUID ]._currentKey 	= ""
-	file._currentStatKey[ remotePlayerUID ]._bkeyInProcess 	= false
+
+	file._currentStatKey[ remotePlayerUID ]._currentKey = ""
+	file._currentStatKey[ remotePlayerUID ]._bkeyInProcess = false
 }
 
 void function __CheckCurrentStatKey( string remotePlayerUID )
 {
-	if( !( remotePlayerUID in file._currentStatKey ) )
+	if ( !( remotePlayerUID in file._currentStatKey ) )
 	{
-		StatKeyData data 
-		
-		data._currentKey 	= ""
+		StatKeyData data
+
+		data._currentKey = ""
 		data._bkeyInProcess = false
-		
+
 		file._currentStatKey[ remotePlayerUID ] <- data
 	}
 }

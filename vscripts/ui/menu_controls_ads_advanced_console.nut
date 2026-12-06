@@ -1,29 +1,26 @@
-
 global function InitADSAdvancedControlsMenuConsole
 global function InitADSAdvancedControlsPanelConsole
 global function RestoreADSAdvancedDefaultsGamePad
 
 struct
 {
-	var                menu
-	var                panel
+	var menu
+	var panel
 	table<var, string> buttonTitles
 	table<var, string> buttonDescriptions
-	var                detailsPanel
-	var                contentPanel
+	var detailsPanel
+	var contentPanel
 
 	array<ConVarData> conVarDataList
 
 	array<var> adsSensitivityItems
 } file
 
-
-void function InitADSAdvancedControlsMenuConsole( var menu ) 
+void function InitADSAdvancedControlsMenuConsole( var menu )
 {
 	file.menu = menu
 	AddMenuEventHandler( menu, eUIEvent.MENU_OPEN, OnOpenControlsADSAdvancedMenuConsole )
 }
-
 
 void function InitADSAdvancedControlsPanelConsole( var panel )
 {
@@ -35,19 +32,31 @@ void function InitADSAdvancedControlsPanelConsole( var panel )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, OnADSAdvancedControlsPanel_Show )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, OnADSAdvancedControlsPanel_Hide )
 
-	
 	var adsSensitivitybutton = Hud_GetChild( contentPanel, "SwchCustomADSEnabled" )
 	SetupSettingsButton( adsSensitivitybutton, "#PEROPTICADS_ENABLED", "#PEROPTICADS_ENABLED_DESC", $"" )
 	AddButtonEventHandler( adsSensitivitybutton, UIE_CHANGE, Button_Toggle_ADSAdvancedEnabled )
 
-	
-	file.adsSensitivityItems.extend( SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity0" ), "#PEROPTICADS_0", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC", $"" ) )
-	file.adsSensitivityItems.extend( SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity1" ), "#PEROPTICADS_1", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC_2x", $"" ) )
-	file.adsSensitivityItems.extend( SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity2" ), "#PEROPTICADS_2", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC_3x", $"" ) )
-	file.adsSensitivityItems.extend( SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity3" ), "#PEROPTICADS_3", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC", $"" ) )
-	file.adsSensitivityItems.extend( SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity4" ), "#PEROPTICADS_4", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC", $"" ) )
-	file.adsSensitivityItems.extend( SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity5" ), "#PEROPTICADS_5", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC_8x", $"" ) )
-	file.adsSensitivityItems.extend( SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity6" ), "#PEROPTICADS_6", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC", $"" ) )
+	file.adsSensitivityItems.extend(
+		SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity0" ), "#PEROPTICADS_0", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC", $"" )
+	)
+	file.adsSensitivityItems.extend(
+		SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity1" ), "#PEROPTICADS_1", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC_2x", $"" )
+	)
+	file.adsSensitivityItems.extend(
+		SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity2" ), "#PEROPTICADS_2", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC_3x", $"" )
+	)
+	file.adsSensitivityItems.extend(
+		SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity3" ), "#PEROPTICADS_3", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC", $"" )
+	)
+	file.adsSensitivityItems.extend(
+		SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity4" ), "#PEROPTICADS_4", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC", $"" )
+	)
+	file.adsSensitivityItems.extend(
+		SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity5" ), "#PEROPTICADS_5", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC_8x", $"" )
+	)
+	file.adsSensitivityItems.extend(
+		SetupSettingsSlider( Hud_GetChild( contentPanel, "SldADSAdvancedSensitivity6" ), "#PEROPTICADS_6", "#GAMEPAD_MENU_SENSITIVITY_ZOOM_DESC", $"" )
+	)
 
 	file.adsSensitivityItems.append( Hud_GetChild( contentPanel, "TextEntryADSAdvancedSensitivityZoomed0" ) )
 	file.adsSensitivityItems.append( Hud_GetChild( contentPanel, "TextEntryADSAdvancedSensitivityZoomed1" ) )
@@ -61,7 +70,15 @@ void function InitADSAdvancedControlsPanelConsole( var panel )
 	ScrollPanel_InitScrollBar( panel, Hud_GetChild( panel, "ScrollBar" ) )
 
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
-	AddPanelFooterOption( panel, LEFT, BUTTON_BACK, true, "#BACKBUTTON_RESTORE_DEFAULTS", "#RESTORE_DEFAULTS", OpenConfirmRestoreLookControlsAdvancedDefaultsDialog )
+	AddPanelFooterOption(
+		panel,
+		LEFT,
+		BUTTON_BACK,
+		true,
+		"#BACKBUTTON_RESTORE_DEFAULTS",
+		"#RESTORE_DEFAULTS",
+		OpenConfirmRestoreLookControlsAdvancedDefaultsDialog
+	)
 	AddPanelFooterOption( panel, LEFT, -1, false, "#FOOTER_CHOICE_HINT", "" )
 }
 
@@ -107,14 +124,15 @@ void function OpenConfirmRestoreLookControlsAdvancedDefaultsDialog( var button )
 	ConfirmDialogData data
 	data.headerText = "#RESTORE_LOOK_DEFAULTS"
 	data.messageText = "#RESTORE_LOOK_DEFAULTS_DESC"
-	data.resultCallback = void function ( int result ) : ()
-	{
-		if ( result != eDialogResult.YES )
-			return
+	data.resultCallback =
+		void function( int result ) : ()
+		{
+			if ( result != eDialogResult.YES )
+				return
 
-		RestoreADSAdvancedDefaultsGamePad()
-		Button_Toggle_ADSAdvancedEnabled( null )
-	}
+			RestoreADSAdvancedDefaultsGamePad()
+			Button_Toggle_ADSAdvancedEnabled( null )
+		}
 	OpenConfirmDialogFromData( data )
 }
 

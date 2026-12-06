@@ -9,7 +9,7 @@ global function OnProjectileCollision_weapon_3030
 global function OnWeaponReload_weapon_3030
 global function OnWeaponReadyToFire_weapon_3030
 #if CLIENT
-global function OnClientAnimEvent_weapon_3030
+	global function OnClientAnimEvent_weapon_3030
 #endif
 
 const string ADS_MOD = "in_ads"
@@ -42,7 +42,11 @@ void function OnWeaponActivate_weapon_3030( entity weapon )
 		if ( !IsValid( player ) )
 			return
 
-		Dev_PrintMessage( player, "CAUTION: Unfinished Weapon Equipped!", "This weapon is unfinished and not ready to use. Can cause visual glitches, script errors or engine crashes. Proceed with caution." )
+		Dev_PrintMessage(
+			player,
+			"CAUTION: Unfinished Weapon Equipped!",
+			"This weapon is unfinished and not ready to use. Can cause visual glitches, script errors or engine crashes. Proceed with caution."
+		)
 
 		if ( weapon.HasMod( CHARGED_MOD ) )
 			weapon.RemoveMod( CHARGED_MOD )
@@ -62,18 +66,13 @@ void function OnWeaponActivate_weapon_3030( entity weapon )
 			}
 		}
 	#endif
-
-	//thread ShatterRounds_UpdateShatterRoundsThink( weapon )
+	// thread ShatterRounds_UpdateShatterRoundsThink( weapon )
 	#if SERVER
-	//if( weapon.HasMod( SHATTER_ROUNDS_HOPUP_MOD ) )
-		//thread ShatterRounds_ADSThink ( player, weapon )
-	//else
-		//weapon.RemoveMod( SHATTER_ROUNDS_HIPFIRE_MOD )
+		// if( weapon.HasMod( SHATTER_ROUNDS_HOPUP_MOD ) )
+		// thread ShatterRounds_ADSThink ( player, weapon )
+		// else
+		// weapon.RemoveMod( SHATTER_ROUNDS_HIPFIRE_MOD )
 	#endif
-
-
-
-
 }
 
 void function OnWeaponDeactivate_weapon_3030( entity weapon )
@@ -87,119 +86,115 @@ void function OnWeaponDeactivate_weapon_3030( entity weapon )
 		{
 			weapon.Signal( HAMMER_THREAD_ABORT_SIGNAL )
 		}
-		//weapon.Signal( SHATTER_ROUNDS_THINK_END_SIGNAL )
-
+		// weapon.Signal( SHATTER_ROUNDS_THINK_END_SIGNAL )
 		#if SERVER
-		//weapon.Signal( SHATTER_ROUNDS_ADS_THINK_THREAD_ABORT_SIGNAL )
+			// weapon.Signal( SHATTER_ROUNDS_ADS_THINK_THREAD_ABORT_SIGNAL )
 		#endif
 	#endif
-
-
-
 }
 
 #if SERVER
-void function ADSThinkThread( entity player, entity weapon )
-{
-	AssertIsNewThread()
-	player.EndSignal( "OnDeath" )
-	weapon.EndSignal( "OnDestroy" )
-	weapon.EndSignal( ADS_THINK_THREAD_ABORT_SIGNAL )
-
-	OnThreadEnd(
-		function() : ( player, weapon )
-		{
-			if ( IsValid( weapon ) )
-				weapon.RemoveMod( ADS_MOD )
-		}
-	)
-
-	while ( true )
+	void function ADSThinkThread( entity player, entity weapon )
 	{
-		if ( !IsValid( weapon ) || !IsValid( player ) )
-			return
+		AssertIsNewThread()
+		player.EndSignal( "OnDeath" )
+		weapon.EndSignal( "OnDestroy" )
+		weapon.EndSignal( ADS_THINK_THREAD_ABORT_SIGNAL )
 
-		if ( weapon.IsWeaponInAds() && player.GetZoomFrac() >= ADS_MOD_ZOOM_FRAC_REQUIRED )
+		OnThreadEnd(
+			function() : ( player, weapon )
+			{
+				if ( IsValid( weapon ) )
+					weapon.RemoveMod( ADS_MOD )
+			}
+		)
+
+		while ( true )
 		{
-			if ( !weapon.HasMod( ADS_MOD ) )
-				weapon.AddMod( ADS_MOD )
-		}
-		else if ( weapon.HasMod( ADS_MOD ) )
-		{
-			weapon.RemoveMod( ADS_MOD )
-		}
+			if ( !IsValid( weapon ) || !IsValid( player ) )
+				return
 
-		float chargeFrac = weapon.GetWeaponChargeFraction()
-		weapon.SetSoundCodeControllerValue( chargeFrac )
+			if ( weapon.IsWeaponInAds() && player.GetZoomFrac() >= ADS_MOD_ZOOM_FRAC_REQUIRED )
+			{
+				if ( !weapon.HasMod( ADS_MOD ) )
+					weapon.AddMod( ADS_MOD )
+			}
+			else if ( weapon.HasMod( ADS_MOD ) )
+			{
+				weapon.RemoveMod( ADS_MOD )
+			}
 
-		WaitFrame()
+			float chargeFrac = weapon.GetWeaponChargeFraction()
+			weapon.SetSoundCodeControllerValue( chargeFrac )
+
+			WaitFrame()
+		}
 	}
-}
 
 #endif //SERVER
 
 #if CLIENT
-void function OnClientAnimEvent_weapon_3030( entity weapon, string name )
-{
-	GlobalClientEventHandler( weapon, name )
-
-	if ( name == HAMMER_OPEN_CL_ANIM_EVENT )
+	void function OnClientAnimEvent_weapon_3030( entity weapon, string name )
 	{
-		thread OpenHammerThread( weapon, false )
+		GlobalClientEventHandler( weapon, name )
+
+		if ( name == HAMMER_OPEN_CL_ANIM_EVENT )
+		{
+			thread OpenHammerThread( weapon, false )
+		}
 	}
-}
 
-void function CloseHammerThread( entity weapon, bool skipLerp )
-{
-	weapon.Signal( HAMMER_THREAD_ABORT_SIGNAL )
-
-	entity player = weapon.GetWeaponOwner()
-	if ( !IsValid( player ) )
-		return
-
-	player.EndSignal( "OnDeath" )
-	weapon.EndSignal( "OnDestroy" )
-	weapon.EndSignal( HAMMER_THREAD_ABORT_SIGNAL )
-
-	float startTime = Time()
-	float endTime   = startTime + HAMMER_CLOSE_LERP_TIME
-
-	while( true )
+	void function CloseHammerThread( entity weapon, bool skipLerp )
 	{
-		float poseParam = GraphCapped( Time(), startTime, endTime, 0.0, 1.0 )
-		poseParam = (skipLerp) ? 1.0 : poseParam
-		//weapon.LookupPoseParameterIndex( poseParam )
-		WaitFrame()
+		weapon.Signal( HAMMER_THREAD_ABORT_SIGNAL )
+
+		entity player = weapon.GetWeaponOwner()
+		if ( !IsValid( player ) )
+			return
+
+		player.EndSignal( "OnDeath" )
+		weapon.EndSignal( "OnDestroy" )
+		weapon.EndSignal( HAMMER_THREAD_ABORT_SIGNAL )
+
+		float startTime = Time()
+		float endTime = startTime + HAMMER_CLOSE_LERP_TIME
+
+		while ( true )
+		{
+			float poseParam = GraphCapped( Time(), startTime, endTime, 0.0, 1.0 )
+			poseParam = ( skipLerp ) ? 1.0 : poseParam
+			// weapon.LookupPoseParameterIndex( poseParam )
+			WaitFrame()
+		}
 	}
-}
 
-void function OpenHammerThread( entity weapon, bool skipLerp )
-{
-	weapon.Signal( HAMMER_THREAD_ABORT_SIGNAL )
-
-	entity player = weapon.GetWeaponOwner()
-	if ( !IsValid( player ) )
-		return
-
-	player.EndSignal( "OnDeath" )
-	weapon.EndSignal( "OnDestroy" )
-	weapon.EndSignal( HAMMER_THREAD_ABORT_SIGNAL )
-
-	float startTime = Time()
-	float endTime   = startTime + HAMMER_OPEN_LERP_TIME
-
-	while( true )
+	void function OpenHammerThread( entity weapon, bool skipLerp )
 	{
-		float poseParam = GraphCapped( Time(), startTime, endTime, 1.0, 0.0 )
-		poseParam = (skipLerp) ? 0.0 : poseParam
-		//weapon.SetScriptPoseParam0( poseParam )
-		WaitFrame()
+		weapon.Signal( HAMMER_THREAD_ABORT_SIGNAL )
+
+		entity player = weapon.GetWeaponOwner()
+		if ( !IsValid( player ) )
+			return
+
+		player.EndSignal( "OnDeath" )
+		weapon.EndSignal( "OnDestroy" )
+		weapon.EndSignal( HAMMER_THREAD_ABORT_SIGNAL )
+
+		float startTime = Time()
+		float endTime = startTime + HAMMER_OPEN_LERP_TIME
+
+		while ( true )
+		{
+			float poseParam = GraphCapped( Time(), startTime, endTime, 1.0, 0.0 )
+			poseParam = ( skipLerp ) ? 0.0 : poseParam
+			// weapon.SetScriptPoseParam0( poseParam )
+			WaitFrame()
+		}
 	}
-}
 #endif
 bool function OnWeaponChargeLevelIncreased_weapon_3030( entity weapon )
 {
-	if (weapon.GetWeaponChargeLevel() == 2)
+	if ( weapon.GetWeaponChargeLevel() == 2 )
 	{
 		if ( !weapon.HasMod( CHARGED_MOD ) )
 			weapon.AddMod( CHARGED_MOD )
@@ -218,7 +213,7 @@ void function OnWeaponChargeEnd_weapon_3030( entity weapon )
 
 var function OnWeaponPrimaryAttack_weapon_3030( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
-	bool ignoreSpread = true//weapon.HasMod( SHATTER_ROUNDS_HIPFIRE_MOD )
+	bool ignoreSpread = true // weapon.HasMod( SHATTER_ROUNDS_HIPFIRE_MOD )
 	weapon.FireWeapon_Default( attackParams.pos, attackParams.dir, 1.0, 1.0, ignoreSpread )
 	#if CLIENT
 		if ( InPrediction() )
@@ -231,18 +226,15 @@ var function OnWeaponPrimaryAttack_weapon_3030( entity weapon, WeaponPrimaryAtta
 
 void function OnProjectileCollision_weapon_3030( entity projectile, vector pos, vector normal, entity hitEnt, int hitBox, bool isCritical, bool isPassthrough )
 {
-
-
-
 }
 
 void function OnWeaponReload_weapon_3030( entity weapon, int milestoneIndex )
 {
-	int reloadCount = weapon.GetScriptInt0( )
+	int reloadCount = weapon.GetScriptInt0()
 
 	if ( reloadCount >= SEGMENTED_SPEED_RELOAD_COUNT )
 	{
-		weapon.AddMod ("segmented_speed_load")
+		weapon.AddMod( "segmented_speed_load" )
 	}
 
 	weapon.SetScriptInt0( reloadCount + 1 )

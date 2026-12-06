@@ -1,5 +1,5 @@
-//WorldDraw Registration of server/client assets 							//mkos
-//Todo: Assign desired assets in a timely manner based on streamed rpaks success
+// WorldDraw Registration of server/client assets 							//mkos
+// Todo: Assign desired assets in a timely manner based on streamed rpaks success
 
 global function WorldDrawAsset_RegisterAllAssets
 global function WorldDrawAsset_GetAssetArrayByCategory
@@ -9,21 +9,21 @@ global function WorldDrawAsset_RegisterAssetDatatable
 global function WorldDrawAsset_LookupAssetNameByRef
 
 #if CLIENT
-	global function ClientCodeCallback_PakRequestFinished //todo: move?
+	global function ClientCodeCallback_PakRequestFinished // todo: move?
 	global function ServerCallback_ShouldWaitForRpak
 	global function VideoExists
 #endif
 
-#if SERVER 
+#if SERVER
 	global function WorldDrawAsset_GetInvalid
 	global function WorldDrawAsset_TransmitDesiredAssets
-#endif 
+#endif
 
 const MAX_WAIT_FOR_RPAK_TRANSFER = 5
 const RPAK_MP_TEMP_PATH = ""
 const bool DEBUG_REGISTER_ASSETS = false
 
-struct AssetRegisterData 
+struct AssetRegisterData
 {
 	string assetRef
 	string assetName
@@ -32,14 +32,14 @@ struct AssetRegisterData
 
 struct
 {
-	//these must exist on client. Populated by playlists specified assets temporarily until a new transfer method is provided.
+	// these must exist on client. Populated by playlists specified assets temporarily until a new transfer method is provided.
 	array<string> assets
-	
+
 	#if SERVER
 		array<int> invalidAssets
 		array<string> validateAssetDatatables
 	#endif
-	
+
 	#if CLIENT
 		bool bShouldWaitForRpak
 		string someRpakName
@@ -47,42 +47,40 @@ struct
 		array<int> invalidVideoAssets
 		bool videoValidationComplete
 	#endif
-	
+
 	table<string, array<string> > categoryAssetArrays
-	table<string,string> assetLookupTable 
-	table<string,string> reverseAssetLookupTable
+	table<string, string> assetLookupTable
+	table<string, string> reverseAssetLookupTable
 	array<AssetRegisterData> scriptRegisteredAssets
 	array<string> registeredAssetDatatables
-
 } file
 
 void function WorldDrawAsset_RegisterAssetDatatable( string dataTblString, bool bValidate = false )
 {
 	mAssert( !file.registeredAssetDatatables.contains( dataTblString ), "[WorldDrawAsset] Tried to register datatable \"%s\" more than once", dataTblString )
 	file.registeredAssetDatatables.append( dataTblString )
-	
+
 	#if SERVER
-		if( bValidate )
+		if ( bValidate )
 			file.validateAssetDatatables.append( dataTblString )
 	#endif
 }
 
 void function RegisterAllAssetDatatables()
 {
-	if( IsFlowstateActive() && Flowstate_IsHaloMode() ) //Todo: Deprecate, halo mod is gone.
+	if ( IsFlowstateActive() && Flowstate_IsHaloMode() ) // Todo: Deprecate, halo mod is gone.
 		WorldDrawAsset_RegisterAssetDatatable( "datatable/flowstate_audio.rpak", true )
-		
-	if( fsGlobal.shouldRegisterGrapplesNGunsAudio )
+
+	if ( fsGlobal.shouldRegisterGrapplesNGunsAudio )
 		WorldDrawAsset_RegisterAssetDatatable( "datatable/grapples_n_guns_audio.rpak", true )
-	
-	//...
+	// ...
 }
 
-void function RegisterHardcodedScriptAssets() //(mk): these should always be moved to an rpak when time permits.
+void function RegisterHardcodedScriptAssets() // (mk): these should always be moved to an rpak when time permits.
 {
-	/* 
+	/*
 		// This was moved to an audio_table datatable, but serves as a good example for registering hardcoded assets during development
-	
+
 		if( Playlist() == ePlaylists.fs_grapples_n_guns )
 		{
 			string grapplesCate = "grapples_n_guns"
@@ -93,7 +91,7 @@ void function RegisterHardcodedScriptAssets() //(mk): these should always be mov
 				ScriptRegisterAsset( "media/playlists/grapples_n_guns/grapples_uwu.bik", "uwu", grapplesCate )
 				ScriptRegisterAsset( "media/playlists/grapples_n_guns/grapples_hs_terminated.bik", "terminated", grapplesCate )
 			}
-			
+
 			grapplesCate = "grapples_n_guns_announce"
 			{
 				ScriptRegisterAsset( "media/playlists/grapples_n_guns/grapples_intro1.bik", "intro1", grapplesCate )
@@ -103,49 +101,47 @@ void function RegisterHardcodedScriptAssets() //(mk): these should always be mov
 				ScriptRegisterAsset( "media/playlists/grapples_n_guns/grapples_outro2.bik", "outro2", grapplesCate )
 				ScriptRegisterAsset( "media/playlists/grapples_n_guns/grapples_outro3.bik", "outro3", grapplesCate )
 			}
-		} 
-	*/
-	
-	//more...
+		}
+*/
+	// more...
 }
 
 void function ScriptRegisterAsset( string assetRef, string assetName, string category, )
 {
-	foreach( AssetRegisterData data in file.scriptRegisteredAssets )
+	foreach ( AssetRegisterData data in file.scriptRegisteredAssets )
 	{
-		if( data.assetRef == assetRef )
+		if ( data.assetRef == assetRef )
 			mAssert( 0, "[WorldDrawAsset] Asset \"%s\" already exists in file.scriptRegisteredAssets", assetRef )
 	}
-	
-	StringReplace( assetRef, "\\", "/" ) //just in case someone registers them wrong
+
+	StringReplace( assetRef, "\\", "/" ) // just in case someone registers them wrong
 
 	AssetRegisterData data
-	
+
 	data.assetRef = assetRef
 	data.assetName = assetName
 	data.category = category
-	
+
 	file.scriptRegisteredAssets.append( data )
 }
 
 void function WorldDrawAsset_RegisterAllAssets()
 {
 	#if SERVER
-		if( file.validateAssetDatatables.len() )
+		if ( file.validateAssetDatatables.len() )
 		{
-			AddCallback_OnClientConnected
-			(
+			AddCallback_OnClientConnected(
 				void function( entity player )
 				{
-					foreach( string assetTblString in file.validateAssetDatatables )
+					foreach ( string assetTblString in file.validateAssetDatatables )
 					{
 						asset dataTbl = CastStringToAsset( assetTblString )
-						
-						try 
+
+						try
 						{
 							ValidateDataTable( player, dataTbl )
 						}
-						catch( e )
+						catch ( e )
 						{
 							Warning( "[WorldDrawAsset] Error validating datatable: " + e )
 						}
@@ -153,178 +149,177 @@ void function WorldDrawAsset_RegisterAllAssets()
 				}
 			)
 		}
-	#endif 
-	
-	#if SERVER || CLIENT 
-	string print_data
-	
-		try 
+	#endif
+
+	#if SERVER || CLIENT
+		string print_data
+
+		try
 		{
-			#if CLIENT 
-				while( !IsConnected() )
+			#if CLIENT
+				while ( !IsConnected() )
 					WaitFrame()
-			#endif 
-		
+			#endif
+
 			RegisterAllAssetDatatables()
-			
-			foreach( string dataTblString in file.registeredAssetDatatables )
+
+			foreach ( string dataTblString in file.registeredAssetDatatables )
 			{
-				asset dataTblAsset 			= CastStringToAsset( dataTblString )
+				asset dataTblAsset = CastStringToAsset( dataTblString )
 				var dataTbl
-				
-				try 
+
+				try
 				{
-					dataTbl 				= GetDataTable( dataTblAsset ) 
+					dataTbl = GetDataTable( dataTblAsset )
 				}
-				catch( e )
+				catch ( e )
 				{
 					string error = "[WorldDrawAsset] Error registering datatable: " + e
 					Warning( error )
-					
-					#if DEVELOPER 
+
+					#if DEVELOPER
 						mAssert( 0, error )
-					#endif 
-				
+					#endif
+
 					continue
 				}
-				
-				int assetCount 		= GetDatatableRowCount( dataTbl )
-				int pathCol 		= GetDataTableColumnByName( dataTbl, "path" )
-				int nameCol 		= GetDataTableColumnByName( dataTbl, "name" )
-				int catCol			= GetDataTableColumnByName( dataTbl, "category" )
-			
-				bool verify = assetCount != -1		
+
+				int assetCount = GetDatatableRowCount( dataTbl )
+				int pathCol = GetDataTableColumnByName( dataTbl, "path" )
+				int nameCol = GetDataTableColumnByName( dataTbl, "name" )
+				int catCol = GetDataTableColumnByName( dataTbl, "category" )
+
+				bool verify = assetCount != -1
 				mAssert( verify, "[WorldDrawAsset] No assets found in datatable \"%s\"", dataTblString )
-				
+
 				for ( int i = 0; i < assetCount; i++ )
 				{
-					string assetName  		= GetDataTableString( dataTbl, i, nameCol )
-					string assetRef   		= GetDataTableString( dataTbl, i, pathCol )
-					string category		 	= GetDataTableString( dataTbl, i, catCol )
-					
+					string assetName = GetDataTableString( dataTbl, i, nameCol )
+					string assetRef = GetDataTableString( dataTbl, i, pathCol )
+					string category = GetDataTableString( dataTbl, i, catCol )
+
 					#if DEVELOPER
 						print_data += "\"" + assetRef + "\"\n"
 					#endif
-					
-					SortAsset( category, assetRef )			
+
+					SortAsset( category, assetRef )
 					file.assets.append( assetRef )
-					
+
 					WorldDrawAsset_AddToAssetTable( assetName, assetRef )
 				}
 			}
-			
+
 			string assetList = GetCurrentPlaylistVarString( "banner_assets", "" )
-			
-			if( !empty( assetList ) )
+
+			if ( !empty( assetList ) )
 			{
-				array<string> assets = StringToArray( assetList )	
+				array<string> assets = StringToArray( assetList )
 				file.assets.extend( assets )
-				
-				foreach( assetString in assets )
+
+				foreach ( assetString in assets )
 					WorldDrawAsset_AddToAssetTable( assetString, assetString, true )
 			}
-			
+
 			RegisterHardcodedScriptAssets()
-			foreach( AssetRegisterData data in file.scriptRegisteredAssets )
-			{		
-				SortAsset( data.category, data.assetRef )	
-					
-				file.assets.append( data.assetRef )	
+			foreach ( AssetRegisterData data in file.scriptRegisteredAssets )
+			{
+				SortAsset( data.category, data.assetRef )
+
+				file.assets.append( data.assetRef )
 				WorldDrawAsset_AddToAssetTable( data.assetName, data.assetRef )
 			}
 		}
-		catch( e )
+		catch ( e )
 		{
 			string errorString = "[WorldDrawAsset] Warning: Assets improperly configured in playlists from server. -- " + e
 			Warning( errorString )
 			mAssert( false, errorString )
 			return
 		}
-		
+
 		#if DEVELOPER && DEBUG_REGISTER_ASSETS
 			printt( "\n\n === ASSETS FROM DATATABLE === " )
 			printt( "\n", print_data )
 		#endif
-	#endif 
+	#endif
 
-	#if SERVER 
+	#if SERVER
 		AddClientCommandCallback( "assetIntegrityCheck", ClientCommand_AssetIntegrityCheck )
 	#endif
-	
-	#if CLIENT 
-		if( file.bShouldWaitForRpak )
+
+	#if CLIENT
+		if ( file.bShouldWaitForRpak )
 		{
 			WorldDrawAsset_SetupRequestedAssets( file.someRpakName, file.someBuiltAssetArrayFromServerClientMightNotHave )
-			waitthread WaitSignalOrTimeout( GetLocalClientPlayer(), 7, "RemoteAssetsLoaded" )	
+			waitthread WaitSignalOrTimeout( GetLocalClientPlayer(), 7, "RemoteAssetsLoaded" )
 		}
-		
+
 		array<int> invalidAssets = []
 		array<int> videoAssetsToCheck = []
 	#endif
-	
+
 	int iter = -1
-	foreach( potentialVarAsset in file.assets )
-	{	
+	foreach ( potentialVarAsset in file.assets )
+	{
 		++iter
 		int assetType = -1
-		
-		//chain ifelse for more types.
-		if( potentialVarAsset.find( ".bik" ) != -1 )
+
+		// chain ifelse for more types.
+		if ( potentialVarAsset.find( ".bik" ) != -1 )
 			assetType = eAssetType.BIK
-		else 
+		else
 			assetType = eAssetType.IMAGE
-		
-		#if CLIENT		
-			switch( assetType )
+
+		#if CLIENT
+			switch ( assetType )
 			{
 				case eAssetType.IMAGE:
-				
-					if( !RuiImageExists( potentialVarAsset ) )
+
+					if ( !RuiImageExists( potentialVarAsset ) )
 						invalidAssets.append( iter )
-				break 
-				
+					break
+
 				case eAssetType.BIK:
-					
-					videoAssetsToCheck.append( iter ) 
-				break 
-			}		
+
+					videoAssetsToCheck.append( iter )
+					break
+			}
 		#endif
-		
+
 		asset varAsset
 		varAsset = CastStringToAsset( potentialVarAsset )
-		
-		if( !WorldDrawAsset_AssetReverseTableContains( potentialVarAsset ) )
+
+		if ( !WorldDrawAsset_AssetReverseTableContains( potentialVarAsset ) )
 		{
-			#if DEVELOPER 
+			#if DEVELOPER
 				Warning( "Reverse table does not contain \"" + potentialVarAsset + "\"" )
-			#endif 
+			#endif
 		}
-		
+
 		WorldDrawAsset_RegisterRemoteAsset( varAsset, assetType )
 	}
-	
-	#if CLIENT 
-		thread
-		(
+
+	#if CLIENT
+		thread (
 			void function() : ( invalidAssets, videoAssetsToCheck )
-			{					
+			{
 				FlagWait( "EntitiesDidLoad" )
-				
+
 				entity player = GetLocalClientPlayer()
-				if( !IsValid( player ) )
+				if ( !IsValid( player ) )
 					return
-				
-				CheckVideoAssets_expensive( player, videoAssetsToCheck ) //was: waitthread
+
+				CheckVideoAssets_expensive( player, videoAssetsToCheck ) // was: waitthread
 				invalidAssets.extend( file.invalidVideoAssets )
-				
+
 				string cmd
-				foreach( inv in invalidAssets )
+				foreach ( inv in invalidAssets )
 					cmd += " " + string( inv )
-				
-				if( !IsValid( player ) ) //waited for thread, recheck.
+
+				if ( !IsValid( player ) ) // waited for thread, recheck.
 					return
-					
-				//this client command is responsible for letting the server know 
+
+				// this client command is responsible for letting the server know
 				// what assets are not available on the client. IMPORTANT.
 				player.ClientCommand( "assetIntegrityCheck" + cmd )
 				file.videoValidationComplete = true
@@ -333,276 +328,273 @@ void function WorldDrawAsset_RegisterAllAssets()
 	#endif
 }
 
-#if SERVER || CLIENT 
+#if SERVER || CLIENT
 	void function WorldDrawAsset_AddToAssetTable( string assetName, string assetRef, bool nformat = false )
 	{
-		if( nformat )
+		if ( nformat )
 		{
 			assetName = StringReplace( assetName, ".bik", "" )
 			assetName = StringReplace( assetName, "media/", "" )
 			assetName = StringReplace( assetName, "/", "_" )
 		}
-		
-		mAssert( !WorldDrawAsset_AssetTableContains( assetName ), "[WorldDrawAsset] Asset named \"%s\" already exists!", assetName )	
+
+		mAssert( !WorldDrawAsset_AssetTableContains( assetName ), "[WorldDrawAsset] Asset named \"%s\" already exists!", assetName )
 		WorldDrawAsset_GetAssetLookupTable()[ assetName ] <- assetRef
 	}
-	
+
 	bool function WorldDrawAsset_AssetTableContains( string assetName )
 	{
 		return ( assetName in WorldDrawAsset_GetAssetLookupTable() )
 	}
-	
+
 	bool function WorldDrawAsset_AssetReverseTableContains( string assetPath )
 	{
 		if ( WorldDrawAsset_GetAssetLookupTable().len() == 0 )
-			return false 
-			
-		if( file.reverseAssetLookupTable.len() == 0 )
+			return false
+
+		if ( file.reverseAssetLookupTable.len() == 0 )
 		{
-			foreach( key, value in WorldDrawAsset_GetAssetLookupTable() )
+			foreach ( key, value in WorldDrawAsset_GetAssetLookupTable() )
 			{
 				file.reverseAssetLookupTable[ value ] <- key
 			}
 		}
-		
+
 		return ( assetPath in file.reverseAssetLookupTable )
 	}
-	
+
 	string function WorldDrawAsset_LookupAssetNameByRef( string assetRef )
 	{
-		if( WorldDrawAsset_AssetReverseTableContains( assetRef ) )
+		if ( WorldDrawAsset_AssetReverseTableContains( assetRef ) )
 			return file.reverseAssetLookupTable[ assetRef ]
-			
+
 		return assetRef
 	}
-	
+
 	void function WorldDrawAsset_PrintAssetLookupTable()
 	{
 		string printStr
-		foreach( string key, string value in WorldDrawAsset_GetAssetLookupTable() )
+		foreach ( string key, string value in WorldDrawAsset_GetAssetLookupTable() )
 		{
 			printStr += "\n" + key + TableIndent( 30 - key.len() ) + "= " + value
 		}
-		
+
 		printt( printStr )
 	}
-#endif 
+#endif
 
-#if SERVER 
-	array<int> function WorldDrawAsset_GetInvalid() //not used
+#if SERVER
+	array<int> function WorldDrawAsset_GetInvalid() // not used
 	{
 		return file.invalidAssets
 	}
-#endif 
+#endif
 
 #if CLIENT
-	void function ClientCodeCallback_PakRequestFinished( table preferablyTableOfSomedata ) //todo: move
+	void function ClientCodeCallback_PakRequestFinished( table preferablyTableOfSomedata ) // todo: move
 	{
 		entity player = GetLocalClientPlayer()
 		player.Signal( "PakReadyForLoad", preferablyTableOfSomedata )
 	}
-	
+
 	void function ServerCallback_ShouldWaitForRpak( bool setting )
 	{
 		file.bShouldWaitForRpak = setting
 	}
-	
+
 	void function WorldDrawAsset_SetupRequestedAssets( string rpakName, array<string> assetList )
 	{
-		thread
-		(
+		thread (
 			function() : ( rpakName, assetList )
 			{
 				entity player = GetLocalClientPlayer()
 				player.EndSignal( "OnDestroy", "OnDisconnected" )
-		
-				OnThreadEnd
-				(
+
+				OnThreadEnd(
 					void function() : ( player )
 					{
-						if( IsValid( player ) )
+						if ( IsValid( player ) )
 							player.Signal( "RemoteAssetsLoaded" )
 					}
 				)
-				
+
 				float startTime = Time()
-				
-				while( !IsDownloadedFileReadyForPakLoad( rpakName ) )
+
+				while ( !IsDownloadedFileReadyForPakLoad( rpakName ) )
 				{
-					if( Time() - startTime > MAX_WAIT_FOR_RPAK_TRANSFER )
+					if ( Time() - startTime > MAX_WAIT_FOR_RPAK_TRANSFER )
 					{
 						break
 					}
-					
+
 					WaitFrame()
 				}
-				
-				if( !IsDownloadedFileReadyForPakLoad( rpakName ) )
+
+				if ( !IsDownloadedFileReadyForPakLoad( rpakName ) )
 				{
-					#if DEVELOPER 
+					#if DEVELOPER
 						Warning( "Warning: Failed to get pak " + rpakName + " in time" )
-					#endif 
-					
+					#endif
+
 					return
 				}
-				
-				int handle = ClientPakFile_RequestAsyncLoad( RPAK_MP_TEMP_PATH + rpakName )	
-				
-				if( handle == -1 )
+
+				int handle = ClientPakFile_RequestAsyncLoad( RPAK_MP_TEMP_PATH + rpakName )
+
+				if ( handle == -1 )
 					return
-				
+
 				table result = player.WaitSignal( "PakReadyForLoad" )
-				
-				//will need a better impl to avoid sync issues
-				//currently this would assume we aren't going to fire multiple
-				//pakready signals which is naive and this code is only valid
-				//for testing purposes
-				
-				if( result.success == null || result.handle == null )
+
+				// will need a better impl to avoid sync issues
+				// currently this would assume we aren't going to fire multiple
+				// pakready signals which is naive and this code is only valid
+				// for testing purposes
+
+				if ( result.success == null || result.handle == null )
 					return
-				
-				if( expect bool( result.success ) && expect int( result.handle ) == handle ) 
+
+				if ( expect bool( result.success ) && expect int( result.handle ) == handle )
 					file.assets.extend( assetList )
 			}
-		)()		
+		)()
 	}
-	
-	//There really is no other way to validate if a video exists on the client. Sorry.
+
+	// There really is no other way to validate if a video exists on the client. Sorry.
 	void function CheckVideoAssets_expensive( entity player, array<int> videoAssetIds )
 	{
-		return //Currently nuked
-		
-		if( !IsValid( player ) ) //check again, was threaded off.
+		return // Currently nuked
+
+		if ( !IsValid( player ) ) // check again, was threaded off.
 			return
-			
+
 		EndSignal( player, "OnDestroy" )
 		int channel = ReserveVideoChannel()
-		
-		foreach( assetId in videoAssetIds )
+
+		foreach ( assetId in videoAssetIds )
 		{
 			asset video = WorldDrawAsset_GetAssetByID( assetId )
 			StartVideoOnChannel( channel, video, false, 1.0 )
 			PauseVideoOnChannel( channel )
-			
+
 			const MAX_FRAME_WAIT = 10
-			int frameCount = 0		
-			while( !VideoChannelHasVideoAssigned( channel ) ) 
+			int frameCount = 0
+			while ( !VideoChannelHasVideoAssigned( channel ) )
 			{
 				++frameCount
 				WaitFrame()
-				
-				if( frameCount >= MAX_FRAME_WAIT )
-					break 
+
+				if ( frameCount >= MAX_FRAME_WAIT )
+					break
 			}
-			
+
 			// please don't remove this debug comment. Thanks ~mkos.
-			
+
 			// int frames
 			// while( !VideoChannelHasVideoAssigned( channel ) )
 			// {
-				// ++frames
-				// printw( "current frame=", frames )
-				// WaitFrame()
+			// ++frames
+			// printw( "current frame=", frames )
+			// WaitFrame()
 			// }
-			
+
 			// printw( "Total frames needed to detect video =", frames )
 			// DEV_SetBreakPoint()
-			
-			if( !VideoChannelHasVideoAssigned( channel ) )
+
+			if ( !VideoChannelHasVideoAssigned( channel ) )
 			{
 				#if DEVELOPER
 					printw( "Video asset:", string( video ), "is not valid! id = ", assetId )
-				#endif 
-				
+				#endif
+
 				file.invalidVideoAssets.append( assetId )
 			}
-			
+
 			StopVideoOnChannel( channel )
 		}
-		
+
 		ReleaseVideoChannel( channel )
 	}
-	
+
 	bool function VideoExists( int assetId )
 	{
-		if( !file.videoValidationComplete )
+		if ( !file.videoValidationComplete )
 			mAssert( 0, "[WorldDrawAsset] Tried to check if video exists before validator has ran." )
-			
+
 		return !file.invalidVideoAssets.contains( assetId )
 	}
 #endif
 
-#if SERVER	
+#if SERVER
 	void function WorldDrawAsset_TransmitDesiredAssets()
 	{
 		// Append desired assets to server list, omitting duplicates
 		// Fire RemoteCall to notify client it should load rpaks if using
 		// And extend asset list before proceeding to init
-		
 		// The client will not have these always, so :
 		// Implement call and checks to transfer rpak containing assets via code
 		// Transmit an array of asset image string refs desired to be loaded into WorldDraw framework
 	}
-	
+
 	bool function ClientCommand_AssetIntegrityCheck( entity player, array<string> args )
 	{
-		if( !IsValid( player ) )
+		if ( !IsValid( player ) )
 			return false
-			
-		if( player.p.bannersValidated )
+
+		if ( player.p.bannersValidated )
 			return true
-			
+
 		string signal = "BannersValidated"
-		
-		if( args.len() < 1 )
+
+		if ( args.len() < 1 )
 		{
 			player.p.bannersValidated = true
 			player.Signal( signal )
 			return true
 		}
-			
+
 		array<int> invalidAssets
-		foreach( arg in args )
+		foreach ( arg in args )
 		{
-			if( !IsStringNumeric( arg, 0, 99999 ) )
+			if ( !IsStringNumeric( arg, 0, 99999 ) )
 				continue
-			
+
 			invalidAssets.append( int( arg ) )
 		}
-		
+
 		player.p.invalidAssets.extend( invalidAssets )
 		player.p.bannersValidated = true
-		
+
 		player.Signal( signal )
 		return true
 	}
 #endif
 
-#if SERVER || CLIENT 
+#if SERVER || CLIENT
 	void function SortAsset( string category, string assetRef )
 	{
-		if( empty( assetRef ) )
+		if ( empty( assetRef ) )
 			return
-			
-		if( !( category in file.categoryAssetArrays ) )
+
+		if ( !( category in file.categoryAssetArrays ) )
 			file.categoryAssetArrays[ category ] <- []
-				
+
 		file.categoryAssetArrays[ category ].append( assetRef )
 	}
-	
+
 	array<string> function WorldDrawAsset_GetAssetArrayByCategory( string category )
-	{	
-		if( category in file.categoryAssetArrays )
+	{
+		if ( category in file.categoryAssetArrays )
 			return file.categoryAssetArrays[ category ]
-		
+
 		Warning( "Category \"" + category + "\" not found." )
-		
+
 		array<string> emptyArray
 		return emptyArray
 	}
-	
-	table<string,string> function WorldDrawAsset_GetAssetLookupTable()
+
+	table<string, string> function WorldDrawAsset_GetAssetLookupTable()
 	{
 		return file.assetLookupTable
 	}
-#endif 
+#endif

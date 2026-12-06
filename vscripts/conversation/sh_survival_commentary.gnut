@@ -19,35 +19,34 @@ global function RegisterDisabledBattleChatterEvents
 global function IsBattleChatterLineEnabled
 global function PlayBattleChatterToSelfOnClientAndTeamOnServer
 #if CLIENT
-global function PlayBattleChatterToSelfOnClient
+	global function PlayBattleChatterToSelfOnClient
 #endif
 global function RegisterCommentaryBuckets
 
-
-global const float MAX_SPEAKER_DISTANCE_FROM_EVENT_FOR_CROWD     = 6000
-global const float CHANCE_FOR_CHANTING                           = 25
-global const float CHANCE_FOR_END_CIRCLE_CHANTING                = 75
-global const float STANDARD_CROWD_QUIET_TIME                     = 12
-global const float STANDARD_CROWD_ACTIVE_TIME                    = 10
-global const float STANDARD_CROWD_CHEER_TIME                     = 8
+global const float MAX_SPEAKER_DISTANCE_FROM_EVENT_FOR_CROWD = 6000
+global const float CHANCE_FOR_CHANTING = 25
+global const float CHANCE_FOR_END_CIRCLE_CHANTING = 75
+global const float STANDARD_CROWD_QUIET_TIME = 12
+global const float STANDARD_CROWD_ACTIVE_TIME = 10
+global const float STANDARD_CROWD_CHEER_TIME = 8
 global const float STANDARD_CROWD_CHANT_BEFORE_CIRCLE_CLOSE_TIME = 60
-global const float CHANCE_FOR_CIRCLE_TIMER_CHANT                 = 40
-global const float STANDARD_CROWD_OVATION_TIME                   = 4
-global const float STANDARD_DELAY_BETWEEN_SPEAKER_OVATIONS       = 1
-global const float STANDARD_DELAY_BETWEEN_SPEAKER_ONESHOTS       = 4
-global const int CHANCE_FOR_CROWD_ON_PILOT_WOUNDED               = 50
-global const int CHANCE_FOR_PILOT_KILLED_CHEER                   = 0
-global const int KILL_LEADER_MIN_KILL_REQUIREMENT                = 3
-global const int TIME_BETWEEN_KILLS_TO_TRIGGER_COMMENT           = 60 * 3
-global const float NOTEWORTHY_KILL_DISTANCE                      = 300 * 12 //The distance comes in inches
-global const float FAR_FROM_CIRCLE_DISTANCE                      = 2 //need to be this many times the circle radius to be considered far from the circle
-global const float CROSSHAIR_TARGET_HOLD_TIME_BEFORE_COMMENT     = 0.5
+global const float CHANCE_FOR_CIRCLE_TIMER_CHANT = 40
+global const float STANDARD_CROWD_OVATION_TIME = 4
+global const float STANDARD_DELAY_BETWEEN_SPEAKER_OVATIONS = 1
+global const float STANDARD_DELAY_BETWEEN_SPEAKER_ONESHOTS = 4
+global const int CHANCE_FOR_CROWD_ON_PILOT_WOUNDED = 50
+global const int CHANCE_FOR_PILOT_KILLED_CHEER = 0
+global const int KILL_LEADER_MIN_KILL_REQUIREMENT = 3
+global const int TIME_BETWEEN_KILLS_TO_TRIGGER_COMMENT = 60 * 3
+global const float NOTEWORTHY_KILL_DISTANCE = 300 * 12 // The distance comes in inches
+global const float FAR_FROM_CIRCLE_DISTANCE = 2 // need to be this many times the circle radius to be considered far from the circle
+global const float CROSSHAIR_TARGET_HOLD_TIME_BEFORE_COMMENT = 0.5
 
-global const int CHANCE_FOR_ADDITIONAL_HOST_COMMENT              = 0
-global const int COMMENTARY_BRIDGE_CHANCE                        = 0
-global const int CHANCE_FOR_CHARACTER_COMMENT                    = 100
+global const int CHANCE_FOR_ADDITIONAL_HOST_COMMENT = 0
+global const int COMMENTARY_BRIDGE_CHANCE = 0
+global const int CHANCE_FOR_CHARACTER_COMMENT = 100
 
-global const int NUM_NEARBY_SPEAKERS_TO_PLAY_FROM                = 2
+global const int NUM_NEARBY_SPEAKERS_TO_PLAY_FROM = 2
 
 global enum eSurvivalCommentaryPlayerType
 {
@@ -133,7 +132,6 @@ global enum eSurvivalCommentaryBucket
 	BEGIN_ROUND9,
 	BEGIN_ROUND_FINAL,
 
-
 	VICTORY_LEGEND_SOLO,
 	VICTORY_SHADOWSQUAD,
 	VICTORY_APEX_CHAMP_SOLO,
@@ -204,26 +202,26 @@ global enum eSurvivalCrowdEventState
 
 global struct SurvivalCommentaryEvent
 {
-	vector        origin
-	int           eventType              = -1
-	float         eventTimeStamp
-	entity        victim   //the player who was killed/wounded
-	entity        attacker //the aggressor
-	bool          markedDirty            = false
-	int           damageType
-	int           damageSourceID
-	float         distanceBetweenPlayers = -1
-	int           commentaryUseType      = -1
+	vector origin
+	int eventType = -1
+	float eventTimeStamp
+	entity victim // the player who was killed/wounded
+	entity attacker // the aggressor
+	bool markedDirty = false
+	int damageType
+	int damageSourceID
+	float distanceBetweenPlayers = -1
+	int commentaryUseType = -1
 }
 
 global struct SurvivalCrowdEvent
 {
-	vector        origin
-	float         eventStartTime
-	float         timeSinceLastEvent
-	int           crowdState
-	int           eventType
-	float         influenceDistance = 2048
+	vector origin
+	float eventStartTime
+	float timeSinceLastEvent
+	int crowdState
+	int eventType
+	float influenceDistance = 2048
 	array<entity> controlledSpeakers
 }
 
@@ -236,30 +234,30 @@ struct
 	int mainHost = eSurvivalHostType.AI
 
 	table<int, table<int, array<string> > > commentaryTables
-	table<int, array<string> >              commentaryBuckets
-	array<string>							disabledBattleChatterEvents
+	table<int, array<string> > commentaryBuckets
+	array<string> disabledBattleChatterEvents
 } file
 
-/////////////////////////////////////////////////////////////////////////////////////////////
+// ///////////////////////////////////////////////////////////////////////////////////////////
 //
-//	███████╗███████╗████████╗██╗   ██╗██████╗     ███████╗████████╗██╗   ██╗███████╗███████╗
-//	██╔════╝██╔════╝╚══██╔══╝██║   ██║██╔══██╗    ██╔════╝╚══██╔══╝██║   ██║██╔════╝██╔════╝
-//	███████╗█████╗     ██║   ██║   ██║██████╔╝    ███████╗   ██║   ██║   ██║█████╗  █████╗
-//	╚════██║██╔══╝     ██║   ██║   ██║██╔═══╝     ╚════██║   ██║   ██║   ██║██╔══╝  ██╔══╝
-//	███████║███████╗   ██║   ╚██████╔╝██║         ███████║   ██║   ╚██████╔╝██║     ██║
-//	╚══════╝╚══════╝   ╚═╝    ╚═════╝ ╚═╝         ╚══════╝   ╚═╝    ╚═════╝ ╚═╝     ╚═╝
+// 	███████╗███████╗████████╗██╗   ██╗██████╗     ███████╗████████╗██╗   ██╗███████╗███████╗
+// 	██╔════╝██╔════╝╚══██╔══╝██║   ██║██╔══██╗    ██╔════╝╚══██╔══╝██║   ██║██╔════╝██╔════╝
+// 	███████╗█████╗     ██║   ██║   ██║██████╔╝    ███████╗   ██║   ██║   ██║█████╗  █████╗
+// 	╚════██║██╔══╝     ██║   ██║   ██║██╔═══╝     ╚════██║   ██║   ██║   ██║██╔══╝  ██╔══╝
+// 	███████║███████╗   ██║   ╚██████╔╝██║         ███████║   ██║   ╚██████╔╝██║     ██║
+// 	╚══════╝╚══════╝   ╚═╝    ╚═════╝ ╚═╝         ╚══════╝   ╚═╝    ╚═════╝ ╚═╝     ╚═╝
 //
-/////////////////////////////////////////////////////////////////////////////////////////////
+// ///////////////////////////////////////////////////////////////////////////////////////////
 
 void function ShSurvivalCommentary_Init()
 {
 	RegisterCSVDialogue( $"datatable/dialogue/survival_host_dialogue.rpak" )
 	RegisterCommentaryBuckets( $"datatable/dialogue/survival_host_dialogue.rpak" )
-	
-	if( !ShouldModeDisableCharacterComms() )
+
+	if ( !ShouldModeDisableCharacterComms() )
 		RegisterCSVDialogue( $"datatable/battle_chatter_dialogue.rpak" )
-	
-	if( Playlist() == ePlaylists.winterexpress )
+
+	if ( Playlist() == ePlaylists.winterexpress )
 	{
 		RegisterCSVDialogue( $"datatable/winterexpress_dialogues.rpak" )
 		RegisterCommentaryBuckets( $"datatable/winterexpress_dialogues.rpak" )
@@ -268,41 +266,40 @@ void function ShSurvivalCommentary_Init()
 	file.isBattleChatterEnabled = GetCurrentPlaylistVarBool( "battlechatter_enabled", true )
 }
 
-
 void function RegisterCommentaryBuckets( asset dt )
 {
 	var dataTable = GetDataTable( dt )
 
-	int columnName             = GetDataTableColumnByName( dataTable, "name" )
+	int columnName = GetDataTableColumnByName( dataTable, "name" )
 	int columnRadioDisplayName = GetDataTableColumnByName( dataTable, "radioDisplayName" )
-	int columnBucket           = GetDataTableColumnByName( dataTable, "bucket" )
+	int columnBucket = GetDataTableColumnByName( dataTable, "bucket" )
 
 	int numRows = GetDatatableRowCount( dataTable )
 
 	for ( int i = 0; i < numRows; i++ )
 	{
-		string name             = GetDataTableString( dataTable, i, columnName )
+		string name = GetDataTableString( dataTable, i, columnName )
 		string radioDisplayName = GetDataTableString( dataTable, i, columnRadioDisplayName )
-		string bucket           = GetDataTableString( dataTable, i, columnBucket )
+		string bucket = GetDataTableString( dataTable, i, columnBucket )
 
 		if ( name == "" || radioDisplayName == "" || bucket == "" )
 			continue
 
 		int bucketEnum = ConvertBucketStringToEnum( bucket )
-		int hostEnum   = ConvertHostStringToEnum( radioDisplayName )
+		int hostEnum = ConvertHostStringToEnum( radioDisplayName )
 
-		if ( !(hostEnum in file.commentaryTables) )
+		if ( !( hostEnum in file.commentaryTables ) )
 		{
 			table<int, array<string> > tempBucketTable
-			tempBucketTable[bucketEnum] <- [name]
-			file.commentaryTables[hostEnum] <- tempBucketTable
+			tempBucketTable[ bucketEnum ] <- [ name ]
+			file.commentaryTables[ hostEnum ] <- tempBucketTable
 		}
 		else
 		{
-			if ( !(bucketEnum in file.commentaryTables[hostEnum]) )
-				file.commentaryTables[hostEnum][bucketEnum] <- [name]
+			if ( !( bucketEnum in file.commentaryTables[ hostEnum ] ) )
+				file.commentaryTables[ hostEnum ][ bucketEnum ] <- [ name ]
 			else
-				file.commentaryTables[hostEnum][bucketEnum].append( name )
+				file.commentaryTables[ hostEnum ][ bucketEnum ].append( name )
 		}
 	}
 }
@@ -311,41 +308,39 @@ string function PickCommentaryLineFromBucket( int bucket )
 {
 	int host = file.mainHost
 
-	if ( ! ( bucket in file.commentaryTables[host] ) )
+	if ( !( bucket in file.commentaryTables[ host ] ) )
 	{
 		Warning( "Invalid bucket ( " + GetEnumString( "eSurvivalCommentaryBucket", bucket ) + " ) for host, attempting AI Host. Bug this!" )
 
 		host = eSurvivalHostType.AI
 
-		if ( ! ( bucket in file.commentaryTables[host] ) )
+		if ( !( bucket in file.commentaryTables[ host ] ) )
 		{
 			Assert( false, "AI Host does not have line for bucket" )
 			return ""
 		}
 	}
 
-	return file.commentaryTables[host][bucket].getrandom()
+	return file.commentaryTables[ host ][ bucket ].getrandom()
 }
 
 string function PickCommentaryLineFromBucketAndHost( int bucket, int host )
 {
-	if ( ! ( bucket in file.commentaryTables[host] ) )
+	if ( !( bucket in file.commentaryTables[ host ] ) )
 	{
 		Warning( "Invalid bucket ( " + GetEnumString( "eSurvivalCommentaryBucket", bucket ) + " ) for host, attempting AI Host. Bug this!" )
 
 		host = eSurvivalHostType.AI
 
-		if ( ! ( bucket in file.commentaryTables[host] ) )
+		if ( !( bucket in file.commentaryTables[ host ] ) )
 		{
 			Assert( false, "AI Host does not have line for bucket" )
 			return ""
 		}
 	}
 
-	return file.commentaryTables[host][bucket].getrandom()
+	return file.commentaryTables[ host ][ bucket ].getrandom()
 }
-
-
 
 int function ConvertBucketStringToEnum( string bucketName )
 {
@@ -358,7 +353,7 @@ int function ConvertBucketStringToEnum( string bucketName )
 
 int function ConvertHostStringToEnum( string hostName )
 {
-	switch( hostName )
+	switch ( hostName )
 	{
 		case "#HOST_BLISK":
 			return eSurvivalHostType.BLISK
@@ -381,7 +376,7 @@ int function ConvertHostStringToEnum( string hostName )
 
 void function SurvivalCommentary_SetHost( int mainHost )
 {
-	if ( ! ( mainHost in file.commentaryTables ) )
+	if ( !( mainHost in file.commentaryTables ) )
 	{
 		Assert( 0, "Invalid Host" )
 		return
@@ -395,16 +390,16 @@ int function SurvivalCommentary_GetHost()
 	return file.mainHost
 }
 
-///////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////////
 //
-//	██╗   ██╗████████╗██╗██╗     ██╗████████╗██╗   ██╗
-//	██║   ██║╚══██╔══╝██║██║     ██║╚══██╔══╝╚██╗ ██╔╝
-//	██║   ██║   ██║   ██║██║     ██║   ██║    ╚████╔╝
-//	██║   ██║   ██║   ██║██║     ██║   ██║     ╚██╔╝
-//	╚██████╔╝   ██║   ██║███████╗██║   ██║      ██║
-//	 ╚═════╝    ╚═╝   ╚═╝╚══════╝╚═╝   ╚═╝      ╚═╝
+// 	██╗   ██╗████████╗██╗██╗     ██╗████████╗██╗   ██╗
+// 	██║   ██║╚══██╔══╝██║██║     ██║╚══██╔══╝╚██╗ ██╔╝
+// 	██║   ██║   ██║   ██║██║     ██║   ██║    ╚████╔╝
+// 	██║   ██║   ██║   ██║██║     ██║   ██║     ╚██╔╝
+// 	╚██████╔╝   ██║   ██║███████╗██║   ██║      ██║
+// 	 ╚═════╝    ╚═╝   ╚═╝╚══════╝╚═╝   ╚═╝      ╚═╝
 //
-///////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////////
 
 void function CommentaryDebugText( vector origin, string text, float time )
 {
@@ -412,13 +407,11 @@ void function CommentaryDebugText( vector origin, string text, float time )
 		DebugDrawText( origin, text, true, time )
 }
 
-
 void function CommentaryDebugSphere( vector origin, int r, int g, int b, float time, float size = 16 )
 {
 	if ( file.commentaryDebug )
 		DebugDrawSphere( origin, size, r, g, b, true, time )
 }
-
 
 void function ToggleCommentaryDebug()
 {
@@ -433,7 +426,6 @@ void function ToggleCommentaryDebug()
 		printt( "Commentary Debug: ON" )
 	}
 }
-
 
 entity function TryFindSpeakingPlayerOnTeam( int team )
 {
@@ -473,13 +465,12 @@ entity function TryFindSpeakingPlayerOnTeamDisallowSelf( int team, entity forbid
 		return playerOnTeam
 	}
 
-	if ( chooseSelfIfSolo && livingTeammateList.len() == 1 && livingTeammateList[0] == forbiddenPlayer )
+	if ( chooseSelfIfSolo && livingTeammateList.len() == 1 && livingTeammateList[ 0 ] == forbiddenPlayer )
 		return forbiddenPlayer
 
 	// If no eligible speaker was found, this function will return null
 	return null
 }
-
 
 bool function AreWeSquadMembers( entity player1, entity player2 )
 {
@@ -488,7 +479,7 @@ bool function AreWeSquadMembers( entity player1, entity player2 )
 
 	array<entity> player1Squad = GetPlayerArrayOfTeam( player1.GetTeam() )
 
-	foreach (player in player1Squad)
+	foreach ( player in player1Squad )
 	{
 		if ( player == player2 )
 			return true
@@ -525,7 +516,7 @@ bool function ShouldPlayBattleChatter( string conversationType, entity listening
 
 	if ( !IsBattleChatterLineEnabled( conversationType ) )
 		return false
-	
+
 	if ( GetGameState() > eGameState.Playing )
 		return false
 
@@ -534,7 +525,7 @@ bool function ShouldPlayBattleChatter( string conversationType, entity listening
 
 void function RegisterDisabledBattleChatterEvents( array<string> disabledEvents )
 {
-	foreach( event in disabledEvents )
+	foreach ( event in disabledEvents )
 	{
 		if ( !file.disabledBattleChatterEvents.contains( event ) )
 			file.disabledBattleChatterEvents.append( event )
@@ -550,23 +541,23 @@ bool function IsBattleChatterLineEnabled( string conversationType )
 }
 void function PlayBattleChatterToSelfOnClientAndTeamOnServer( entity speaker, string chatterLine )
 {
-	if( !GetCurrentPlaylistVarBool( "battlechatter_enabled", true ) )
+	if ( !GetCurrentPlaylistVarBool( "battlechatter_enabled", true ) )
 		return
 
-#if SERVER
-	PlayBattleChatterLineToTeamButNotSpeaker( speaker, chatterLine )
-#endif
-#if CLIENT
-	PlayBattleChatterToSelfOnClient( speaker, chatterLine )
-#endif
+	#if SERVER
+		PlayBattleChatterLineToTeamButNotSpeaker( speaker, chatterLine )
+	#endif
+	#if CLIENT
+		PlayBattleChatterToSelfOnClient( speaker, chatterLine )
+	#endif
 }
 
 #if CLIENT
-void function PlayBattleChatterToSelfOnClient( entity self, string chatterLine )
-{
-	if ( !ShouldPlayBattleChatter( chatterLine, self, self ) )
-		return
+	void function PlayBattleChatterToSelfOnClient( entity self, string chatterLine )
+	{
+		if ( !ShouldPlayBattleChatter( chatterLine, self, self ) )
+			return
 
-	thread PlayAnyClientSelfDialogueByName( self, chatterLine )
-}
+		thread PlayAnyClientSelfDialogueByName( self, chatterLine )
+	}
 #endif // CLIENT

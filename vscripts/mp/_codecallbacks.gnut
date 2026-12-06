@@ -1,6 +1,5 @@
 untyped
 
-
 global function CodeCallback_Init
 global function CodeCallback_DamagePlayerOrNPC
 global function GameModeRulesShouldGiveTimerCredit
@@ -8,7 +7,7 @@ global function SetGameModeRulesShouldGiveTimerCredit
 global function SetGameModeRulesEarnMeterOnDamage
 global function GetDamageOrigin
 global function CodeCallBack_ShouldTriggerSniperCam
-//global function CodeCallback_ForceAIMissPlayer
+// global function CodeCallback_ForceAIMissPlayer
 global function CodeCallback_OnTouchHealthKit
 global function CodeCallback_OnPlayerGrappled
 global function CodeCallback_OnProjectileGrappled
@@ -38,15 +37,14 @@ struct
 	void functionref( entity, entity, TitanDamage, float ) earnMeterOnDamageGameModeRulesCallback
 
 	table<entity, AccumulatedDamageData> playerAccumulatedDamageData
-	
+
 	bool phaseRewindEnabled
 	bool register_damage_to_ai
 	bool register_dummie_kill_as_actual_kill
 	bool flowstate_evo_shields
 	bool firingrange_aimtrainerbycolombia
-	
+
 	float maxDamageHistoryTime
-	
 } file
 
 // r5 stuff
@@ -65,47 +63,46 @@ void function CodeCallback_Init()
 	file.ShouldGiveTimerCreditGameModeRules = ShouldGiveTimerCredit_Default
 	file.earnMeterOnDamageGameModeRulesCallback = GameModeRulesEarnMeterOnDamage_Default
 	RegisterSignal( "DamagedPlayerOrNPC" )
-	//RegisterSignal( "UpdateAccumulatedDamageAfterDelay" )
+	// RegisterSignal( "UpdateAccumulatedDamageAfterDelay" )
 
 	AddCallback_OnClientConnected( OnClientConnected )
 }
 
 void function OnClientConnected( entity player )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return
 
 	printt( "[+] New player connected! ", player )
 
-	//Wraith Q fix
+	// Wraith Q fix
 	player.SetForceVisibleInPhaseShift( true )
-	
-	//Phase Rewind Record Positions
-	if( file.phaseRewindEnabled )
+
+	// Phase Rewind Record Positions
+	if ( file.phaseRewindEnabled )
 		thread RecordPositions( player )
 
-	//Record a networked int for Latency to show in scoreboard
-	thread NetworkedIntLatencyThingy( player )	
-
+	// Record a networked int for Latency to show in scoreboard
+	thread NetworkedIntLatencyThingy( player )
 	// AccumulatedDamageData damageData
 	// file.playerAccumulatedDamageData[player] <- damageData
 }
 
-void function NetworkedIntLatencyThingy( entity player ) //(mk): 11/12/2024 - thingified it 
+void function NetworkedIntLatencyThingy( entity player ) // (mk): 11/12/2024 - thingified it
 {
-	if( !IsValid( player ) ) //was threaded off, check again.
-		return 
-		
+	if ( !IsValid( player ) ) // was threaded off, check again.
+		return
+
 	player.EndSignal( "OnDestroy" )
-	
+
 	int latency
-	
-	for( ; ; )
+
+	for ( ; ; )
 	{
-		latency = int( player.GetLatency() * 1000 ) - 45	
-		
+		latency = int( player.GetLatency() * 1000 ) - 45
+
 		player.SetPlayerNetInt( "latency", ClampInt( latency, -1, 500 ) )
-		
+
 		wait 0.5
 	}
 }
@@ -114,7 +111,7 @@ void function NetworkedIntLatencyThingy( entity player ) //(mk): 11/12/2024 - th
 // Damage code rewrote by: mkos
 void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 {
-	if( !IsValid( ent ) )
+	if ( !IsValid( ent ) )
 		return
 
 	bool entIsPlayer = ent.IsPlayer()
@@ -130,8 +127,8 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 	{
 		attackerIsPlayer = attacker.IsPlayer()
 		attackerIsNPC = attacker.IsNPC()
-		
-		if( attacker.e.stateFlags & STATE_FLAG_NO_DAMAGE )
+
+		if ( attacker.e.stateFlags & STATE_FLAG_NO_DAMAGE )
 		{
 			DamageInfo_SetDamage( damageInfo, 0 )
 			return
@@ -165,26 +162,26 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 			}
 		}
 	}
-	
-	if( DamageInfo_GetCustomDamageType( damageInfo ) & DF_MELEE )
+
+	if ( DamageInfo_GetCustomDamageType( damageInfo ) & DF_MELEE )
 	{
-		foreach( callbackFunc in ent.e.onEntMeleedCallbacks )
+		foreach ( callbackFunc in ent.e.onEntMeleedCallbacks )
 			callbackFunc( attacker, ent, damageInfo )
 	}
-	
-	if( DamageInfo_GetDamage( damageInfo ) == 0 )
+
+	if ( DamageInfo_GetDamage( damageInfo ) == 0 )
 		return
 
 	// if inflictor is trigger_hurt, set the identifier according to ent keyvalue
-	if ( DamageInfo_GetDamageSourceIdentifier( damageInfo ) == eDamageSourceId.invalid
-			&& inflictor != null
-			&& inflictor.GetClassName() == "trigger_hurt"
-			&& inflictor.HasKey( "damageSourceName" ) )
-		DamageInfo_SetDamageSourceIdentifier( damageInfo, eDamageSourceId[expect string( inflictor.kv.damageSourceName )] )
+	if (
+		DamageInfo_GetDamageSourceIdentifier( damageInfo ) == eDamageSourceId.invalid && inflictor != null && inflictor.GetClassName() == "trigger_hurt" &&
+		inflictor.HasKey( "damageSourceName" )
+	)
+		DamageInfo_SetDamageSourceIdentifier( damageInfo, eDamageSourceId[ expect string( inflictor.kv.damageSourceName ) ] )
 
-	if( DamageInfo_GetDamageSourceIdentifier( damageInfo ) == eDamageSourceId.burn && IsValid( inflictor ) && inflictor.GetClassName() == "trigger_hurt" )
-		attackerIsNPC = true //force lava to damage shields
-	
+	if ( DamageInfo_GetDamageSourceIdentifier( damageInfo ) == eDamageSourceId.burn && IsValid( inflictor ) && inflictor.GetClassName() == "trigger_hurt" )
+		attackerIsNPC = true // force lava to damage shields
+
 	#if VERBOSE_DAMAGE_PRINTOUTS
 		printt( "CodeCallback_DamagePlayerOrNPC ent:", ent )
 		printt( "    Attacker:", DamageInfo_GetAttacker( damageInfo ) )
@@ -222,7 +219,7 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 		return
 	}
 
-	if( ( ent.IsNPC() && !ent.IsNonCombatAI() ) && ( DamageInfo_GetDamageSourceIdentifier( damageInfo ) in level._empForcedCallbacks ) )
+	if ( ( ent.IsNPC() && !ent.IsNonCombatAI() ) && ( DamageInfo_GetDamageSourceIdentifier( damageInfo ) in level._empForcedCallbacks ) )
 	{
 		EMP_DamagedPlayerOrNPC( ent, damageInfo )
 	}
@@ -237,7 +234,18 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 			{
 				// HACK to do this legit we need DamageInfo_SetAttacker( damageInfo )
 				// victim should take damage from the original owner instead of the satchel attacker so he gets a kill credit
-				ent.TakeDamage( DamageInfo_GetDamage( damageInfo ), ogOwner, inflictor, { weapon = DamageInfo_GetWeapon( damageInfo ), origin = DamageInfo_GetDamagePosition( damageInfo ), force = DamageInfo_GetDamageForce( damageInfo ), scriptType = DamageInfo_GetCustomDamageType( damageInfo ), damageSourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo ) } )
+				ent.TakeDamage(
+					DamageInfo_GetDamage( damageInfo ),
+					ogOwner,
+					inflictor,
+					{
+						weapon = DamageInfo_GetWeapon( damageInfo ),
+						origin = DamageInfo_GetDamagePosition( damageInfo ),
+						force = DamageInfo_GetDamageForce( damageInfo ),
+						scriptType = DamageInfo_GetCustomDamageType( damageInfo ),
+						damageSourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo )
+					}
+				)
 
 				// now zero out the normal damage and return
 				DamageInfo_SetDamage( damageInfo, 0 )
@@ -254,19 +262,18 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 			{
 				DamageInfo_ScaleDamage( damageInfo, inflictor.proj.damageScale )
 			}
-
 			// Don't take damage from projectiles created before you where spawned.
 			// if ( inflictor.GetProjectileCreationTime() < ent.s.respawnTime && ( Time() - ent.s.respawnTime ) < 2.0 )
 			// {
-				// DamageInfo_SetDamage( damageInfo, 0 )
-				// return
+			// DamageInfo_SetDamage( damageInfo, 0 )
+			// return
 			// }
 		}
 
 		if ( inflictor.e.onlyDamageEntitiesOnce == true || inflictor.e.onlyDamageEntitiesOncePerTick == true )
 		{
 			#if DEVELOPER
-				mAssert( !inflictor.e.damagedEntities.contains(ent), "damagedEntities already contains ent " + string( ent ) )
+				mAssert( !inflictor.e.damagedEntities.contains( ent ), "damagedEntities already contains ent " + string( ent ) )
 			#endif
 			inflictor.e.damagedEntities.append( ent )
 		}
@@ -301,7 +308,7 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 		string attackerClassName = attacker.GetClassName()
 		if ( attackerClassName in svGlobal.damageByCallbacks )
 		{
-			foreach ( callbackFunc in svGlobal.damageByCallbacks[attackerClassName] )
+			foreach ( callbackFunc in svGlobal.damageByCallbacks[ attackerClassName ] )
 			{
 				callbackFunc( ent, damageInfo )
 				if ( DamageInfo_GetDamage( damageInfo ) == 0 )
@@ -312,19 +319,19 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 
 	float damageMultiplier = 1.0 + StatusEffect_GetSeverity( ent, eStatusEffect.damage_received_multiplier )
 
-	if ( DamageInfo_GetWeapon( damageInfo ) != null ) 
+	if ( DamageInfo_GetWeapon( damageInfo ) != null )
 	{
-		if ( ent.GetShieldHealth() == 0 ) 
+		if ( ent.GetShieldHealth() == 0 )
 		{
-			//unshielded (float)
-			damageMultiplier = DamageInfo_GetWeapon(damageInfo).GetWeaponSettingFloat(eWeaponVar.damage_unshielded_scale)
-		} 
-		else 
-		{
-			//shielded (float)
-			damageMultiplier = DamageInfo_GetWeapon(damageInfo).GetWeaponSettingFloat(eWeaponVar.damage_shield_scale)
+			// unshielded (float)
+			damageMultiplier = DamageInfo_GetWeapon( damageInfo ).GetWeaponSettingFloat( eWeaponVar.damage_unshielded_scale )
 		}
- 	}
+		else
+		{
+			// shielded (float)
+			damageMultiplier = DamageInfo_GetWeapon( damageInfo ).GetWeaponSettingFloat( eWeaponVar.damage_shield_scale )
+		}
+	}
 
 	if ( damageMultiplier != 1.0 )
 		DamageInfo_ScaleDamage( damageInfo, damageMultiplier )
@@ -345,7 +352,7 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 		foreach ( callbackFunc in shGlobal.damageSourceIdCallbacks[ damageSourceId ] )
 		{
 			callbackFunc( ent, damageInfo )
-			damageSourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo ) //callback may have changed the damageSourceId, so let's get that again.
+			damageSourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo ) // callback may have changed the damageSourceId, so let's get that again.
 		}
 	}
 	#if VERBOSE_DAMAGE_PRINTOUTS
@@ -364,47 +371,47 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 	float savedDamage = DamageInfo_GetDamage( damageInfo )
 	int savedHealth = ent.GetHealth()
 	bool wasBleedingOut = entIsPlayer && Bleedout_IsBleedingOut( ent )
-	
+
 	RunClassDamageFinalCallbacks( ent, damageInfo )
-	
+
 	if ( DamageInfo_GetCustomDamageType( damageInfo ) & DF_DOOMED_HEALTH_LOSS )
 		DamageInfo_AddDamageFlags( damageInfo, DAMAGEFLAG_NOPAIN )
 
 	#if TRACKER && SERVER && MP
-			__TrackerStatsHook_Damage( ent, damageInfo )
+		__TrackerStatsHook_Damage( ent, damageInfo )
 	#endif
 
 	if ( entIsPlayer )
-	{		
+	{
 		PlayerTookDamage( ent, damageInfo, attacker, inflictor, damageSourceId )
 
 		ent.SetCloakFlicker( 0.5, 0.65 )
 	}
 
-	if( entIsNPC && attackerIsNPC )
+	if ( entIsNPC && attackerIsNPC )
 	{
-		if( !IsValid( ent ) )
+		if ( !IsValid( ent ) )
 			return
-		
-		if( ent.GetShieldHealth() > 0 )
+
+		if ( ent.GetShieldHealth() > 0 )
 		{
 			DamageInfo_AddCustomDamageType( damageInfo, DF_SHIELD_DAMAGE )
 
 			float shieldHealth = float( ent.GetShieldHealth() )
-			if( shieldHealth )
+			if ( shieldHealth )
 			{
 				DamageInfo_AddCustomDamageType( damageInfo, DF_SHIELD_DAMAGE )
-			
-				if(DamageInfo_GetDamage( damageInfo ) > ent.GetShieldHealth())
+
+				if ( DamageInfo_GetDamage( damageInfo ) > ent.GetShieldHealth() )
 				{
 					float passDamage = DamageInfo_GetDamage( damageInfo ) - ent.GetShieldHealth()
-					ent.SetHealth( maxint(0, int(ent.GetHealth() - passDamage)) )
+					ent.SetHealth( maxint( 0, int( ent.GetHealth() - passDamage ) ) )
 				}
 			}
 
 			float newShieldHealth = shieldHealth - DamageInfo_GetDamage( damageInfo )
 
-			if(IsValid(ent))
+			if ( IsValid( ent ) )
 				ent.SetShieldHealth( maxint( 0, int( newShieldHealth ) ) )
 
 			if ( shieldHealth && newShieldHealth <= 0 )
@@ -413,15 +420,15 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 			DamageInfo_SetDamage( damageInfo, 0 )
 		}
 	}
-	
+
 	float damageAmount = DamageInfo_GetDamage( damageInfo )
 	bool isKillShot = ( damageAmount >= ent.GetHealth() + ent.GetShieldHealth() )
-	
-	if( isKillShot && !entIsNPC && ent.IsShadowForm() )
+
+	if ( isKillShot && !entIsNPC && ent.IsShadowForm() )
 	{
-		foreach( callback in ent.e.entOnShadowHealthExhaustedCallbacks )
+		foreach ( callback in ent.e.entOnShadowHealthExhaustedCallbacks )
 		{
-			if( callback( ent ) == true )
+			if ( callback( ent ) == true )
 			{
 				DamageInfo_SetDamage( damageInfo, 0 )
 				return
@@ -429,103 +436,112 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 		}
 	}
 
-	if (  ( entIsNPC && attackerIsPlayer ) ) //|| ( entIsPlayer && attackerIsNPC ) )
+	if ( ( entIsNPC && attackerIsPlayer ) ) // || ( entIsPlayer && attackerIsNPC ) )
 	{
 		float damage = 0
-		if( ent.GetShieldHealth() > 0 )
+		if ( ent.GetShieldHealth() > 0 )
 		{
-			//DamageInfo_AddCustomDamageType( damageInfo, DF_SHIELD_DAMAGE )
+			// DamageInfo_AddCustomDamageType( damageInfo, DF_SHIELD_DAMAGE )
 			damage = DamageInfo_GetDamage( damageInfo )
 			float shieldHealth = float( ent.GetShieldHealth() )
-			
-			if( shieldHealth )
+
+			if ( shieldHealth )
 			{
 				DamageInfo_AddCustomDamageType( damageInfo, DF_SHIELD_DAMAGE )
-			
-				if( damage > ent.GetShieldHealth() )
+
+				if ( damage > ent.GetShieldHealth() )
 				{
 					float passDamage = damage - ent.GetShieldHealth()
 					ent.SetHealth( maxint( 0, int( ent.GetHealth() - passDamage ) ) )
 				}
 			}
-			
+
 			float newShieldHealth = shieldHealth - damage
-			
+
 			ent.SetShieldHealth( maxint( 0, int( newShieldHealth ) ) )
 
 			if ( shieldHealth && newShieldHealth <= 0 )
 			{
 				DamageInfo_AddCustomDamageType( damageInfo, DF_SHIELD_BREAK )
 
-				if( IsValid( attacker ) && IsValid( ent ) ) //same frame?
+				if ( IsValid( attacker ) && IsValid( ent ) ) // same frame?
 				{
-					if( attacker != ent && attackerIsPlayer )
+					if ( attacker != ent && attackerIsPlayer )
 						EmitSoundOnEntityOnlyToPlayer( attacker, attacker, "humanshield_break_1p_vs_3p" )
 
-					if( entIsPlayer )
+					if ( entIsPlayer )
 						EmitSoundOnEntityOnlyToPlayer( ent, ent, "humanshield_break_3p_vs_1p" )
 				}
 			}
 
-			if( attackerIsPlayer )
+			if ( attackerIsPlayer )
 				PlayerDamageFeedback( ent, damageInfo )
-			
-			if( file.register_damage_to_ai && attackerIsPlayer )
+
+			if ( file.register_damage_to_ai && attackerIsPlayer )
 			{
 				attacker.p.playerDamageDealt = attacker.p.playerDamageDealt + damage
 				attacker.SetPlayerNetInt( "damage", attacker.GetPlayerNetInt( "damage" ) + damage )
 			}
-			
-			DamageInfo_SetDamage( damageInfo, 0) //hack, the damage value was only required for proper client display. Colombia
-		} 
+
+			DamageInfo_SetDamage( damageInfo, 0 ) // hack, the damage value was only required for proper client display. Colombia
+		}
 		else
 		{
-			if( attackerIsPlayer )
+			if ( attackerIsPlayer )
 			{
 				PlayerDamageFeedback( ent, damageInfo )
 
-				if( file.register_damage_to_ai )
+				if ( file.register_damage_to_ai )
 				{
 					attacker.p.playerDamageDealt = attacker.p.playerDamageDealt + DamageInfo_GetDamage( damageInfo )
 					attacker.SetPlayerNetInt( "damage", attacker.GetPlayerNetInt( "damage" ) + DamageInfo_GetDamage( damageInfo ) )
 				}
 			}
 		}
-		
-		if( !entIsPlayer && file.register_dummie_kill_as_actual_kill && !file.firingrange_aimtrainerbycolombia )
+
+		if ( !entIsPlayer && file.register_dummie_kill_as_actual_kill && !file.firingrange_aimtrainerbycolombia )
 		{
-			//(mk): was missing damage history for shields for non-players
+			// (mk): was missing damage history for shields for non-players
 			float actualDamageDone = damage ? damage : DamageInfo_GetDamage( damageInfo )
-			StoreDamageHistoryAndUpdate( ent, MAX_DAMAGE_HISTORY_TIME, actualDamageDone, attacker.GetOrigin(), DamageInfo_GetCustomDamageType( damageInfo ), damageSourceId, attacker, GetWeaponModsFromDamageInfo( damageInfo ) )
+			StoreDamageHistoryAndUpdate(
+				ent,
+				MAX_DAMAGE_HISTORY_TIME,
+				actualDamageDone,
+				attacker.GetOrigin(),
+				DamageInfo_GetCustomDamageType( damageInfo ),
+				damageSourceId,
+				attacker,
+				GetWeaponModsFromDamageInfo( damageInfo )
+			)
 		}
 
 		damageAmount = DamageInfo_GetDamage( damageInfo )
 		isKillShot = ( damageAmount >= ent.GetHealth() + ent.GetShieldHealth() )
-	
+
 		if ( isKillShot && attackerIsPlayer && !entIsPlayer )
 		{
 			DamageInfo_AddCustomDamageType( damageInfo, DF_KILLSHOT )
 			EmitSoundOnEntityOnlyToPlayer( attacker, attacker, "flesh_bulletimpact_downedshot_1p_vs_3p" )
-			
-			if( file.register_dummie_kill_as_actual_kill && !file.firingrange_aimtrainerbycolombia )
+
+			if ( file.register_dummie_kill_as_actual_kill && !file.firingrange_aimtrainerbycolombia )
 			{
-				if( is1v1EnabledAndAllowed() )
-				{				
+				if ( is1v1EnabledAndAllowed() )
+				{
 					if ( damageSourceId == eDamageSourceId.damagedef_suicide || damageSourceId == eDamageSourceId.damagedef_despawn )
 						return
 				}
-				
-				if( IsValid( ent ) )
+
+				if ( IsValid( ent ) )
 					AddPlayerScore( attacker, "Sur_DownedPilot", ent )
-				
+
 				__IncrementPlayerNetInt( attacker, "kills" )
-				
+
 				#if TRACKER
 					Tracker_EndFight( ent, attacker, damageInfo )
 				#endif
 			}
 
-			if( file.flowstate_evo_shields && Gamemode() == eGamemodes.SURVIVAL && attackerIsPlayer && IsAlive( attacker ) )
+			if ( file.flowstate_evo_shields && Gamemode() == eGamemodes.SURVIVAL && attackerIsPlayer && IsAlive( attacker ) )
 				EvoCurrentShieldToNextTier( damageInfo, attacker )
 		}
 	}
@@ -541,15 +557,13 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 	}
 
 	UpdateLastDamageTime( ent )
-	
+
 	UpdateAttackerInfo( ent, attacker, savedDamage )
 
-	
-
-	if ( !(DamageInfo_GetCustomDamageType( damageInfo ) & DF_DOOMED_HEALTH_LOSS) )
+	if ( !( DamageInfo_GetCustomDamageType( damageInfo ) & DF_DOOMED_HEALTH_LOSS ) )
 	{
 		if ( attackerIsPlayer && entIsPlayer )
-		{		
+		{
 			attacker.p.currentTargetPlayerOrSoul_Ent = ent
 			attacker.p.currentTargetPlayerOrSoul_LastHitTime = Time()
 			attacker.p.playerDamageDealt += savedDamage
@@ -564,7 +578,7 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 
 	RunClassPostDamageCallbacks( ent, damageInfo )
 
-	//pain sounds _base_gametype.nut, death sounds in _death_package.nut
+	// pain sounds _base_gametype.nut, death sounds in _death_package.nut
 	// this is after "post damage callbacks" so that it runs after battle chatter, thus battle chatter takes priority
 	HandlePainSounds( ent, damageInfo )
 	#if VERBOSE_DAMAGE_PRINTOUTS
@@ -573,17 +587,17 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 	#endif
 
 	int damageType = DamageInfo_GetCustomDamageType( damageInfo )
-	
+
 	if ( damageType & DF_SHIELD_DAMAGE && entIsPlayer )
 	{
-		if( ent.GetShieldHealth() > 0 || !( damageType & DF_BYPASS_SHIELD ) )
-			DamageInfo_SetDamage( damageInfo, 0 ) // Do not damage the player, the damage value was only required for proper client display.	
+		if ( ent.GetShieldHealth() > 0 || !( damageType & DF_BYPASS_SHIELD ) )
+			DamageInfo_SetDamage( damageInfo, 0 ) // Do not damage the player, the damage value was only required for proper client display.
 	}
-	
+
 	#if VERBOSE_DAMAGE_PRINTOUTS
 		printt( "	 health after shield damage flag : " + ent.GetHealth() )
 	#endif
-	
+
 	#if SERVER && MP
 		PIN_DamageDone( attacker, ent, DamageInfo_GetDamage( damageInfo ) )
 	#endif
@@ -594,13 +608,11 @@ void function CodeCallback_DamagePlayerOrNPC( entity ent, var damageInfo )
 
 void function EarnMeterDamageConversion( var damageInfo, entity attacker, entity ent, float savedDamage )
 {
-
 }
-
 
 bool function ShouldUseNonTitanHeavyArmorDamageScale( entity victim )
 {
-	if ( (victim.GetArmorType() != ARMOR_TYPE_HEAVY) )
+	if ( ( victim.GetArmorType() != ARMOR_TYPE_HEAVY ) )
 		return false
 
 	if ( victim.IsTitan() )
@@ -614,7 +626,6 @@ bool function ShouldUseNonTitanHeavyArmorDamageScale( entity victim )
 
 void function GameModeRulesEarnMeterOnDamage_Default( entity attacker, entity victim, TitanDamage titanDamage, float savedDamage )
 {
-
 }
 
 void function SetTitanMeterGainScale( float scalar )
@@ -623,22 +634,22 @@ void function SetTitanMeterGainScale( float scalar )
 }
 
 #if MP
-void function UpdateAccumulatedDamageAfterDelay( entity attacker )
-{
-	attacker.EndSignal( "OnDeath" )
-	attacker.Signal( "UpdateAccumulatedDamageAfterDelay" )
-	attacker.EndSignal( "UpdateAccumulatedDamageAfterDelay" )
+	void function UpdateAccumulatedDamageAfterDelay( entity attacker )
+	{
+		attacker.EndSignal( "OnDeath" )
+		attacker.Signal( "UpdateAccumulatedDamageAfterDelay" )
+		attacker.EndSignal( "UpdateAccumulatedDamageAfterDelay" )
 
-	wait 0.25
+		wait 0.25
 
-	AccumulatedDamageData damageData = file.playerAccumulatedDamageData[attacker]
+		AccumulatedDamageData damageData = file.playerAccumulatedDamageData[ attacker ]
 
-	if ( damageData.accumulatedDamage == 0 )
-		return
+		if ( damageData.accumulatedDamage == 0 )
+			return
 
-	AddPlayerScore( attacker, "DamageTitan", null, "", int( max( damageData.accumulatedDamage * 100, 1 ) ) )
-	damageData.accumulatedDamage = 0
-}
+		AddPlayerScore( attacker, "DamageTitan", null, "", int( max( damageData.accumulatedDamage * 100, 1 ) ) )
+		damageData.accumulatedDamage = 0
+	}
 #endif
 
 void function SetGameModeRulesEarnMeterOnDamage( void functionref( entity, entity, TitanDamage, float ) rules )
@@ -675,8 +686,8 @@ function TitanDamageFlinch( entity ent, damageInfo )
 
 function PilotDamageFlinch( entity ent, damageInfo )
 {
-	//if ( DamageInfo_GetCustomDamageType( damageInfo ) & DF_DOOMED_HEALTH_LOSS )
-	//	return
+	// if ( DamageInfo_GetCustomDamageType( damageInfo ) & DF_DOOMED_HEALTH_LOSS )
+	// 	return
 
 	float damage = DamageInfo_GetDamage( damageInfo )
 	if ( damage >= 5 )
@@ -697,16 +708,16 @@ vector function GetDamageOrigin( damageInfo, entity victim = null )
 	switch ( damageSourceId )
 	{
 		case damagedef_nuclear_core:
-			//if ( IsValid( victim ) && victim.IsPlayer() && IsValid( victim.GetTitanSoulBeingRodeoed() ) )
+			// if ( IsValid( victim ) && victim.IsPlayer() && IsValid( victim.GetTitanSoulBeingRodeoed() ) )
 			{
-				damageOrigin += (RandomVecInDome( Vector( 0, 0, -1 ) ) * 300.0)
+				damageOrigin += ( RandomVecInDome( Vector( 0, 0, -1 ) ) * 300.0 )
 				damageOrigin += Vector( 0, 0, 128 )
 			}
 			break
 
 		case eDamageSourceId.switchback_trap:
 			if ( IsValid( victim ) && victim.IsPlayer() )
-				damageOrigin = victim.EyePosition() + (RandomVecInDome( Vector( 0, 0, -1 ) ) * 300.0)
+				damageOrigin = victim.EyePosition() + ( RandomVecInDome( Vector( 0, 0, -1 ) ) * 300.0 )
 			break
 
 		default:
@@ -750,7 +761,6 @@ function UpdateDPS( ent, damageInfo )
 }
 */
 
-
 void function PlayerTookDamage( entity player, var damageInfo, entity attacker, entity inflictor, int damageSourceId )
 {
 	int hitBox = DamageInfo_GetHitBox( damageInfo )
@@ -770,21 +780,21 @@ void function PlayerTookDamage( entity player, var damageInfo, entity attacker, 
 
 	var takenDamage = Wallrun_PlayerTookDamage( player, damageInfo, attacker )
 
-	if( takenDamage != null )
+	if ( takenDamage != null )
 		shieldDamage = expect int( takenDamage )
 
-	#if VERBOSE_DAMAGE_PRINTOUTS && DEVELOPER 
-		Warning("shield damage: " + string( shieldDamage ) )
+	#if VERBOSE_DAMAGE_PRINTOUTS && DEVELOPER
+		Warning( "shield damage: " + string( shieldDamage ) )
 	#endif
 
 	float damageAmount = DamageInfo_GetDamage( damageInfo )
-	bool isKillShot = (damageAmount >= player.GetHealth() + shieldDamage)
+	bool isKillShot = ( damageAmount >= player.GetHealth() + shieldDamage )
 	int damageType = DamageInfo_GetCustomDamageType( damageInfo )
-	
-	if ( isKillShot )
-		damageType = (damageType | DF_KILLSHOT)
 
-	vector attackerOrigin = <0,0,0>
+	if ( isKillShot )
+		damageType = ( damageType | DF_KILLSHOT )
+
+	vector attackerOrigin = < 0, 0, 0 >
 	if ( IsValid( attacker ) )
 	{
 		if ( attacker.IsPlayer() )
@@ -807,35 +817,43 @@ void function PlayerTookDamage( entity player, var damageInfo, entity attacker, 
 	{
 		float damageHistoryTime = file.maxDamageHistoryTime
 
-		if ( shieldDamage == 0 && DamageInfo_GetDamage( damageInfo ) != 0 && IsValid( attacker ) ) //only send flesh damage here, shield damage send in Wallrun_PlayerTookDamage. Cafe
+		if ( shieldDamage == 0 && DamageInfo_GetDamage( damageInfo ) != 0 && IsValid( attacker ) ) // only send flesh damage here, shield damage send in Wallrun_PlayerTookDamage. Cafe
 		{
-			StoreDamageHistoryAndUpdate( player, damageHistoryTime, DamageInfo_GetDamage( damageInfo ), attacker.GetOrigin(), DamageInfo_GetCustomDamageType( damageInfo ), damageSourceId, attacker )
+			StoreDamageHistoryAndUpdate(
+				player,
+				damageHistoryTime,
+				DamageInfo_GetDamage( damageInfo ),
+				attacker.GetOrigin(),
+				DamageInfo_GetCustomDamageType( damageInfo ),
+				damageSourceId,
+				attacker
+			)
 		}
 	}
 
-	if ( !(DamageInfo_GetCustomDamageType( damageInfo ) & DF_DOOMED_HEALTH_LOSS) )
+	if ( !( DamageInfo_GetCustomDamageType( damageInfo ) & DF_DOOMED_HEALTH_LOSS ) )
 	{
 		TellClientPlayerTookDamage( player, damageInfo, attacker, eModSourceID, damageType, damageSourceId )
 	}
-	
+
 	entity weapon = DamageInfo_GetWeapon( damageInfo )
-	
-	if( IsValid( weapon ) && weapon.HasMod( "blood_harvest" ) )
+
+	if ( IsValid( weapon ) && weapon.HasMod( "blood_harvest" ) )
 	{
 		BloodHarvest_OnPlayerDamaged( player, damageInfo )
 	}
 
-	if( IsValid( weapon ) && weapon.HasMod( "incendiary_rounds" ) )
+	if ( IsValid( weapon ) && weapon.HasMod( "incendiary_rounds" ) )
 	{
-		thread function () : ( attacker, weapon, player, damageSourceId)
+		thread function() : ( attacker, weapon, player, damageSourceId )
 		{
 			Signal( player, "DamagedPlayerOrNPC" )
 			EndSignal( player, "DamagedPlayerOrNPC" )
 			EndSignal( player, "OnDeath" )
 			EndSignal( player, "OnDestroy" )
-			
+
 			entity fx = StartParticleEffectOnEntity_ReturnEntity( player, GetParticleSystemIndex( $"P_fire_loop_sm" ), FX_PATTACH_ABSORIGIN_FOLLOW, 0 )
-			
+
 			entity fire = CreateEntity( "trigger_cylinder" )
 			fire.SetRadius( 75 )
 			fire.SetAboveHeight( 72 )
@@ -845,49 +863,48 @@ void function PlayerTookDamage( entity player, var damageInfo, entity attacker, 
 			fire.SetOwner( attacker )
 			fire.SetEnterCallback( NPCOrPlayerWillStartBurning )
 			fire.SetParent( player )
-			
+
 			OnThreadEnd(
 				function() : ( fx, fire )
 				{
-					if(IsValid(fx))
+					if ( IsValid( fx ) )
 						fx.Destroy()
 
-					if(IsValid(fire))
+					if ( IsValid( fire ) )
 						fire.Destroy()
 				}
 			)
-			
+
 			float endTime = Time() + 3
-			
-			while( true )
+
+			while ( true )
 			{
-				if( Time() >= endTime )
+				if ( Time() >= endTime )
 					break
-				
+
 				wait 0.15
-				
-				if( !IsValid( player ) || !IsValid( attacker ) )
+
+				if ( !IsValid( player ) || !IsValid( attacker ) )
 					break
-				
+
 				player.TakeDamage( 1, attacker, null, { scriptType = DF_DOOMED_HEALTH_LOSS, damageSourceId = damageSourceId } )
 			}
 		}()
 	}
-	
 	// if( IsValid( attacker ) && !player.IsPhaseShifted() )
 	// {
-		// PhaseShift( player, 0.0, 5 )
+	// PhaseShift( player, 0.0, 5 )
 	// }
 }
 
-void function BloodHarvest_OnPlayerDamaged(entity victim, var damageInfo)
+void function BloodHarvest_OnPlayerDamaged( entity victim, var damageInfo )
 {
-	if ( !IsValid(victim) || !victim.IsPlayer() || !IsAlive( victim ) ) 
+	if ( !IsValid( victim ) || !victim.IsPlayer() || !IsAlive( victim ) )
 		return
 
-	entity attacker = InflictorOwner( DamageInfo_GetAttacker(damageInfo) )
-	
-	if( !IsValid( attacker ) || !attacker.IsPlayer() || !IsAlive( attacker ) )
+	entity attacker = InflictorOwner( DamageInfo_GetAttacker( damageInfo ) )
+
+	if ( !IsValid( attacker ) || !attacker.IsPlayer() || !IsAlive( attacker ) )
 		return
 
 	int sourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo )
@@ -895,11 +912,11 @@ void function BloodHarvest_OnPlayerDamaged(entity victim, var damageInfo)
 
 	float attshield = float( attacker.GetShieldHealth() )
 	float atthealth = float( attacker.GetHealth() )
-	
+
 	if ( atthealth < attacker.GetMaxHealth() )
 	{
 		attacker.SetHealth( min( atthealth + damage, float( attacker.GetMaxHealth() ) ) )
-	} 
+	}
 	else if ( attshield < attacker.GetShieldHealthMax() )
 	{
 		attacker.SetShieldHealth( min( attshield + damage, float( attacker.GetShieldHealthMax() ) ) )
@@ -908,79 +925,78 @@ void function BloodHarvest_OnPlayerDamaged(entity victim, var damageInfo)
 
 void function NPCOrPlayerWillStartBurning( entity trigger, entity player )
 {
-	thread EntWillStartBurning_Thread(trigger, player)
+	thread EntWillStartBurning_Thread( trigger, player )
 }
 
-void function EntWillStartBurning_Thread(entity trigger, entity player)
+void function EntWillStartBurning_Thread( entity trigger, entity player )
 {
-	if(!IsValid(player) || IsValid(player) && !player.IsPlayer() && !player.IsNPC() || 
-		player == trigger.GetOwner() ) 
+	if ( !IsValid( player ) || IsValid( player ) && !player.IsPlayer() && !player.IsNPC() || player == trigger.GetOwner() )
 		return
 
-			Signal( player, "DamagedPlayerOrNPC" )
-			EndSignal( player, "DamagedPlayerOrNPC" )
-			EndSignal( player, "OnDeath" )
-			EndSignal( player, "OnDestroy" )
-			
-			entity fx = StartParticleEffectOnEntity_ReturnEntity( player, GetParticleSystemIndex( $"P_fire_loop_sm" ), FX_PATTACH_ABSORIGIN_FOLLOW, 0 )
-			
-			entity fire = CreateEntity( "trigger_cylinder" )
-			fire.SetRadius( 75 )
-			fire.SetAboveHeight( 72 )
-			fire.SetBelowHeight( 0 )
-			fire.SetOrigin( player.GetOrigin() )
-			DispatchSpawn( fire )
-			fire.SetOwner(player)
-			fire.SetEnterCallback( NPCOrPlayerWillStartBurning )
-			fire.SetParent( player )
-			
-			OnThreadEnd(
-				function() : ( fx, fire )
-				{
-					if(IsValid(fx))
-						fx.Destroy()
+	Signal( player, "DamagedPlayerOrNPC" )
+	EndSignal( player, "DamagedPlayerOrNPC" )
+	EndSignal( player, "OnDeath" )
+	EndSignal( player, "OnDestroy" )
 
-					if(IsValid(fire))
-						fire.Destroy()
-				}
-			)
-			
-			float endTime = Time() + 3
-			
-			while( true )
-			{
-				if( Time() >= endTime )
-					break
-				
-				wait 0.15
-				
-				if( !IsValid( player ) )
-					break
-				
-				player.TakeDamage( 1, trigger.GetOwner(), null, { scriptType = DF_DOOMED_HEALTH_LOSS } )
-			}
+	entity fx = StartParticleEffectOnEntity_ReturnEntity( player, GetParticleSystemIndex( $"P_fire_loop_sm" ), FX_PATTACH_ABSORIGIN_FOLLOW, 0 )
+
+	entity fire = CreateEntity( "trigger_cylinder" )
+	fire.SetRadius( 75 )
+	fire.SetAboveHeight( 72 )
+	fire.SetBelowHeight( 0 )
+	fire.SetOrigin( player.GetOrigin() )
+	DispatchSpawn( fire )
+	fire.SetOwner( player )
+	fire.SetEnterCallback( NPCOrPlayerWillStartBurning )
+	fire.SetParent( player )
+
+	OnThreadEnd(
+		function() : ( fx, fire )
+		{
+			if ( IsValid( fx ) )
+				fx.Destroy()
+
+			if ( IsValid( fire ) )
+				fire.Destroy()
+		}
+	)
+
+	float endTime = Time() + 3
+
+	while ( true )
+	{
+		if ( Time() >= endTime )
+			break
+
+		wait 0.15
+
+		if ( !IsValid( player ) )
+			break
+
+		player.TakeDamage( 1, trigger.GetOwner(), null, { scriptType = DF_DOOMED_HEALTH_LOSS } )
+	}
 }
 
 void function EvoCurrentShieldToNextTier( var damageInfo, entity attacker )
 {
 	LootData currentShield = EquipmentSlot_GetEquippedLootDataForSlot( attacker, "armor" )
-	
-	if( currentShield.tier == 4 )
+
+	if ( currentShield.tier == 4 )
 		return
-	
+
 	int oldshield = attacker.GetShieldHealth()
 	int newMaxShield = SURVIVAL_GetArmorShieldCapacity( currentShield.tier ) + FLOWSTATE_HWLTM_SHIELD_AMOUNT
-	
-	if( currentShield.tier == 0 )
+
+	if ( currentShield.tier == 0 )
 		newMaxShield = SURVIVAL_GetArmorShieldCapacity( 1 )
-	else if( currentShield.tier >= 7 )
+	else if ( currentShield.tier >= 7 )
 		newMaxShield = attacker.GetShieldHealthMax() + FLOWSTATE_HWLTM_SHIELD_AMOUNT
-	
-	if( newMaxShield >= SURVIVAL_GetArmorShieldCapacity( currentShield.tier ) )
+
+	if ( newMaxShield >= SURVIVAL_GetArmorShieldCapacity( currentShield.tier ) )
 	{
 		string nextShield = returnShieldNameForCurrentShieldName( currentShield )
-		
-		if( nextShield == "" )
+
+		if ( nextShield == "" )
 		{
 			attacker.SetShieldHealthMax( newMaxShield )
 			attacker.SetShieldHealth( oldshield )
@@ -990,8 +1006,8 @@ void function EvoCurrentShieldToNextTier( var damageInfo, entity attacker )
 
 		LootData nextShieldData = SURVIVAL_Loot_GetLootDataByRef( nextShield )
 
-		if( currentShield.ref != "" )
-			SURVIVAL_RemoveFromPlayerInventory(attacker, currentShield.ref, 1)
+		if ( currentShield.ref != "" )
+			SURVIVAL_RemoveFromPlayerInventory( attacker, currentShield.ref, 1 )
 
 		Inventory_SetPlayerEquipment( attacker, nextShield, "armor" )
 		Remote_CallFunction_Replay( attacker, "EvoShield_PlayFX", nextShieldData.tier )
@@ -1001,32 +1017,32 @@ void function EvoCurrentShieldToNextTier( var damageInfo, entity attacker )
 	attacker.SetShieldHealth( oldshield )
 }
 
-string function returnShieldNameForCurrentShieldName( LootData currentShield  )
+string function returnShieldNameForCurrentShieldName( LootData currentShield )
 {
-	switch( currentShield.ref )
+	switch ( currentShield.ref )
 	{
 		case "":
-		return "armor_pickup_lv1"
+			return "armor_pickup_lv1"
 
 		case "armor_pickup_lv1":
-		return "armor_pickup_lv2"
-		
+			return "armor_pickup_lv2"
+
 		case "armor_pickup_lv2":
-		return "armor_pickup_lv3"
-		
+			return "armor_pickup_lv3"
+
 		case "armor_pickup_lv3":
-		return "armor_pickup_lv5"
-		
+			return "armor_pickup_lv5"
+
 		case "armor_pickup_lv5":
-		return "armor_pickup_lv6"
+			return "armor_pickup_lv6"
 
 		case "armor_pickup_lv6":
-		return "armor_pickup_lv7"
-		
+			return "armor_pickup_lv7"
+
 		case "armor_pickup_lv7":
-		return ""
+			return ""
 	}
-	
+
 	return ""
 }
 
@@ -1041,17 +1057,16 @@ function TellClientPlayerTookDamage( entity player, damageInfo, entity attacker,
 
 	// printt_verticle
 	// (
-		// player,
-		// "ServerCallback_PlayerTookDamage",
-		// DamageInfo_GetDamage( damageInfo ),
-		// damageOrigin,
-		// damageType,
-		// damageSourceId,
-		// attackerEHandle
+	// player,
+	// "ServerCallback_PlayerTookDamage",
+	// DamageInfo_GetDamage( damageInfo ),
+	// damageOrigin,
+	// damageType,
+	// damageSourceId,
+	// attackerEHandle
 	// )
 
-	Remote_CallFunction_Replay
-	(
+	Remote_CallFunction_Replay(
 		player,
 		"ServerCallback_PlayerTookDamage",
 		DamageInfo_GetDamage( damageInfo ),
@@ -1102,7 +1117,7 @@ bool function ShouldPlayEMPEffectEvenWhenDamageIsZero( entity ent, entity attack
 	if ( ent.IsTitan() && IsTitanWithinBubbleShield( ent ) )
 		return false
 
-	if  ( !IsValid( attacker ) )
+	if ( !IsValid( attacker ) )
 		return true
 
 	if ( attacker.GetTeam() != ent.GetTeam() )
@@ -1119,7 +1134,12 @@ void function CodeCallback_OnPlayerGrappled( entity player, entity victim )
 		{
 			if ( player.IsTitan() )
 			{
-				victim.TakeDamage( TITAN_GRAPPLE_DAMAGE, player, player, { origin = victim.EyePosition(), scriptType = DF_GIB, damageSourceId = eDamageSourceId.titan_grapple } )
+				victim.TakeDamage(
+					TITAN_GRAPPLE_DAMAGE,
+					player,
+					player,
+					{ origin = victim.EyePosition(), scriptType = DF_GIB, damageSourceId = eDamageSourceId.titan_grapple }
+				)
 
 				if ( victim.IsTitan() )
 				{
@@ -1148,7 +1168,6 @@ void function CodeCallback_OnPlayerGrappled( entity player, entity victim )
 
 void function CodeCallback_OnProjectileGrappled( entity player, entity projectile )
 {
-
 }
 
 void function DamageInfo_ScaleDamage( var damageInfo, float scalar )
@@ -1165,7 +1184,7 @@ string function CodeCallback_CheckPassThroughAddsMods( entity player, entity hit
 	{
 		array<string> mods = GetWeaponBurnMods( currWeaponName )
 		if ( mods.len() > 0 )
-			return mods[0]
+			return mods[ 0 ]
 	}
 	return ""
 }
@@ -1178,14 +1197,20 @@ void function Generic_NPCTookDamage( entity npc, damageInfo, TitanDamage titanDa
 
 	bool critHit = false
 	if ( CritWeaponInDamageInfo( damageInfo ) )
-		critHit = IsCriticalHit( DamageInfo_GetAttacker( damageInfo ), npc, DamageInfo_GetHitBox( damageInfo ), DamageInfo_GetDamage( damageInfo ), DamageInfo_GetDamageType( damageInfo ) )
+		critHit =
+			IsCriticalHit(
+				DamageInfo_GetAttacker( damageInfo ),
+				npc,
+				DamageInfo_GetHitBox( damageInfo ),
+				DamageInfo_GetDamage( damageInfo ),
+				DamageInfo_GetDamageType( damageInfo )
+			)
 
 	if ( critHit )
 		DamageInfo_AddCustomDamageType( damageInfo, DF_CRITICAL )
 
 	titanDamage.shieldDamage = NPCShieldHealthUpdate( npc, damageInfo, critHit )
 }
-
 
 int function NPCShieldHealthUpdate( entity npc, damageInfo, bool critHit )
 {
@@ -1226,7 +1251,7 @@ void function AddEntityCallback_OnPhysicsDisabled( entity ent, void functionref(
 void function __IncrementPlayerNetInt( entity player, string ref )
 {
 	int playerStat = player.GetPlayerNetInt( ref )
-	
-	if( playerStat < MAX_GAMESTAT_NET_INT )
-		player.SetPlayerNetInt( ref, playerStat + 1 )	
+
+	if ( playerStat < MAX_GAMESTAT_NET_INT )
+		player.SetPlayerNetInt( ref, playerStat + 1 )
 }

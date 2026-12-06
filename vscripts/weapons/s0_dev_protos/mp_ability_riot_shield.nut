@@ -1,4 +1,3 @@
-
 global function MpAbilityRiotShield_Init
 
 global function OnWeaponActivate_ability_riot_shield
@@ -11,7 +10,7 @@ global function OnWeaponOwnerChanged_ability_riot_shield
 
 global function RiotShield_RegisterNetworkFunctions
 
-const vector RIOT_SHIELD_ANGLE_OFFSET = <90,-90,0>
+const vector RIOT_SHIELD_ANGLE_OFFSET = < 90, -90, 0 >
 const asset RIOT_SHIELD_WALL_FP_FX = $"P_gun_shield_gibraltar_FP"
 const asset RIOT_SHIELD_WALL_FX = $"P_gun_shield_gibraltar_3P"
 const asset RIOT_SHIELD_BREAK_FX = $"P_gun_shield_gibraltar_break_3P"
@@ -41,19 +40,17 @@ void function MpAbilityRiotShield_Init()
 	PrecacheParticleSystem( RIOT_SHIELD_BREAK_FX )
 
 	#if SERVER
-	AddDamageCallback( "player", RiotShield_OnPlayerDamaged )
+		AddDamageCallback( "player", RiotShield_OnPlayerDamaged )
 	#endif
 
 	RegisterSignal( "ShieldWeaponThink" )
 	RegisterSignal( "DestroyPlayerShield" )
 	RegisterSignal( "GunShieldDeactivate" )
-
 }
 
 bool function OnWeaponChargeBegin_ability_riot_shield( entity weapon )
 {
-
-	//printt( "RIOT SHIELD CHARGE BEGIN" )
+	// printt( "RIOT SHIELD CHARGE BEGIN" )
 
 	entity player = weapon.GetWeaponOwner()
 	if ( player.IsPlayer() )
@@ -64,19 +61,16 @@ bool function OnWeaponChargeBegin_ability_riot_shield( entity weapon )
 		#elseif CLIENT
 			TrackFirstPersonGunShield( weapon, RIOT_SHIELD_WALL_FP_FX, "muzzle_flash" )
 		#endif
-
 	}
 	return true
 }
 
 void function RiotShield_RegisterNetworkFunctions()
 {
-
 }
 
 void function OnWeaponOwnerChanged_ability_riot_shield( entity weapon, WeaponOwnerChangedParams changeParams )
 {
-
 }
 
 void function OnWeaponChargeEnd_ability_riot_shield( entity weapon )
@@ -86,18 +80,18 @@ void function OnWeaponChargeEnd_ability_riot_shield( entity weapon )
 
 void function OnWeaponActivate_ability_riot_shield( entity weapon )
 {
-	//printt( "RIOT SHIELD ACTIVATE" )
+	// printt( "RIOT SHIELD ACTIVATE" )
 }
 
 void function OnWeaponDeactivate_ability_riot_shield( entity weapon )
 {
-	//printt( "RIOT SHIELD DEACTIVATE" )
+	// printt( "RIOT SHIELD DEACTIVATE" )
 	weapon.Signal( "GunShieldDeactivate" )
 }
 
 bool function OnWeaponAttemptOffhandSwitch_ability_riot_shield( entity weapon )
 {
-	//printt( "RIOT SHIELD ATTEMPTING OFFHAND SWITCH" )
+	// printt( "RIOT SHIELD ATTEMPTING OFFHAND SWITCH" )
 	entity player = weapon.GetWeaponOwner()
 
 	if ( !IsValid( player ) )
@@ -110,7 +104,7 @@ bool function OnWeaponAttemptOffhandSwitch_ability_riot_shield( entity weapon )
 	if ( !RiotShield_WeaponAllowsShield( mainWeapon ) )
 		return false
 
-	//printt( "RIOT SHIELD OFFHAND SWITCH SUCESSFUL" )
+	// printt( "RIOT SHIELD OFFHAND SWITCH SUCESSFUL" )
 
 	return true
 }
@@ -121,153 +115,151 @@ var function OnWeaponPrimaryAttack_ability_riot_shield( entity weapon, WeaponPri
 }
 
 #if SERVER
-void function RiotShield_CreateShield( entity player, entity weapon )
-{
-	thread RiotShield_WeaponThink( player, weapon )
-}
-
-
-// This is pretty hacky since it's polling every frame
-void function RiotShield_WeaponThink( entity player, entity vortexWeapon )
-{
-	vortexWeapon.EndSignal( "OnDestroy" )
-	vortexWeapon.EndSignal( "OnChargeEnd" )
-
-	while ( true )
+	void function RiotShield_CreateShield( entity player, entity weapon )
 	{
-		entity vortexSphere = vortexWeapon.GetWeaponUtilityEntity()
+		thread RiotShield_WeaponThink( player, weapon )
+	}
 
-		vortexWeapon.w.savedShieldHealth = 100//player.GetSharedEnergyCount()
+	// This is pretty hacky since it's polling every frame
+	void function RiotShield_WeaponThink( entity player, entity vortexWeapon )
+	{
+		vortexWeapon.EndSignal( "OnDestroy" )
+		vortexWeapon.EndSignal( "OnChargeEnd" )
 
-		if ( !IsValid( vortexSphere ) )
+		while ( true )
 		{
-			thread RiotShield_ShieldThread( player, vortexWeapon )
+			entity vortexSphere = vortexWeapon.GetWeaponUtilityEntity()
+
+			vortexWeapon.w.savedShieldHealth = 100 // player.GetSharedEnergyCount()
+
+			if ( !IsValid( vortexSphere ) )
+			{
+				thread RiotShield_ShieldThread( player, vortexWeapon )
+			}
+
+			WaitFrame()
+		}
+	}
+
+	void function RiotShield_ShieldThread( entity player, entity weapon )
+	{
+		player.EndSignal( "OnDeath" )
+		weapon.EndSignal( "OnDestroy" )
+		weapon.EndSignal( "OnChargeEnd" )
+
+		entity vortexSphere = CreatePlayerShield( player, weapon )
+		vortexSphere.SetHealth( 100 )
+		vortexSphere.EndSignal( "OnDestroy" )
+		weapon.SetWeaponUtilityEntity( vortexSphere )
+		UpdateShieldWallFX( vortexSphere, 1.0 )
+		// UpdateShieldWallFX( vortexSphere, float( player.GetSharedEnergyCount() ) / float( player.GetSharedEnergyTotal() ) )
+
+		EmitSoundOnEntityExceptToPlayer( player, player, RIOT_SHIELD_3P_SOUND )
+		EmitSoundOnEntityOnlyToPlayer( player, player, RIOT_SHIELD_1P_SOUND )
+
+		OnThreadEnd(
+			function() : ( vortexSphere, weapon, player )
+			{
+				if ( IsValid( player ) )
+				{
+					StopSoundOnEntity( player, RIOT_SHIELD_3P_SOUND )
+					StopSoundOnEntity( player, RIOT_SHIELD_1P_SOUND )
+				}
+
+				if ( IsValid( vortexSphere ) )
+				{
+					if ( IsValid( vortexSphere.e.shieldWallFX ) )
+						EffectStop( vortexSphere.e.shieldWallFX )
+					foreach ( fx in vortexSphere.e.fxControlPoints )
+						EffectStop( fx )
+					vortexSphere.Destroy()
+				}
+				else
+				{
+				}
+
+				if ( IsValid( weapon ) && IsValid( player ) )
+				{
+					weapon.w.savedShieldHealth = player.GetSharedEnergyCount()
+				}
+				player.TakeSharedEnergy( player.GetSharedEnergyCount() )
+				weapon.SetWeaponUtilityEntity( null )
+			}
+		)
+
+		AddEntityCallback_OnPostDamaged( vortexSphere, RiotShield_OnDamaged )
+
+		WaitForever()
+	}
+
+	void function RiotShield_OnDamaged( entity ent, var damageInfo )
+	{
+		float damage = DamageInfo_GetDamage( damageInfo )
+		entity attacker = DamageInfo_GetAttacker( damageInfo )
+		vector damageOrigin = DamageInfo_GetDamagePosition( damageInfo )
+		if ( damage > 0 )
+		{
+			if ( IsFriendlyTeam( attacker.GetTeam(), ent.GetTeam() ) )
+				DamageInfo_SetDamage( damageInfo, 0 )
 		}
 
-		WaitFrame()
-	}
-}
+		damage = DamageInfo_GetDamage( damageInfo )
 
-void function RiotShield_ShieldThread( entity player, entity weapon )
-{
-	player.EndSignal( "OnDeath" )
-	weapon.EndSignal( "OnDestroy" )
-	weapon.EndSignal( "OnChargeEnd" )
-
-	entity vortexSphere = CreatePlayerShield( player, weapon )
-	vortexSphere.SetHealth( 100 )
-	vortexSphere.EndSignal( "OnDestroy" )
-	weapon.SetWeaponUtilityEntity( vortexSphere )
-	UpdateShieldWallFX( vortexSphere, 1.0 )
-	//UpdateShieldWallFX( vortexSphere, float( player.GetSharedEnergyCount() ) / float( player.GetSharedEnergyTotal() ) )
-
-	EmitSoundOnEntityExceptToPlayer( player, player, RIOT_SHIELD_3P_SOUND )
-	EmitSoundOnEntityOnlyToPlayer( player, player, RIOT_SHIELD_1P_SOUND )
-
-	OnThreadEnd(
-		function () : ( vortexSphere, weapon, player )
+		if ( damage > 0 )
 		{
+			if ( IsValid( attacker ) && attacker.IsPlayer() )
+				attacker.NotifyDidDamage( ent, 0, damageOrigin, 0, damage, DF_NO_HITBEEP | DAMAGEFLAG_VICTIM_HAS_VORTEX, 0, null, 0 )
+
+			entity player = ent.GetOwner()
+
 			if ( IsValid( player ) )
 			{
-				StopSoundOnEntity( player, RIOT_SHIELD_3P_SOUND )
-				StopSoundOnEntity( player, RIOT_SHIELD_1P_SOUND )
+				vector attackerOrigin = attacker.GetOrigin()
+				player.ViewPunch( attackerOrigin, 2, 2, 1 )
 			}
-
-			if ( IsValid( vortexSphere ) )
-			{
-				if ( IsValid( vortexSphere.e.shieldWallFX ) )
-					EffectStop( vortexSphere.e.shieldWallFX )
-				foreach ( fx in vortexSphere.e.fxControlPoints )
-					EffectStop( fx )
-				vortexSphere.Destroy()
-			}
-			else
-			{
-
-			}
-
-			if ( IsValid( weapon ) && IsValid( player ) )
-			{
-				weapon.w.savedShieldHealth = player.GetSharedEnergyCount()
-			}
-			player.TakeSharedEnergy( player.GetSharedEnergyCount() )
-			weapon.SetWeaponUtilityEntity( null )
-		}
-	)
-
-	AddEntityCallback_OnPostDamaged( vortexSphere, RiotShield_OnDamaged )
-
-	WaitForever()
-}
-
-void function RiotShield_OnDamaged( entity ent, var damageInfo )
-{
-	float damage = DamageInfo_GetDamage( damageInfo )
-	entity attacker = DamageInfo_GetAttacker( damageInfo )
-	vector damageOrigin = DamageInfo_GetDamagePosition( damageInfo )
-	if ( damage > 0 )
-	{
-		if ( IsFriendlyTeam( attacker.GetTeam(), ent.GetTeam() ) )
-			DamageInfo_SetDamage( damageInfo, 0 )
-	}
-
-	damage = DamageInfo_GetDamage( damageInfo )
-
-	if ( damage > 0 )
-	{
-		if ( IsValid( attacker ) && attacker.IsPlayer() )
-			attacker.NotifyDidDamage( ent, 0, damageOrigin, 0, damage, DF_NO_HITBEEP | DAMAGEFLAG_VICTIM_HAS_VORTEX, 0, null, 0 )
-
-		entity player = ent.GetOwner()
-
-		if ( IsValid( player ) )
-		{
-			vector attackerOrigin = attacker.GetOrigin()
-			player.ViewPunch( attackerOrigin, 2, 2, 1 )
 		}
 	}
-}
 
-void function RiotShield_OnPlayerDamaged( entity victim, var damageInfo )
-{
-	int flags = DamageInfo_GetCustomDamageType( damageInfo )
+	void function RiotShield_OnPlayerDamaged( entity victim, var damageInfo )
+	{
+		int flags = DamageInfo_GetCustomDamageType( damageInfo )
 
-	//Only procceed with melee damage or explosive damage.
-	if ( !(flags & DF_MELEE ) && !( flags & DF_EXPLOSION ) )
-		return
+		// Only procceed with melee damage or explosive damage.
+		if ( !( flags & DF_MELEE ) && !( flags & DF_EXPLOSION ) )
+			return
 
-	entity activeWeapon = victim.GetActiveWeapon( eActiveInventorySlot.mainHand )
-	
-	if ( !IsValid( activeWeapon ) )
-		return
+		entity activeWeapon = victim.GetActiveWeapon( eActiveInventorySlot.mainHand )
 
-	#if DEVELOPER
-		printt( "ACTIVE WEAPON: " + activeWeapon )
-	#endif
+		if ( !IsValid( activeWeapon ) )
+			return
 
-	string weaponName = activeWeapon.GetWeaponClassName()
+		#if DEVELOPER
+			printt( "ACTIVE WEAPON: " + activeWeapon )
+		#endif
 
-	if ( weaponName != "mp_ability_riot_shield" )
-		return
+		string weaponName = activeWeapon.GetWeaponClassName()
 
-	vector damagePos = DamageInfo_GetDamagePosition( damageInfo )
+		if ( weaponName != "mp_ability_riot_shield" )
+			return
 
-	vector damageToPlayer = Normalize( damagePos - victim.GetOrigin() )
-	vector viewForward = victim.GetViewForward()
+		vector damagePos = DamageInfo_GetDamagePosition( damageInfo )
 
-	float dot = DotProduct( damageToPlayer, viewForward )
+		vector damageToPlayer = Normalize( damagePos - victim.GetOrigin() )
+		vector viewForward = victim.GetViewForward()
 
-	#if DEVELOPER
-		printt( "DOT: " + dot )
-	#endif
+		float dot = DotProduct( damageToPlayer, viewForward )
 
-	if ( dot >= 0 )
-		DamageInfo_ScaleDamage( damageInfo, 0.0 )
-}
+		#if DEVELOPER
+			printt( "DOT: " + dot )
+		#endif
 
-entity function CreatePlayerShield( entity player, entity vortexWeapon )
-{
-	/*
+		if ( dot >= 0 )
+			DamageInfo_ScaleDamage( damageInfo, 0.0 )
+	}
+
+	entity function CreatePlayerShield( entity player, entity vortexWeapon )
+	{
+		/*
 	GunShieldSettings gs
 	gs.invulnerable = false
 	gs.maxHealth = 100
@@ -291,37 +283,43 @@ entity function CreatePlayerShield( entity player, entity vortexWeapon )
 	gs.modelBlockRadiusDamage = true
 
 	int idx = gs.parentEnt.LookupAttachment( gs.parentAttachment )
-	*/
+*/
 
-	vector viewAngles = player.EyeAngles()
-	vector shieldOffest = player.IsCrouched() ? player.GetOrigin() + <0,0,16> : player.GetOrigin() + <0,0,48>
-	entity shield = CreatePropDynamic_NoDispatchSpawn( RIOT_SHIELD_COL_FX, shieldOffest + ( player.GetViewForward() * 32 ), AnglesCompose( viewAngles, < 0, 0, 0> ), 6, 320000 )
-	shield.kv.CollisionGroup = TRACE_COLLISION_GROUP_BLOCK_WEAPONS
-	shield.SetBlocksRadiusDamage( true )
-	shield.RemoveFromAllRealms()
-	shield.AddToOtherEntitysRealms( player )
+		vector viewAngles = player.EyeAngles()
+		vector shieldOffest = player.IsCrouched() ? player.GetOrigin() + < 0, 0, 16 > : player.GetOrigin() + < 0, 0, 48 >
+		entity shield = CreatePropDynamic_NoDispatchSpawn(
+			RIOT_SHIELD_COL_FX,
+			shieldOffest + ( player.GetViewForward() * 32 ),
+			AnglesCompose( viewAngles, < 0, 0, 0 > ),
+			6,
+			320000
+		)
+		shield.kv.CollisionGroup = TRACE_COLLISION_GROUP_BLOCK_WEAPONS
+		shield.SetBlocksRadiusDamage( true )
+		shield.RemoveFromAllRealms()
+		shield.AddToOtherEntitysRealms( player )
 
-	shield.SetMaxHealth( 100 )
-	shield.SetHealth( 100 )
-	SetTeam( shield, player.GetTeam() )
+		shield.SetMaxHealth( 100 )
+		shield.SetHealth( 100 )
+		SetTeam( shield, player.GetTeam() )
 
-	shield.SetTakeDamageType( DAMAGE_EVENTS_ONLY )
+		shield.SetTakeDamageType( DAMAGE_EVENTS_ONLY )
 
-	SetVortexSphereBulletHitRules( shield, GunShield_VortexBulletHitRules )
-	SetVortexSphereProjectileHitRules( shield, GunShield_VortexProjectileHitRules )
+		SetVortexSphereBulletHitRules( shield, GunShield_VortexBulletHitRules )
+		SetVortexSphereProjectileHitRules( shield, GunShield_VortexProjectileHitRules )
 
-	shield.SetOwner( player )
-	shield.SetParent( player, "", true )
+		shield.SetOwner( player )
+		shield.SetParent( player, "", true )
 
-	DispatchSpawn( shield )
+		DispatchSpawn( shield )
 
-	vortexWeapon.SetWeaponUtilityEntity( shield )
-	shield.e.ownerWeapon = vortexWeapon
+		vortexWeapon.SetWeaponUtilityEntity( shield )
+		shield.e.ownerWeapon = vortexWeapon
 
-	return shield
-}
+		return shield
+	}
 
-/*
+	/*
 entity function CreatePlayerShield( entity player, entity vortexWeapon )
 {
 	vector dir = player.EyeAngles()
@@ -355,38 +353,38 @@ entity function CreatePlayerShield( entity player, entity vortexWeapon )
 }
 */
 
-void function GunShield_VortexBulletHitRules( entity vortexSphere, var damageInfo )
-{
-	entity attacker = DamageInfo_GetAttacker( damageInfo )
-
-	if ( !IsValid( attacker ) )
-		return
-
-	ResolveVortexAttackForOwner( vortexSphere, attacker )
-}
-
-bool function GunShield_VortexProjectileHitRules( entity vortexSphere, entity attacker, bool takesDamageByDefault )
-{
-	if ( !IsValid( attacker ) )
-		return false
-	if ( !IsValid( vortexSphere ) )
-		return false
-
-	ResolveVortexAttackForOwner( vortexSphere, attacker )
-
-	return takesDamageByDefault
-}
-
-void function ResolveVortexAttackForOwner( entity vortexSphere, entity attacker )
-{
-	entity vortexOwner = vortexSphere.GetOwner()
-	if ( IsValid( vortexOwner ) )
+	void function GunShield_VortexBulletHitRules( entity vortexSphere, var damageInfo )
 	{
-		vector attackerOrigin = attacker.GetOrigin()
+		entity attacker = DamageInfo_GetAttacker( damageInfo )
 
-		vortexOwner.ViewPunch( attackerOrigin, 1, 1, 3 )
+		if ( !IsValid( attacker ) )
+			return
+
+		ResolveVortexAttackForOwner( vortexSphere, attacker )
 	}
-}
+
+	bool function GunShield_VortexProjectileHitRules( entity vortexSphere, entity attacker, bool takesDamageByDefault )
+	{
+		if ( !IsValid( attacker ) )
+			return false
+		if ( !IsValid( vortexSphere ) )
+			return false
+
+		ResolveVortexAttackForOwner( vortexSphere, attacker )
+
+		return takesDamageByDefault
+	}
+
+	void function ResolveVortexAttackForOwner( entity vortexSphere, entity attacker )
+	{
+		entity vortexOwner = vortexSphere.GetOwner()
+		if ( IsValid( vortexOwner ) )
+		{
+			vector attackerOrigin = attacker.GetOrigin()
+
+			vortexOwner.ViewPunch( attackerOrigin, 1, 1, 3 )
+		}
+	}
 #endif
 
 bool function RiotShield_WeaponAllowsShield( entity weapon )
@@ -395,9 +393,9 @@ bool function RiotShield_WeaponAllowsShield( entity weapon )
 		return false
 
 	// default allow, need to add k/v to exempt
-	//var allowShield = weapon.GetWeaponInfoFileKeyField( "allow_gibraltar_shield" )
-	//if ( allowShield != null && allowShield == 0 )
-	//	return false
+	// var allowShield = weapon.GetWeaponInfoFileKeyField( "allow_gibraltar_shield" )
+	// if ( allowShield != null && allowShield == 0 )
+	// 	return false
 
 	return true
 }

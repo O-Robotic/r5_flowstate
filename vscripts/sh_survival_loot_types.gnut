@@ -19,7 +19,7 @@ global struct LootTypeData
 	int backpackAltAction = eLootAction.DROP
 
 	#if SERVER
-		entity functionref(string, vector, int) specialCaseSpawnFunction
+		entity functionref( string, vector, int ) specialCaseSpawnFunction
 	#endif
 
 	LootActionStruct functionref( entity player, LootRef lootRef ) groundActionFunc
@@ -48,7 +48,7 @@ void function SURVIVAL_LootTypes_InitShared()
 	lt.equipmentSlot = ""
 	lt.groundActionFunc = GroundAction_ForWeapons
 	lt.groundUseLongActionFunc = GroundLongAction_ForWeapons
-	lt.groundAltActionFunc = GroundAltAction_None//
+	lt.groundAltActionFunc = GroundAltAction_None //
 	#if SERVER
 		lt.specialCaseSpawnFunction = SpawnWeaponAndAmmo
 	#endif
@@ -113,7 +113,6 @@ void function SURVIVAL_LootTypes_InitShared()
 	lt.groundUseLongActionFunc = GroundLongAction_ForBackpackItem
 	lt.groundAltActionFunc = GroundAltAction_None
 
-
 	lt = RegisterLootType( eLootType.BLANK )
 	lt.equipmentSlot = ""
 	lt.groundActionFunc = GroundAltAction_None
@@ -132,14 +131,13 @@ void function SURVIVAL_LootTypes_InitShared()
 	lt.groundAltActionFunc = GroundAltAction_None
 	lt.backpackAction = eLootAction.USE
 
-
 	lt = RegisterLootType( eLootType.RESOURCE )
 	lt.equipmentSlot = ""
 	lt.equipmentAction = eLootAction.EQUIP
 	lt.backpackAction = eLootAction.NONE
 	lt.groundActionFunc = GroundAction_ForResource
 	lt.groundAltActionFunc = GroundAltAction_None
-	
+
 	lt = RegisterLootType( eLootType.GADGET )
 	lt.equipmentSlot = "gadgetslot"
 	lt.equipmentAction = eLootAction.EQUIP
@@ -159,7 +157,7 @@ LootTypeData function RegisterLootType( int lootType )
 
 bool function IsLootTypeValid( int lootType )
 {
-	return (lootType in file.lootTypeData)
+	return ( lootType in file.lootTypeData )
 }
 
 LootTypeData function GetLootTypeData( int lootType )
@@ -170,18 +168,17 @@ LootTypeData function GetLootTypeData( int lootType )
 table<string, CustomItemGroundActionCB_t> s_customItemGroundActionCallbacks
 void function RegisterCustomItemGroundAction( string lootRef, CustomItemGroundActionCB_t func )
 {
-	Assert( !(lootRef in s_customItemGroundActionCallbacks) )
-	s_customItemGroundActionCallbacks[lootRef] <- func
+	Assert( !( lootRef in s_customItemGroundActionCallbacks ) )
+	s_customItemGroundActionCallbacks[ lootRef ] <- func
 }
 
 LootActionStruct function GroundAction_ForCustomItem( entity player, LootRef lootRef )
 {
 	if ( lootRef.lootData.ref in s_customItemGroundActionCallbacks )
-		return s_customItemGroundActionCallbacks[lootRef.lootData.ref]( player, lootRef )
+		return s_customItemGroundActionCallbacks[ lootRef.lootData.ref ]( player, lootRef )
 
 	return GroundAction_ForBackpackItem( player, lootRef )
 }
-
 
 LootActionStruct function GroundAction_ForBackpackItem( entity player, LootRef lootRef )
 {
@@ -230,68 +227,57 @@ LootActionStruct function GroundAction_ForEquipment( entity player, LootRef loot
 {
 	LootActionStruct as
 
-	LootData lootData     = lootRef.lootData
-	LootTypeData lt       = GetLootTypeData( lootData.lootType )
-	EquipmentSlot es      = Survival_GetEquipmentSlotDataByRef( lt.equipmentSlot )
+	LootData lootData = lootRef.lootData
+	LootTypeData lt = GetLootTypeData( lootData.lootType )
+	EquipmentSlot es = Survival_GetEquipmentSlotDataByRef( lt.equipmentSlot )
 	LootData equippedData = EquipmentSlot_GetEquippedLootDataForSlot( player, lt.equipmentSlot )
-	int tier              = equippedData.tier
+	int tier = equippedData.tier
 
 	bool isDifferent = equippedData.ref != lootData.ref
-	bool hasPerk     = (lootData.passive != ePassives.INVALID)
+	bool hasPerk = ( lootData.passive != ePassives.INVALID )
 
 	if ( tier == 0 )
 	{
 		as.action = eLootAction.EQUIP
 	}
 
-                  
-                                                                                                                          
-  
-                              
-  
-           
-      
-	        if  ( lootData.lootType == eLootType.GADGET )
+	if ( lootData.lootType == eLootType.GADGET )
 	{
-		if ( tier == 0 )                         
+		if ( tier == 0 )
 		{
 			as.action = eLootAction.EQUIP
 		}
-		else if ( lootData.ref != equippedData.ref )                         
+		else if ( lootData.ref != equippedData.ref )
 		{
 			as.action = eLootAction.SWAP
 		}
-		else                                           
+		else
 		{
-			                                                                              
-			                                                                                                                                              
-			                                                                                                                                                                                 
 			#if CLIENT
-			if ( player != GetLocalClientPlayer() )
-			{
-				as.action = eLootAction.NONE
-				return as
-			}
+				if ( player != GetLocalClientPlayer() )
+				{
+					as.action = eLootAction.NONE
+					return as
+				}
 			#endif
-
 			// entity gadgetWeapon = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_GADGET )
 			// if( IsValid( gadgetWeapon ) )
 			// {
-				// int ammo = gadgetWeapon.GetWeaponPrimaryClipCount()
-				// int maxAmmo = gadgetWeapon.GetWeaponPrimaryClipCountMax()
-				// if( ammo == 0 )                 
-				// {
-					// as.action = eLootAction.NONE
-					// return as
-				// }
-				// if( ammo < maxAmmo )            
-				// {
-					// as.action = eLootAction.PICKUP
-				// }
+			// int ammo = gadgetWeapon.GetWeaponPrimaryClipCount()
+			// int maxAmmo = gadgetWeapon.GetWeaponPrimaryClipCountMax()
+			// if( ammo == 0 )
+			// {
+			// as.action = eLootAction.NONE
+			// return as
+			// }
+			// if( ammo < maxAmmo )
+			// {
+			// as.action = eLootAction.PICKUP
+			// }
 			// }
 		}
 	}
-	else if ( lootData.tier > tier || (lootData.ref != equippedData.ref && lootData.tier == tier && hasPerk) )
+	else if ( lootData.tier > tier || ( lootData.ref != equippedData.ref && lootData.tier == tier && hasPerk ) )
 	{
 		as.action = eLootAction.EQUIP
 	}
@@ -300,7 +286,7 @@ LootActionStruct function GroundAction_ForEquipment( entity player, LootRef loot
 		if ( lootData.lootType == eLootType.ARMOR )
 		{
 			int currentShields = SURVIVAL_GetPlayerShieldHealthFromArmor( player )
-			int lootShields    = lootRef.lootProperty
+			int lootShields = lootRef.lootProperty
 
 			if ( currentShields < lootShields )
 			{
@@ -321,7 +307,6 @@ LootActionStruct function GroundAction_ForEquipment( entity player, LootRef loot
 		#endif
 	}
 
-
 	return as
 }
 
@@ -336,9 +321,9 @@ LootActionStruct function GroundAction_ForWeapons( entity player, LootRef lootRe
 		action = eLootAction.SWAP
 
 		array<entity> weapons = SURVIVAL_GetPrimaryWeaponsSorted( player )
-		if ( SURVIVAL_Loot_IsRefValid( weapons[0].GetWeaponClassName() ) )
+		if ( SURVIVAL_Loot_IsRefValid( weapons[ 0 ].GetWeaponClassName() ) )
 		{
-			LootData weaponData = SURVIVAL_Loot_GetLootDataByRef( weapons[0].GetWeaponClassName() )
+			LootData weaponData = SURVIVAL_Loot_GetLootDataByRef( weapons[ 0 ].GetWeaponClassName() )
 			as.additionalData = weaponData
 		}
 	}
@@ -362,9 +347,9 @@ LootActionStruct function GroundLongAction_ForWeapons( entity player, LootRef lo
 		action = eLootAction.SWAP
 
 		array<entity> weapons = SURVIVAL_GetPrimaryWeaponsSorted( player )
-		if ( SURVIVAL_Loot_IsRefValid( weapons[0].GetWeaponClassName() ) )
+		if ( SURVIVAL_Loot_IsRefValid( weapons[ 0 ].GetWeaponClassName() ) )
 		{
-			LootData weaponData = SURVIVAL_Loot_GetLootDataByRef( weapons[0].GetWeaponClassName() )
+			LootData weaponData = SURVIVAL_Loot_GetLootDataByRef( weapons[ 0 ].GetWeaponClassName() )
 			as.additionalData = weaponData
 		}
 	}
@@ -435,20 +420,10 @@ LootActionStruct function GroundAltAction_ForWeapons( entity player, LootRef loo
 	as.displayString = ""
 
 	int action
-                  
-                                                               
-   
-                                           
-                                       
-       
-                                      
-   
-      
-       
-		{
-			action = eLootAction.NONE
-		}
 
+	{
+		action = eLootAction.NONE
+	}
 
 	as.action = action
 	return as
@@ -456,14 +431,8 @@ LootActionStruct function GroundAltAction_ForWeapons( entity player, LootRef loo
 
 int function EquipmentCharacterAction_ForWeapons( entity player )
 {
-                  
-                                           
-                                    
-       
-
 	return eLootAction.NONE
 }
-
 
 LootActionStruct function GroundAltAction_ForAmmo( entity player, LootRef lootRef )
 {
@@ -480,9 +449,9 @@ bool function AlwaysTrue( entity player, entity prop )
 
 bool function MainActionIsNotPickup( entity player, entity ent )
 {
-	int lootIndex     = ent.GetSurvivalInt()
+	int lootIndex = ent.GetSurvivalInt()
 	LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( lootIndex )
-	LootRef lootRef   = SURVIVAL_CreateLootRef( lootData, ent )
+	LootRef lootRef = SURVIVAL_CreateLootRef( lootData, ent )
 
 	LootActionStruct asMain = SURVIVAL_GetActionForGroundItem( player, lootRef, false )
 

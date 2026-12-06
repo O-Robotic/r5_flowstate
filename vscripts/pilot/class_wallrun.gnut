@@ -7,9 +7,9 @@ global function Wallrun_OnPlayerSpawn
 global function Wallrun_OnPlayerDeath
 global function Wallrun_PlayerTookDamage
 global function Wallrun_EnforceWeaponDefaults
-//global function Wallrun_CreateCopyOfPilotModel
+// global function Wallrun_CreateCopyOfPilotModel
 
-struct 
+struct
 {
 	bool enable_bullet_slow = false
 	bool flowstate_headshots_only_gamemode = false
@@ -17,29 +17,27 @@ struct
 	float helmet_lv3 = 0.65
 	float helmet_lv2 = 0.5
 	float helmet_lv1 = 0.2
-	
-} file 
+} file
 
 function ClassWallrun_Init()
 {
-	//(mk): use local copy of values instead of lookups
-	
+	// (mk): use local copy of values instead of lookups
+
 	file.enable_bullet_slow = GetCurrentPlaylistVarBool( "enable_bullet_slow", false )
 	file.flowstate_headshots_only_gamemode = GetCurrentPlaylistVarBool( "flowstate_headshots_only_gamemode", false )
 	file.helmet_lv4 = GetCurrentPlaylistVarFloat( "helmet_lv4", 0.65 )
 	file.helmet_lv3 = GetCurrentPlaylistVarFloat( "helmet_lv3", 0.65 )
 	file.helmet_lv2 = GetCurrentPlaylistVarFloat( "helmet_lv2", 0.5 )
 	file.helmet_lv1 = GetCurrentPlaylistVarFloat( "helmet_lv1", 0.2 )
-	
+
 	// Make weapons less effective when playing at higher difficulty.
 	level.lethalityMods <- {}
 }
 
 function Wallrun_AddPlayer( player )
 {
-	player.playerClassData[level.pilotClass] <- {}
+	player.playerClassData[ level.pilotClass ] <- {}
 }
-
 
 function Wallrun_EnforceWeaponDefaults( player )
 {
@@ -53,13 +51,12 @@ function Wallrun_EnforceWeaponDefaults( player )
 	player.playerClassData[ level.pilotClass ].secondaryWeapon = "mp_weapon_sniper"
 
 	local offhandWeaponTable = {}
-	offhandWeaponTable[0] <- { weapon = "mp_weapon_frag_grenade", mods = [] }
-	offhandWeaponTable[1] <- { weapon = "mp_ability_heal", mods = [] }
+	offhandWeaponTable[ 0 ] <- { weapon = "mp_weapon_frag_grenade", mods = [] }
+	offhandWeaponTable[ 1 ] <- { weapon = "mp_ability_heal", mods = [] }
 
 	player.playerClassData[ level.pilotClass ].offhandWeapons = offhandWeaponTable
 	player.playerClassData[ level.pilotClass ].playerSetFile = DEFAULT_PILOT_SETTINGS
 }
-
 
 function Wallrun_OnPlayerSpawn( player )
 {
@@ -68,56 +65,53 @@ function Wallrun_OnPlayerSpawn( player )
 	#endif
 }
 
-
 function Wallrun_PlayerTookDamage( entity player, damageInfo, entity attacker )
 {
-	if( !IsValid( player ) ) 
+	if ( !IsValid( player ) )
 		return
-	
+
 	if ( IsDemigod( player ) )
 	{
 		EntityDemigod_TryAdjustDamageInfo( player, damageInfo )
 		return
 	}
 
-	//AdjustDamageForRodeoPlayers( player, damageInfo, attacker ) //this call does nothing
+	// AdjustDamageForRodeoPlayers( player, damageInfo, attacker ) //this call does nothing
 
 	int damageSourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo )
 
 	// Bullet slow reduces your velocity by 40% for 0.25 seconds, and cannot proc again for 3.0 seconds.
-	LootData data0 
+	LootData data0
 	entity weapon = DamageInfo_GetWeapon( damageInfo )
-	
-	if( IsValid( weapon ) && SURVIVAL_Loot_IsRefValid( weapon.GetWeaponClassName() ) )
+
+	if ( IsValid( weapon ) && SURVIVAL_Loot_IsRefValid( weapon.GetWeaponClassName() ) )
 		data0 = SURVIVAL_Loot_GetLootDataByRef( weapon.GetWeaponClassName() )
 
-
-	if( file.enable_bullet_slow 
-		&& !PlayerHasPassive(player, ePassives.PAS_FORTIFIED ) 
-		&& Time() >= player.p.lastTimeShotSlowApplied_Global + 3.0 
-		&& StatusEffect_GetSeverity( player, eStatusEffect.move_slow ) == 0 
-		&& IsValid( weapon ) && data0.lootType == eLootType.MAINWEAPON )
+	if (
+		file.enable_bullet_slow && !PlayerHasPassive( player, ePassives.PAS_FORTIFIED ) && Time() >= player.p.lastTimeShotSlowApplied_Global + 3.0 &&
+		StatusEffect_GetSeverity( player, eStatusEffect.move_slow ) == 0 && IsValid( weapon ) && data0.lootType == eLootType.MAINWEAPON
+	)
 	{
 		StatusEffect_AddTimed( player, eStatusEffect.move_slow, 0.4, 0.25, 0.25 )
 		player.p.lastTimeShotSlowApplied_Global = Time()
 	}
 
-	//Super dumb headshots gamemode
-	if( file.flowstate_headshots_only_gamemode && player.IsPlayer() && attacker != player )
+	// Super dumb headshots gamemode
+	if ( file.flowstate_headshots_only_gamemode && player.IsPlayer() && attacker != player )
 	{
-		if( IsValidHeadShot( damageInfo, player ) )
+		if ( IsValidHeadShot( damageInfo, player ) )
 		{
-			DamageInfo_SetDamage( damageInfo, 42069.0)
+			DamageInfo_SetDamage( damageInfo, 42069.0 )
 			return 0
 		}
 		else
 		{
-			DamageInfo_SetDamage( damageInfo, 0.0)
+			DamageInfo_SetDamage( damageInfo, 0.0 )
 			return 0
 		}
 	}
 
-	if( IsValidHeadShot(damageInfo, player) && player.IsPlayer() && EquipmentSlot_GetEquippedLootDataForSlot( player, "helmet" ).ref != "" ) 
+	if ( IsValidHeadShot( damageInfo, player ) && player.IsPlayer() && EquipmentSlot_GetEquippedLootDataForSlot( player, "helmet" ).ref != "" )
 	{
 		OnPlayerTookHeadshot( player, damageInfo )
 	}
@@ -125,14 +119,13 @@ function Wallrun_PlayerTookDamage( entity player, damageInfo, entity attacker )
 	return PilotShieldHealthUpdate( player, damageInfo )
 }
 
-
-//note that the damage has been scaled by the base crit scale already by the time we reach this callback
+// note that the damage has been scaled by the base crit scale already by the time we reach this callback
 void function OnPlayerTookHeadshot( entity damagedEnt, var damageInfo )
 {
 	if ( !damagedEnt.IsPlayer() || damagedEnt.IsTitan() )
 		return
 
-	if ( (DamageInfo_GetCustomDamageType( damageInfo ) & DF_DOOMED_HEALTH_LOSS) != 0 )
+	if ( ( DamageInfo_GetCustomDamageType( damageInfo ) & DF_DOOMED_HEALTH_LOSS ) != 0 )
 		return
 
 	if ( !IsValidHeadShot( damageInfo, damagedEnt ) )
@@ -155,29 +148,29 @@ void function OnPlayerTookHeadshot( entity damagedEnt, var damageInfo )
 
 		case 2:
 			DamageInfo_AddCustomDamageType( damageInfo, DF_HEADSHOT )
-			headshotScalar = GetCurrentPlaylistVarFloat( "helmet_lv2", 0.5 ) //0.50
+			headshotScalar = GetCurrentPlaylistVarFloat( "helmet_lv2", 0.5 ) // 0.50
 			break
 
 		case 3:
 			DamageInfo_AddCustomDamageType( damageInfo, DF_HEADSHOT )
-			headshotScalar = GetCurrentPlaylistVarFloat( "helmet_lv3", 0.35 ) //0.35
+			headshotScalar = GetCurrentPlaylistVarFloat( "helmet_lv3", 0.35 ) // 0.35
 			break
 
 		case 4:
 			DamageInfo_AddCustomDamageType( damageInfo, DF_HEADSHOT )
-			headshotScalar = GetCurrentPlaylistVarFloat( "helmet_lv4", 0.35 ) //0.35
+			headshotScalar = GetCurrentPlaylistVarFloat( "helmet_lv4", 0.35 ) // 0.35
 			break
 	}
 
 	if ( headshotScalar > 0 )
 	{
-		float damage    = DamageInfo_GetDamage( damageInfo )
-		//we might want to look at using DamageInfo_GetDamageCriticalHitScale in the future? For now, I'm using what HandleLocationBasedDamage uses
+		float damage = DamageInfo_GetDamage( damageInfo )
+		// we might want to look at using DamageInfo_GetDamageCriticalHitScale in the future? For now, I'm using what HandleLocationBasedDamage uses
 		float critScale = GetHeadshotDamageMultiplierFromDamageInfo( damageInfo )
 
-		//damage hasn't been rounded yet, so we can divide to get the accurate non-crit damage
+		// damage hasn't been rounded yet, so we can divide to get the accurate non-crit damage
 		float nonCritDamage = damage / critScale
-		float critDamage    = damage - nonCritDamage
+		float critDamage = damage - nonCritDamage
 		damage = nonCritDamage + headshotScalar * critDamage
 		DamageInfo_SetDamage( damageInfo, damage )
 		DamageInfo_Print( damageInfo, "damage " + damage + " from hs shld scalar " + headshotScalar )
@@ -190,25 +183,23 @@ function AdjustDamageForRodeoPlayers( entity player, var damageInfo, entity atta
 		return
 }
 
-
 function ShouldAdjustDamageForRodeoPlayer( damageInfo )
 {
 	int sourceID = DamageInfo_GetDamageSourceIdentifier( damageInfo )
 
-	switch( sourceID )
+	switch ( sourceID )
 	{
 		case eDamageSourceId.rodeo_trap:
 		case eDamageSourceId.mp_titanweapon_vortex_shield:
 		case eDamageSourceId.mp_titanweapon_vortex_shield_ion:
 		case eDamageSourceId.mp_titanability_smoke:
-		case eDamageSourceId.mp_weapon_satchel:	//added so that rodeoing players are no longer invulnerable to their satchels when detonated by Titan's smoke
+		case eDamageSourceId.mp_weapon_satchel: // added so that rodeoing players are no longer invulnerable to their satchels when detonated by Titan's smoke
 			return false
 
 		default:
 			return true
 	}
 }
-
 
 function Wallrun_OnPlayerDeath( entity player, damageInfo )
 {
@@ -226,7 +217,7 @@ function Wallrun_OnPlayerDeath( entity player, damageInfo )
 			EmitSoundOnEntityOnlyToPlayer( player, player, "Flesh.Light.BulletImpact_Headshot_3P_vs_1P" )
 			soundAlias = "Flesh.Light.BulletImpact_Headshot_3P_vs_3P"
 		}
-		else if ( damageType & damageTypes.largeCaliber ||  damageType & DF_GIB  )
+		else if ( damageType & damageTypes.largeCaliber || damageType & DF_GIB )
 		{
 			EmitSoundOnEntityOnlyToPlayer( player, player, "Flesh.Heavy.BulletImpact_Headshot_3P_vs_1P" )
 			soundAlias = "Flesh.Heavy.BulletImpact_Headshot_3P_vs_3P"
@@ -236,7 +227,8 @@ function Wallrun_OnPlayerDeath( entity player, damageInfo )
 		{
 			entity attacker = DamageInfo_GetAttacker( damageInfo )
 			array<entity> pilotArray = GetPlayerArray()
-			//Iterating because we need to not play this sound on 2 pilots and the function only allows for 1. Performance difference is negligible according to Eric M between this and adding a specific code function.
+			// Iterating because we need to not play this sound on 2 pilots and the function only allows for 1.
+			// Performance difference is negligible according to Eric M between this and adding a specific code function.
 			foreach ( pilot in pilotArray )
 			{
 				if ( !IsValid( pilot ) )
@@ -251,28 +243,27 @@ function Wallrun_OnPlayerDeath( entity player, damageInfo )
 	}
 }
 
+// entity function Wallrun_CreateCopyOfPilotModel( entity player )
+// {
+// const string PLAYER_SETTINGS_FIELD = "bodymodel"
 
-//entity function Wallrun_CreateCopyOfPilotModel( entity player )
-//{
-	//const string PLAYER_SETTINGS_FIELD = "bodymodel"
+// asset modelName
+// if ( player.IsTitan() )
+// {
+// 	modelName = GetPlayerSettingsAssetForClassName( player.s.storedPlayerSettings, PLAYER_SETTINGS_FIELD )
+// }
+// else
+// {
+// 	modelName = player.GetPlayerSettingsAsset( PLAYER_SETTINGS_FIELD )
+// }
 
-	// asset modelName
-	// if ( player.IsTitan() )
-	// {
-	// 	modelName = GetPlayerSettingsAssetForClassName( player.s.storedPlayerSettings, PLAYER_SETTINGS_FIELD )
-	// }
-	// else
-	// {
-	// 	modelName = player.GetPlayerSettingsAsset( PLAYER_SETTINGS_FIELD )
-	// }
+// entity model = CreatePropDynamic( modelName )
 
-	//entity model = CreatePropDynamic( modelName )
+// SetTeam( model, player.GetTeam() )
 
-	//SetTeam( model, player.GetTeam() )
+// model.SetSkin( 0 )
 
-	//model.SetSkin( 0 )
+// RandomizeHead( model )
 
-	//RandomizeHead( model )
-
-	//return model
-//}
+// return model
+// }

@@ -9,17 +9,17 @@ var function CodeCallback_RegisterClass_C_Player()
 
 	C_Player.classChanged <- true
 	C_Player.cv <- null
-	
+
 	C_Player.canUseZipline <- true
 	C_Player.disabledWeaponTypes <- 0
-	
-	function C_Player::SetCanUseZipline( setting ) //todo(mk): move to code 
+
+	function C_Player::SetCanUseZipline( setting ) // todo(mk): move to code
 	{
-		entity player = expect entity ( this )
-		
+		entity player = expect entity( this )
+
 		player.canUseZipline = expect bool( setting )
-		
-		if( player.canUseZipline )
+
+		if ( player.canUseZipline )
 		{
 			player.p.ziplineUsages = 0
 			player.canUseZipline = true
@@ -29,21 +29,21 @@ var function CodeCallback_RegisterClass_C_Player()
 			player.canUseZipline = false
 		}
 	}
-	
-	function C_Player::IsDisabledFor( weaponType ) //Todo(mk): move to code (amos:todo)
-	{		
+
+	function C_Player::IsDisabledFor( weaponType ) // Todo(mk): move to code (amos:todo)
+	{
 		return ( this.disabledWeaponTypes & expect int( weaponType ) ) != 0
 	}
-	
-	function C_Player::ToggleDisabledWeaponType_internal( weaponType, toggle ) //Todo(mk): move to code (amos:todo)
+
+	function C_Player::ToggleDisabledWeaponType_internal( weaponType, toggle ) // Todo(mk): move to code (amos:todo)
 	{
-		if( toggle )
+		if ( toggle )
 			this.disabledWeaponTypes = this.disabledWeaponTypes | weaponType
-		else 
-			this.disabledWeaponTypes = this.disabledWeaponTypes & ~weaponType	
+		else
+			this.disabledWeaponTypes = this.disabledWeaponTypes & ~weaponType
 	}
-	
-	function C_Player::GetWeaponDisabledFlags() //Todo(mk): move to code (amos:todo) (note: already exists as GetWeaponDisableFlags -- however is incomplete and does not contain all types uniformly. )
+
+	function C_Player::GetWeaponDisabledFlags() // Todo(mk): move to code (amos:todo) (note: already exists as GetWeaponDisableFlags -- however is incomplete and does not contain all types uniformly. )
 	{
 		return this.disabledWeaponTypes
 	}
@@ -56,15 +56,14 @@ void function ServerCallback_ToggleDisabledWeaponType( int weaponType, bool togg
 
 entity function p( int index = 0 )
 {
-	array<entity> players 	= clone GetPlayerArray()
-	int playersMaxIndex 	= players.len() - 1
+	array<entity> players = clone GetPlayerArray()
+	int playersMaxIndex = players.len() - 1
 
-
-	if( index > playersMaxIndex || index < 0 )
+	if ( index > playersMaxIndex || index < 0 )
 	{
 		entity nullEnt
 		return nullEnt
 	}
-	
+
 	return players[ index ]
 }

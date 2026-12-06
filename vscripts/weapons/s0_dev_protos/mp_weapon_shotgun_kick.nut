@@ -3,27 +3,28 @@ global function OnWeaponPrimaryAttack_weapon_shotgun_kick
 global function WeaponShotgunKick_FireWeaponPlayerAndNPC
 
 #if SERVER
-global function OnWeaponNpcPrimaryAttack_weapon_shotgun_kick
+	global function OnWeaponNpcPrimaryAttack_weapon_shotgun_kick
 #endif // #if SERVER
 
 #if CLIENT
-global function ServerCallback_ShotgunKickNoAmmoMessage
+	global function ServerCallback_ShotgunKickNoAmmoMessage
 #endif //CLIENT
 
 const MASTIFF_MAX_BOLTS = 8 // this is the code limit for bolts per frame... do not increase.
 
 const float WEAPON_SHOTGUN_KICK_AMMO_MESSAGE_DURATION = 3.0
 
-struct {
-	float[2][MASTIFF_MAX_BOLTS] boltOffsets = [
-		[0.0, 0.3], //
-		[0.0, 0.6], //
-		[0.0, 1.2], //
-		[0.0, 2.4], //
-		[0.0, -0.6], //
-		[0.0, -1.2], //
-		[0.0, -2.4], //
-		[0.0, -0.3], //
+struct
+{
+	float[ 2 ][ MASTIFF_MAX_BOLTS ] boltOffsets = [
+		[ 0.0, 0.3 ], //
+		[ 0.0, 0.6 ], //
+		[ 0.0, 1.2 ], //
+		[ 0.0, 2.4 ], //
+		[ 0.0, -0.6 ], //
+		[ 0.0, -1.2 ], //
+		[ 0.0, -2.4 ], //
+		[ 0.0, -0.3 ] //
 	]
 	/*
 	float[2][MASTIFF_MAX_BOLTS] boltOffsets = [
@@ -36,8 +37,7 @@ struct {
 		[0.0, -1.2], //
 		[0.0, -0.15], //
 	]
-	*/
-
+*/
 	/*array boltOffsets = [
 		[0.0, 0.0], // center
 		[1.0, 0.0], // top
@@ -60,7 +60,7 @@ void function OnWeaponOwnerChanged_weapon_shotgun_kick( entity weapon, WeaponOwn
 	if ( !weaponOwner.IsPlayer() )
 		return
 
-	//Make this player require shotgun ammo for their shotgun boot.
+	// Make this player require shotgun ammo for their shotgun boot.
 	SetPlayerRequireLootType( weaponOwner, "shotgun" )
 }
 
@@ -70,10 +70,10 @@ var function OnWeaponPrimaryAttack_weapon_shotgun_kick( entity weapon, WeaponPri
 }
 
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_weapon_shotgun_kick( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	return WeaponShotgunKick_FireWeaponPlayerAndNPC( attackParams, false, weapon )
-}
+	var function OnWeaponNpcPrimaryAttack_weapon_shotgun_kick( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		return WeaponShotgunKick_FireWeaponPlayerAndNPC( attackParams, false, weapon )
+	}
 #endif // #if SERVER
 
 int function WeaponShotgunKick_FireWeaponPlayerAndNPC( WeaponPrimaryAttackParams attackParams, bool playerFired, entity weapon )
@@ -89,10 +89,10 @@ int function WeaponShotgunKick_FireWeaponPlayerAndNPC( WeaponPrimaryAttackParams
 
 	int ammoPool = owner.AmmoPool_GetCount( eAmmoPoolType.shotgun )
 
-	//Do not fire if we do not have any shotgun shells
+	// Do not fire if we do not have any shotgun shells
 	if ( ammoPool == 0 )
 	{
-		//Tell client to display the no ammo message.
+		// Tell client to display the no ammo message.
 		#if SERVER
 			Remote_CallFunction_ByRef( owner, "ServerCallback_ShotgunKickNoAmmoMessage" )
 		#endif //SERVER
@@ -100,9 +100,8 @@ int function WeaponShotgunKick_FireWeaponPlayerAndNPC( WeaponPrimaryAttackParams
 		return 0
 	}
 
-
 	#if SERVER
-	owner.AmmoPool_SetCount( eAmmoPoolType.shotgun, ammoPool - 1 )
+		owner.AmmoPool_SetCount( eAmmoPoolType.shotgun, ammoPool - 1 )
 	#endif //SERVER
 
 	vector attackAngles = VectorToAngles( attackParams.dir )
@@ -125,8 +124,8 @@ int function WeaponShotgunKick_FireWeaponPlayerAndNPC( WeaponPrimaryAttackParams
 
 		for ( int index = 0; index < MASTIFF_MAX_BOLTS; index++ )
 		{
-			vector upVec = baseUpVec * file.boltOffsets[index][0] * spreadFrac
-			vector rightVec = baseRightVec * file.boltOffsets[index][1] * spreadFrac
+			vector upVec = baseUpVec * file.boltOffsets[ index ][ 0 ] * spreadFrac
+			vector rightVec = baseRightVec * file.boltOffsets[ index ][ 1 ] * spreadFrac
 
 			vector attackDir = attackParams.dir + upVec + rightVec
 			int damageFlags = weapon.GetWeaponDamageFlags()
@@ -143,7 +142,7 @@ int function WeaponShotgunKick_FireWeaponPlayerAndNPC( WeaponPrimaryAttackParams
 			{
 				bolt.kv.gravity = 0.09
 
-				if ( !(playerFired && zoomFrac > 0.8) )
+				if ( !( playerFired && zoomFrac > 0.8 ) )
 					bolt.SetProjectileLifetime( RandomFloatRange( 0.65, 0.85 ) )
 				else
 					bolt.SetProjectileLifetime( RandomFloatRange( 0.65, 0.85 ) * 1.25 )
@@ -161,12 +160,12 @@ int function WeaponShotgunKick_FireWeaponPlayerAndNPC( WeaponPrimaryAttackParams
 }
 
 #if CLIENT
-void function ServerCallback_ShotgunKickNoAmmoMessage()
-{
-	var rui = CreateFullscreenRui( $"ui/weapon_shotgun_kick_ammo_hint.rpak" )
-	RuiSetString( rui, "displayText", "#WPN_SHOTGUN_KICK_AMMO_HINT" )
-	RuiSetString( rui, "displayTextSub", "#WPN_SHOTGUN_KICK_AMMO_HINT_SUB" )
-	RuiSetGameTime( rui, "startTime", Time() )
-	RuiSetGameTime( rui, "endTime", Time() + WEAPON_SHOTGUN_KICK_AMMO_MESSAGE_DURATION )
-}
+	void function ServerCallback_ShotgunKickNoAmmoMessage()
+	{
+		var rui = CreateFullscreenRui( $"ui/weapon_shotgun_kick_ammo_hint.rpak" )
+		RuiSetString( rui, "displayText", "#WPN_SHOTGUN_KICK_AMMO_HINT" )
+		RuiSetString( rui, "displayTextSub", "#WPN_SHOTGUN_KICK_AMMO_HINT_SUB" )
+		RuiSetGameTime( rui, "startTime", Time() )
+		RuiSetGameTime( rui, "endTime", Time() + WEAPON_SHOTGUN_KICK_AMMO_MESSAGE_DURATION )
+	}
 #endif //CLIENT

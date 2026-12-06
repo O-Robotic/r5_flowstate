@@ -27,13 +27,12 @@ global function RegisterEntityVarChangeCallback
 global typedef entityVarChangedCallbackType void functionref( var, var, var, var )
 
 #if SERVER
-global function ServerVarChangedCallbacks
+	global function ServerVarChangedCallbacks
 #endif
 
 #if CLIENT
-global function CodeCallback_ServerVarChanged
+	global function CodeCallback_ServerVarChanged
 #endif
-
 
 global table _serverVars = {}
 global table _serverEntityVars = {}
@@ -48,8 +47,8 @@ global table _entityClassVarChangeCallbacks = {}
 global int _nextEntVarIndex = 0
 global table _entityVarsByEHandle = {}
 
-table<string,int> _stringToIndex = {}
-table<int,string> _indexToString = {}
+table<string, int> _stringToIndex = {}
+table<int, string> _indexToString = {}
 
 struct
 {
@@ -68,8 +67,8 @@ void function RegisterString( string thestring )
 
 	int index = _currentStringIndex
 
-	_stringToIndex[thestring] <- index
-	_indexToString[index] <- thestring
+	_stringToIndex[ thestring ] <- index
+	_indexToString[ index ] <- thestring
 
 	_currentStringIndex++
 }
@@ -78,7 +77,7 @@ int function GetStringID( string thestring )
 {
 	Assert( thestring in _stringToIndex, "String \"" + thestring + "\" has not been registered" )
 
-	return _stringToIndex[thestring]
+	return _stringToIndex[ thestring ]
 }
 
 int function GetNetworkableStringID( string thestring )
@@ -94,7 +93,7 @@ string function GetStringFromID( int index )
 	Assert( index >= MIN_REGISTERED_STRING_INDEX, "Index \"" + index + "\" is not a valid registered string index" )
 	Assert( index in _indexToString )
 
-	return _indexToString[index]
+	return _indexToString[ index ]
 }
 
 string function GetStringFromNetworkableID( int index )
@@ -133,62 +132,62 @@ void function RegisterEntityVar( string className, string varName, value, bSyncT
 			bSyncToAllClients = true
 	}
 
-	if ( !(className in _entityVarsByEHandle ) )
-		_entityVarsByEHandle[className] <- {}
+	if ( !( className in _entityVarsByEHandle ) )
+		_entityVarsByEHandle[ className ] <- {}
 
-	if ( !(className in _entityClassVars ) )
-		_entityClassVars[className] <- {}
+	if ( !( className in _entityClassVars ) )
+		_entityClassVars[ className ] <- {}
 
-	if ( !(className in _entityClassVarsIsEnts ) )
-		_entityClassVarsIsEnts[className] <- {}
+	if ( !( className in _entityClassVarsIsEnts ) )
+		_entityClassVarsIsEnts[ className ] <- {}
 
-	if ( !(className in _entityClassVarsSyncToAllClients ) )
-		_entityClassVarsSyncToAllClients[className] <- {}
+	if ( !( className in _entityClassVarsSyncToAllClients ) )
+		_entityClassVarsSyncToAllClients[ className ] <- {}
 
-	Assert( !( varName in _entityClassVars[className] ) )
-	Assert( !( varName in _entityClassVarsIsEnts[className] ) )
-	Assert( !( varName in _entityClassVarsSyncToAllClients[className] ) )
+	Assert( !( varName in _entityClassVars[ className ] ) )
+	Assert( !( varName in _entityClassVarsIsEnts[ className ] ) )
+	Assert( !( varName in _entityClassVarsSyncToAllClients[ className ] ) )
 
 	if ( IsServer() )
-		_entityClassVarHandles[varName] <- _nextEntVarIndex
+		_entityClassVarHandles[ varName ] <- _nextEntVarIndex
 	else
-		_entityClassVarHandles[_nextEntVarIndex] <- varName
+		_entityClassVarHandles[ _nextEntVarIndex ] <- varName
 
 	_nextEntVarIndex++
 
-	_entityClassVars[className][varName] <- value
-	_entityClassVarsIsEnts[className][varName] <- bIsEntities					// means that this variable hold an entity and we should automatically convert eHandles
+	_entityClassVars[ className ][ varName ] <- value
+	_entityClassVarsIsEnts[ className ][ varName ] <- bIsEntities // means that this variable hold an entity and we should automatically convert eHandles
 
 	Assert( bSyncToAllClients || className == "player", "Non-player vars must sync to all clients" )
-	_entityClassVarsSyncToAllClients[className][varName] <- bSyncToAllClients	// only used for vars set on CPlayers
+	_entityClassVarsSyncToAllClients[ className ][ varName ] <- bSyncToAllClients // only used for vars set on CPlayers
 }
 
 void function RegisterServerVar( string varName, value )
 {
-	Assert( !(varName in _serverVars ) )
+	Assert( !( varName in _serverVars ) )
 
 	if ( IsServer() )
-		_serverVarHandles[varName] <- _nextServerVarIndex
+		_serverVarHandles[ varName ] <- _nextServerVarIndex
 	else
-		_serverVarHandles[_nextServerVarIndex] <- varName
+		_serverVarHandles[ _nextServerVarIndex ] <- varName
 
 	_nextServerVarIndex++
 
-	_serverVars[varName] <- value
+	_serverVars[ varName ] <- value
 }
 
 void function RegisterServerEntityVar( string varName )
 {
-	Assert( !(varName in _serverVars ) )
+	Assert( !( varName in _serverVars ) )
 
 	if ( IsServer() )
-		_serverVarHandles[varName] <- _nextServerVarIndex
+		_serverVarHandles[ varName ] <- _nextServerVarIndex
 	else
-		_serverVarHandles[_nextServerVarIndex] <- varName
+		_serverVarHandles[ _nextServerVarIndex ] <- varName
 
 	_nextServerVarIndex++
 
-	_serverVars[varName] <- null
+	_serverVars[ varName ] <- null
 	_serverEntityVars[ varName ] <- true
 }
 
@@ -196,24 +195,24 @@ function GetEntityVar( ent, varName )
 {
 	Assert( varName in _entityClassVars[ ent.GetNetworkedClassName() ] )
 
-	return ent._entityVars[varName]
+	return ent._entityVars[ varName ]
 }
 
 bool function GetHasEntityVar( ent, varName )
 {
 	local className = ent.GetNetworkedClassName()
 
-	if ( !(className in _entityClassVars) )
+	if ( !( className in _entityClassVars ) )
 		return false
 
-	return ( varName in _entityClassVars[className] )
+	return ( varName in _entityClassVars[ className ] )
 }
 
 function GetServerVar( varName )
 {
 	Assert( varName in _serverVars )
 
-	return _serverVars[varName]
+	return _serverVars[ varName ]
 }
 
 function GetNetworkVar( obj, varName )
@@ -225,54 +224,53 @@ function GetNetworkVar( obj, varName )
 }
 
 #if SERVER
-void function ServerVarChangedCallbacks( string varName )
-{
-	// Run server script change callback if one exists
-	if ( !( varName in file._serverVarChangeCallbacks ) )
-		return
-
-	foreach ( callbackFunc in file._serverVarChangeCallbacks[varName] )
+	void function ServerVarChangedCallbacks( string varName )
 	{
-		callbackFunc()
+		// Run server script change callback if one exists
+		if ( !( varName in file._serverVarChangeCallbacks ) )
+			return
+
+		foreach ( callbackFunc in file._serverVarChangeCallbacks[ varName ] )
+		{
+			callbackFunc()
+		}
 	}
-}
 #endif
 
-
 #if CLIENT
-void function CodeCallback_ServerVarChanged( string varName )
-{
-	if ( !(varName in file._serverVarChangeCallbacks) )
-		return
-
-	// printt( "Server var changed:", varName )
-
-	foreach ( callbackFunc in file._serverVarChangeCallbacks[varName] )
+	void function CodeCallback_ServerVarChanged( string varName )
 	{
-		thread callbackFunc()
+		if ( !( varName in file._serverVarChangeCallbacks ) )
+			return
+
+		// printt( "Server var changed:", varName )
+
+		foreach ( callbackFunc in file._serverVarChangeCallbacks[ varName ] )
+		{
+			thread callbackFunc()
+		}
 	}
-}
 #endif
 
 void function RegisterServerVarChangeCallback( string varName, void functionref() callbackFunc )
 {
-	if ( !(varName in file._serverVarChangeCallbacks) )
-		file._serverVarChangeCallbacks[varName] <- []
+	if ( !( varName in file._serverVarChangeCallbacks ) )
+		file._serverVarChangeCallbacks[ varName ] <- []
 
-	file._serverVarChangeCallbacks[varName].append( callbackFunc )
+	file._serverVarChangeCallbacks[ varName ].append( callbackFunc )
 }
 
 void function RegisterEntityVarChangeCallback( string className, string varName, entityVarChangedCallbackType callbackFunc )
 {
-	if ( !(className in _entityClassVarChangeCallbacks) )
-		_entityClassVarChangeCallbacks[className] <- {}
+	if ( !( className in _entityClassVarChangeCallbacks ) )
+		_entityClassVarChangeCallbacks[ className ] <- {}
 
-	if ( !(varName in _entityClassVarChangeCallbacks[className]) )
-		_entityClassVarChangeCallbacks[className][varName] <- []
+	if ( !( varName in _entityClassVarChangeCallbacks[ className ] ) )
+		_entityClassVarChangeCallbacks[ className ][ varName ] <- []
 
 	Assert( className in _entityClassVars, className + " is not a registered netvar classname." )
 	Assert( varName in _entityClassVars[ className ], varName + " is not a registered netvar for classname " + className )
-	_entityClassVarChangeCallbacks[className][varName].append( callbackFunc.bindenv( this ) )
+	_entityClassVarChangeCallbacks[ className ][ varName ].append( callbackFunc.bindenv( this ) )
 }
 
 void function InitEntityVars( entity ent )
@@ -300,10 +298,10 @@ void function InitEntityVars( entity ent )
 		{
 			ent._entityVars = {}
 
-			foreach ( varName, value in _entityClassVars[className] )
+			foreach ( varName, value in _entityClassVars[ className ] )
 			{
 				// printt( "debug entity class var", varName, value )
-				ent._entityVars[varName] <- value
+				ent._entityVars[ varName ] <- value
 			}
 		}
 
@@ -313,10 +311,10 @@ void function InitEntityVars( entity ent )
 
 		string className = ent.GetClassName()
 
-		foreach ( varName, value in _entityClassVars[className] )
+		foreach ( varName, value in _entityClassVars[ className ] )
 		{
 			// printt( "debug entity class var", varName, value )
-			ent._entityVars[varName] <- value
+			ent._entityVars[ varName ] <- value
 		}
 	#endif
 }

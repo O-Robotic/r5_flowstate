@@ -1,6 +1,6 @@
 global struct KillHistory
 {
-	entity victim 
+	entity victim
 	float killTime
 }
 
@@ -19,19 +19,19 @@ global struct SpawnPointData
 
 global struct BallLightningData
 {
-	asset zapFx               = BALL_LIGHTNING_ZAP_FX
-	float zapLifetime         = BALL_LIGHTNING_ZAP_LIFETIME
-	string zapSound           = BALL_LIGHTNING_ZAP_SOUND
-	string zapImpactTable     = BALL_LIGHTNING_FX_TABLE
-	float radius              = BALL_LIGHTNING_ZAP_RADIUS
-	float humanRadius         = BALL_LIGHTNING_ZAP_HUMANSIZE_RADIUS
-	float height              = BALL_LIGHTNING_ZAP_HEIGHT
-	float minDot              = -1.0
-	float damageToPilots      = BALL_LIGHTNING_DAMAGE_TO_PILOTS
-	float damage              = BALL_LIGHTNING_DAMAGE
-	bool zapPylons            = false
-	int deathPackage          = ( DF_DISSOLVE | DF_GIB | DF_ELECTRICAL | DF_STOPS_TITAN_REGEN )
-	bool fatalToDoomedTitans  = false
+	asset zapFx = BALL_LIGHTNING_ZAP_FX
+	float zapLifetime = BALL_LIGHTNING_ZAP_LIFETIME
+	string zapSound = BALL_LIGHTNING_ZAP_SOUND
+	string zapImpactTable = BALL_LIGHTNING_FX_TABLE
+	float radius = BALL_LIGHTNING_ZAP_RADIUS
+	float humanRadius = BALL_LIGHTNING_ZAP_HUMANSIZE_RADIUS
+	float height = BALL_LIGHTNING_ZAP_HEIGHT
+	float minDot = -1.0
+	float damageToPilots = BALL_LIGHTNING_DAMAGE_TO_PILOTS
+	float damage = BALL_LIGHTNING_DAMAGE
+	bool zapPylons = false
+	int deathPackage = ( DF_DISSOLVE | DF_GIB | DF_ELECTRICAL | DF_STOPS_TITAN_REGEN )
+	bool fatalToDoomedTitans = false
 }
 
 global struct PhaseRewindData
@@ -61,14 +61,14 @@ global struct PlayerHeldButtonEventCallbackStruct
 
 global struct PlayerInputAxisEventCallbackStruct
 {
-	float horizAxisMinThreshold  = -1.0
-	float horizAxisMaxThreshold  =  1.0
-	float vertAxisMinThreshold   = -1.0
-	float vertAxisMaxThreshold   = 1.0
+	float horizAxisMinThreshold = -1.0
+	float horizAxisMaxThreshold = 1.0
+	float vertAxisMinThreshold = -1.0
+	float vertAxisMaxThreshold = 1.0
 
 	void functionref( entity player ) callbackFunc
-	float debounceTime       = 0.0
-	float lastTriggeredTime  = 0.0
+	float debounceTime = 0.0
+	float lastTriggeredTime = 0.0
 }
 
 global struct PingTableStruct // TODO: fix shared waypoints script, look at BurnDamageStack for reference
@@ -81,10 +81,10 @@ global struct PingTableStruct // TODO: fix shared waypoints script, look at Burn
 global struct LootZone
 {
 	vector origin
-    float radius
-    float height
+	float radius
+	float height
 	int zoneClass
-    string ref
+	string ref
 }
 
 global enum eStatUpdateTime
@@ -137,7 +137,7 @@ global struct StoredWeapon
 	int camoIndex
 	bool isProScreenOwner
 	#if MP
-	string burnReward
+		string burnReward
 	#endif
 	int scriptFlags0
 	int scriptTime0
@@ -146,17 +146,17 @@ global struct StoredWeapon
 
 global struct ScriptTriggerData
 {
-	bool                                    enabled
-	float                                   radius
-	table<entity>                           entities
-	array<void functionref(entity, entity)> enterCallbacks
-	array<void functionref(entity, entity)> leaveCallbacks
-	float                                   topDelta
-	float                                   bottomDelta
-	bool                                    infiniteTop
-	bool                                    infiniteBottom
-	int                                     flags
-	int                                     managedEntArrayHandle
+	bool enabled
+	float radius
+	table<entity> entities
+	array<void functionref( entity, entity )> enterCallbacks
+	array<void functionref( entity, entity )> leaveCallbacks
+	float topDelta
+	float bottomDelta
+	bool infiniteTop
+	bool infiniteBottom
+	int flags
+	int managedEntArrayHandle
 }
 
 global struct BurnCardPhaseRewindStruct
@@ -175,7 +175,7 @@ global struct weaponShotRecord
 
 global struct recordingInfo
 {
-	LocPair &locPairData
+	LocPair& locPairData
 	entity player
 	array<weaponShotRecord> shots
 }
@@ -183,8 +183,8 @@ global struct recordingInfo
 // This struct is hooked up to entity.e in code
 global struct ServerEntityStruct
 {
-	array<void functionref( entity ent )>                                                                                  onPhysicsDisabledCallbacks
-	array<void functionref( entity, entity, entity, int )>                                                                 onPingedCallbacks
+	array<void functionref( entity ent )> onPhysicsDisabledCallbacks
+	array<void functionref( entity, entity, entity, int )> onPingedCallbacks
 
 	entity repairSoul // repair drones
 	array<void functionref( entity, var )> entKilledCallbacks
@@ -203,17 +203,17 @@ global struct ServerEntityStruct
 	bool isHotDropping
 
 	bool spawnPointInUse
-	entity lastAttacker //(mk): not even used,  ( .e.lastAttacker IS used )
+	entity lastAttacker // (mk): not even used,  ( .e.lastAttacker IS used )
 
 	// sticky props
 	float spawnTime = 0.0
 	string spawnSourceOwnerId
 	string spawnSourceIdType
 	bool isStickyCrit = false
-	int stickyRoundsArrayId = -1 //script managed ent array index
-	bool   isOnMovingGeo = false
+	int stickyRoundsArrayId = -1 // script managed ent array index
+	bool isOnMovingGeo = false
 
-	table<string,AnimEventData> animEventDataForEntity
+	table<string, AnimEventData> animEventDataForEntity
 
 	table<string, TokenizedAnimEventData> tokenizedAnimEventDataForEntity
 
@@ -232,7 +232,7 @@ global struct ServerEntityStruct
 	// entities
 	// float nextAllowStickyExplodeTime = 0.0
 	// float stickyClearTime = 0.0
-	bool  canBeDamagedFromGas = false
+	bool canBeDamagedFromGas = false
 
 	entity shieldWallFX
 	entity cpoint
@@ -254,16 +254,16 @@ global struct ServerEntityStruct
 	// laser tripwire
 	// int laserPylonArrayIdx = -1 //script managed ent array index
 
-	//Survivor
+	// Survivor
 	// int crateType
 
-	//Bomb
+	// Bomb
 	// TODO: remove hasBomb and replace with deterministic checks
 	// bool hasBomb = false
 	bool destroyOutOfBounds = false
 	bool destroyTriggerHurt = false
 
-	//Rodeo
+	// Rodeo
 	// entity lastRodeoAttacker
 
 	// array<int> smokeScreenSlowdownIdx
@@ -272,7 +272,7 @@ global struct ServerEntityStruct
 	// int shieldBeaconCount
 	// array<BeamEffect> shieldBeaconFXArray
 
-	//Ping
+	// Ping
 	// entity lastPlayerToSpot
 	// float lastSpotTime = -9999.0
 
@@ -294,7 +294,7 @@ global struct ServerEntityStruct
 	array<void functionref( entity ent, var damageInfo )> entPostDamageCallbacks
 	array<void functionref( entity titan, entity attacker )> entSegmentLostCallbacks
 	array<void functionref( entity ent, var damageInfo, float actualShieldDamage )> entPostShieldDamageCallbacks
-	array<bool functionref( entity player )>                                                                               entOnShadowHealthExhaustedCallbacks
+	array<bool functionref( entity player )> entOnShadowHealthExhaustedCallbacks
 
 	// Used for weapons and abilities that have multiple ticks, but we only want a single tick to hit each player
 	array<entity> damagedEntities
@@ -304,12 +304,12 @@ global struct ServerEntityStruct
 
 	array<entity> attachedEnts
 
-	//Scorch Variables
+	// Scorch Variables
 	// table< int, array<entity> > waveLinkFXTable //Wave FX Link - Used for the wide projectile attacks so we can link FX across the rows.
 	// table< int, vector > fireTrapEndPositions //Used to spawn 1 particle per arm instead of many.
 	// table< int, entity > fireTrapMovingGeo //Used track which piece of moving geo the fire trap arms are on
 
-	//Legion Variables
+	// Legion Variables
 	// bool ammoSwapPlaying = false
 	// bool gunShieldActive = false
 
@@ -337,7 +337,7 @@ global struct ServerEntityStruct
 	//
 	// int objectiveGoalVersion = 0
 	// int objectiveGoalFlags = 0		// eObjectiveTracking.*
-	/////////
+	// ///////
 
 	array<entity> sonarTriggers
 
@@ -351,8 +351,8 @@ global struct ServerEntityStruct
 	// entity pet
 	// r5 stuff
 	array<UseFuncData> useFuncArray
-	void functionref(entity, entity)        onPlayerStartUsing_func // control panels
-	void functionref(entity, entity, bool)        onPlayerFinishesUsing_func // control panels
+	void functionref( entity, entity ) onPlayerStartUsing_func // control panels
+	void functionref( entity, entity, bool ) onPlayerFinishesUsing_func // control panels
 	void functionref( entity ) Callback_PlayParentedAnim = null
 	string entAnim1p
 	string entAnim3p
@@ -363,7 +363,7 @@ global struct ServerEntityStruct
 	int __itemFlavorNetworkId
 	int spawnSource
 	string sourceWeaponClassname
-	table<entity,bool> stats_usersSet
+	table<entity, bool> stats_usersSet
 	int repeatSpawnCount = 0
 	array<void functionref( entity ent, entity player, int useInputType )> onUseEntityCallbacks
 	entity ownerWeapon
@@ -378,17 +378,16 @@ global struct ServerEntityStruct
 	bool isLeftDoor
 	vector spawnAngles
 	vector goalAngles
-	bool   isOpen // used by sh_lootbins.nut and sh_doors.nut
-	//bool   isLeftDoor // used by sh_doors.nut
+	bool isOpen // used by sh_lootbins.nut and sh_doors.nut
+	// bool   isLeftDoor // used by sh_doors.nut
 	entity usePlayer
 	bool isDoorBlocker
 	void functionref( entity, entity, var ) Callback_VortexTriggerBulletHit
 	void functionref( entity, entity, entity, entity, vector ) Callback_VortexTriggerProjectileHit
 
-
-	bool   isInWarpTrigger
-	float  phaseTunnelExitTime
-	int skinItemFlavorGUID  = -1
+	bool isInWarpTrigger
+	float phaseTunnelExitTime
+	int skinItemFlavorGUID = -1
 	int charmItemFlavorGUID = -1
 	vector lastBouncePosition
 	bool inGracePeriod
@@ -415,38 +414,38 @@ global struct ServerEntityStruct
 
 	bool shouldSpawnLoot = true
 	float lastGrappleTime
-	//Burn/thermite effects
-	bool                   canBurn = false
-	bool                   isBurning = false
+	// Burn/thermite effects
+	bool canBurn = false
+	bool isBurning = false
 	array<BurnDamageStack> burnDamageStacks
 	vector originalLocalAngles
-	bool   scanSoundPlaying
+	bool scanSoundPlaying
 
-	//Flowstate
+	// Flowstate
 
-	//Trophy Structs
+	// Trophy Structs
 	float pylonhealth
 
-	//Flyers easteregg
+	// Flyers easteregg
 	// entity ParentedPlayerToFlyer
 
-	//Lootbins mod
+	// Lootbins mod
 	// int lootbinusages
 
-	//Arthur's revenge
+	// Arthur's revenge
 	// array<entity> birdsFromThisCluster
 
-	//portal gun
+	// portal gun
 	bool isplayercomingfromportal1 = false
 	bool isplayercomingfromportal2 = false
 
 	// bool alreadyPingedUltraDecoy = false
 	// bool isBeingAttackedByDroneMedic = false
 
-	//HoloSprays mp
+	// HoloSprays mp
 	array<entity> holoSpraysFX
 
-	//Tridents
+	// Tridents
 	string LastTridentAnim
 	entity driver = null
 	entity driverDummy = null
@@ -459,46 +458,46 @@ global struct ServerEntityStruct
 	TraceResults& hoverTrace
 	vector forwardSpeed
 
-	//Ring Flare
+	// Ring Flare
 	int currentRadius
 
-	//Bomb
+	// Bomb
 
-	//Idk
+	// Idk
 	// bool testOpen = false
 
-	//wattson q
+	// wattson q
 	bool isLinked = false
 	array<entity> attachedTriggersToPole
 	float teslaTrapTriggerCreationTime
 
-	//crate weapon ammo count
+	// crate weapon ammo count
 	// int crateWeaponLastAmmo = -1
 	// int crateWeaponLastAmmoClip = -1
 	// string crateWeaponCustomSight = "-1"
 
-	//cargobots
+	// cargobots
 	int currentTier = 1
 	bool hasVaultKey = false
 
-	//pylon
+	// pylon
 	entity reminderFx
 	float shieldAmountCount
 
-	//backpack limit
-	array<string> lootToAttachToBackpack //?
+	// backpack limit
+	array<string> lootToAttachToBackpack // ?
 	// bool itemReachedGround = false
 
-	//cargobot thing
+	// cargobot thing
 	bool applyNewHealthOneTime = false
 
-	//extra survival int property ( max shield for infinite shield )
+	// extra survival int property ( max shield for infinite shield )
 	int extraSurvivalProperty = -1
-	
-	//Crypto
+
+	// Crypto
 	bool droneRecalling = false
 
-	//Warp tunnel path
+	// Warp tunnel path
 	array<entity> warpEntrancePath
 	array<vector> warpEntranceSmoothedPath
 
@@ -517,32 +516,32 @@ global struct ServerEntityStruct
 	entity turretweapon
 	bool onlyonetime
 
-	array<entity>                          friendlyFxArray
-	array<entity>                          enemyFxArray
+	array<entity> friendlyFxArray
+	array<entity> enemyFxArray
 	int lockOnCount
 	int inSonarTriggerCount
-	
+
 	array<void functionref( entity player, int state )> onPlayerGamestateChangedCallbacks
 	array<entity> myWaypoints
-	
-	//portal enter direction, eDirection.NONE = -1, eDirection.STARTTOEND, eDirection.ENDTOSTART
+
+	// portal enter direction, eDirection.NONE = -1, eDirection.STARTTOEND, eDirection.ENDTOSTART
 	int portalDirection = -1
 
 	int lockedSet = eWeaponLockedSet.INVALID
-	
+
 	entity lastAttackedEnt
-	
+
 	array<entity> coverWalls
-	
+
 	entity dummyPanelForMercs
 	entity hackableTerminalWaypoint
 	int hackableTerminalSpawnID
 	int terminalID
 	bool isBeingDataknifed
-	
+
 	int stateFlags
-	
-	array< void functionref( entity, entity, var ) > onEntMeleedCallbacks
+
+	array<void functionref( entity, entity, var )> onEntMeleedCallbacks
 }
 
 global struct MeritData
@@ -560,13 +559,13 @@ global struct MeritData
 
 global struct DropWeaponData
 {
-	string        name
+	string name
 	array<string> mods
-	int           stockpile
-	int           ammo
-	entity        originalOwner
-	int           charmItemFlavorGUID = -1
-	int 		  skinItemFlavorGUID  = -1
+	int stockpile
+	int ammo
+	entity originalOwner
+	int charmItemFlavorGUID = -1
+	int skinItemFlavorGUID = -1
 }
 
 global struct CringeReport
@@ -579,57 +578,57 @@ global struct CringeReport
 // This struct is hooked up to entity.p in code
 global struct ServerPlayerStruct
 {
-	//1v1 settings
-	float IBMM_grace_period 	= -1 // <= 0 is disabled
-	bool lock1v1_setting 		= true
-	bool start_in_rest_setting 	= false
+	// 1v1 settings
+	float IBMM_grace_period = -1 // <= 0 is disabled
+	bool lock1v1_setting = true
+	bool start_in_rest_setting = false
 	bool enable_input_banner = true
 	bool showvsui = true
 	int playerCamo = 15
 	int chosenHeirloom = 0
 	int chosenCharm = 0
 	float max_enemy_ping = 999.0
-	//End 1v1 Settings
-	
+	// End 1v1 Settings
+
 	bool isPlayerInVent = false
 	asset lastGroundEntityName
 	bool isInLobby = false
 	bool isGameStart = false
-	
+
 	bool canChangeGadgets
 	int selectedGadget1 = 0
 	int selectedGadget2 = 1
-	array<entity>				placedTurrets
-	bool						isPlayerInCloakAbility = false
-	float 						nextAutoCloakTime
-	
-	// table<string,int> 			weaponsAndMeleeLockedSources
-	float						connectTime
-	bool						clientScriptInitialized = false
+	array<entity> placedTurrets
+	bool isPlayerInCloakAbility = false
+	float nextAutoCloakTime
 
-	bool						hasMatchLossProtection = false
+	// table<string,int> 			weaponsAndMeleeLockedSources
+	float connectTime
+	bool clientScriptInitialized = false
+
+	bool hasMatchLossProtection = false
 
 	// bool						usingLoadoutCrate
 	// int 						activePilotLoadoutIndex = -1
 	// int 						activeTitanLoadoutIndex = -1
 	// int							npcFollowersArrayID
 	// entity 						lastFriendlyTriggerTouched
-	float						titanDamageDealt // Does not include shield damage
+	float titanDamageDealt // Does not include shield damage
 	// float 						titanDamageDealt_Stat // Does not include shield damage
-	string 						spectreSquad
+	string spectreSquad
 	// bool 						fastballActivatePressed
 	// float 						nextATShieldRegenTime
-	bool 						demigod
+	bool demigod
 	// bool						partyMember
 
-	bool[OFFHAND_COUNT]			offhandSlotLocked = [ false, false, false, false, false, false ]
-	float[OFFHAND_COUNT]		lastPilotOffhandUseTime = [ -99.0, -99.0, -99.0, -99.0, -99.0, -99.0 ]
-	float[OFFHAND_COUNT]		lastPilotOffhandChargeFrac = [ -1.0, -1.0, -1.0, -1.0, -1.0, -1.0 ]
-	float[OFFHAND_COUNT]		lastPilotClipFrac = [ 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 ]
-	float[OFFHAND_COUNT]		lastTitanOffhandUseTime = [ -99.0, -99.0, -99.0, -99.0, -99.0, -99.0 ]
-	float[OFFHAND_COUNT]		lastTitanOffhandChargeFrac = [ -1.0, -1.0, -1.0, -1.0, -1.0, -1.0 ]
-	float[OFFHAND_COUNT]		lastTitanClipFrac = [ 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 ]
-	float						lastSuitPower = -1.0
+	bool[ OFFHAND_COUNT ] offhandSlotLocked = [ false, false, false, false, false, false ]
+	float[ OFFHAND_COUNT ] lastPilotOffhandUseTime = [ -99.0, -99.0, -99.0, -99.0, -99.0, -99.0 ]
+	float[ OFFHAND_COUNT ] lastPilotOffhandChargeFrac = [ -1.0, -1.0, -1.0, -1.0, -1.0, -1.0 ]
+	float[ OFFHAND_COUNT ] lastPilotClipFrac = [ 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 ]
+	float[ OFFHAND_COUNT ] lastTitanOffhandUseTime = [ -99.0, -99.0, -99.0, -99.0, -99.0, -99.0 ]
+	float[ OFFHAND_COUNT ] lastTitanOffhandChargeFrac = [ -1.0, -1.0, -1.0, -1.0, -1.0, -1.0 ]
+	float[ OFFHAND_COUNT ] lastTitanClipFrac = [ 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 ]
+	float lastSuitPower = -1.0
 
 	entity currentTargetPlayerOrSoul_Ent
 	float currentTargetPlayerOrSoul_LastHitTime
@@ -638,9 +637,9 @@ global struct ServerPlayerStruct
 
 	void functionref( entity, entity ) followPlayerOverride
 
-	float 						postDeathThreadStartTime
+	float postDeathThreadStartTime
 	// float 						lastSelectSPTitanLoadoutTime
-	bool  						inPostDeath = false
+	bool inPostDeath = false
 
 	// float lastNpcSyncedMeleeVsPlayerTime = -99
 
@@ -650,32 +649,32 @@ global struct ServerPlayerStruct
 
 	// int 						controllableProjectiles_scriptManagedID = -1
 
-	float 						lastDroneShieldStunPushTime
+	float lastDroneShieldStunPushTime
 
-	float						lastRespawnTime
-	float						lastDamageTime
-	float						lastDeathTime
-	vector						deathOrigin
-	vector						deathAngles
-	vector						rematchOrigin
+	float lastRespawnTime
+	float lastDamageTime
+	float lastDeathTime
+	vector deathOrigin
+	vector deathAngles
+	vector rematchOrigin
 
-	entity						lastKiller
-	array<float>				recentPlayerKilledTimes
-	array<float>				recentAllKilledTimes
-	bool						seekingRevenge
-	table<entity, int>			playerKillStreaks
-	int							playerOrTitanKillsSinceLastDeath //This used to only be player Kills, changed primarily for challenge unlock. See 207007
+	entity lastKiller
+	array<float> recentPlayerKilledTimes
+	array<float> recentAllKilledTimes
+	bool seekingRevenge
+	table<entity, int> playerKillStreaks
+	int playerOrTitanKillsSinceLastDeath // This used to only be player Kills, changed primarily for challenge unlock. See 207007
 	// float						lastOnslaughtTime = -ONSLAUGHT_REQUIREMENT_TIME
 	// float						lastMayhemTime = -MAYHEM_REQUIREMENT_TIME
 
-	entity						lastSpawnPoint
+	entity lastSpawnPoint
 
 	// string						lastExecutionUsed
 
 	// MeritData					meritData
 
 	void functionref( entity ) currViewConeFunction = null
-	//RodeoPackageStruct&			rodeoPackage //To assign into a nested struct, reference is needed. Less efficient than directly changing values of struct
+	// RodeoPackageStruct&			rodeoPackage //To assign into a nested struct, reference is needed. Less efficient than directly changing values of struct
 	// bool rodeoReadyForAction = true
 	// float lastClamberFailedTime = 0.0
 
@@ -692,8 +691,8 @@ global struct ServerPlayerStruct
 
 	// array<PlayerSlowDownEffect>		slowEffects
 
-	//AT Turrets
-	float PROTO_UseDebounceEndTime = 0.0 //Working around hacky implementation.
+	// AT Turrets
+	float PROTO_UseDebounceEndTime = 0.0 // Working around hacky implementation.
 
 	// entity deployableAmmoBeacon
 
@@ -721,7 +720,7 @@ global struct ServerPlayerStruct
 	// bool quickDeathRealDeathFadesToBlack  = false
 
 	int numberOfDeaths = 0
-	int numberOfDeathsByWorld = 0 //all other death types (ring, death trigger, etc)
+	int numberOfDeathsByWorld = 0 // all other death types (ring, death trigger, etc)
 	int numberOfDeathsSinceLastKill = 0
 
 	table<entity, float> playerToTimeThatAssistCreditLastsTable
@@ -750,7 +749,7 @@ global struct ServerPlayerStruct
 
 	bool isDisconnected = false
 	bool isConnected = false
-	array<int> empStatusEffectsToClearForPhaseShift //Not great, done to avoid needing code work to get a separate empSlow/empSTurnEffects
+	array<int> empStatusEffectsToClearForPhaseShift // Not great, done to avoid needing code work to get a separate empSlow/empSTurnEffects
 
 	// float stats_wallrunTime = 0
 	// float stats_wallhangTime = 0
@@ -795,7 +794,7 @@ global struct ServerPlayerStruct
 	int skydiveDecoysFired = 0
 	bool isInExtendedUse = false
 	// string carriedLoot
-	table<string,int> requiredLootTypes
+	table<string, int> requiredLootTypes
 	float lastLootPickupTime
 	string lastLootPickupRef
 	array<bool> statValuesAtStart_Bool
@@ -804,9 +803,9 @@ global struct ServerPlayerStruct
 	array<int> statValues_Int
 	array<float> statValuesAtStart_Float
 	array<float> statValues_Float
-	table< array<void functionref( entity player, bool oldValue, bool newValue )> > statEntryChangeCallbacks_Bool
-	table< array<void functionref( entity player, int oldValue, int newValue )> > statEntryChangeCallbacks_Int
-	table< array<void functionref( entity player, float oldValue, float newValue )> > statEntryChangeCallbacks_Float
+	table<array<void functionref( entity player, bool oldValue, bool newValue )> > statEntryChangeCallbacks_Bool
+	table<array<void functionref( entity player, int oldValue, int newValue )> > statEntryChangeCallbacks_Int
+	table<array<void functionref( entity player, float oldValue, float newValue )> > statEntryChangeCallbacks_Float
 	bool placementStatsRecorded = false
 	bool noWitnessess = false
 	int executions = 0
@@ -817,7 +816,7 @@ global struct ServerPlayerStruct
 	float lastRespawnTouchGroundTime = 0.0
 	array<float> rapidElimTracker
 	array<entity> playersRespawned
-	table<string,int> lootRefPickupCounts
+	table<string, int> lootRefPickupCounts
 	int kindsOfNonGoldWeaponsLooted
 	array<int> activeGladiatorCardStatTrackerEntries
 	array<int> stryderArrayData
@@ -852,7 +851,7 @@ global struct ServerPlayerStruct
 	bool hasStagingAreaDamageProtection = false
 
 	int squadRank
-	bool 		  hasDropSettings = false
+	bool hasDropSettings = false
 
 	float respawnChanceExpiryTime
 
@@ -866,8 +865,7 @@ global struct ServerPlayerStruct
 	float lastDownedEnemyTime
 	int downedEnemy
 
-	
-	//Flowstate 3.0
+	// Flowstate 3.0
 	bool isPlayerSpawningInDroppod = false
 	float last3dashtime = 0
 	entity lastFrameObservedTarget
@@ -877,41 +875,40 @@ global struct ServerPlayerStruct
 	bool isAdmin = false
 	int ziplineUsages = 0
 	float lastmoved
-	
-	
-	////////////////////////////////////////////////////////////////
-	//mkos /or/ r5r stats /r5r.dev Todo: clean this up and remove the need for most
-	
-	int handle 					= -1
-	string UID 					= ""
-	string name 				= ""
-	string hitsound 			= ""
-	int input 					= 0
-	string inputmode 			= ""
-	bool challengenotify 		= false //need to make a notify system
+
+	// //////////////////////////////////////////////////////////////
+	// mkos /or/ r5r stats /r5r.dev Todo: clean this up and remove the need for most
+
+	int handle = -1
+	string UID = ""
+	string name = ""
+	string hitsound = ""
+	int input = 0
+	string inputmode = ""
+	bool challengenotify = false // need to make a notify system
 	entity entLastChallenger
 	float lastInputChangeTime
-	//float last_input_time
-	int movevalue 				= 0
-	int p_damage 				= 3 //for lgduel default dmg/heal ; BAD var name (TODO: DEPRECATE)
-	int season_kills 			= 0 //(TODO: DEPRECATE)
-	int season_deaths 			= 0 //(TODO: DEPRECATE)
-	int season_glides 			= 0 //(TODO: DEPRECATE)
-	int season_playtime 		= 0 //(TODO: DEPRECATE)
-	int season_gamesplayed 		= 0 //(TODO: DEPRECATE)
-	int season_score 			= 0 //(TODO: DEPRECATE)
-	string weapon_loadout 		= "NA"
-	bool rest_request 			= false
-	bool waitingFor1v1			= false
-	bool ClientCommandsEnabled 	= true
-	array<int> invalidAssets	= []
-	bool bannersValidated		= false
+	// float last_input_time
+	int movevalue = 0
+	int p_damage = 3 // for lgduel default dmg/heal ; BAD var name (TODO: DEPRECATE)
+	int season_kills = 0 // (TODO: DEPRECATE)
+	int season_deaths = 0 // (TODO: DEPRECATE)
+	int season_glides = 0 // (TODO: DEPRECATE)
+	int season_playtime = 0 // (TODO: DEPRECATE)
+	int season_gamesplayed = 0 // (TODO: DEPRECATE)
+	int season_score = 0 // (TODO: DEPRECATE)
+	string weapon_loadout = "NA"
+	bool rest_request = false
+	bool waitingFor1v1 = false
+	bool ClientCommandsEnabled = true
+	array<int> invalidAssets = []
+	bool bannersValidated = false
 	float haloGrenadeAttackTime = 0.0
-	table< int, bool > isPlayingAudio = {}
-	entity killerByKnock		
-	table< table<int, int> > groupTypeToRuiID = {}
+	table<int, bool> isPlayingAudio = {}
+	entity killerByKnock
+	table<table<int, int> > groupTypeToRuiID = {}
 	KillHistoryArray killHistoryArray = []
-	table< int, array< int > > audioQueue = {} //group -> audio queue array
+	table<int, array<int> > audioQueue = {} // group -> audio queue array
 	int unmuteTime = -1
 	int msg
 	bool wonctf = false
@@ -922,23 +919,22 @@ global struct ServerPlayerStruct
 	bool hasTeam
 	bool bIsTimedOut
 	bool b1v1SettingsSet
-	table< int, bool > isGroupChannelCreatedTbl
-	table< int, int > syncGroupToAssetForPlayer
-	
-	//for adding specific spawn behavior on a player basis.
-	array<void functionref(entity)> playerSpawnedCallbacks
-	
-	//For adding specific spawn behavior that fires once.
-	array<void functionref(entity)> playerSpawnedCallbacks_FireOnce
-	bool bTextmute 				= false	
-	
-	table< string, float > rateLimitTable = { DEFAULT_RATE_KEY = 0.0 }
+	table<int, bool> isGroupChannelCreatedTbl
+	table<int, int> syncGroupToAssetForPlayer
+
+	// for adding specific spawn behavior on a player basis.
+	array<void functionref( entity )> playerSpawnedCallbacks
+
+	// For adding specific spawn behavior that fires once.
+	array<void functionref( entity )> playerSpawnedCallbacks_FireOnce
+	bool bTextmute = false
+
+	table<string, float> rateLimitTable = { DEFAULT_RATE_KEY = 0.0 }
 	int realisticMode_bot_kills
 	int preferredLegendGUID = -1
-	////////////////////////////////////////////////////////////////
+	// //////////////////////////////////////////////////////////////
 
-
-	//MovementGym
+	// MovementGym
 	bool isTimerActive = false
 	int startTime = 0
 	int currentTime = 0
@@ -957,8 +953,8 @@ global struct ServerPlayerStruct
 	bool speedometerVisible = true
 	bool movementOverlayVisible = true
 	bool stylemeterVisible = false
-	
-	//DeathRecap
+
+	// DeathRecap
 	// DeathRecapDamageData DeathRecap_DataToSend
 	// entity DeathRecap_PreviousShotWeapon = null
 	// int DeathRecap_PreviousShotWeaponId = -1
@@ -966,10 +962,10 @@ global struct ServerPlayerStruct
 	// bool DeathRecap_PlayerIsBuildingBlock = false
 	// float DeathRecap_BlockTime = 0
 
-	//Flyers Easteregg by Colombia
+	// Flyers Easteregg by Colombia
 	// bool isParentedToFlyer = false
 	// entity ParentedFlyer
-	//Prophunt by Colombia
+	// Prophunt by Colombia
 	int PROPHUNT_ChangePropUsageLimit
 	int PROPHUNT_DecoysPropUsageLimit
 	int PROPHUNT_FlashbangPropUsageLimit
@@ -981,15 +977,15 @@ global struct ServerPlayerStruct
 	int PROPHUNT_TimesSurvivedAsProp = 0
 	int PROPHUNT_SurvivalTime = 0
 
-	//By Endergreen
+	// By Endergreen
 	// This is for Octane's ability chatter
 	float lastStimChatterTime = -30
 	float lastJumpPadChatterTime = -30
 
-	//Strafer dummy challenge
+	// Strafer dummy challenge
 	int challengeName = 0
 	bool isChallengeActivated
-	//temp challenges data
+	// temp challenges data
 	int straferDummyKilledCount
 	int straferChallengeDamage
 	int straferCriticalShots
@@ -1004,7 +1000,7 @@ global struct ServerPlayerStruct
 	bool ForceEject = false
 
 	string weapon = "mp_weapon_wingman"
-	array<string> mods = ["optic_cq_hcog_classic"]
+	array<string> mods = [ "optic_cq_hcog_classic" ]
 	string weapon2 = ""
 	array<string> mods2 = []
 	int weaponSkin = -1
@@ -1012,43 +1008,42 @@ global struct ServerPlayerStruct
 	int weaponModelIndex = -1
 	int weaponModelIndex2 = -1
 
-
-	//Map editor
+	// Map editor
 	PropInfo& selectedProp
 	entity currentPropEntity
 	EditorMode& selectedEditorMode
 	EditorMode ornull lastEditorMode
 
-	//Rocketpod Weapon and Guided Missiles
+	// Rocketpod Weapon and Guided Missiles
 	// vector guidedLaserPoint //moved to .s
 
-	//Holospray
+	// Holospray
 	int holosprayChoice = 0
 
-	//Data request
+	// Data request
 	// float lastTimeDataRequestUsed = 0
 
-	//Super decys (mirage buff)
+	// Super decys (mirage buff)
 	entity lastDecoy
 
-	//Super doc (lifeline buff)
+	// Super doc (lifeline buff)
 	// entity lastdocdrone
 
-	//Asked for team, prophunt
+	// Asked for team, prophunt
 	int teamasked = -1
 
-	//HoloSprays mp
+	// HoloSprays mp
 	array<entity> holoSpraysBase
 
 	float lastRightInput = 0
 	float lastForwardInput = 0
 
-	//Duckhunt
+	// Duckhunt
 	bool wasTeleported = false
 	bool lastFloorCheckPoint = false
 	bool askedForHunter = false
 
-	//knockbacks
+	// knockbacks
 	int roundPlayerPoints = 0
 	int ampedDamageBonus = 0
 	float lastTimeGrabberBoostZonePoints = 0
@@ -1056,14 +1051,14 @@ global struct ServerPlayerStruct
 	int ampedFireRateBonus = 0
 	int totalpoints = 0
 
-	//infection
+	// infection
 	array<entity> shadowAttachedEntities
 	float allowedTimeForNextKill
 	bool isLastManStanding
 	bool amIAlphaZombie
 	bool hasInfectedNear
 
-	//infection perks
+	// infection perks
 	int infectionRoundKills
 	int gainedPerks
 
@@ -1072,7 +1067,7 @@ global struct ServerPlayerStruct
 	bool hasBetterMagsPerk
 	bool hasHardenedPerk
 
-	//SND
+	// SND
 	bool isSNDAttackerPlayer
 	bool playerHasBomb
 	bool playerIsPlantingBomb
@@ -1086,30 +1081,30 @@ global struct ServerPlayerStruct
 	int weapon1lvl = -1
 	int weapon2lvl = -1
 
-	//Hackers vs pros
+	// Hackers vs pros
 	bool enableAimbot = false
 
-	//mokey
+	// mokey
 	// bool insideBubbleMokey = false
 
 	string snd_knifecolor = "255, 255, 255"
 
-	//wattson q
+	// wattson q
 	float lastTimeDamagedByTeslaTrap
 	float lastTimeAppliedEMPByTeslaTrap
 
 	float lastTgiveUsedTime
 	float lastRestUsedTime
 	float lastRequeueUsedTime
-	//float lastLockEnemyUsedTime //???
+	// float lastLockEnemyUsedTime //???
 
-	//bullet slow
+	// bullet slow
 	float lastTimeShotSlowApplied_Global = 0
 
-	//bangalore's passive
+	// bangalore's passive
 	entity vortexTriggerDoubleTime
 
-	//wattson ultimate
+	// wattson ultimate
 	entity lastTrophy
 
 	// float huntEndTime
@@ -1120,43 +1115,43 @@ global struct ServerPlayerStruct
 
 	// float lastTimeEnteredCryptosDrone = -1
 
-	//Needler
-	table< entity, array< entity > > needlesData
+	// Needler
+	table<entity, array<entity> > needlesData
 
 	// int consecutiveKills
 	// bool playerHasEnergySword = false
 	// string weaponThatEnergySwordReplaced = ""
 
-	//Oddball
+	// Oddball
 	entity oddballCarrierFx
 
 	// Jumppad double jump
 	asset storedPlayerSettings
-	array< string > storedPlayerSettingsMods
-	array< int > storedPlayerHealth // { health, shieldHealth }
-	array< int > storedPlayerPassives
+	array<string> storedPlayerSettingsMods
+	array<int> storedPlayerHealth // { health, shieldHealth }
+	array<int> storedPlayerPassives
 
 	bool usingJumpPad = false
-	
-	//LGDuels
+
+	// LGDuels
 	int totalLGShots = 0
 	int totalLGHits = 0
-	
-	//Custom models
+
+	// Custom models
 	int assignedCustomModel
-	
-	//R5R Sword
+
+	// R5R Sword
 	array<VisibleEntityInCone> targetsForAoeDamage
 	bool isRunningFuelThread
 	float lastFuelRemainingTime = -1
 	bool isPlayerSlamming = false
 	array<entity> slamLastInnerPlayers
 	bool isSecondaryMeleeAttack = false
-	
+
 	// entity launcherVictim
 	bool launcherStarted
 	bool startingSuperAlready
-	
+
 	bool IsBot = false
 
 	int movementRecorderCharacter = 0
@@ -1164,10 +1159,10 @@ global struct ServerPlayerStruct
 	// table< int, array< var > > recordingAnims
 	// table< int, array< LocPair > > recordingAnimsCoordinates
 	// array< int > recordingAnimsChosenCharacters
-	
-	array< var > recordingAnims
-	array< LocPair > recordingAnimsCoordinates
-	array< int > recordingAnimsChosenCharacters
+
+	array<var> recordingAnims
+	array<LocPair> recordingAnimsCoordinates
+	array<int> recordingAnimsChosenCharacters
 
 	bool isRecording = false
 	vector currentOrigin
@@ -1182,18 +1177,18 @@ global struct ServerPlayerStruct
 	Point ornull safeSpotForDeathBox = null
 
 	float lastTimeHovercraftSpeedSentToClient
-	int   jumpMasterOrder = 3
+	int jumpMasterOrder = 3
 
-	entity        cryptoActiveCamera
-	bool          completedEMP
+	entity cryptoActiveCamera
+	bool completedEMP
 
 	// float  survivalMatchStartTime
 	// float  survivalAliveStartTime
 	// float  survivalAliveEndTime
-	float  survivalLandedStartTime
-	bool   survivalLandedOnGround
+	float survivalLandedStartTime
+	bool survivalLandedOnGround
 	entity killerToSpectate
-	bool   hasSpectatedKillerOnce
+	bool hasSpectatedKillerOnce
 
 	// Player was jumpmaster at any point in the current game.
 	bool wasJumpmaster = false
@@ -1201,61 +1196,61 @@ global struct ServerPlayerStruct
 	// jumps for subsequent respawns.
 	bool wasLastJumpmaster = false
 
-	int    respawnCount = 0
-	int  holsterAndDisableWeaponCount
+	int respawnCount = 0
+	int holsterAndDisableWeaponCount
 	int assignedMasterChief = -1
 	// array<string> weaponsToDropRefs
 	// array<DropWeaponData> weaponsToDropData
-	
+
 	int scenariosTeamsMatched = 0
 
-	//Bleedout update
+	// Bleedout update
 	int numSelfRevivesUsed = 0
 	float lastUseTime
 	bool markedForRevive = false
 
-	//Lifeline drone update
-	int connectedLifelineDrones = 0 //Limiting to a max of 2 connected drones at a time. There is a code limit for healing sources.
+	// Lifeline drone update
+	int connectedLifelineDrones = 0 // Limiting to a max of 2 connected drones at a time. There is a code limit for healing sources.
 	entity droneRevivingPlayer
-	
-	//Cloak
+
+	// Cloak
 	float lastCloakTime
-	
+
 	int forceAutoSprintCount
-	
+
 	array<ConsumableInventoryItem> ornull cachedInventory
-	
+
 	float lastTimeUsedRailjump
 	int savedTotemHealth = 50
-	int  weaponsAndMeleeLockedCount
+	int weaponsAndMeleeLockedCount
 	float timeWaitingInLobby
 	float totemRecallTime
-	//instagib
+	// instagib
 	int railjumptimes = 0
 	int shotsfired = 0
-	
+
 	int quickHealEnableCount
-	
-	//1v1 Coaching mode
+
+	// 1v1 Coaching mode
 	bool playerisready = false
-	
-	//updraft
+
+	// updraft
 	bool isPlayerUpdrafting = false
-	
-	//coaching recordings
+
+	// coaching recordings
 	float recordingStartTime
 	array<weaponShotRecord> savedShots
-	
+
 	bool didSkipLastKillreplay = true
 	bool cloakedForever = false
-	
-	//custom new 
+
+	// custom new
 	entity lastOpponent
 	int submitCringeCount
 	int cringedCount
-	array< CringeReport > cringeDataReports //todo deprecate..
-	
-	//rankup
+	array<CringeReport> cringeDataReports // todo deprecate..
+
+	// rankup
 	bool bHasRankupTpHint
 }
 
@@ -1271,9 +1266,9 @@ global struct ChallengeScore
 
 global struct ServerPlayerWaypoint
 {
-	float  waypointCreatedTime
+	float waypointCreatedTime
 	entity oldOwner
-	bool   highlightWaypoint
+	bool highlightWaypoint
 }
 
 global struct TitanSettings
@@ -1310,8 +1305,8 @@ global struct ServerAIStruct
 	bool buddhaMode
 	bool killShotSound = false
 
-	table<int,int> stalkerHitgroupDamageAccumulated // used to decide when to blow off limbs
-	table<int,float> stalkerHitgroupLastHitTime // used to decide when to blow off limbs
+	table<int, int> stalkerHitgroupDamageAccumulated // used to decide when to blow off limbs
+	table<int, float> stalkerHitgroupLastHitTime // used to decide when to blow off limbs
 
 	bool fragDroneArmed = true
 	entity suicideSpectreExplodingAttacker
@@ -1334,11 +1329,10 @@ global struct ServerAIStruct
 	bool enableFriendlyFollower = true
 	entity lastFriendlyTrigger
 
-
 	bool leechInProgress = false
 	float leechStartTime = -1
 
-	//Marvins
+	// Marvins
 	entity carryBarrel
 	entity mortarTarget
 
@@ -1372,32 +1366,31 @@ global struct ServerAIStruct
 	entity decoyOwner
 	string lastSchedule
 	string lastAnim
-	
-	//nextbots
+
+	// nextbots
 	float screamSoundDebounce
-	
+
 	// pve:
 	bool isMarkedForGarbageCollection = false
-	int  aiPriority = -1
-	int  skitId = -1
-	int  npcType = -1    // eNPC.*
-	
+	int aiPriority = -1
+	int skitId = -1
+	int npcType = -1 // eNPC.*
+
 	bool bIsInDoorFight
 }
-
 
 // hooked up to entity.w in code
 global struct ServerWeaponStruct
 {
 	// clearable
-	entity        translocate_initialProjectile = null
-	entity        translocate_redirectedProjectile = null
-	bool          translocate_hasProjectilePlanted
-	bool ornull   translocate_wasTeleportSuccessState = null
+	entity translocate_initialProjectile = null
+	entity translocate_redirectedProjectile = null
+	bool translocate_hasProjectilePlanted
+	bool ornull translocate_wasTeleportSuccessState = null
 	array<vector> translocate_projectileThrowPathTaken
-	int ornull    translocate_wallClimbBlockStatusEffectID = null
-	int ornull    translocate_doubleJumpBlockStatusEffectID = null
-	int ornull    translocate_wallHangBlockStatusEffectID = null
+	int ornull translocate_wallClimbBlockStatusEffectID = null
+	int ornull translocate_doubleJumpBlockStatusEffectID = null
+	int ornull translocate_wallHangBlockStatusEffectID = null
 
 	float startChargeTime = 0.0
 	bool wasCharged = false
@@ -1419,7 +1412,7 @@ global struct ServerWeaponStruct
 	float lastFireTime
 
 	// table< entity, int> targetLockEntityStatusEffectID
-	void functionref(entity, entity) missileFiredCallback
+	void functionref( entity, entity ) missileFiredCallback
 	// int savedKillCount
 
 	// r5 stuff
@@ -1430,7 +1423,7 @@ global struct ServerWeaponStruct
 	var ziplineStartPos
 	// bool translocate_isADSForced
 
-	//portal gun
+	// portal gun
 	entity portal1root = null
 	entity portal2root = null
 	entity trigger1 = null
@@ -1455,7 +1448,6 @@ global struct ServerWeaponStruct
 
 	bool toggleShot = true
 }
-
 
 global struct RemoteTurretSettings
 {
@@ -1484,12 +1476,11 @@ global struct ServerRemoteTurretStruct
 	int statusEffectID
 }
 
-
 // hooked up to entity.proj in code
 global struct ServerProjectileStruct
 {
 	vector ornull projectileFirstProperBouncePos = null
-	float         projectileForceBounceWithinDist = -1.0
+	float projectileForceBounceWithinDist = -1.0
 
 	bool isChargedShot = false
 	float damageScale = 1.0
@@ -1515,11 +1506,11 @@ global struct ServerProjectileStruct
 	string ownerStringDebug
 	vector ownerLocationDebug
 
-	vector                  savedVel
+	vector savedVel
 	// vector                  savedRelativeDelta
 	// entity                  savedMovingGeo
 	// float                   savedShotTime
-	vector                  savedSurfaceNormal
+	vector savedSurfaceNormal
 	void functionref( entity, DeployableCollisionParams ) bounceFunc
 	void functionref( entity, DeployableCollisionParams ) deployFunc
 	// void functionref( entity, ProximityExplodeParams ) explodeFunc
@@ -1528,7 +1519,7 @@ global struct ServerProjectileStruct
 	// bool dontbouncethistime = false
 	// entity weapon
 	array<entity> healWeaponEffects
-	
+
 	float lastVortexBounceTime = 0.0
 }
 
@@ -1539,7 +1530,7 @@ global struct ServerTitanSoulStruct
 	float lastSegmentLossTime = 0.0
 	float batteryTime
 	entity bubbleShield
-	//NPCPilotStruct seatedNpcPilot
+	// NPCPilotStruct seatedNpcPilot
 	bool skipDoomState
 	bool regensHealth = true
 	bool diesOnEject = true
@@ -1558,8 +1549,8 @@ global struct ServerTitanSoulStruct
 // hooked up to entity.decoy in code
 global struct ServerPlayerDecoyStruct
 {
-	array< entity > fxHandles
-	array< string > loopingSounds
+	array<entity> fxHandles
+	array<string> loopingSounds
 	float endTime
 	asset characterSetFile
 	asset modelName
@@ -1572,12 +1563,12 @@ global struct ServerSpawnpointStruct
 {
 	bool enabled
 	float lastUsedTime
-	array< int > zones
-	array< entity > visibleToTurret
+	array<int> zones
+	array<entity> visibleToTurret
 }
 
 global struct ServerFirstPersonProxyStruct
 {
 	entity battery
 }
-	
+

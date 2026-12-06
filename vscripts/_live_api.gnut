@@ -1,12 +1,12 @@
-//=========================================================
-//	_live_api.gnut
+// =========================================================
+// 	_live_api.gnut
 // ----------------
 //
 // Implementation of the LiveAPI framework intended for
 // sending real-time gameplay data from a game server to
 // any defined external websocket servers.
 //
-//=========================================================
+// =========================================================
 global function LiveAPI_Init
 
 global function LiveAPI_WriteLogUsingDefinedFields
@@ -26,11 +26,11 @@ global function LiveAPI_PlayerAbilityUsed
 global function LiveAPI_OnPlayerDamaged
 global function LiveAPI_OnPlayerStatChanged
 
-////////////////////////
-////////////////////////
-//// Initialization ////
-////////////////////////
-////////////////////////
+// //////////////////////
+// //////////////////////
+// // Initialization ////
+// //////////////////////
+// //////////////////////
 void function LiveAPI_Init()
 {
 	// NOTE: always call this since if we still have an open logger, this will
@@ -40,7 +40,7 @@ void function LiveAPI_Init()
 	// LiveAPI_StopLogging() hasn't been called prior
 	LiveAPI_StartLogging()
 
-	if( !LiveAPI_IsValidToRun() )
+	if ( !LiveAPI_IsValidToRun() )
 		return
 
 	AddCallback_OnClientConnected( LiveAPI_OnClientConnected )
@@ -54,23 +54,23 @@ void function LiveAPI_Init()
 
 	SURVIVAL_AddCallback_OnDeathFieldStartShrink( LiveAPI_OnDeathFieldStartShrink )
 	SURVIVAL_AddCallback_OnDeathFieldStopShrink( LiveAPI_OnDeathFieldStopShrink )
-	//AddCallback_OnPlayerWeaponSwitched( LiveAPI_OnPlayerWeaponSwitched ) TODO: CodeCallback_OnPlayerWeaponActivated()
+	// AddCallback_OnPlayerWeaponSwitched( LiveAPI_OnPlayerWeaponSwitched ) TODO: CodeCallback_OnPlayerWeaponActivated()
 
 	LiveAPI_OnInit()
 	LiveAPI_OnMatchSetup()
 }
 
-/////////////////////////
-/////////////////////////
-////    Internals    ////
-/////////////////////////
-/////////////////////////
+// ///////////////////////
+// ///////////////////////
+// //    Internals    ////
+// ///////////////////////
+// ///////////////////////
 string function LiveAPI_GetPlayerIdentity( entity player )
 {
-	if( player == null || player.IsWorld() )
+	if ( player == null || player.IsWorld() )
 		return "World"
 
-	if( player.IsPlayer() )
+	if ( player.IsPlayer() )
 	{
 		return player.GetPlayerName()
 	}
@@ -78,28 +78,28 @@ string function LiveAPI_GetPlayerIdentity( entity player )
 	return expect string( player.GetNetworkedClassName() )
 }
 
-table< int, var > function LiveAPI_GetWritableDefinedData( array< var > logData, array< int > fieldEnums = [] )
+table<int, var> function LiveAPI_GetWritableDefinedData( array<var> logData, array<int> fieldEnums = [] )
 {
-	table< int , var > data = {}
+	table<int, var> data = {}
 
 	for ( int i = 0; i < fieldEnums.len(); ++i )
 	{
-		if( i >= logData.len() )
+		if ( i >= logData.len() )
 			return data
-		
+
 		data[ fieldEnums[ i ] ] <- logData[ i ]
 	}
 
 	return data
 }
 
-table< string, var > function LiveAPI_GetWritableCustomData( array< var > logData, array< string > fieldNames = [] )
+table<string, var> function LiveAPI_GetWritableCustomData( array<var> logData, array<string> fieldNames = [] )
 {
-	table< string , var > data = {}
+	table<string, var> data = {}
 
 	for ( int i = 0; i < fieldNames.len(); ++i )
 	{
-		if( i >= logData.len() )
+		if ( i >= logData.len() )
 			return data
 
 		data[ fieldNames[ i ] ] <- logData[ i ]
@@ -108,115 +108,111 @@ table< string, var > function LiveAPI_GetWritableCustomData( array< var > logDat
 	return data
 }
 
-//////////////////////////
-//////////////////////////
-//// Global functions ////
-//////////////////////////
-//////////////////////////
-table< int, var > function LiveAPI_GetPlayerIdentityTable( entity player )
+// ////////////////////////
+// ////////////////////////
+// // Global functions ////
+// ////////////////////////
+// ////////////////////////
+table<int, var> function LiveAPI_GetPlayerIdentityTable( entity player )
 {
 	Assert( LiveAPI_IsValidToRun() )
 
-	if( player == null || player.IsWorld() )
-		return { [ 0 ]/*name*/ = "World" }
+	if ( player == null || player.IsWorld() )
+		return { [0] /* name */ = "World" }
 
-	if( player.IsPlayer() )
+	if ( player.IsPlayer() )
 	{
 		EHI playerEHI = ToEHI( player )
 		int playerTeamID = player.GetTeam()
 
-		table< int, var > data
-		data[  1 ] /*name           */ <- player.GetPlayerName()
-		data[  2 ] /*teamId         */ <- playerTeamID
-		data[  3 ] /*pos            */ <- player.GetOrigin()
-		data[  4 ] /*angles         */ <- player.GetAngles()
-		data[  5 ] /*currentHealth  */ <- player.GetHealth()
-		data[  6 ] /*maxHealth      */ <- player.GetMaxHealth()
-		data[  7 ] /*shieldHealth   */ <- player.GetShieldHealth()
-		data[  8 ] /*shieldMaxHealth*/ <- player.GetShieldHealthMax()
-		data[  9 ] /*nucleusHash    */ <- player.GetPlatformUID() // TODO[ AMOS ] add GetHashedPlatformUID() to SDK 
-		data[ 10 ] /*hardwareName   */ <- player.GetHardware()
+		table<int, var> data
+		data[ 1 ] /* name */ <- player.GetPlayerName()
+		data[ 2 ] /* teamId */ <- playerTeamID
+		data[ 3 ] /* pos */ <- player.GetOrigin()
+		data[ 4 ] /* angles */ <- player.GetAngles()
+		data[ 5 ] /* currentHealth */ <- player.GetHealth()
+		data[ 6 ] /* maxHealth */ <- player.GetMaxHealth()
+		data[ 7 ] /* shieldHealth */ <- player.GetShieldHealth()
+		data[ 8 ] /* shieldMaxHealth */ <- player.GetShieldHealthMax()
+		data[ 9 ] /* nucleusHash */ <- player.GetPlatformUID() // TODO[ AMOS ] add GetHashedPlatformUID() to SDK
+		data[ 10 ] /* hardwareName */ <- player.GetHardware()
 
 		// TODO[ AMOS ] add this function to the SDK
-		//if( GameRules_IsTeamIndexValid( playerTeamID ) )
+		// if( GameRules_IsTeamIndexValid( playerTeamID ) )
 		{
-			data[ 11 ] /*teamName*/ <- GameRules_GetTeamName( playerTeamID )
+			data[ 11 ] /* teamName */ <- GameRules_GetTeamName( playerTeamID )
 		}
 
-		array< entity > playerSquad = GetPlayerArrayOfTeam( playerTeamID )
-		playerSquad.sort( SortPlayersByName );
+		array<entity> playerSquad = GetPlayerArrayOfTeam( playerTeamID )
+		playerSquad.sort( SortPlayersByName )
 
 		int sortedPlayerSquadIndex = playerSquad.find( player )
-		data[ 12 ]/*squadIndex*/ <- sortedPlayerSquadIndex >= 0 
-			? sortedPlayerSquadIndex 
-			: EEH_GetTeamMemberIndex( EHIToEncodedEHandle( playerEHI ) )
+		data[ 12 ] /* squadIndex */ <- sortedPlayerSquadIndex >= 0 ? sortedPlayerSquadIndex : EEH_GetTeamMemberIndex( EHIToEncodedEHandle( playerEHI ) )
 
 		LoadoutEntry characterSlot = Loadout_CharacterClass()
-		if( LoadoutSlot_IsReady( playerEHI, characterSlot ) )
+		if ( LoadoutSlot_IsReady( playerEHI, characterSlot ) )
 		{
 			ItemFlavor character = LoadoutSlot_GetItemFlavor( playerEHI, characterSlot )
-			data[ 13 ]/*character*/ <- ItemFlavor_GetHumanReadableRef( character )
+			data[ 13 ] /* character */ <- ItemFlavor_GetHumanReadableRef( character )
 
 			LoadoutEntry characterSkin = Loadout_CharacterSkin( character )
-			if( LoadoutSlot_IsReady( playerEHI, characterSkin ) )
+			if ( LoadoutSlot_IsReady( playerEHI, characterSkin ) )
 			{
 				ItemFlavor currentSkin = LoadoutSlot_GetItemFlavor( playerEHI, characterSkin )
-				data[ 14 ]/*skin*/ <- ItemFlavor_GetHumanReadableRef( currentSkin )
+				data[ 14 ] /* skin */ <- ItemFlavor_GetHumanReadableRef( currentSkin )
 			}
 		}
 
 		return data
 	}
 
-	return { [ 0 ]/*name*/ = expect string( player.GetNetworkedClassName() ) }
+	return { [0] /* name */ = expect string( player.GetNetworkedClassName() ) }
 }
 
-table< string, var > function LiveAPI_GetPlayerIdentityTableString( entity player )
+table<string, var> function LiveAPI_GetPlayerIdentityTableString( entity player )
 {
 	Assert( LiveAPI_IsValidToRun() )
 
-	if( player == null || player.IsWorld() )
-		return { [ "name" ] = "World" }
+	if ( player == null || player.IsWorld() )
+		return { ["name"] = "World" }
 
-	if( player.IsPlayer() )
+	if ( player.IsPlayer() )
 	{
 		EHI playerEHI = ToEHI( player )
 		int playerTeamID = player.GetTeam()
 
-		table< string, var > data
-		data[ "name"            ] <- player.GetPlayerName()
-		data[ "teamId"          ] <- playerTeamID
-		data[ "pos"             ] <- player.GetOrigin()
-		data[ "angles"          ] <- player.GetAngles()
-		data[ "currentHealth"   ] <- player.GetHealth()
-		data[ "maxHealth"       ] <- player.GetMaxHealth()
-		data[ "shieldHealth"    ] <- player.GetShieldHealth()
+		table<string, var> data
+		data[ "name" ] <- player.GetPlayerName()
+		data[ "teamId" ] <- playerTeamID
+		data[ "pos" ] <- player.GetOrigin()
+		data[ "angles" ] <- player.GetAngles()
+		data[ "currentHealth" ] <- player.GetHealth()
+		data[ "maxHealth" ] <- player.GetMaxHealth()
+		data[ "shieldHealth" ] <- player.GetShieldHealth()
 		data[ "shieldMaxHealth" ] <- player.GetShieldHealthMax()
-		data[ "nucleusHash"     ] <- player.GetPlatformUID()
-		data[ "hardwareName"    ] <- player.GetHardware()
+		data[ "nucleusHash" ] <- player.GetPlatformUID()
+		data[ "hardwareName" ] <- player.GetHardware()
 
 		// TODO[ AMOS ] add this function to the SDK
-		//if( GameRules_IsTeamIndexValid( playerTeamID ) )
+		// if( GameRules_IsTeamIndexValid( playerTeamID ) )
 		{
 			data[ "teamName" ] <- GameRules_GetTeamName( playerTeamID )
 		}
 
-		array< entity > playerSquad = GetPlayerArrayOfTeam( playerTeamID )
-		playerSquad.sort( SortPlayersByName );
+		array<entity> playerSquad = GetPlayerArrayOfTeam( playerTeamID )
+		playerSquad.sort( SortPlayersByName )
 
 		int sortedPlayerSquadIndex = playerSquad.find( player )
-		data[ "squadIndex" ] <- sortedPlayerSquadIndex >= 0 
-			? sortedPlayerSquadIndex 
-			: EEH_GetTeamMemberIndex( EHIToEncodedEHandle( playerEHI ) )
+		data[ "squadIndex" ] <- sortedPlayerSquadIndex >= 0 ? sortedPlayerSquadIndex : EEH_GetTeamMemberIndex( EHIToEncodedEHandle( playerEHI ) )
 
 		LoadoutEntry characterSlot = Loadout_CharacterClass()
-		if( LoadoutSlot_IsReady( playerEHI, characterSlot ) )
+		if ( LoadoutSlot_IsReady( playerEHI, characterSlot ) )
 		{
 			ItemFlavor character = LoadoutSlot_GetItemFlavor( playerEHI, characterSlot )
 			data[ "character" ] <- ItemFlavor_GetHumanReadableRef( character )
 
 			LoadoutEntry characterSkin = Loadout_CharacterSkin( character )
-			if( LoadoutSlot_IsReady( playerEHI, characterSkin ) )
+			if ( LoadoutSlot_IsReady( playerEHI, characterSkin ) )
 			{
 				ItemFlavor currentSkin = LoadoutSlot_GetItemFlavor( playerEHI, characterSkin )
 				data[ "skin" ] <- ItemFlavor_GetHumanReadableRef( currentSkin )
@@ -226,7 +222,7 @@ table< string, var > function LiveAPI_GetPlayerIdentityTableString( entity playe
 		return data
 	}
 
-	return { [ "name" ] = expect string( player.GetNetworkedClassName() ) }
+	return { ["name"] = expect string( player.GetNetworkedClassName() ) }
 }
 
 // Example usage of this func:
@@ -234,35 +230,33 @@ table< string, var > function LiveAPI_GetPlayerIdentityTableString( entity playe
 // 		[ LiveAPI_GetPlayerIdentityTable( player ), ammoType,      ammoUsed,        oldCount,          newCount ],
 // 		[ 3/*player*/,                              4/*ammoType*/, 5/*amountUsed*/, 6/*oldAmmoCount*/, 7/*newAmmoCount*/ ]
 // 	)
-void function LiveAPI_WriteLogUsingDefinedFields( int eventEnum, array< var > data, array< int > fieldEnums = [] )
+void function LiveAPI_WriteLogUsingDefinedFields( int eventEnum, array<var> data, array<int> fieldEnums = [] )
 {
-	table< int, var > writableData = LiveAPI_GetWritableDefinedData( data, fieldEnums )
+	table<int, var> writableData = LiveAPI_GetWritableDefinedData( data, fieldEnums )
 	LiveAPI_WriteLog( eventEnum, writableData )
 }
 
 // Example usage of this func:
-// 	LiveAPI_WriteLogUsingCustomFields( "myCustomEvent", 
+// 	LiveAPI_WriteLogUsingCustomFields( "myCustomEvent",
 // 		[ LiveAPI_GetPlayerIdentityTableString( player ), weaponName, ammoUsed,   origin,   dir ],
 // 		[ "player",                                       "weapon",   "ammoUsed", "origin", "dir" ]
 // 	)
-void function LiveAPI_WriteLogUsingCustomFields( string eventName, array< var > data, array< string > fieldNames = [] )
+void function LiveAPI_WriteLogUsingCustomFields( string eventName, array<var> data, array<string> fieldNames = [] )
 {
-	table< string, var > writableData = LiveAPI_GetWritableCustomData( data, fieldNames )
-	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.customEvent, 
-		[ eventName, writableData ],
-		[ 3/*name*/, 4/*data*/] )
+	table<string, var> writableData = LiveAPI_GetWritableCustomData( data, fieldNames )
+	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.customEvent, [ eventName, writableData ], [ 3 /* name */ , 4 /* data */ ] )
 }
 
-void function LiveAPI_WriteLog( int category, table< int, var > data )
+void function LiveAPI_WriteLog( int category, table<int, var> data )
 {
 	LiveAPI_LogRaw( data, category )
 }
 
-/////////////////////////
-/////////////////////////
-//// Callbacks       ////
-/////////////////////////
-/////////////////////////
+// ///////////////////////
+// ///////////////////////
+// // Callbacks       ////
+// ///////////////////////
+// ///////////////////////
 void function LiveAPI_OnInit()
 {
 	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.init, [ 0 ], [ 0 ] )
@@ -270,41 +264,36 @@ void function LiveAPI_OnInit()
 
 void function LiveAPI_OnGameStateChanged( int newVal )
 {
-	if( !LiveAPI_IsValidToRun() )
+	if ( !LiveAPI_IsValidToRun() )
 		return
 
-	if( newVal == eGameState.WinnerDetermined )
+	if ( newVal == eGameState.WinnerDetermined )
 	{
 		int winnerTeam = GetWinningTeam()
 
-		array< table< int, var > > winners
-		array< entity > playerList = GetPlayerArrayOfTeam( winnerTeam )
+		array<table<int, var> > winners
+		array<entity> playerList = GetPlayerArrayOfTeam( winnerTeam )
 
 		foreach ( listedPlayer in playerList )
 		{
 			winners.append( LiveAPI_GetPlayerIdentityTable( listedPlayer ) )
 		}
 
-		LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.matchStateEnd,
+		LiveAPI_WriteLogUsingDefinedFields(
+			eLiveAPI_EventTypes.matchStateEnd,
 			[ GetEnumString( "eGameState", GetGameState() ), winners ],
-			[ 3/*state*/,                                    4/*winners*/ ]
+			[ 3 /* state */ , 4 /* winners */ ]
 		)
 
 		return
 	}
 
-	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.gameStateChanged, 
-		[ GetEnumString( "eGameState", GetGameState() ) ], 
-		[ 3/*state*/ ]
-	)
+	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.gameStateChanged, [ GetEnumString( "eGameState", GetGameState() ) ], [ 3 /* state */ ] )
 }
 
 void function LiveAPI_OnClientConnected( entity player )
 {
-	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.playerConnected, 
-		[ LiveAPI_GetPlayerIdentityTable( player ) ], 
-		[ 3/*player*/ ]
-	)
+	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.playerConnected, [ LiveAPI_GetPlayerIdentityTable( player ) ], [ 3 /* player */ ] )
 
 	AddEntityCallback_OnPostDamaged( player, LiveAPI_OnPlayerDamaged )
 }
@@ -312,15 +301,16 @@ void function LiveAPI_OnClientConnected( entity player )
 void function LiveAPI_OnClientDisconnected( entity player )
 {
 	// NOTE: when reconnect becomes a thing in our game build, adjust it here too !!!
-	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.playerDisconnected, 
-		[ LiveAPI_GetPlayerIdentityTable( player ), false,             IsAlive( player ) ], 
-		[ 3/*player*/,                              4/*canReconnect*/, 5/*isAlive*/ ]
+	LiveAPI_WriteLogUsingDefinedFields(
+		eLiveAPI_EventTypes.playerDisconnected,
+		[ LiveAPI_GetPlayerIdentityTable( player ), false, IsAlive( player ) ],
+		[ 3 /* player */ , 4 /* canReconnect */ , 5 /* isAlive */ ]
 	)
 }
 
 void function LiveAPI_OnWeaponAttack( entity player, entity weapon, string weaponName, int ammoUsed, vector origin, vector dir )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return
 
 	ItemFlavor ornull weaponFlavorOrNull = GetWeaponItemFlavorByClass( weaponName )
@@ -328,76 +318,77 @@ void function LiveAPI_OnWeaponAttack( entity player, entity weapon, string weapo
 	if ( !weaponFlavorOrNull )
 		return // Not a weapon we should track
 
-	int newCount = weapon.GetWeaponPrimaryClipCount( )
+	int newCount = weapon.GetWeaponPrimaryClipCount()
 	int oldCount = newCount + ammoUsed
 
-	if( oldCount < newCount )                                              
+	if ( oldCount < newCount )
 		return
 
 	int poolType = weapon.GetWeaponAmmoPoolType()
 	string ammoType = AmmoType_GetRefFromIndex( poolType )
 
-	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.ammoUsed,
-		[ LiveAPI_GetPlayerIdentityTable( player ), ammoType,      ammoUsed,        oldCount,          newCount ],
-		[ 3/*player*/,                              4/*ammoType*/, 5/*amountUsed*/, 6/*oldAmmoCount*/, 7/*newAmmoCount*/ ]
+	LiveAPI_WriteLogUsingDefinedFields(
+		eLiveAPI_EventTypes.ammoUsed,
+		[ LiveAPI_GetPlayerIdentityTable( player ), ammoType, ammoUsed, oldCount, newCount ],
+		[ 3 /* player */ , 4 /* ammoType */ , 5 /* amountUsed */ , 6 /* oldAmmoCount */ , 7 /* newAmmoCount */ ]
 	)
 }
 
 void function LiveAPI_OnPlayerKilled( entity victim, entity attacker, var damageInfo )
 {
-	if( !IsValid( victim ) )
+	if ( !IsValid( victim ) )
 		return
 
 	entity weapon = DamageInfo_GetWeapon( damageInfo )
 
 	string weaponName = IsValid( weapon ) ? weapon.GetWeaponClassName() : DamageInfo_GetInflictor( damageInfo ).GetClassName()
-	table< int, var > ornull attackerIdentity = null
+	table<int, var> ornull attackerIdentity = null
 
-	if( IsValid( attacker ) && attacker.IsPlayer() )
+	if ( IsValid( attacker ) && attacker.IsPlayer() )
 		attackerIdentity = LiveAPI_GetPlayerIdentityTable( attacker )
 
-	array< var > fieldData
-	array< int > fieldNums
+	array<var> fieldData
+	array<int> fieldNums
 
-	if( IsValid( attacker ) && attacker.IsPlayer() )
+	if ( IsValid( attacker ) && attacker.IsPlayer() )
 	{
 		fieldData = [ LiveAPI_GetPlayerIdentityTable( attacker ), LiveAPI_GetPlayerIdentityTable( victim ), LiveAPI_GetPlayerIdentityTable( attacker ), weaponName ]
-		fieldNums = [ 3/*attacker*/,                              4/*victim*/,                              5/*awardedTo*/                              6/*weapon*/ ]
+		fieldNums = [ 3 /* attacker */ , 4 /* victim */ , 5, /* awardedTo */ 6 /* weapon */ ]
 	}
 	else
 	{
 		fieldData = [ LiveAPI_GetPlayerIdentityTable( victim ), weaponName ]
-		fieldNums = [ 4/*victim*/,                              6/*weapon*/ ]
+		fieldNums = [ 4 /* victim */ , 6 /* weapon */ ]
 	}
-	
+
 	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.playerKilled, fieldData, fieldNums )
 }
 
 void function LiveAPI_OnPlayerDamageActionCommon( entity victim, entity attacker, var damageInfo, int eventType )
 {
-	if( !IsValid( victim ) )
+	if ( !IsValid( victim ) )
 		return
 
 	string weaponName = DamageSourceIDToString( DamageInfo_GetDamageSourceIdentifier( damageInfo ) )
 
-	array< var > fieldData
-	array< int > fieldNums
+	array<var> fieldData
+	array<int> fieldNums
 
-	if( IsValid( attacker ) && attacker.IsPlayer() )
+	if ( IsValid( attacker ) && attacker.IsPlayer() )
 	{
 		fieldData = [ LiveAPI_GetPlayerIdentityTable( attacker ), LiveAPI_GetPlayerIdentityTable( victim ), weaponName ]
-		fieldNums = [ 3/*attacker*/,                              4/*victim*/,                              5/*weapon*/ ]
+		fieldNums = [ 3 /* attacker */ , 4 /* victim */ , 5 /* weapon */ ]
 	}
 	else
 	{
 		fieldData = [ LiveAPI_GetPlayerIdentityTable( victim ), weaponName ]
-		fieldNums = [ 4/*victim*/,                              5/*weapon*/ ]
+		fieldNums = [ 4 /* victim */ , 5 /* weapon */ ]
 	}
 
-	if( eventType == eLiveAPI_EventTypes.playerDamaged )
+	if ( eventType == eLiveAPI_EventTypes.playerDamaged )
 	{
 		fieldData.append( int( DamageInfo_GetDamage( damageInfo ) ) )
-		fieldNums.append( 6/*damageInflicted*/ )
+		fieldNums.append( 6 /* damageInflicted */ )
 	}
 
 	LiveAPI_WriteLogUsingDefinedFields( eventType, fieldData, fieldNums )
@@ -410,7 +401,7 @@ void function LiveAPI_OnPlayerStartBleedout( entity victim, entity attacker, var
 
 void function LiveAPI_OnPlayerDamaged( entity victim, var damageInfo )
 {
-	if( !LiveAPI_IsValidToRun() )
+	if ( !LiveAPI_IsValidToRun() )
 		return
 
 	entity attacker = InflictorOwner( DamageInfo_GetAttacker( damageInfo ) )
@@ -419,17 +410,19 @@ void function LiveAPI_OnPlayerDamaged( entity victim, var damageInfo )
 
 void function LiveAPI_OnPlayerGotFirstAid( entity injured, entity healer )
 {
-	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.playerRevive,
+	LiveAPI_WriteLogUsingDefinedFields(
+		eLiveAPI_EventTypes.playerRevive,
 		[ LiveAPI_GetPlayerIdentityTable( healer ), LiveAPI_GetPlayerIdentityTable( injured ) ],
-		[ 3/*player*/,                              4/*revived*/ ]
+		[ 3 /* player */ , 4 /* revived */ ]
 	)
 }
 
 void function LiveAPI_LinkedEntityLog( entity player, entity linkedEntity, int eventType )
 {
-	LiveAPI_WriteLogUsingDefinedFields( eventType,
+	LiveAPI_WriteLogUsingDefinedFields(
+		eventType,
 		[ LiveAPI_GetPlayerIdentityTable( player ), string( linkedEntity ) ],
-		[ 3/*player*/,                              4/*linkedEntity*/ ]
+		[ 3 /* player */ , 4 /* linkedEntity */ ]
 	)
 }
 
@@ -440,7 +433,7 @@ void function LiveAPI_ZiplineStart( entity player, entity zipline )
 
 void function LiveAPI_PlayerAbilityUsed( entity player, entity ability )
 {
-	if( !LiveAPI_IsValidToRun() )
+	if ( !LiveAPI_IsValidToRun() )
 		return
 
 	LiveAPI_LinkedEntityLog( player, ability, eLiveAPI_EventTypes.playerAbilityUsed )
@@ -448,7 +441,7 @@ void function LiveAPI_PlayerAbilityUsed( entity player, entity ability )
 
 void function LiveAPI_GrenadeThrown( entity player, entity grenade )
 {
-	if( !LiveAPI_IsValidToRun() )
+	if ( !LiveAPI_IsValidToRun() )
 		return
 
 	LiveAPI_LinkedEntityLog( player, grenade, eLiveAPI_EventTypes.grenadeThrown )
@@ -456,67 +449,71 @@ void function LiveAPI_GrenadeThrown( entity player, entity grenade )
 
 void function LiveAPI_OnPlayerWeaponSwitched( entity player, entity newWeapon, entity oldWeapon )
 {
-	if( !IsValid( player ) || !player.IsPlayer() )
+	if ( !IsValid( player ) || !player.IsPlayer() )
 		return
 
-	array< var > data = [ LiveAPI_GetPlayerIdentityTable( player ), newWeapon.GetWeaponClassName() ]
-	array< int > fieldNums = [ 3/*player*/,                         4/*newWeapon*/ ]
+	array<var> data = [ LiveAPI_GetPlayerIdentityTable( player ), newWeapon.GetWeaponClassName() ]
+	array<int> fieldNums = [ 3 /* player */ , 4 /* newWeapon */ ]
 
-	if( IsValid( oldWeapon ) )
+	if ( IsValid( oldWeapon ) )
 	{
 		data.append( oldWeapon.GetWeaponClassName() )
-		fieldNums.append( 5/*oldWeapon*/ )
+		fieldNums.append( 5 /* oldWeapon */ )
 	}
 
 	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.weaponSwitched, data, fieldNums )
 }
 
-void function LiveAPI_OnRespawnTeamPlayers( entity respawner, array< entity > playersRespawned )
+void function LiveAPI_OnRespawnTeamPlayers( entity respawner, array<entity> playersRespawned )
 {
-	if( !LiveAPI_IsValidToRun() )
+	if ( !LiveAPI_IsValidToRun() )
 		return
 
-	if( !IsValid( respawner ) )
+	if ( !IsValid( respawner ) )
 		return
 
-	array< table< int, var > > respawnedData
+	array<table<int, var> > respawnedData
 	foreach ( listedPlayer in playersRespawned )
 	{
 		respawnedData.append( LiveAPI_GetPlayerIdentityTable( listedPlayer ) )
 	}
 
-	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.playerRespawnTeam,
+	LiveAPI_WriteLogUsingDefinedFields(
+		eLiveAPI_EventTypes.playerRespawnTeam,
 		[ LiveAPI_GetPlayerIdentityTable( respawner ), respawnedData ],
-		[ 3/*player*/,                                 4/*respawned*/ ]
+		[ 3 /* player */ , 4 /* respawned */ ]
 	)
 }
 
 void function LiveAPI_OnPlayerStatChanged( entity player, string statName, var newVal )
 {
-	if( !LiveAPI_IsValidToRun() )
+	if ( !LiveAPI_IsValidToRun() )
 		return
 
-	if( !IsValid(player) )
+	if ( !IsValid( player ) )
 		return
 
 	int oneofFieldNum = -1 // will error if an unsupported type is passed in
 
-	switch( type( newVal ) )
+	switch ( type( newVal ) )
 	{
 		case "int":
 			oneofFieldNum = 5
-			break;
+			break
+
 		case "float":
 			oneofFieldNum = 6
-			break;
+			break
+
 		case "bool":
 			oneofFieldNum = 7
-			break;
+			break
 	}
 
-	LiveAPI_WriteLogUsingDefinedFields(eLiveAPI_EventTypes.playerStatChanged,
-		[ LiveAPI_GetPlayerIdentityTable( player ),	statName, 	   newVal ],
-		[ 3/*player*/,                              4/*statName*/, oneofFieldNum/*newValue*/ ]
+	LiveAPI_WriteLogUsingDefinedFields(
+		eLiveAPI_EventTypes.playerStatChanged,
+		[ LiveAPI_GetPlayerIdentityTable( player ), statName, newVal ],
+		[ 3 /* player */ , 4 /* statName */ , oneofFieldNum /* newValue */ ]
 	)
 }
 
@@ -525,13 +522,13 @@ void function LiveAPI_OnDeathFieldStartResize( DeathFieldData data, int eventTyp
 	int currStage = int( max( 0, SURVIVAL_GetCurrentDeathFieldStage() ) )
 	DeathFieldStageData stage = SURVIVAL_GetDeathFieldStages()[ currStage ]
 
-	array< var > logData = [ SURVIVAL_GetCurrentDeathFieldStage(), SURVIVAL_GetDeathFieldCenter(), SURVIVAL_GetDeathFieldCurrentRadius(), stage.shrinkDuration ]
-	array< int > logNums = [ 3/*stage*/,                           4/*center*/,                    5/*currentRadius*/,                    7/*shrinkDuration*/ ]
+	array<var> logData = [ SURVIVAL_GetCurrentDeathFieldStage(), SURVIVAL_GetDeathFieldCenter(), SURVIVAL_GetDeathFieldCurrentRadius(), stage.shrinkDuration ]
+	array<int> logNums = [ 3 /* stage */ , 4 /* center */ , 5 /* currentRadius */ , 7 /* shrinkDuration */ ]
 
-	if( eventType == eLiveAPI_EventTypes.ringStartClosing )
+	if ( eventType == eLiveAPI_EventTypes.ringStartClosing )
 	{
 		logData.append( SURVIVAL_GetSafeZoneRadius() )
-		logNums.append( 6/*endRadius*/ )
+		logNums.append( 6 /* endRadius */ )
 	}
 
 	LiveAPI_WriteLogUsingDefinedFields( eventType, logData, logNums )
@@ -549,8 +546,17 @@ void function LiveAPI_OnDeathFieldStopShrink( DeathFieldData data )
 
 void function LiveAPI_OnMatchSetup()
 {
-	LiveAPI_WriteLogUsingDefinedFields(eLiveAPI_EventTypes.matchSetup,
-		[ GetMapName(),	GetCurrentPlaylistName(), GetCurrentPlaylistVarString( "description", "" ), GetDatacenterName(), !GetCurrentPlaylistVarBool( "aimassist_adspull_disabled", false ), false, GetSessionID()/*, TODO: loadoutConfiguration*/ ],
-		[ 3/*map*/,     4/*playlistName*/,        5/*playlistDesc*/,                              6/*dataCenter*/,     7/*aimAssistOn*/,                                                  8/*anonymousMode*/, 9/*, 10*/ ]
+	LiveAPI_WriteLogUsingDefinedFields(
+		eLiveAPI_EventTypes.matchSetup,
+		[
+			GetMapName(),
+			GetCurrentPlaylistName(),
+			GetCurrentPlaylistVarString( "description", "" ),
+			GetDatacenterName(),
+			!GetCurrentPlaylistVarBool( "aimassist_adspull_disabled", false ),
+			false,
+			GetSessionID()
+		/* , TODO: loadoutConfiguration */ ],
+		[ 3 /* map */ , 4 /* playlistName */ , 5 /* playlistDesc */ , 6 /* dataCenter */ , 7 /* aimAssistOn */ , 8 /* anonymousMode */ , 9 /* , 10 */ ]
 	)
 }

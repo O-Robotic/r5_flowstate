@@ -112,7 +112,6 @@ void function ConfirmLeaveMatchDialog_Open()
 	OpenConfirmDialogFromData( data )
 }
 
-
 void function OnLeaveMatchDialogResult( int result )
 {
 	if ( result != eDialogResult.YES )
@@ -123,7 +122,6 @@ void function OnLeaveMatchDialogResult( int result )
 
 	LeaveMatchWithDialog()
 }
-
 
 void function ConfirmLeaveMatchDialog_OnNavigateBack()
 {

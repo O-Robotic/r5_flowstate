@@ -11,17 +11,17 @@ global struct ClGlobals
 	array<void functionref( entity )> onLocalClientPlayerSpawnedCallbacks
 	array<void functionref( entity )> onMinimapEntSpawnedCallbacks
 	array<bool functionref( entity )> onMinimapEntShouldCreateCallbacks
-	table<string,bool functionref( entity )> onMinimapEntShouldCreateCallbacks_scriptname
-	table<string,bool functionref( entity )> onMinimapEntShouldCreateCallbacks_targetname
+	table<string, bool functionref( entity )> onMinimapEntShouldCreateCallbacks_scriptname
+	table<string, bool functionref( entity )> onMinimapEntShouldCreateCallbacks_targetname
 	array<void functionref( entity )> onUseEntGainFocusCallbacks
 	array<void functionref( entity )> onUseEntLoseFocusCallbacks
 	array<void functionref( entity )> addLocalPlayerFuncs
 	array<void functionref( entity )> onLocalViewPlayerChangedFuncs
 	array<void functionref( StaticPropRui, var )> onStaticPropRUICreatedCallbacks
 	array<void functionref( float, vector, int, int, entity )> onLocalPlayerTookDamageCallback
-	table< int, array<void functionref( float, vector, int, int, entity )> > onLocalPlayerTookDamageTypeCallback
-	array<void functionref( entity, entity, vector, int ) > onLocalPlayerDidDamageCallback
-	array<void functionref( entity, int, int ) > onPlayerLifeStateChangedCallbacks
+	table<int, array<void functionref( float, vector, int, int, entity )> > onLocalPlayerTookDamageTypeCallback
+	array<void functionref( entity, entity, vector, int )> onLocalPlayerDidDamageCallback
+	array<void functionref( entity, int, int )> onPlayerLifeStateChangedCallbacks
 	table<string, array<void functionref( entity )> > onCreateCallbacks
 	table<string, array<void functionref( entity )> > onTargetNameCreateCallbacks
 	table<string, array<void functionref( entity )> > onDeathCallbacks
@@ -50,7 +50,7 @@ global struct ClGlobals
 	array<bool functionref( entity player, entity zipline, vector ziplineClosestPoint )> canUseZiplineCallbacks
 
 	array<void functionref()>[ eGameState._count_ ] gameStateEnterCallbacks
-	DamageHistoryStruct &lastDamageHistory
+	DamageHistoryStruct& lastDamageHistory
 
 	VisGroup menuVisGroup
 
@@ -77,7 +77,7 @@ global struct ClGlobals
 	table<int, string> hardpointStringIDs
 	table<int, table> hardpointData
 
-	vector[ABSOLUTE_MAX_TEAMS] flagSpawnPoints
+	vector[ ABSOLUTE_MAX_TEAMS ] flagSpawnPoints
 
 	array<void functionref( entity )> onPlayerDisconnectedFuncs
 	array<void functionref( entity )> onWeaponChangedCallbacks
@@ -94,15 +94,15 @@ global struct ClGlobals
 	var topoTitanCockpitLowerHud
 	var topoTitanCockpitInstrument1
 
-	var		empScreenEffect
+	var empScreenEffect
 
 	table<var, bool> fullscreenRuiSet
 
 	bool callingCardsEnabled = true
-	var[ABSOLUTE_MAX_TEAMS] callingCardRuis
+	var[ ABSOLUTE_MAX_TEAMS ] callingCardRuis
 
 	array<AnnouncementData> announcementQueue
-	AnnouncementData &activeAnnouncement
+	AnnouncementData& activeAnnouncement
 	bool isAnnouncementActive = false
 
 	table<string, var> clientChallengeProgress
@@ -117,8 +117,8 @@ global struct ClGlobals
 	void functionref() hideScoreboardFunc
 	bool functionref( int ) scoreboardInputFunc
 
-	table<string, void functionref(entity)> globalAnimEventCallbacks
-	table<string, void functionref(entity,array<string>)> clGlobalAnimEventTokenizeCallbacks
+	table<string, void functionref( entity )> globalAnimEventCallbacks
+	table<string, void functionref( entity, array<string> )> clGlobalAnimEventTokenizeCallbacks
 
 	array<void functionref()> resolutionChangedCallbacks
 
@@ -126,9 +126,8 @@ global struct ClGlobals
 
 	entity clientCamera
 
-
 	#if(true)
-		int PROTO_guidedMortarIncomingCount = 0
+	int PROTO_guidedMortarIncomingCount = 0
 	#endif
 }
 

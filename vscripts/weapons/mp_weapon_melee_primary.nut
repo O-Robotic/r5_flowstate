@@ -15,7 +15,7 @@ void function OnWeaponActivate_vctblue( entity weapon )
 	entity player = weapon.GetWeaponOwner()
 	weapon.kv.rendercolor = player.p.snd_knifecolor
 
-	thread function () : ( weapon )
+	thread function() : ( weapon )
 	{
 		Signal( weapon, "VCTBlueFX" )
 		EndSignal( weapon, "VCTBlueFX" )
@@ -32,15 +32,15 @@ void function OnWeaponActivate_vctblue( entity weapon )
 		float colorResultY
 		float colorResultZ
 
-		for( ;; )
+		for ( ; ; )
 		{
-			if( Time() > endTime )
+			if ( Time() > endTime )
 			{
 				startTime = Time()
 				endTime = startTime + 3
-			
-				current = expect string ( weapon.kv.rendercolor )
-				startColor = < split( current, " " )[0].tointeger(), split( current, " " )[1].tointeger(), split( current, " " )[2].tointeger() >
+
+				current = expect string( weapon.kv.rendercolor )
+				startColor = < split( current, " " )[ 0 ].tointeger(), split( current, " " )[ 1 ].tointeger(), split( current, " " )[ 2 ].tointeger() >
 				endColor = Vector( RandomInt( 255 ), RandomInt( 255 ), RandomInt( 255 ) )
 			}
 

@@ -17,14 +17,13 @@ global function SetComboButtonHeaderTint
 global function ComboButtons_ResetColumnFocus
 
 #if DEVELOPER
-global function DEV_GetComboStruct
+	global function DEV_GetComboStruct
 #endif
 
 global const int MAX_COMBO_BUTTON_ROWS = 10
 global const int MAX_COMBO_BUTTON_COLS = 4
 
 const float TRANSITION_ANIM_TIME = 0.016667 * 3
-
 
 global struct ComboButtonData
 {
@@ -45,9 +44,9 @@ global struct ComboStruct
 	int numRows = 0
 
 	// NOTE: there's a bug in script handling that necessitates rows/columns being flipped here
-	ComboButtonData[MAX_COMBO_BUTTON_COLS][MAX_COMBO_BUTTON_ROWS] comboButtonGrid
-	var[MAX_COMBO_BUTTON_ROWS] rowHeaders
-	int[MAX_COMBO_BUTTON_ROWS] defaultColumnIndex
+	ComboButtonData[ MAX_COMBO_BUTTON_COLS ][ MAX_COMBO_BUTTON_ROWS ] comboButtonGrid
+	var[ MAX_COMBO_BUTTON_ROWS ] rowHeaders
+	int[ MAX_COMBO_BUTTON_ROWS ] defaultColumnIndex
 
 	var navUpButton = null
 	var navDownButton = null
@@ -67,7 +66,7 @@ ComboStruct function ComboButtons_Create( var menu )
 	comboStruct.menu = menu
 
 	string menuName = Hud_GetHudName( menu )
-	file.comboMenuData[menuName] <- comboStruct
+	file.comboMenuData[ menuName ] <- comboStruct
 
 	comboStruct.sharedColumnFocus = false
 
@@ -82,12 +81,12 @@ void function ComboButtons_Finalize( ComboStruct comboStruct )
 	{
 		for ( int col = 0; col < MAX_COMBO_BUTTON_COLS; col++ )
 		{
-			if ( comboStruct.comboButtonGrid[row][col].button == null )
+			if ( comboStruct.comboButtonGrid[ row ][ col ].button == null )
 				continue
 
 			if ( col > 0 )
 			{
-				float buttonX = float( Hud_GetAbsX( comboStruct.comboButtonGrid[row][col].button ) + Hud_GetWidth( comboStruct.comboButtonGrid[row][col].button ) )
+				float buttonX = float( Hud_GetAbsX( comboStruct.comboButtonGrid[ row ][ col ].button ) + Hud_GetWidth( comboStruct.comboButtonGrid[ row ][ col ].button ) )
 				if ( buttonX > maxX )
 				{
 					maxX = buttonX
@@ -102,40 +101,39 @@ void function ComboButtons_Finalize( ComboStruct comboStruct )
 	{
 		for ( int col = 0; col < MAX_COMBO_BUTTON_COLS; col++ )
 		{
-			var button = comboStruct.comboButtonGrid[row][col].button
+			var button = comboStruct.comboButtonGrid[ row ][ col ].button
 
 			if ( button == null )
 				continue
 
 			if ( col == 0 )
 			{
-				Hud_SetY( button, -(comboStruct.expandedHeight * row) )
+				Hud_SetY( button, -( comboStruct.expandedHeight * row ) )
 			}
 
 			// save off the "auto_wide_tocontents" size of the button
 			Hud_SetBaseSize( button, Hud_GetWidth( button ), Hud_GetHeight( button ) )
 
-			if ( col == MAX_COMBO_BUTTON_COLS - 1 || comboStruct.comboButtonGrid[row][col+1].button == null )
+			if ( col == MAX_COMBO_BUTTON_COLS - 1 || comboStruct.comboButtonGrid[ row ][ col + 1 ].button == null )
 			{
 				float endX = float( Hud_GetAbsX( button ) + Hud_GetWidth( button ) )
 				if ( endX < maxX )
 				{
 					float width = float( Hud_GetWidth( button ) )
-					Hud_SetWidth( button, width + (maxX - endX) )
+					Hud_SetWidth( button, width + ( maxX - endX ) )
 				}
 			}
 		}
 	}
 
-	if ( comboStruct.rowHeaders[0] == null )
+	if ( comboStruct.rowHeaders[ 0 ] == null )
 		comboStruct.collapsedHeight = comboStruct.expandedHeight
 
 	for ( int row = 0; row < MAX_COMBO_BUTTON_ROWS; row++ )
 	{
-		if ( comboStruct.rowHeaders[row] != null )
-			Hud_SetHeight( comboStruct.rowHeaders[row], comboStruct.expandedHeight )
+		if ( comboStruct.rowHeaders[ row ] != null )
+			Hud_SetHeight( comboStruct.rowHeaders[ row ], comboStruct.expandedHeight )
 	}
-
 
 	if ( comboStruct.sharedColumnFocus )
 	{
@@ -145,7 +143,7 @@ void function ComboButtons_Finalize( ComboStruct comboStruct )
 		{
 			for ( int col = 0; col < MAX_COMBO_BUTTON_COLS; col++ )
 			{
-				if ( comboStruct.comboButtonGrid[row][col].button == null )
+				if ( comboStruct.comboButtonGrid[ row ][ col ].button == null )
 					continue
 
 				if ( minCol < 0 || col < minCol )
@@ -155,15 +153,14 @@ void function ComboButtons_Finalize( ComboStruct comboStruct )
 					maxCol = col
 			}
 		}
-
-//		Assert( minCol == maxCol )
+		// 		Assert( minCol == maxCol )
 	}
 
 	array<var> elements = GetElementsByClassname( GetParentMenu( comboStruct.menu ), "ComboButtonAlways" )
 	foreach ( element in elements )
 	{
 		var parentButton = Hud_GetParent( element )
-		if ( !("alwaysChildren" in parentButton.s) ) // unused buttons don't have this initialized
+		if ( !( "alwaysChildren" in parentButton.s ) ) // unused buttons don't have this initialized
 			continue
 
 		parentButton.s.alwaysChildren.append( element )
@@ -173,18 +170,16 @@ void function ComboButtons_Finalize( ComboStruct comboStruct )
 		}
 	}
 
-	OnComboButtonGetFocus( comboStruct.comboButtonGrid[0][0].button )
+	OnComboButtonGetFocus( comboStruct.comboButtonGrid[ 0 ][ 0 ].button )
 }
-
 
 ComboStruct function ComboButton_GetComboStruct( var button )
 {
 	string parentMenuName = expect string( button.s.parentMenuName )
-	ComboStruct comboStruct = file.comboMenuData[parentMenuName]
+	ComboStruct comboStruct = file.comboMenuData[ parentMenuName ]
 
 	return comboStruct
 }
-
 
 float function ComboButtons_GetMaxX( ComboStruct comboStruct )
 {
@@ -193,12 +188,12 @@ float function ComboButtons_GetMaxX( ComboStruct comboStruct )
 	{
 		for ( int col = 0; col < MAX_COMBO_BUTTON_COLS; col++ )
 		{
-			if ( comboStruct.comboButtonGrid[row][col].button == null )
+			if ( comboStruct.comboButtonGrid[ row ][ col ].button == null )
 				continue
 
 			if ( col > 0 )
 			{
-				float buttonX = float( Hud_GetAbsX( comboStruct.comboButtonGrid[row][col].button ) + Hud_GetWidth( comboStruct.comboButtonGrid[row][col].button ) )
+				float buttonX = float( Hud_GetAbsX( comboStruct.comboButtonGrid[ row ][ col ].button ) + Hud_GetWidth( comboStruct.comboButtonGrid[ row ][ col ].button ) )
 				if ( buttonX > maxX )
 				{
 					maxX = buttonX
@@ -210,7 +205,6 @@ float function ComboButtons_GetMaxX( ComboStruct comboStruct )
 	return maxX
 }
 
-
 void function ComboButton_RefreshWidth( var comboButton )
 {
 	ComboStruct comboStruct = ComboButton_GetComboStruct( comboButton )
@@ -220,24 +214,23 @@ void function ComboButton_RefreshWidth( var comboButton )
 	{
 		for ( int col = 0; col < MAX_COMBO_BUTTON_COLS; col++ )
 		{
-			var button = comboStruct.comboButtonGrid[row][col].button
+			var button = comboStruct.comboButtonGrid[ row ][ col ].button
 
 			if ( button != comboButton )
 				continue
 
-			if ( col == MAX_COMBO_BUTTON_COLS - 1 || comboStruct.comboButtonGrid[row][col+1].button == null )
+			if ( col == MAX_COMBO_BUTTON_COLS - 1 || comboStruct.comboButtonGrid[ row ][ col + 1 ].button == null )
 			{
 				float endX = float( Hud_GetAbsX( button ) + Hud_GetWidth( button ) )
 				if ( endX < maxX )
 				{
 					float width = float( Hud_GetWidth( button ) )
-					Hud_SetWidth( button, width + (maxX - endX) )
+					Hud_SetWidth( button, width + ( maxX - endX ) )
 				}
 			}
 		}
 	}
 }
-
 
 void function ComboButton_SetText( var button, string buttonText )
 {
@@ -300,18 +293,17 @@ void function ComboButton_SetHasPurchase( var button, bool hasPurchase )
 	}
 }
 
-
 void function SetComboButtonHeaderTitle( var menu, int rowIndex, string titleText )
 {
 	string menuName = Hud_GetHudName( menu )
 	Assert( menuName in file.comboMenuData )
 
-	ComboStruct comboStruct = file.comboMenuData[menuName]
+	ComboStruct comboStruct = file.comboMenuData[ menuName ]
 
-	if ( !Hud_IsRuiPanel( comboStruct.rowHeaders[rowIndex] ) )
+	if ( !Hud_IsRuiPanel( comboStruct.rowHeaders[ rowIndex ] ) )
 		return
 
-	var rui = Hud_GetRui( comboStruct.rowHeaders[rowIndex] )
+	var rui = Hud_GetRui( comboStruct.rowHeaders[ rowIndex ] )
 	RuiSetString( rui, "titleText", titleText )
 }
 
@@ -320,29 +312,27 @@ void function SetComboButtonHeaderTint( var menu, int rowIndex, bool state )
 	string menuName = Hud_GetHudName( menu )
 	Assert( menuName in file.comboMenuData )
 
-	ComboStruct comboStruct = file.comboMenuData[menuName]
+	ComboStruct comboStruct = file.comboMenuData[ menuName ]
 
-	if ( !Hud_IsRuiPanel( comboStruct.rowHeaders[rowIndex] ) )
+	if ( !Hud_IsRuiPanel( comboStruct.rowHeaders[ rowIndex ] ) )
 		return
 
-	var rui = Hud_GetRui( comboStruct.rowHeaders[rowIndex] )
+	var rui = Hud_GetRui( comboStruct.rowHeaders[ rowIndex ] )
 	RuiSetBool( rui, "isTitleTint", state )
 }
 
-
 var function AddComboButtonHeader( ComboStruct comboStruct, int rowIndex, string titleText = "" )
 {
-	comboStruct.rowHeaders[rowIndex] = Hud_GetChild( comboStruct.menu, "TitleRow" + rowIndex )
-	Hud_SetVisible( comboStruct.rowHeaders[rowIndex], true )
+	comboStruct.rowHeaders[ rowIndex ] = Hud_GetChild( comboStruct.menu, "TitleRow" + rowIndex )
+	Hud_SetVisible( comboStruct.rowHeaders[ rowIndex ], true )
 
-	var rui = Hud_GetRui( comboStruct.rowHeaders[rowIndex] )
+	var rui = Hud_GetRui( comboStruct.rowHeaders[ rowIndex ] )
 	RuiSetString( rui, "titleText", titleText )
 
-	comboStruct.collapsedHeight = Hud_GetHeight( comboStruct.rowHeaders[rowIndex] )
+	comboStruct.collapsedHeight = Hud_GetHeight( comboStruct.rowHeaders[ rowIndex ] )
 
-	return comboStruct.rowHeaders[rowIndex]
+	return comboStruct.rowHeaders[ rowIndex ]
 }
-
 
 var function AddComboButton( ComboStruct comboStruct, int rowIndex, int colIndex, string text = "" )
 {
@@ -357,14 +347,14 @@ var function AddComboButton( ComboStruct comboStruct, int rowIndex, int colIndex
 	button.s.parentMenuName <- Hud_GetHudName( comboStruct.menu )
 	button.s.alwaysChildren <- []
 
-	comboStruct.comboButtonGrid[rowIndex][colIndex].button = button
-	comboStruct.comboButtonGrid[rowIndex][colIndex].rowIndex = rowIndex
-	comboStruct.comboButtonGrid[rowIndex][colIndex].colIndex = colIndex
+	comboStruct.comboButtonGrid[ rowIndex ][ colIndex ].button = button
+	comboStruct.comboButtonGrid[ rowIndex ][ colIndex ].rowIndex = rowIndex
+	comboStruct.comboButtonGrid[ rowIndex ][ colIndex ].colIndex = colIndex
 
 	if ( colIndex > 0 )
 	{
-		comboStruct.comboButtonGrid[rowIndex][colIndex].button.SetNavLeft( comboStruct.comboButtonGrid[rowIndex][colIndex-1].button )
-		comboStruct.comboButtonGrid[rowIndex][colIndex-1].button.SetNavRight( comboStruct.comboButtonGrid[rowIndex][colIndex].button )
+		comboStruct.comboButtonGrid[ rowIndex ][ colIndex ].button.SetNavLeft( comboStruct.comboButtonGrid[ rowIndex ][ colIndex - 1 ].button )
+		comboStruct.comboButtonGrid[ rowIndex ][ colIndex - 1 ].button.SetNavRight( comboStruct.comboButtonGrid[ rowIndex ][ colIndex ].button )
 	}
 
 	Hud_AddEventHandler( button, UIE_GET_FOCUS, OnComboButtonGetFocus )
@@ -388,12 +378,12 @@ var function AddComboButton( ComboStruct comboStruct, int rowIndex, int colIndex
 }
 
 #if DEVELOPER
-ComboStruct function DEV_GetComboStruct( string menuName )
-{
-	ComboStruct comboStruct = file.comboMenuData[menuName]
+	ComboStruct function DEV_GetComboStruct( string menuName )
+	{
+		ComboStruct comboStruct = file.comboMenuData[ menuName ]
 
-	return comboStruct
-}
+		return comboStruct
+	}
 #endif
 
 void function OnComboButtonGetFocus( var button )
@@ -402,35 +392,35 @@ void function OnComboButtonGetFocus( var button )
 	int colIndex = expect int( button.s.colIndex )
 
 	string parentMenuName = expect string( button.s.parentMenuName )
-	ComboStruct comboStruct = file.comboMenuData[parentMenuName]
+	ComboStruct comboStruct = file.comboMenuData[ parentMenuName ]
 
 	for ( int row = 0; row < MAX_COMBO_BUTTON_ROWS; row++ )
 	{
-		if ( comboStruct.rowHeaders[row] != null )
+		if ( comboStruct.rowHeaders[ row ] != null )
 		{
-			var rui = Hud_GetRui( comboStruct.rowHeaders[row] )
+			var rui = Hud_GetRui( comboStruct.rowHeaders[ row ] )
 			RuiSetBool( rui, "isFocused", row == rowIndex )
 
 			if ( rowIndex == row )
-				comboStruct.rowHeaders[row].SetColor( 192, 192, 192, 255 )
+				comboStruct.rowHeaders[ row ].SetColor( 192, 192, 192, 255 )
 			else
-				comboStruct.rowHeaders[row].SetColor( 160, 160, 160, 160 )
+				comboStruct.rowHeaders[ row ].SetColor( 160, 160, 160, 160 )
 		}
 
 		for ( int col = 0; col < MAX_COMBO_BUTTON_COLS; col++ )
 		{
-			if ( comboStruct.comboButtonGrid[row][col].button == null )
+			if ( comboStruct.comboButtonGrid[ row ][ col ].button == null )
 				continue
 
-			var gridbutton = comboStruct.comboButtonGrid[row][col].button
+			var gridbutton = comboStruct.comboButtonGrid[ row ][ col ].button
 
 			if ( col == 0 )
 			{
 				float yOffset = 0.0
 				if ( row <= rowIndex )
-					yOffset = float( -(comboStruct.collapsedHeight * row) )
+					yOffset = float( -( comboStruct.collapsedHeight * row ) )
 				else if ( row > rowIndex )
-					 yOffset = float( -(comboStruct.collapsedHeight * row + (comboStruct.expandedHeight - comboStruct.collapsedHeight)) )
+					yOffset = float( -( comboStruct.collapsedHeight * row + ( comboStruct.expandedHeight - comboStruct.collapsedHeight ) ) )
 
 				Hud_SetYOverTime( gridbutton, yOffset, TRANSITION_ANIM_TIME, INTERPOLATOR_DEACCEL )
 			}
@@ -470,7 +460,7 @@ void function OnComboButtonGetFocus( var button )
 	{
 		foreach ( row, defaultIndex in comboStruct.defaultColumnIndex )
 		{
-			comboStruct.defaultColumnIndex[row] = colIndex
+			comboStruct.defaultColumnIndex[ row ] = colIndex
 		}
 	}
 
@@ -517,33 +507,31 @@ void function OnComboButtonLoseFocus( var button )
 	int colIndex = expect int( button.s.colIndex )
 
 	string parentMenuName = expect string( button.s.parentMenuName )
-	ComboStruct comboStruct = file.comboMenuData[parentMenuName]
+	ComboStruct comboStruct = file.comboMenuData[ parentMenuName ]
 
-	comboStruct.defaultColumnIndex[rowIndex] = colIndex
+	comboStruct.defaultColumnIndex[ rowIndex ] = colIndex
 
 	UpdateButtonNav( comboStruct )
 	//
-	//if ( rowIndex == 0 )
-	//{
-	//	var rui = Hud_GetRui( comboStruct.rowHeaders[0] )
-	//	RuiSetBool( rui, "hasFocus", true )
-	//}
-	//else
-	//{
-	//	var rui = Hud_GetRui( comboStruct.rowHeaders[0] )
-	//	RuiSetBool( rui, "hasFocus", true )
-	//}
+	// if ( rowIndex == 0 )
+	// {
+	// 	var rui = Hud_GetRui( comboStruct.rowHeaders[0] )
+	// 	RuiSetBool( rui, "hasFocus", true )
+	// }
+	// else
+	// {
+	// 	var rui = Hud_GetRui( comboStruct.rowHeaders[0] )
+	// 	RuiSetBool( rui, "hasFocus", true )
+	// }
 }
-
 
 void function ComboButtons_ResetColumnFocus( ComboStruct comboStruct )
 {
 	foreach ( row, defaultIndex in comboStruct.defaultColumnIndex )
 	{
-		comboStruct.defaultColumnIndex[row] = 0
+		comboStruct.defaultColumnIndex[ row ] = 0
 	}
 }
-
 
 void function UpdateButtonNav( ComboStruct comboStruct )
 {
@@ -551,10 +539,10 @@ void function UpdateButtonNav( ComboStruct comboStruct )
 	{
 		for ( int col = 0; col < MAX_COMBO_BUTTON_COLS; col++ )
 		{
-			if ( comboStruct.comboButtonGrid[row][col].button == null )
+			if ( comboStruct.comboButtonGrid[ row ][ col ].button == null )
 				continue
 
-			if ( row == MAX_COMBO_BUTTON_ROWS - 1 || comboStruct.comboButtonGrid[row+1][0].button == null )
+			if ( row == MAX_COMBO_BUTTON_ROWS - 1 || comboStruct.comboButtonGrid[ row + 1 ][ 0 ].button == null )
 			{
 				if ( comboStruct.navDownButtonDisabled )
 				{
@@ -562,21 +550,21 @@ void function UpdateButtonNav( ComboStruct comboStruct )
 				}
 				else if ( comboStruct.navDownButton != null )
 				{
-					comboStruct.comboButtonGrid[row][col].button.SetNavDown( comboStruct.navDownButton )
+					comboStruct.comboButtonGrid[ row ][ col ].button.SetNavDown( comboStruct.navDownButton )
 
-					int navUpColumnIndex = comboStruct.defaultColumnIndex[comboStruct.numRows-1]
-					comboStruct.navDownButton.SetNavUp( comboStruct.comboButtonGrid[row][navUpColumnIndex].button )
+					int navUpColumnIndex = comboStruct.defaultColumnIndex[ comboStruct.numRows - 1 ]
+					comboStruct.navDownButton.SetNavUp( comboStruct.comboButtonGrid[ row ][ navUpColumnIndex ].button )
 				}
 				else
 				{
-					int navDownColumnIndex = comboStruct.defaultColumnIndex[0]
-					comboStruct.comboButtonGrid[row][col].button.SetNavDown( comboStruct.comboButtonGrid[0][navDownColumnIndex].button )
+					int navDownColumnIndex = comboStruct.defaultColumnIndex[ 0 ]
+					comboStruct.comboButtonGrid[ row ][ col ].button.SetNavDown( comboStruct.comboButtonGrid[ 0 ][ navDownColumnIndex ].button )
 				}
 			}
 			else
 			{
-				int navDownColumnIndex = comboStruct.defaultColumnIndex[row+1]
-				comboStruct.comboButtonGrid[row][col].button.SetNavDown( comboStruct.comboButtonGrid[row+1][navDownColumnIndex].button )
+				int navDownColumnIndex = comboStruct.defaultColumnIndex[ row + 1 ]
+				comboStruct.comboButtonGrid[ row ][ col ].button.SetNavDown( comboStruct.comboButtonGrid[ row + 1 ][ navDownColumnIndex ].button )
 			}
 
 			if ( row == 0 )
@@ -587,31 +575,30 @@ void function UpdateButtonNav( ComboStruct comboStruct )
 				}
 				else if ( comboStruct.navUpButton != null )
 				{
-					comboStruct.comboButtonGrid[row][col].button.SetNavUp( comboStruct.navUpButton )
+					comboStruct.comboButtonGrid[ row ][ col ].button.SetNavUp( comboStruct.navUpButton )
 
-					int navDownColumnIndex = comboStruct.defaultColumnIndex[0]
-					comboStruct.navUpButton.SetNavDown( comboStruct.comboButtonGrid[row][navDownColumnIndex].button )
+					int navDownColumnIndex = comboStruct.defaultColumnIndex[ 0 ]
+					comboStruct.navUpButton.SetNavDown( comboStruct.comboButtonGrid[ row ][ navDownColumnIndex ].button )
 				}
 				else
 				{
-					int navUpColumnIndex = comboStruct.defaultColumnIndex[comboStruct.numRows-1]
-					comboStruct.comboButtonGrid[row][col].button.SetNavUp( comboStruct.comboButtonGrid[comboStruct.numRows-1][navUpColumnIndex].button )
+					int navUpColumnIndex = comboStruct.defaultColumnIndex[ comboStruct.numRows - 1 ]
+					comboStruct.comboButtonGrid[ row ][ col ].button.SetNavUp( comboStruct.comboButtonGrid[ comboStruct.numRows - 1 ][ navUpColumnIndex ].button )
 				}
 			}
 			else
 			{
-				int navUpColumnIndex = comboStruct.defaultColumnIndex[row-1]
-				comboStruct.comboButtonGrid[row][col].button.SetNavUp( comboStruct.comboButtonGrid[row-1][navUpColumnIndex].button )
+				int navUpColumnIndex = comboStruct.defaultColumnIndex[ row - 1 ]
+				comboStruct.comboButtonGrid[ row ][ col ].button.SetNavUp( comboStruct.comboButtonGrid[ row - 1 ][ navUpColumnIndex ].button )
 			}
 
-			if ( col == MAX_COMBO_BUTTON_COLS - 1 || comboStruct.comboButtonGrid[row][col+1].button == null )
+			if ( col == MAX_COMBO_BUTTON_COLS - 1 || comboStruct.comboButtonGrid[ row ][ col + 1 ].button == null )
 			{
 				if ( comboStruct.navRightButton != null )
 				{
-					comboStruct.comboButtonGrid[row][col].button.SetNavRight( comboStruct.navRightButton )
-
-					//comboStruct.navRightButton.SetNavLeft( comboStruct.comboButtonGrid[row][col].button )
-					//comboStruct.navRightButton.SetNavLeft( comboStruct.comboButtonGrid[0][0].button )
+					comboStruct.comboButtonGrid[ row ][ col ].button.SetNavRight( comboStruct.navRightButton )
+					// comboStruct.navRightButton.SetNavLeft( comboStruct.comboButtonGrid[row][col].button )
+					// comboStruct.navRightButton.SetNavLeft( comboStruct.comboButtonGrid[0][0].button )
 				}
 			}
 		}

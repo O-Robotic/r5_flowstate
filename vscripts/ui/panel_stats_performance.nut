@@ -26,7 +26,6 @@ void function InitStatsPerformancePanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 }
 
-
 void function StatsPerformancePanel_OnShow( var panel )
 {
 	//
@@ -39,12 +38,11 @@ void function StatsPerformancePanel_OnHide( var panel )
 
 void function StatsPerformancePanel_Update( var panel )
 {
-
 }
 
 void function StatsPerformancePanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
-	//printf( "StatCardDebug: Performance Panel OnFocusChanged" )
+	// printf( "StatCardDebug: Performance Panel OnFocusChanged" )
 
 	if ( !IsValid( panel ) ) //
 		return

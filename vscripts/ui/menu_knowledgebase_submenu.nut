@@ -13,26 +13,24 @@ struct
 	int currentSubjectID
 } file
 
-
-////////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////////
 // For the "KNB_SUBJECT_*" strings in r1_english.txt:
-const array<int> KNB_SUBJECT_SUB_COUNTS =
-[
-	-1,		// playlist var: "faq_patchnotes_count"
-	5,		// KNB_SUBJECT_SUB_COUNTS[1]
-	7,		// KNB_SUBJECT_SUB_COUNTS[2]
-	10,		// KNB_SUBJECT_SUB_COUNTS[3]
-	3,		// KNB_SUBJECT_SUB_COUNTS[4]
-	4,		// KNB_SUBJECT_SUB_COUNTS[5]
-	6,		// KNB_SUBJECT_SUB_COUNTS[6]
-	9,		// KNB_SUBJECT_SUB_COUNTS[7]
-	16,		// KNB_SUBJECT_SUB_COUNTS[8]
-	6,		// KNB_SUBJECT_SUB_COUNTS[9]
-	14,		// KNB_SUBJECT_SUB_COUNTS[10]
+const array<int> KNB_SUBJECT_SUB_COUNTS = [
+	-1, // playlist var: "faq_patchnotes_count"
+	5, // KNB_SUBJECT_SUB_COUNTS[1]
+	7, // KNB_SUBJECT_SUB_COUNTS[2]
+	10, // KNB_SUBJECT_SUB_COUNTS[3]
+	3, // KNB_SUBJECT_SUB_COUNTS[4]
+	4, // KNB_SUBJECT_SUB_COUNTS[5]
+	6, // KNB_SUBJECT_SUB_COUNTS[6]
+	9, // KNB_SUBJECT_SUB_COUNTS[7]
+	16, // KNB_SUBJECT_SUB_COUNTS[8]
+	6, // KNB_SUBJECT_SUB_COUNTS[9]
+	14 // KNB_SUBJECT_SUB_COUNTS[10]
 ]
 global const int KNB_SUBJECT_COUNT = 11
 global const int KNB_PATCHNOTES_INDEX = 0
-////////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////////
 
 global int KNB_COMMUNITY_INDEX = -1
 void function AdvanceToKnowledgeBaseSubmenu( int subjectID )
@@ -136,17 +134,17 @@ void function OnOpenKnowledgeBaseSubMenu()
 	}
 	else
 	{
-		questionCount = KNB_SUBJECT_SUB_COUNTS[file.currentSubjectID]
-		headerRight = Localize( format( "#KNB_SUBJECT_%02d_NAME", file.currentSubjectID ))
+		questionCount = KNB_SUBJECT_SUB_COUNTS[ file.currentSubjectID ]
+		headerRight = Localize( format( "#KNB_SUBJECT_%02d_NAME", file.currentSubjectID ) )
 	}
 
-	Hud_SetText( file.thisMenuHeader, (Localize( "#KNB_MENU_HEADER" ) + "  :  " + headerRight ) )
+	Hud_SetText( file.thisMenuHeader, ( Localize( "#KNB_MENU_HEADER" ) + "  :  " + headerRight ) )
 
 	for ( int idx = 0; idx < MAX_BUTTONS; ++idx )
 	{
-		var button = file.questionButtons[idx]
+		var button = file.questionButtons[ idx ]
 
-		if ( idx > (questionCount - 1) )
+		if ( idx > ( questionCount - 1 ) )
 		{
 			Hud_SetVisible( button, false )
 			continue
@@ -159,7 +157,7 @@ void function OnOpenKnowledgeBaseSubMenu()
 		if ( file.currentSubjectID == KNB_COMMUNITY_INDEX )
 		{
 			labelText = format( "#COMMUNITYUPDATE_%02d_Q", idx )
-			showButtonPrompt = (GetCommunityURL( idx ).len() > 0)
+			showButtonPrompt = ( GetCommunityURL( idx ).len() > 0 )
 		}
 		else
 		{
@@ -175,5 +173,5 @@ void function OnOpenKnowledgeBaseSubMenu()
 	RuiSetGameTime( file.descriptionRui, "initTime", Time() )
 	RuiSetString( file.descriptionRui, "headerText", "" )
 	RuiSetString( file.descriptionRui, "messageText", "" )
-	thread HACK_DelayedSetFocus_BecauseWhy( file.questionButtons[0] )
+	thread HACK_DelayedSetFocus_BecauseWhy( file.questionButtons[ 0 ] )
 }

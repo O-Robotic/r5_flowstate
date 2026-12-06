@@ -5,7 +5,7 @@ struct
 	entity ball
 	entity ballCarrier
 
-	//Spawner
+	// Spawner
 	entity ballSpawn
 	entity ballSpawn_emptyball
 } file
@@ -18,18 +18,18 @@ void function FsOddballInit()
 	AddCallback_OnPlayerKilled( FsOddball_OnPlayerKilled )
 	RegisterSignal( "OnlyOneTimeThread" )
 	AddClientCommandCallback( "CC_AttemptThrowOddball", Flowstate_ClientCommand_AttemptThrowOddball )
-	//connected callback, refresh score and ball icon
-	
+	// connected callback, refresh score and ball icon
+
 	RegisterSignal( "StopAutoStartRuiThread" )
 	PrecacheModel( $"mdl/weapons/caber_shot/caber_shot_thrown.rmdl" )
 }
 
-bool function Flowstate_ClientCommand_AttemptThrowOddball(entity player, array < string > args)
+bool function Flowstate_ClientCommand_AttemptThrowOddball( entity player, array<string> args )
 {
-	if( !IsValid( player ) || !player.IsPlayer() || file.ballCarrier != player ) // check if loot fs_ball exists
+	if ( !IsValid( player ) || !player.IsPlayer() || file.ballCarrier != player ) // check if loot fs_ball exists
 		return false
 
-	printt("[ODDBALL] Ball dropped by " + player)
+	printt( "[ODDBALL] Ball dropped by " + player )
 
 	ClearBallCarrierPlayerSetup( player )
 	SpawnOddballFromPlayer( player )
@@ -38,41 +38,41 @@ bool function Flowstate_ClientCommand_AttemptThrowOddball(entity player, array <
 
 void function FsOddball_PlayerDisconnected( entity player )
 {
-	if( file.ballCarrier == player && GetTDMState() == eTDMState.IN_PROGRESS )
+	if ( file.ballCarrier == player && GetTDMState() == eTDMState.IN_PROGRESS )
 	{
-		printt("[ODDBALL] Ball carrier disconnected. Ball spawned.")
+		printt( "[ODDBALL] Ball carrier disconnected. Ball spawned." )
 
 		SpawnOddballFromPlayer( player )
 		SetBallCarrier( null )
 	}
 }
 
-void function FsOddball_OnPlayerKilled(entity victim, entity attacker, var damageInfo)
+void function FsOddball_OnPlayerKilled( entity victim, entity attacker, var damageInfo )
 {
-	if( !IsValid( victim ) )
+	if ( !IsValid( victim ) )
 		return
 
 	victim.p.storedWeapons = []
 
-	if( file.ballCarrier == victim && GetTDMState() == eTDMState.IN_PROGRESS )
+	if ( file.ballCarrier == victim && GetTDMState() == eTDMState.IN_PROGRESS )
 	{
 		ClearBallCarrierPlayerSetup( victim )
 		SpawnOddballFromPlayer( victim )
 		SetBallCarrier( null )
-		printt("[ODDBALL] Ball carrier died. Ball spawned.")
+		printt( "[ODDBALL] Ball carrier died. Ball spawned." )
 	}
 }
 
 void function SpawnOddballFromPlayer( entity player )
 {
-	if( IsValid( GetBallEntity() ) ) 
+	if ( IsValid( GetBallEntity() ) )
 		GetBallEntity().Destroy()
 
 	vector origin = GetThrowOrigin( player )
-	entity ball = SpawnGenericLoot( "fs_ball", origin, <0,0,0>, 1 )
+	entity ball = SpawnGenericLoot( "fs_ball", origin, < 0, 0, 0 >, 1 )
 	FakePhysicsThrow( player, ball, AnglesToForward( player.EyeAngles() ) * 300 )
 	SetBallEntity( ball )
-	
+
 	SetBallCarrier( null )
 
 	thread CheckBallInWorldBounds( ball )
@@ -83,32 +83,35 @@ void function CheckBallInWorldBounds( entity ball )
 	EndSignal( ball, "OnDestroy" )
 
 	float timeout = Time() + ODDBALL_BALL_TIMEOUT
-	
-	while( IsValid( ball ) && GetTDMState() == eTDMState.IN_PROGRESS )
+
+	while ( IsValid( ball ) && GetTDMState() == eTDMState.IN_PROGRESS )
 	{
-		if( Time() >= timeout )
+		if ( Time() >= timeout )
 		{
 			thread ResetBallInBallSpawner( true )
 			break
 		}
 
-		if( MapName() == eMaps.mp_rr_arena_empty && ball.GetOrigin().z <= GetZLimitForCurrentLocationName() || MapName() == eMaps.mp_rr_arena_empty && ball.GetOrigin().z >= -19500 )
+		if (
+			MapName() == eMaps.mp_rr_arena_empty && ball.GetOrigin().z <= GetZLimitForCurrentLocationName() ||
+			MapName() == eMaps.mp_rr_arena_empty && ball.GetOrigin().z >= -19500
+		)
 		{
 			thread ResetBallInBallSpawner( true )
 			break
 		}
-	
+
 		WaitFrame()
 	}
 }
 
 void function SetBallCarrier( entity player )
 {
-	if( !IsValid( player ) || !player.IsPlayer() || !IsAlive( player)  )
+	if ( !IsValid( player ) || !player.IsPlayer() || !IsAlive( player ) )
 	{
 		file.ballCarrier = null
 
-		if( IsValid( GetBallEntity() ) )
+		if ( IsValid( GetBallEntity() ) )
 			SetGlobalNetEnt( "FSDM_Oddball_BallOrCarrierEntity", GetBallEntity() )
 
 		return
@@ -124,50 +127,52 @@ void function SetBallCarrier( entity player )
 
 void function SetupBallCarrierPlayer( entity player )
 {
-	if (IsValid(player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_2 )))
+	if ( IsValid( player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_2 ) ) )
 		player.TakeNormalWeaponByIndexNow( WEAPON_INVENTORY_SLOT_PRIMARY_2 )
-	
-	if (IsValid(player.GetOffhandWeapon( OFFHAND_MELEE )))
+
+	if ( IsValid( player.GetOffhandWeapon( OFFHAND_MELEE ) ) )
 		player.TakeOffhandWeapon( OFFHAND_MELEE )
-	
+
 	player.GiveWeapon( "mp_weapon_oddball_primary", WEAPON_INVENTORY_SLOT_PRIMARY_2, [] )
 	player.GiveOffhandWeapon( "melee_oddball", OFFHAND_MELEE, [] )
-	player.SetActiveWeaponBySlot(eActiveInventorySlot.mainHand, WEAPON_INVENTORY_SLOT_PRIMARY_2)
-	
-	player.SetVelocity( <0,0,0> ) //avoid bhop abuse
-	//ball carrier can't run
-	StatusEffect_AddEndless(player, eStatusEffect.move_slow, 0.1)
+	player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, WEAPON_INVENTORY_SLOT_PRIMARY_2 )
+
+	player.SetVelocity( < 0, 0, 0 > ) // avoid bhop abuse
+	// ball carrier can't run
+	StatusEffect_AddEndless( player, eStatusEffect.move_slow, 0.1 )
 	player.SetMoveSpeedScale( 1.11 )
 
-	Remote_CallFunction_NonReplay(player, "Oddball_HintCatalog", 0, 0)
+	Remote_CallFunction_NonReplay( player, "Oddball_HintCatalog", 0, 0 )
 
-	//show hud
-	thread function () : ( player )
+	// show hud
+	thread function() : ( player )
 	{
 		EndSignal( player, "StopAutoStartRuiThread" )
 		wait 3.55
-		if( IsValid( player ) && GetBallCarrier() == player )
+		if ( IsValid( player ) && GetBallCarrier() == player )
 			StatusEffect_AddEndless( player, eStatusEffect.player_carrying_oddball, 1.0 )
 	}()
-	
-	//destruir trail por si las moscas, no debería pasar
-	if( IsValid( player.p.oddballCarrierFx ) )
+
+	// destruir trail por si las moscas, no debería pasar
+	if ( IsValid( player.p.oddballCarrierFx ) )
 		player.p.oddballCarrierFx.Destroy()
 
 	int AttachID = player.LookupAttachment( "CHESTFOCUS" )
-    player.p.oddballCarrierFx = StartParticleEffectOnEntity_ReturnEntity( player, GetParticleSystemIndex( $"P_ar_holopilot_trail" ), FX_PATTACH_ABSORIGIN_FOLLOW, AttachID )
-	if( IsValid( player.p.oddballCarrierFx ) )
+	player.p.oddballCarrierFx =
+		StartParticleEffectOnEntity_ReturnEntity( player, GetParticleSystemIndex( $"P_ar_holopilot_trail" ), FX_PATTACH_ABSORIGIN_FOLLOW, AttachID )
+	if ( IsValid( player.p.oddballCarrierFx ) )
 	{
 		player.p.oddballCarrierFx.SetOwner( player )
-		player.p.oddballCarrierFx.kv.VisibilityFlags = ( ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY ) //owner cant see
+		player.p.oddballCarrierFx.kv.VisibilityFlags = ( ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY ) // owner cant see
 	}
-	//Move ball icon on hud properly
-	foreach( sPlayer in GetPlayerArray() )
+	// Move ball icon on hud properly
+	foreach ( sPlayer in GetPlayerArray() )
 	{
-		if( player.GetTeam() == sPlayer.GetTeam() )
+		if ( player.GetTeam() == sPlayer.GetTeam() )
 		{
 			Remote_CallFunction_NonReplay( sPlayer, "SetBallPosesionIconOnHud", 0 )
-		} else
+		}
+		else
 			Remote_CallFunction_NonReplay( sPlayer, "SetBallPosesionIconOnHud", 1 )
 	}
 }
@@ -179,14 +184,14 @@ void function Oddball_RestorePlayerStats( entity player )
 
 void function Oddball_GlobalHeldTimer()
 {
-	Signal(svGlobal.levelEnt, "OnlyOneTimeThread" )
-	EndSignal(svGlobal.levelEnt, "OnlyOneTimeThread" )
-	
-	while( GetGlobalNetInt( "FSDM_GameState" ) == eTDMState.IN_PROGRESS )
+	Signal( svGlobal.levelEnt, "OnlyOneTimeThread" )
+	EndSignal( svGlobal.levelEnt, "OnlyOneTimeThread" )
+
+	while ( GetGlobalNetInt( "FSDM_GameState" ) == eTDMState.IN_PROGRESS )
 	{
-		foreach( player in GetPlayerArray() )
+		foreach ( player in GetPlayerArray() )
 		{
-			if( IsValid( player ) && IsAlive( player ) && file.ballCarrier == player )
+			if ( IsValid( player ) && IsAlive( player ) && file.ballCarrier == player )
 			{
 				player.SetPlayerNetInt( "oddball_ballHeldTime", player.GetPlayerNetInt( "oddball_ballHeldTime" ) + 1 )
 			}
@@ -198,29 +203,29 @@ void function Oddball_GlobalHeldTimer()
 
 void function ClearBallCarrierPlayerSetup( entity player )
 {
-	if( !IsValid( player ) || player != file.ballCarrier )
+	if ( !IsValid( player ) || player != file.ballCarrier )
 		return
-	
-	//restore movement
-	StatusEffect_StopAllOfType( player, eStatusEffect.move_slow)
+
+	// restore movement
+	StatusEffect_StopAllOfType( player, eStatusEffect.move_slow )
 	player.SetMoveSpeedScale( 1 )
-	
+
 	Signal( player, "StopAutoStartRuiThread" )
 	SetBallCarrier( null )
-	
+
 	RetrievePilotWeapons( player )
 	player.ClearFirstDeployForAllWeapons()
-	Remote_CallFunction_NonReplay(player, "Oddball_HintCatalog", -1, 0)
+	Remote_CallFunction_NonReplay( player, "Oddball_HintCatalog", -1, 0 )
 	SURVIVAL_RemoveFromPlayerInventory( player, "fs_ball", 1 )
-	
+
 	StatusEffect_StopAllOfType( player, eStatusEffect.player_carrying_oddball )
 
-	foreach( sPlayer in GetPlayerArray() )
+	foreach ( sPlayer in GetPlayerArray() )
 	{
-		Remote_CallFunction_NonReplay(player, "SetBallPosesionIconOnHud", -1 )
+		Remote_CallFunction_NonReplay( player, "SetBallPosesionIconOnHud", -1 )
 	}
-	
-	if( IsValid( player.p.oddballCarrierFx ) )
+
+	if ( IsValid( player.p.oddballCarrierFx ) )
 		player.p.oddballCarrierFx.Destroy()
 }
 
@@ -240,108 +245,107 @@ entity function GetBallEntity()
 	return file.ball
 }
 
-//Ball Spawner
-
+// Ball Spawner
 
 int function GetZLimitForCurrentLocationName()
 {
 	string mapName = FSDM_GetSelectedLocation().name
 
-	switch( mapName )
+	switch ( mapName )
 	{
 		case "Narrows":
 			return -21000
-		break
+			break
 
 		case "Beaver Creek":
 			return -26500
-		break
+			break
+
 		default:
-		return -22500
+			return -22500
 	}
-	
+
 	unreachable
 }
 
 void function SpawnBallSpawnerAtMapLocation( string mapName )
 {
-	if( IsValid( file.ballSpawn ) )
+	if ( IsValid( file.ballSpawn ) )
 		file.ballSpawn.Destroy()
 
-	//start timer
+	// start timer
 	thread Oddball_GlobalHeldTimer()
 
-	switch( mapName )
+	switch ( mapName )
 	{
 		case "Narrows":
-		CreateBallSpawner( <42000, -10000, -20119.0781> )
-		break
-		
+			CreateBallSpawner( < 42000, -10000, -20119.0781 > )
+			break
+
 		case "The Pit":
-		CreateBallSpawner( <42002.2734, -10494.9375, -19726.1563> )
-		break
+			CreateBallSpawner( < 42002.2734, -10494.9375, -19726.1563 > )
+			break
 
 		case "Lockout":
-		CreateBallSpawner( <41878.957, -9840.07324, -20806.2383> )
-		break
+			CreateBallSpawner( < 41878.957, -9840.07324, -20806.2383 > )
+			break
 
 		case "Beaver Creek":
-		CreateBallSpawner( <42051.8242, -10105.6211, -26054.0566> )
-		break
+			CreateBallSpawner( < 42051.8242, -10105.6211, -26054.0566 > )
+			break
 
 		default:
-		foreach( player in GetPlayerArray() )
-			Message( player, "NO BALL SPAWNER :(", "")
-			
-		Signal(svGlobal.levelEnt, "OnlyOneTimeThread" )
-		break
+			foreach ( player in GetPlayerArray() )
+				Message( player, "NO BALL SPAWNER :(", "" )
+
+			Signal( svGlobal.levelEnt, "OnlyOneTimeThread" )
+			break
 	}
-	
 }
 void function CreateBallSpawner( vector origin )
 {
-	entity  holo = CreateEntity( "prop_script" )
+	entity holo = CreateEntity( "prop_script" )
 	holo.SetOrigin( origin )
-	holo.SetAngles( Vector(-90,0,0) )
+	holo.SetAngles( Vector( -90, 0, 0 ) )
 	holo.kv.targetname = "BallSpawner"
 	holo.SetValueForModelKey( $"mdl/weapons/caber_shot/caber_shot_thrown.rmdl" )
 	holo.SetModel( $"mdl/weapons/caber_shot/caber_shot_thrown.rmdl" )
-	DispatchSpawn(  holo )
+	DispatchSpawn( holo )
 
-	holo.SetCollisionAllowed(false)
-	thread LoopFXOnEntity2( holo , $"P_BT_eye_proj_holo" , 10, <0,0,3> )
-	
-	if( IsValid( file.ballSpawn ) )
+	holo.SetCollisionAllowed( false )
+	thread LoopFXOnEntity2( holo, $"P_BT_eye_proj_holo", 10, < 0, 0, 3 > )
+
+	if ( IsValid( file.ballSpawn ) )
 		file.ballSpawn.Destroy()
 
 	file.ballSpawn = holo
-	
-	if( !IsValid( file.ballSpawn_emptyball ) && !IsValid( GetBallEntity() ) )
+
+	if ( !IsValid( file.ballSpawn_emptyball ) && !IsValid( GetBallEntity() ) )
 		SetEmptyBallInBallSpawner()
 }
 
-void function ResetBallInBallSpawner( bool actualReset = false ) 
+void function ResetBallInBallSpawner( bool actualReset = false )
 {
-	if( !IsValid( file.ballSpawn ) )
+	if ( !IsValid( file.ballSpawn ) )
 		return
 
 	float yaw = 0
-	if( IsValid( file.ballSpawn_emptyball ) )
+	if ( IsValid( file.ballSpawn_emptyball ) )
 	{
 		yaw = file.ballSpawn_emptyball.GetAngles().y
 		file.ballSpawn_emptyball.Destroy()
 	}
-	
+
 	SetBallCarrier( null )
-	if( IsValid( GetBallEntity() ) ) 
+	if ( IsValid( GetBallEntity() ) )
 		GetBallEntity().Destroy()
-	
-	vector angles = <0,-90,0>
-	
-	if( yaw != 0 )
+
+	vector angles = < 0, -90, 0 >
+
+	if ( yaw != 0 )
 		angles.y = yaw
 
-	entity AnimProxy = CreatePropScript( $"mdl/flowstate_custom/w_oddball.rmdl", file.ballSpawn.GetOrigin() + <0,0,50>, angles)
+	entity AnimProxy = CreatePropScript( $"mdl/flowstate_custom/w_oddball.rmdl", file.ballSpawn.GetOrigin() + < 0, 0, 50 >, angles )
 	{
 		AnimProxy.kv.modelscale = 1.5
 		AnimProxy.kv.rendermode = 3
@@ -352,7 +356,7 @@ void function ResetBallInBallSpawner( bool actualReset = false )
 	}
 
 	SetBallEntity( AnimProxy )
-	thread SpinRotateEntity2(AnimProxy , 4.0)
+	thread SpinRotateEntity2( AnimProxy, 4.0 )
 
 	entity trigger = CreateEntity( "trigger_cylinder" )
 	trigger.SetRadius( 30 )
@@ -364,115 +368,116 @@ void function ResetBallInBallSpawner( bool actualReset = false )
 	trigger.SetParent( AnimProxy )
 	trigger.SearchForNewTouchingEntity()
 
-	foreach( sPlayer in GetPlayerArray() )
+	foreach ( sPlayer in GetPlayerArray() )
 	{
 		Remote_CallFunction_NonReplay( sPlayer, "SetBallPosesionIconOnHud", -1 )
 	}
-	
-	if( actualReset )
+
+	if ( actualReset )
 	{
-		foreach( player in GetPlayerArray() )
-			Message( player, "BALL RESET", "", 3, "UI_InGame_FD_SliderExit" ) //Ball has been moved to start position
+		foreach ( player in GetPlayerArray() )
+			Message( player, "BALL RESET", "", 3, "UI_InGame_FD_SliderExit" ) // Ball has been moved to start position
 	}
 }
 
-void function BallSpawnerTrigger( entity trigger , entity player )
+void function BallSpawnerTrigger( entity trigger, entity player )
 {
-	if( !IsValid(player) || IsValid(player) && !player.IsPlayer() || GetTDMState() != eTDMState.IN_PROGRESS ) 
+	if ( !IsValid( player ) || IsValid( player ) && !player.IsPlayer() || GetTDMState() != eTDMState.IN_PROGRESS )
 		return
-	
+
 	SetEmptyBallInBallSpawner()
 	SetBallCarrier( player )
 }
 
-void function SetEmptyBallInBallSpawner() 
+void function SetEmptyBallInBallSpawner()
 {
-	if( !IsValid( file.ballSpawn ) )
+	if ( !IsValid( file.ballSpawn ) )
 		return
 
 	float yaw = 0
-	if( IsValid( GetBallEntity() ) )
+	if ( IsValid( GetBallEntity() ) )
 	{
 		yaw = GetBallEntity().GetAngles().y
 		GetBallEntity().Destroy()
 	}
 
-	vector angles = <0,-90,0>
-	
-	if( yaw != 0 )
+	vector angles = < 0, -90, 0 >
+
+	if ( yaw != 0 )
 		angles.y = yaw
 
-	if( IsValid( file.ballSpawn_emptyball ) ) 
+	if ( IsValid( file.ballSpawn_emptyball ) )
 		file.ballSpawn_emptyball.Destroy()
 
-	entity AnimProxy = CreatePropScript( $"mdl/flowstate_custom/w_oddball.rmdl", file.ballSpawn.GetOrigin() + <0,0,50>, angles)
+	entity AnimProxy = CreatePropScript( $"mdl/flowstate_custom/w_oddball.rmdl", file.ballSpawn.GetOrigin() + < 0, 0, 50 >, angles )
 	{
 		AnimProxy.kv.modelscale = 1.5
 		AnimProxy.kv.rendermode = 4
 		AnimProxy.kv.renderamt = 180
-		AnimProxy.kv.fadedist = 9999 
+		AnimProxy.kv.fadedist = 9999
 		// ScaleBoundingBox( AnimProxy, 0.25 )
 		HighlightDecoy2( AnimProxy )
 		AnimProxy.SetParent( file.ballSpawn )
 	}
 
 	file.ballSpawn_emptyball = AnimProxy
-	thread SpinRotateEntity2(AnimProxy , 4.0)
+	thread SpinRotateEntity2( AnimProxy, 4.0 )
 }
 
-void function LoopFXOnEntity2( entity ent , asset fxname , float loop_speed , vector offset = ZERO_VECTOR , int loop_count = -1)
+void function LoopFXOnEntity2( entity ent, asset fxname, float loop_speed, vector offset = ZERO_VECTOR, int loop_count = -1 )
 {
-   Assert( !IsNewThread(), "Must be threaded" )
+	Assert( !IsNewThread(), "Must be threaded" )
 
-   int looped = 0
-   while (IsValid(ent))
-   {
-		if( loop_count != -1 && looped > loop_count)
+	int looped = 0
+	while ( IsValid( ent ) )
+	{
+		if ( loop_count != -1 && looped > loop_count )
 			break
 
 		entity fx = PlayFXOnEntity( fxname, ent )
-		fx.SetOrigin(fx.GetOrigin() + offset)
+		fx.SetOrigin( fx.GetOrigin() + offset )
 		wait loop_speed
 
-		if( loop_count != -1 )
-		  looped++
+		if ( loop_count != -1 )
+			looped++
 
-		if(IsValid(fx))
+		if ( IsValid( fx ) )
 			fx.Destroy()
-   }
+	}
 }
 
-void function ScaleBoundingBox2(entity ent,float scale = 1)
+void function ScaleBoundingBox2( entity ent, float scale = 1 )
 {
-	if(scale == 1)
+	if ( scale == 1 )
 		ent.SetBoundingBox( ent.GetBoundingMins() * ent.GetModelScale(), ent.GetBoundingMaxs() * ent.GetModelScale() )
-	else ent.SetBoundingBox( ent.GetBoundingMins() * scale, ent.GetBoundingMaxs() * scale )
+	else
+		ent.SetBoundingBox( ent.GetBoundingMins() * scale, ent.GetBoundingMaxs() * scale )
 }
 
-void function SpinRotateEntity2( entity Ent , float Direction = 4)
+void function SpinRotateEntity2( entity Ent, float Direction = 4 )
 {
-	while( IsValid( Ent ) )
+	while ( IsValid( Ent ) )
 	{
-		if(Ent.GetAngles().y == -360)
-			Ent.SetAngles( <0,0,0> )
+		if ( Ent.GetAngles().y == -360 )
+			Ent.SetAngles( < 0, 0, 0 > )
 		else
-			Ent.SetAngles( Ent.GetAngles() + <0,Direction,0> )
+			Ent.SetAngles( Ent.GetAngles() + < 0, Direction, 0 > )
 		WaitFrame()
 	}
 }
-  
-void function HighlightDecoy2( entity ent , vector RGB = ZERO_VECTOR)
-{
-    Highlight_SetNeutralHighlight( ent , "decoy_prop" )
 
-    if(RGB != ZERO_VECTOR)
-        ent.Highlight_SetParam( 0, 0, RGB / 255 )
+void function HighlightDecoy2( entity ent, vector RGB = ZERO_VECTOR )
+{
+	Highlight_SetNeutralHighlight( ent, "decoy_prop" )
+
+	if ( RGB != ZERO_VECTOR )
+		ent.Highlight_SetParam( 0, 0, RGB / 255 )
 }
-  
-void function HighlightMiticItem( entity ent , vector RGB = ZERO_VECTOR)
-{
-    Highlight_SetNeutralHighlight( ent , "survival_item_heirloom" )
 
-    if(RGB != ZERO_VECTOR)
-        ent.Highlight_SetParam( 0, 0, RGB / 255 )
+void function HighlightMiticItem( entity ent, vector RGB = ZERO_VECTOR )
+{
+	Highlight_SetNeutralHighlight( ent, "survival_item_heirloom" )
+
+	if ( RGB != ZERO_VECTOR )
+		ent.Highlight_SetParam( 0, 0, RGB / 255 )
 }

@@ -9,16 +9,15 @@ global function GetUIDForButton
 struct SquadPanelData
 {
 	var panel
-	table<var,bool> cardsInitialized
+	table<var, bool> cardsInitialized
 	array<var> gCards
 }
 
 struct
 {
-	table<var,SquadPanelData> squadPanels
-	table<var,string> buttonToUID
+	table<var, SquadPanelData> squadPanels
+	table<var, string> buttonToUID
 } file
-
 
 void function InitSquadPanel( var panel )
 {
@@ -39,7 +38,7 @@ void function InitSquadPanel( var panel )
 		if ( i > 0 )
 		{
 			{
-				button = Hud_GetChild( panel, "TeammateMute"+i )
+				button = Hud_GetChild( panel, "TeammateMute" + i )
 				AddButtonEventHandler( button, UIE_CLICK, OnMuteButtonClick )
 				RuiSetImage( Hud_GetRui( button ), "unmuteIcon", $"rui/menu/lobby/icon_voicechat" )
 				RuiSetImage( Hud_GetRui( button ), "muteIcon", $"rui/menu/lobby/icon_voicechat_muted" )
@@ -50,7 +49,7 @@ void function InitSquadPanel( var panel )
 			}
 
 			{
-				button = Hud_GetChild( panel, "TeammateMutePing"+i )
+				button = Hud_GetChild( panel, "TeammateMutePing" + i )
 				AddButtonEventHandler( button, UIE_CLICK, OnMutePingButtonClick )
 				RuiSetImage( Hud_GetRui( button ), "unmuteIcon", $"rui/menu/lobby/icon_ping" )
 				RuiSetImage( Hud_GetRui( button ), "muteIcon", $"rui/menu/lobby/icon_ping_muted" )
@@ -61,7 +60,7 @@ void function InitSquadPanel( var panel )
 			}
 
 			{
-				button = Hud_GetChild( panel, "TeammateMuteChat"+i )
+				button = Hud_GetChild( panel, "TeammateMuteChat" + i )
 				AddButtonEventHandler( button, UIE_CLICK, OnMuteChatButtonClick )
 				RuiSetImage( Hud_GetRui( button ), "unmuteIcon", $"rui/menu/lobby/icon_textchat" )
 				RuiSetImage( Hud_GetRui( button ), "muteIcon", $"rui/menu/lobby/icon_textchat_muted" )
@@ -72,7 +71,7 @@ void function InitSquadPanel( var panel )
 			}
 
 			{
-				button = Hud_GetChild( panel, "TeammateInvite"+i )
+				button = Hud_GetChild( panel, "TeammateInvite" + i )
 				AddButtonEventHandler( button, UIE_CLICK, OnInviteButtonClick )
 				ToolTipData d4
 				d4.tooltipFlags = d4.tooltipFlags | eToolTipFlag.CLIENT_UPDATE
@@ -81,7 +80,7 @@ void function InitSquadPanel( var panel )
 			}
 
 			{
-				button = Hud_GetChild( panel, "TeammateReport"+i )
+				button = Hud_GetChild( panel, "TeammateReport" + i )
 				AddButtonEventHandler( button, UIE_CLICK, OnReportButtonClick )
 				RuiSetImage( Hud_GetRui( button ), "unmuteIcon", $"rui/menu/lobby/icon_report" )
 				RuiSetImage( Hud_GetRui( button ), "muteIcon", $"rui/menu/lobby/icon_report" )
@@ -92,7 +91,7 @@ void function InitSquadPanel( var panel )
 			}
 
 			{
-				button = Hud_GetChild( panel, "GCardOverlay"+i )
+				button = Hud_GetChild( panel, "GCardOverlay" + i )
 
 				RegisterButtonForUID( button )
 			}
@@ -103,7 +102,7 @@ void function InitSquadPanel( var panel )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, OnShowSquad )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, OnHideSquad )
 
-	if ( !( uiGlobal.uiShutdownCallbacks.contains(SquadPanel_Shutdown) ) )
+	if ( !( uiGlobal.uiShutdownCallbacks.contains( SquadPanel_Shutdown ) ) )
 		AddUICallback_UIShutdown( SquadPanel_Shutdown )
 }
 
@@ -158,20 +157,34 @@ void function OnShowSquad( var panel )
 
 		if ( i > 0 )
 		{
-			muteButton = Hud_GetChild( panel, "TeammateMute"+i )
-			mutePingButton = Hud_GetChild( panel, "TeammateMutePing"+i )
-			muteChatButton = Hud_GetChild( panel, "TeammateMuteChat"+i )
-			inviteButton = Hud_GetChild( panel, "TeammateInvite"+i )
-			reportButton = Hud_GetChild( panel, "TeammateReport"+i )
-			overlayButton = Hud_GetChild( panel, "GCardOverlay"+i )
-			disconnectedElem = Hud_GetChild( panel, "TeammateDisconnected"+i )
+			muteButton = Hud_GetChild( panel, "TeammateMute" + i )
+			mutePingButton = Hud_GetChild( panel, "TeammateMutePing" + i )
+			muteChatButton = Hud_GetChild( panel, "TeammateMuteChat" + i )
+			inviteButton = Hud_GetChild( panel, "TeammateInvite" + i )
+			reportButton = Hud_GetChild( panel, "TeammateReport" + i )
+			overlayButton = Hud_GetChild( panel, "GCardOverlay" + i )
+			disconnectedElem = Hud_GetChild( panel, "TeammateDisconnected" + i )
 
 			Hud_ClearToolTipData( overlayButton )
 		}
 
-		RunClientScript( "UICallback_PopulateClientGladCard", panel, elem, muteButton, mutePingButton, muteChatButton, reportButton, null, overlayButton, disconnectedElem, i, Time(), eGladCardPresentation.FULL_BOX )
+		RunClientScript(
+			"UICallback_PopulateClientGladCard",
+			panel,
+			elem,
+			muteButton,
+			mutePingButton,
+			muteChatButton,
+			reportButton,
+			null,
+			overlayButton,
+			disconnectedElem,
+			i,
+			Time(),
+			eGladCardPresentation.FULL_BOX
+		)
 		RunClientScript( "UICallback_UpdateGladCardVisibility", panel, elem, i )
-		file.squadPanels[panel].cardsInitialized[elem] = true
+		file.squadPanels[ panel ].cardsInitialized[ elem ] = true
 
 		i++
 	}
@@ -191,7 +204,6 @@ void function ClientCallback_UpdatePlayerOverlayButton( var panel, var overlayBu
 		Hud_Show( overlayButton )
 	}
 
-
 	bool canAddFriend = CanSendFriendRequest( GetUIPlayer() )
 	bool canInviteParty = CanInviteSquadMate( uid ) && CanInviteToparty() == 0
 
@@ -210,7 +222,6 @@ void function ClientCallback_UpdatePlayerOverlayButton( var panel, var overlayBu
 
 	if ( canInviteParty )
 	{
-
 		Party myParty = GetParty()
 		foreach ( p in myParty.members )
 		{
@@ -238,13 +249,12 @@ void function OnHideSquad( var panel )
 {
 	foreach ( elem in file.squadPanels[ panel ].gCards )
 	{
-		if ( file.squadPanels[panel].cardsInitialized[elem] )
+		if ( file.squadPanels[ panel ].cardsInitialized[ elem ] )
 		{
 			RunClientScript( "UICallback_DestroyClientGladCardData", elem )
-			file.squadPanels[panel].cardsInitialized[elem] = false
+			file.squadPanels[ panel ].cardsInitialized[ elem ] = false
 		}
 	}
-
 }
 
 void function ClientCallback_SetStartTimeForRui( var elem, float delay )
@@ -330,7 +340,7 @@ void function RegisterButtonForUID( var button )
 
 void function AssignUIDToButton( var button, string uid )
 {
- 	file.buttonToUID[ button ] = uid
+	file.buttonToUID[ button ] = uid
 }
 
 string function GetUIDForButton( var button )

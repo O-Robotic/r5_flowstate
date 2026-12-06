@@ -8,38 +8,40 @@ void function ClientCodeCallback_MapInit()
 	ClLaserMesh_Init()
 	Desertlands_MapInit_Common()
 
-	if (MapName() == eMaps.mp_rr_desertlands_mu1_tt )
+	if ( MapName() == eMaps.mp_rr_desertlands_mu1_tt )
 		MapZones_RegisterDataTable( $"datatable/map_zones/zones_mp_rr_desertlands_mu1_tt.rpak" )
 	else
 		MapZones_RegisterDataTable( $"datatable/map_zones/zones_mp_rr_desertlands_mu1.rpak" )
 
 	AddCreateCallback( "trigger_cylinder_heavy", Geyser_OnJumpPadCreated )
-	//New zones
-	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_6_FRAGMENT_WEST", 0.52, 0.40, 0.5 )
+	// New zones
+	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_6_FRAGMENT_WEST", 0.52, 0.4, 0.5 )
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_6_FRAGMENT_EAST", 0.66, 0.44, 0.5 )
-	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_3_SURVEY", 0.59, 0.20, 0.5 )
-	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_9_HARVESTER", 0.52, 0.60, 0.5 )
-	
-	//Old Zones
+	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_3_SURVEY", 0.59, 0.2, 0.5 )
+	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_9_HARVESTER", 0.52, 0.6, 0.5 )
+
+	// Old Zones
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_11_THERMAL_STATION", 0.28, 0.73, 0.5 )
-	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_7_SNOW_FIELD", 0.85, 0.40, 0.5 )
+	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_7_SNOW_FIELD", 0.85, 0.4, 0.5 )
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_2_CAP_CITY", 0.35, 0.22, 0.5 )
-	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_15_LAVA_CITY", 0.80, 0.80, 0.5 )
+	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_15_LAVA_CITY", 0.8, 0.8, 0.5 )
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_5_LAVA_FISSURE", 0.18, 0.43, 0.5 )
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_4_BURIED_REFINERY", 0.72, 0.19, 0.5 )
-	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_4_GROUND_ZERO", 0.63, 0.30, 0.5 )
-	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_10_RESEARCH_STATION_BRAVO", 0.77, 0.60, 0.5 )
+	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_4_GROUND_ZERO", 0.63, 0.3, 0.5 )
+	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_10_RESEARCH_STATION_BRAVO", 0.77, 0.6, 0.5 )
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_12_RESEARCH_STATION_ALPHA", 0.41, 0.84, 0.5 )
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_16_MT", 0.72, 0.92, 0.5 )
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_5_TRAINYARD", 0.36, 0.46, 0.5 )
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_13_REFINERY", 0.57, 0.74, 0.5 )
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_1_DRILL_SITE", 0.29, 0.35, 0.5 )
 
-	//TownTakerover Zones
+	// TownTakerover Zones
 	SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_8_MIRAGE", 0.23, 0.54, 0.5 )
-	if (MapName() == eMaps.mp_rr_desertlands_mu1_tt ){
+	if ( MapName() == eMaps.mp_rr_desertlands_mu1_tt )
+	{
 		SURVIVAL_AddMinimapLevelLabel( "#DES_ZONE_1_BLOOD_SHORT", 0.2175, 0.195, 0.5 )
-		ClDesertlandsStoryEvents_Init()}
+		ClDesertlandsStoryEvents_Init()
+	}
 }
 
 void function Geyser_OnJumpPadCreated( entity trigger )

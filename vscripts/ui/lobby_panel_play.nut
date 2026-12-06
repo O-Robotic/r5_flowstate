@@ -36,20 +36,20 @@ global function ShowLastGameRankedAbandonForgivenessDialog
 global function PulseModeButton
 
 #if DEVELOPER
-global function DEV_PrintPartyInfo
-global function DEV_PrintUserInfo
-global function Lobby_MovePopupMessage
-global function Lobby_ShowBattlePassPopup
+	global function DEV_PrintPartyInfo
+	global function DEV_PrintUserInfo
+	global function Lobby_MovePopupMessage
+	global function Lobby_ShowBattlePassPopup
 #endif
 
-const string SOUND_BP_POPUP             = "UI_Menu_BattlePass_PopUp"
+const string SOUND_BP_POPUP = "UI_Menu_BattlePass_PopUp"
 
 const string SOUND_START_MATCHMAKING_1P = "UI_Menu_ReadyUp_1P"
-const string SOUND_STOP_MATCHMAKING_1P  = "UI_Menu_ReadyUp_Cancel_1P"
+const string SOUND_STOP_MATCHMAKING_1P = "UI_Menu_ReadyUp_Cancel_1P"
 const string SOUND_START_MATCHMAKING_3P = "UI_Menu_ReadyUp_3P"
-const string SOUND_STOP_MATCHMAKING_3P  = "UI_Menu_ReadyUp_Cancel_3P"
+const string SOUND_STOP_MATCHMAKING_3P = "UI_Menu_ReadyUp_Cancel_3P"
 
-const float INVITE_LAST_TIMEOUT          = 15.0
+const float INVITE_LAST_TIMEOUT = 15.0
 const float INVITE_LAST_PANEL_EXPIRATION = 1 * MINUTES_PER_HOUR * SECONDS_PER_MINUTE
 global enum ePlaylistState
 {
@@ -65,31 +65,30 @@ global enum ePlaylistState
 	_COUNT
 }
 
-
-const table< int, string > playlistStateMap = {
-	[ ePlaylistState.NO_PLAYLIST ]                 = "#PLAYLIST_STATE_NO_PLAYLIST",
-	[ ePlaylistState.TRAINING_REQUIRED ]           = "#PLAYLIST_STATE_TRAINING_REQUIRED",
-	[ ePlaylistState.COMPLETED_TRAINING_REQUIRED ] = "#PLAYLIST_STATE_COMLETED_TRAINING_REQUIRED",
-	[ ePlaylistState.AVAILABLE ]                   = "#PLAYLIST_STATE_AVAILABLE",
-	[ ePlaylistState.PARTY_SIZE_OVER ]             = "#PLAYLIST_STATE_PARTY_SIZE_OVER",
-	[ ePlaylistState.LOCKED ]                      = "#PLAYLIST_STATE_LOCKED",
-	[ ePlaylistState.ELITE_ACCESS_REQUIRED ]       = "#PLAYLIST_STATE_ELITE_REQUIRED",
-	[ ePlaylistState.RANKED_LEVEL_REQUIRED ]       = "#PLAYLIST_STATE_RANKED_LEVEL_REQUIRED",
-	[ ePlaylistState.RANKED_MATCH_ABANDON_DELAY ]  = "#RANKED_ABANDON_PENALTY_PLAYLIST_STATE"
+const table<int, string> playlistStateMap = {
+	[ePlaylistState.NO_PLAYLIST] = "#PLAYLIST_STATE_NO_PLAYLIST",
+	[ePlaylistState.TRAINING_REQUIRED] = "#PLAYLIST_STATE_TRAINING_REQUIRED",
+	[ePlaylistState.COMPLETED_TRAINING_REQUIRED] = "#PLAYLIST_STATE_COMLETED_TRAINING_REQUIRED",
+	[ePlaylistState.AVAILABLE] = "#PLAYLIST_STATE_AVAILABLE",
+	[ePlaylistState.PARTY_SIZE_OVER] = "#PLAYLIST_STATE_PARTY_SIZE_OVER",
+	[ePlaylistState.LOCKED] = "#PLAYLIST_STATE_LOCKED",
+	[ePlaylistState.ELITE_ACCESS_REQUIRED] = "#PLAYLIST_STATE_ELITE_REQUIRED",
+	[ePlaylistState.RANKED_LEVEL_REQUIRED] = "#PLAYLIST_STATE_RANKED_LEVEL_REQUIRED",
+	[ePlaylistState.RANKED_MATCH_ABANDON_DELAY] = "#RANKED_ABANDON_PENALTY_PLAYLIST_STATE"
 }
 
 const string PLAYLIST_TRAINING = "survival_training"
 
 global enum JoinType
 {
-    ServerJoin = 0,
-    QuickPlay = 1,
-    None = 2
+	ServerJoin = 0,
+	QuickPlay = 1,
+	None = 2
 }
 
 global struct ServerListing
 {
-	int	svServerID
+	int svServerID
 	string svServerName
 	string svMapName
 	string svPlaylist
@@ -100,10 +99,10 @@ global struct ServerListing
 
 struct
 {
-    int quickPlayType = JoinType.None
-    string TopServerSelectedName = ""
-    int TopServerSelectedID = -1
-    string TopServerMapName = ""
+	int quickPlayType = JoinType.None
+	string TopServerSelectedName = ""
+	int TopServerSelectedID = -1
+	string TopServerMapName = ""
 } quickplay
 
 struct
@@ -135,7 +134,7 @@ struct
 	string lastVisiblePlaylistValue
 
 	array<string> playlists
-	string        selectedPlaylist
+	string selectedPlaylist
 
 	bool personInLeftSpot = false
 	bool personInRightSlot = false
@@ -147,11 +146,10 @@ struct
 	string lastPlayedPlayerHardware0 = ""
 	string lastPlayedPlayerPlatformUid1 = ""
 	string lastPlayedPlayerHardware1 = ""
-	int    lastPlayedPlayerPersistenceIndex0 = -1
-	int    lastPlayedPlayerPersistenceIndex1 = -1
-	float  lastPlayedPlayerInviteSentTimestamp0 = -1
-	float  lastPlayedPlayerInviteSentTimestamp1 = -1
-
+	int lastPlayedPlayerPersistenceIndex0 = -1
+	int lastPlayedPlayerPersistenceIndex1 = -1
+	float lastPlayedPlayerInviteSentTimestamp0 = -1
+	float lastPlayedPlayerInviteSentTimestamp1 = -1
 
 	bool leftWasReady = false
 	bool rightWasReady = false
@@ -160,16 +158,16 @@ struct
 
 	bool wasReady = false
 
-	bool  haveShownSelfMatchmakingDelay = false
-	bool  haveShownPartyMemberMatchmakingDelay = false
-	bool  haveShownLastGameRankedAbandonForgivenessDialog = false
-	int   lobbyRankTier = -1
-	bool  rankedInitialized = false
+	bool haveShownSelfMatchmakingDelay = false
+	bool haveShownPartyMemberMatchmakingDelay = false
+	bool haveShownLastGameRankedAbandonForgivenessDialog = false
+	int lobbyRankTier = -1
+	bool rankedInitialized = false
 	float currentMaxMatchmakingDelayEndTime = -1
 
 	string lastPlaylistDisplayed
 
-	ServerListing &m_vSelectedServer
+	ServerListing& m_vSelectedServer
 	array<ServerListing> m_vServerList
 	array<ServerListing> m_vFilteredServerList
 
@@ -208,7 +206,7 @@ void function InitPlayPanel( var panel )
 	Hud_SetVisible( file.gamemodeSelectV2Button, true )
 
 	file.readyButton = Hud_GetChild( panel, "ReadyButton" )
-	HudElem_SetRuiArg(file.readyButton, "buttonText", Localize("#READY"))
+	HudElem_SetRuiArg( file.readyButton, "buttonText", Localize( "#READY" ) )
 	Hud_AddEventHandler( file.readyButton, UIE_CLICK, ReadyButton_OnActivate )
 
 	file.inviteFriendsButton0 = Hud_GetChild( panel, "InviteFriendsButton0" )
@@ -276,12 +274,10 @@ void function InitPlayPanel( var panel )
 	AddCallback_OnPartyMemberRemoved( UpdateCurrentMaxMatchmakingDelayEndTime )
 }
 
-
 bool function IsPlayPanelCurrentlyTopLevel()
 {
 	return GetActiveMenu() == GetMenu( "LobbyMenu" ) && IsPanelActive( file.panel )
 }
-
 
 void function UpdateLastPlayedPlayerInfo()
 {
@@ -293,7 +289,6 @@ void function UpdateLastPlayedPlayerInfo()
 	file.lastPlayedPlayerPlatformUid1 = ""
 	file.lastPlayedPlayerHardware1 = ""
 	file.lastPlayedPlayerPersistenceIndex1 = -1
-
 
 	if ( !IsPersistenceAvailable() || !InviteLastPlayedPanelShouldBeVisible() )
 	{
@@ -308,7 +303,7 @@ void function UpdateLastPlayedPlayerInfo()
 
 	for ( int i = 0; i < maxTrackedSquadMembers; i++ )
 	{
-		string lastPlayedPlayerUid      = expect string( GetPersistentVar( "lastGameSquadStats[" + i + "].platformUid" ) )
+		string lastPlayedPlayerUid = expect string( GetPersistentVar( "lastGameSquadStats[" + i + "].platformUid" ) )
 		string lastPlayedPlayerHardware = expect string( GetPersistentVar( "lastGameSquadStats[" + i + "].hardware" ) )
 
 		if ( lastPlayedPlayerUid == "" || lastPlayedPlayerHardware == "" )
@@ -334,46 +329,41 @@ void function UpdateLastPlayedPlayerInfo()
 	}
 }
 
-
 bool function InviteLastPlayedPanelShouldBeVisible()
 {
-	//if ( GetUnixTimestamp() - GetPersistentVarAsInt( "lastGameTime" ) > INVITE_LAST_PANEL_EXPIRATION )
-	//	return false
+	// if ( GetUnixTimestamp() - GetPersistentVarAsInt( "lastGameTime" ) > INVITE_LAST_PANEL_EXPIRATION )
+	// 	return false
 
-	//if ( GetPersistentVarAsInt( "lastGamePlayers" ) == 0 && GetPersistentVarAsInt( "lastGameSquads" ) == 0 )
-	//	return false
+	// if ( GetPersistentVarAsInt( "lastGamePlayers" ) == 0 && GetPersistentVarAsInt( "lastGameSquads" ) == 0 )
+	// 	return false
 
 	return false
 }
-
 
 bool function PlayerIsInMatch( string playerPlatformUid, string playerHardware )
 {
 	CommunityUserInfo ornull userInfoOrNull = GetUserInfo( playerHardware, playerPlatformUid )
 	if ( userInfoOrNull != null )
 	{
-		CommunityUserInfo userInfo = expect CommunityUserInfo(userInfoOrNull)
-		return userInfo.charData[ePlayerStryderCharDataArraySlots.PLAYER_IN_MATCH] == 1
+		CommunityUserInfo userInfo = expect CommunityUserInfo( userInfoOrNull )
+		return userInfo.charData[ ePlayerStryderCharDataArraySlots.PLAYER_IN_MATCH ] == 1
 	}
 	return false
 }
-
 
 var function GetModeSelectButton()
 {
 	return file.modeButton
 }
 
-
 var function GetLobbyChatBox()
 {
 	return file.chatBox
 }
 
-
 void function PlayPanel_OnShow( var panel )
 {
-	//UI_SetPresentationType( ePresentationType.PLAY )
+	// UI_SetPresentationType( ePresentationType.PLAY )
 
 	RuiSetString( Hud_GetRui( Hud_GetChild( file.panel, "SelfButton" ) ), "playerName", GetPlayerName() )
 	RuiSetString( Hud_GetRui( Hud_GetChild( file.panel, "SelfButton" ) ), "accountLevel", GetAccountDisplayLevel( 100 ) )
@@ -398,7 +388,7 @@ void function PlayPanel_OnShow( var panel )
 	AddCallbackAndCallNow_OnGRXInventoryStateChanged( UpdateFriendButtons )
 	AddCallbackAndCallNow_RemoteMatchInfoUpdated( OnRemoteMatchInfoUpdated )
 
-	//ClientCommand( "ViewingMainLobbyPage" )
+	// ClientCommand( "ViewingMainLobbyPage" )
 
 	MiniPromo_Start()
 
@@ -419,19 +409,21 @@ void function PlayPanel_OnShow( var panel )
 	thread TryRunDialogFlowThread()
 	thread Lobby_ShowBattlePassPopup()
 
-	if(!file.firststart)
+	if ( !file.firststart )
 	{
-		R5RPlay_SetSelectedPlaylist("mp_rr_canyonlands_64k_x_64k", GetUIMapAsset("mp_rr_canyonlands_64k_x_64k", true), "survival_dev", "FreeRoam - " + GetUIMapName("mp_rr_canyonlands_64k_x_64k"))
+		R5RPlay_SetSelectedPlaylist(
+			"mp_rr_canyonlands_64k_x_64k",
+			GetUIMapAsset( "mp_rr_canyonlands_64k_x_64k", true ),
+			"survival_dev",
+			"FreeRoam - " + GetUIMapName( "mp_rr_canyonlands_64k_x_64k" )
+		)
 		file.firststart = true
 	}
 }
 
-
-
 void function TryPopupEliteMessage()
 {
 }
-
 
 void function UpdateLobbyButtons()
 {
@@ -439,13 +431,12 @@ void function UpdateLobbyButtons()
 		return
 
 	UpdateFillButton()
-	//UpdateReadyButton()
-	//UpdateModeButton()
+	// UpdateReadyButton()
+	// UpdateModeButton()
 	UpdateFriendButtons()
 	UpdateLastPlayedButtons()
 	UpdatePlaylistBadges()
 }
-
 
 void function UpdateHDTextureProgress()
 {
@@ -458,25 +449,25 @@ void function UpdateHDTextureProgress()
 		ConfirmDialogData data
 		data.headerText = "#TEXTURE_STREAM_REBOOT_HEADER"
 		data.messageText = "#TEXTURE_STREAM_REBOOT_MESSAGE"
-		data.yesText = ["#TEXTURE_STREAM_REBOOT", "#TEXTURE_STREAM_REBOOT_PC"]
-		data.noText = ["#B_BUTTON_CANCEL", "#CANCEL"]
+		data.yesText = [ "#TEXTURE_STREAM_REBOOT", "#TEXTURE_STREAM_REBOOT_PC" ]
+		data.noText = [ "#B_BUTTON_CANCEL", "#CANCEL" ]
 
-		data.resultCallback = void function ( int result ) : ()
-		{
-			if ( result == eDialogResult.YES )
+		data.resultCallback =
+			void function( int result ) : ()
 			{
-				// hd textured fully loaded, return to the main menu
-				ClientCommand( "disconnect" )
-			}
+				if ( result == eDialogResult.YES )
+				{
+					// hd textured fully loaded, return to the main menu
+					ClientCommand( "disconnect" )
+				}
 
-			return
-		}
+				return
+			}
 
 		OpenConfirmDialogFromData( data )
 		file.fullInstallNotification = true
 	}
 }
-
 
 void function UpdateFillButtonVisibility()
 {
@@ -500,7 +491,6 @@ void function UpdateFillButtonVisibility()
 		Hud_SetNavLeft( file.inviteFriendsButton0, buttonToLink )
 	}
 }
-
 
 void function UpdateLastSquadDpadNav()
 {
@@ -543,7 +533,6 @@ void function UpdateLastSquadDpadNav()
 	}
 }
 
-
 bool function ShowDownloadCompleteDialog()
 {
 	if ( GetGameFullyInstalledProgress() != 1 )
@@ -564,26 +553,22 @@ bool function ShowDownloadCompleteDialog()
 	return true
 }
 
-
 array<string> function Lobby_GetPlaylists()
 {
 	return file.playlists
 }
 
-
 string function Lobby_GetSelectedPlaylist()
 {
-	bool isLeader       = IsPartyLeader()
+	bool isLeader = IsPartyLeader()
 	string playlistName = isLeader ? file.selectedPlaylist : GetParty().playlistName
 	return playlistName
 }
-
 
 bool function Lobby_IsPlaylistAvailable( string playlistName )
 {
 	return Lobby_GetPlaylistState( playlistName ) == ePlaylistState.AVAILABLE
 }
-
 
 void function Lobby_SetSelectedPlaylist( string playlistName )
 {
@@ -591,7 +576,6 @@ void function Lobby_SetSelectedPlaylist( string playlistName )
 	file.selectedPlaylist = playlistName
 	UpdateLobbyButtons()
 	Lobby_UpdateLoadscreenFromPlaylist()
-
 	// note(kawe): commented because the mod system in the r5sdk is aware of
 	//             the playlist the party is currently targetting to make
 	//             make sure the mod system also works correctly when trying
@@ -603,10 +587,9 @@ void function Lobby_SetSelectedPlaylist( string playlistName )
 	//             engine does this for level paks). If we ever finish the
 	//             party system, the SDK will be ready for precaching mods on
 	//             parties as well!
-	//if ( playlistName.len() > 0 )
-	//	SetMatchmakingPlaylist( playlistName )
+	// if ( playlistName.len() > 0 )
+	// 	SetMatchmakingPlaylist( playlistName )
 }
-
 
 void function Lobby_UpdateLoadscreenFromPlaylist()
 {
@@ -620,7 +603,6 @@ void function Lobby_UpdateLoadscreenFromPlaylist()
 	}
 }
 
-
 void function PlayPanel_OnHide( var panel )
 {
 	Signal( uiGlobal.signalDummy, "UpdateFriendButtons" )
@@ -630,7 +612,6 @@ void function PlayPanel_OnHide( var panel )
 
 	MiniPromo_Stop()
 }
-
 
 void function UpdateFriendButton( var rui, PartyMember info, bool inMatch )
 {
@@ -651,7 +632,7 @@ void function UpdateFriendButton( var rui, PartyMember info, bool inMatch )
 
 	thread KeepMicIconUpdated( info, rui )
 
-	int rankScore      = 0
+	int rankScore = 0
 	int ladderPosition = 99999
 
 	CommunityUserInfo ornull userInfo = GetUserInfo( info.hardware, info.uid )
@@ -673,14 +654,13 @@ void function UpdateFriendButton( var rui, PartyMember info, bool inMatch )
 	else
 	{
 		expect CommunityUserInfo( userInfo )
-		RuiSetFloat( rui, "accountXPFrac", userInfo.charData[ePlayerStryderCharDataArraySlots.ACCOUNT_PROGRESS_INT] / 100.0 )
-		RuiSetString( rui, "accountLevel", GetAccountDisplayLevel( userInfo.charData[ePlayerStryderCharDataArraySlots.ACCOUNT_LEVEL] ) )
-		RuiSetImage( rui, "accountBadge", GetAccountDisplayBadge( userInfo.charData[ePlayerStryderCharDataArraySlots.ACCOUNT_LEVEL] ) )
+		RuiSetFloat( rui, "accountXPFrac", userInfo.charData[ ePlayerStryderCharDataArraySlots.ACCOUNT_PROGRESS_INT ] / 100.0 )
+		RuiSetString( rui, "accountLevel", GetAccountDisplayLevel( userInfo.charData[ ePlayerStryderCharDataArraySlots.ACCOUNT_LEVEL ] ) )
+		RuiSetImage( rui, "accountBadge", GetAccountDisplayBadge( userInfo.charData[ ePlayerStryderCharDataArraySlots.ACCOUNT_LEVEL ] ) )
 
 		rankScore = userInfo.rankScore
 		ladderPosition = userInfo.rankedLadderPos
 	}
-
 
 	bool isRanked = IsRankedPlaylist( Lobby_GetSelectedPlaylist() )
 	RuiSetBool( rui, "showRanked", isRanked )
@@ -689,7 +669,7 @@ void function UpdateFriendButton( var rui, PartyMember info, bool inMatch )
 	{
 		float frac = 0.0
 
-		RankedDivisionData currentRank     = GetCurrentRankedDivisionFromScore( rankScore )
+		RankedDivisionData currentRank = GetCurrentRankedDivisionFromScore( rankScore )
 		RankedDivisionData ornull nextRank = GetNextRankedDivisionFromScore( rankScore )
 
 		if ( nextRank != null )
@@ -705,7 +685,6 @@ void function UpdateFriendButton( var rui, PartyMember info, bool inMatch )
 	}
 }
 
-
 void function KeepMicIconUpdated( PartyMember info, var rui )
 {
 	EndSignal( uiGlobal.signalDummy, "UpdateFriendButtons" )
@@ -716,7 +695,6 @@ void function KeepMicIconUpdated( PartyMember info, var rui )
 		WaitFrame()
 	}
 }
-
 
 void function UpdateFriendButtons()
 {
@@ -798,9 +776,9 @@ void function UpdateFriendButtons()
 	entity player = GetUIPlayer()
 	if ( IsLocalClientEHIValid() && IsValid( player ) )
 	{
-		bool hasPremiumPass                = false
+		bool hasPremiumPass = false
 		ItemFlavor ornull activeBattlePass = GetPlayerActiveBattlePass( ToEHI( player ) )
-		bool hasActiveBattlePass           = activeBattlePass != null
+		bool hasActiveBattlePass = activeBattlePass != null
 		if ( hasActiveBattlePass && GRX_IsInventoryReady() )
 		{
 			expect ItemFlavor( activeBattlePass )
@@ -823,7 +801,6 @@ void function UpdateFriendButtons()
 	Hud_SetToolTipData( file.inviteFriendsButton1, toolTipData )
 }
 
-
 void function UpdatePlaylistBadges()
 {
 	int currentStreak = 0
@@ -831,7 +808,7 @@ void function UpdatePlaylistBadges()
 	bool newPlaylistSelect = GamemodeSelectV2_IsEnabled()
 
 	bool showLTMAboutButton = GetPlaylistVarBool( Lobby_GetSelectedPlaylist(), "show_ltm_about_button", false )
-	var aboutButton         = Hud_GetChild( file.panel, "AboutButton" )
+	var aboutButton = Hud_GetChild( file.panel, "AboutButton" )
 	Hud_SetVisible( aboutButton, false )
 
 	currentStreak = GetCurrentEliteStreak( GetUIPlayer() )
@@ -883,7 +860,7 @@ void function UpdatePlaylistBadges()
 
 		var rui = Hud_GetRui( rankedBadge )
 
-		int score               = GetPlayerRankScore( GetUIPlayer() )
+		int score = GetPlayerRankScore( GetUIPlayer() )
 		RankedDivisionData data = GetCurrentRankedDivisionFromScore( score )
 
 		RuiSetInt( rui, "score", score )
@@ -908,7 +885,7 @@ void function UpdatePlaylistBadges()
 		if ( nextData != null )
 		{
 			expect RankedDivisionData( nextData )
-			tooltip.descText = Localize( "#RANKED_TOOLTIP_NEXT", Localize( nextData.divisionName ).toupper(), (nextData.scoreMin - score) )
+			tooltip.descText = Localize( "#RANKED_TOOLTIP_NEXT", Localize( nextData.divisionName ).toupper(), ( nextData.scoreMin - score ) )
 
 			RuiSetInt( rui, "scoreMax", nextData.scoreMin )
 			RuiSetFloat( rui, "scoreFrac", float( score - data.scoreMin ) / float( nextData.scoreMin - data.scoreMin ) )
@@ -962,12 +939,11 @@ void function UpdatePlaylistBadges()
 		RuiSetString( rui, "buttonText", "#ABOUT_GAMEMODE" )
 		asset emblemImage = GetModeEmblemImage( GetSelectedPlaylist() )
 		RuiSetImage( rui, "emblemImage", emblemImage )
-		RuiSetColorAlpha( rui, "emblemColor", SrgbToLinear( <emblemColor[0], emblemColor[1], emblemColor[2]> / 255.0 ), emblemColor[3] / 255.0 )
+		RuiSetColorAlpha( rui, "emblemColor", SrgbToLinear( < emblemColor[ 0 ], emblemColor[ 1 ], emblemColor[ 2 ] > / 255.0 ), emblemColor[ 3 ] / 255.0 )
 
 		return
 	}
 }
-
 
 void function UpdateLastPlayedButtons()
 {
@@ -995,7 +971,7 @@ void function UpdateLastPlayedButtons()
 		HudElem_SetRuiArg( file.inviteLastPlayedUnitFrame0, "name", namePlayer0 )
 
 		string characterGUIDString = string( GetPersistentVar( "lastGameSquadStats[" + file.lastPlayedPlayerPersistenceIndex0 + "].character" ) )
-		int characterGUID          = ConvertItemFlavorGUIDStringToGUID( characterGUIDString )
+		int characterGUID = ConvertItemFlavorGUIDStringToGUID( characterGUIDString )
 		if ( IsValidItemFlavorGUID( characterGUID ) )
 		{
 			ItemFlavor squadCharacterClass = GetItemFlavorByGUID( characterGUID )
@@ -1011,7 +987,6 @@ void function UpdateLastPlayedButtons()
 
 	Hud_SetVisible( file.inviteLastPlayedUnitFrame0, isVisibleButton0 )
 
-
 	if ( isVisibleButton1 )
 	{
 		if ( file.lastPlayedPlayerPersistenceIndex1 == -1 )
@@ -1021,7 +996,7 @@ void function UpdateLastPlayedButtons()
 		HudElem_SetRuiArg( file.inviteLastPlayedUnitFrame1, "name", namePlayer1 )
 
 		string characterGUIDString = string( GetPersistentVar( "lastGameSquadStats[" + file.lastPlayedPlayerPersistenceIndex1 + "].character" ) )
-		int characterGUID          = ConvertItemFlavorGUIDStringToGUID( characterGUIDString )
+		int characterGUID = ConvertItemFlavorGUIDStringToGUID( characterGUIDString )
 		if ( IsValidItemFlavorGUID( characterGUID ) )
 		{
 			ItemFlavor squadCharacterClass = GetItemFlavorByGUID( characterGUID )
@@ -1074,10 +1049,9 @@ void function UpdateLastPlayedButtons()
 	}
 }
 
-
 void function ClientToUI_PartyMemberJoinedOrLeft( string leftSpotUID, string leftSpotHardware, string leftSpotName, bool leftSpotInMatch, string rightSpotUID, string rightSpotHardware, string rightSpotName, bool rightSpotInMatch )
 {
-	bool personInLeftSpot  = leftSpotUID.len() > 0
+	bool personInLeftSpot = leftSpotUID.len() > 0
 	bool persinInRightSpot = rightSpotUID.len() > 0
 
 	file.friendInLeftSpot.id = leftSpotUID
@@ -1098,7 +1072,6 @@ void function ClientToUI_PartyMemberJoinedOrLeft( string leftSpotUID, string lef
 
 	UpdateLobbyButtons()
 }
-
 
 bool function CanActivateReadyButton()
 {
@@ -1122,12 +1095,10 @@ bool function CanActivateReadyButton()
 	return true
 }
 
-
 string function GetSelectedPlaylist()
 {
 	return IsPartyLeader() ? file.selectedPlaylist : GetParty().playlistName
 }
-
 
 int function Lobby_GetPlaylistState( string playlistName )
 {
@@ -1160,51 +1131,49 @@ int function Lobby_GetPlaylistState( string playlistName )
 	return ePlaylistState.AVAILABLE
 }
 
-
 string function Lobby_GetPlaylistStateString( int playlistState )
 {
-	return playlistStateMap[playlistState]
+	return playlistStateMap[ playlistState ]
 }
-
 
 void function UpdateReadyButton()
 {
 	bool isLeader = IsPartyLeader()
 
-	bool isReady               = GetConVarBool( "party_readyToSearch" )
+	bool isReady = GetConVarBool( "party_readyToSearch" )
 	string buttonText
 	string buttonDescText
 	float buttonDescFontHeight = 0.0
 
-		float timeRemaining = 0
-		if ( file.currentMaxMatchmakingDelayEndTime > 0 )
-			timeRemaining = file.currentMaxMatchmakingDelayEndTime - Time()
+	float timeRemaining = 0
+	if ( file.currentMaxMatchmakingDelayEndTime > 0 )
+		timeRemaining = file.currentMaxMatchmakingDelayEndTime - Time()
 
-		if ( timeRemaining > 0 )
+	if ( timeRemaining > 0 )
+	{
+		buttonText = "#RANKED_ABANDON_PENALTY_PLAY_BUTTON_LABEL"
+		HudElem_SetRuiArg( file.readyButton, "expireTime", Time() + timeRemaining, eRuiArgType.GAMETIME )
+	}
+	else
+	{
+		file.currentMaxMatchmakingDelayEndTime = 0
+		if ( isReady )
 		{
-			buttonText = "#RANKED_ABANDON_PENALTY_PLAY_BUTTON_LABEL"
-			HudElem_SetRuiArg( file.readyButton, "expireTime", Time() + timeRemaining, eRuiArgType.GAMETIME )
+			buttonText = IsControllerModeActive() ? "#B_BUTTON_CANCEL" : "#CANCEL"
 		}
 		else
 		{
-			file.currentMaxMatchmakingDelayEndTime = 0
-			if ( isReady )
-			{
-				buttonText = IsControllerModeActive() ? "#B_BUTTON_CANCEL" : "#CANCEL"
-			}
-			else
-			{
-				buttonText = IsControllerModeActive() ? "#Y_BUTTON_READY" : "#READY"
-			}
-
-			if ( Dev_CommandLineHasParm( "-auto_ezlaunch" ) )
-			{
-				buttonDescText = "-auto_ezlaunch"
-				buttonDescFontHeight = 24
-			}
-
-			HudElem_SetRuiArg( file.readyButton, "expireTime", RUI_BADGAMETIME, eRuiArgType.GAMETIME )
+			buttonText = IsControllerModeActive() ? "#Y_BUTTON_READY" : "#READY"
 		}
+
+		if ( Dev_CommandLineHasParm( "-auto_ezlaunch" ) )
+		{
+			buttonDescText = "-auto_ezlaunch"
+			buttonDescFontHeight = 24
+		}
+
+		HudElem_SetRuiArg( file.readyButton, "expireTime", RUI_BADGAMETIME, eRuiArgType.GAMETIME )
+	}
 
 	HudElem_SetRuiArg( file.readyButton, "isLeader", isLeader ) // TEMP
 	HudElem_SetRuiArg( file.readyButton, "isReady", isReady )
@@ -1228,15 +1197,13 @@ void function UpdateReadyButton()
 	}
 }
 
-
 bool function CanActivateModeButton()
 {
-	bool isReady  = GetConVarBool( "party_readyToSearch" )
+	bool isReady = GetConVarBool( "party_readyToSearch" )
 	bool isLeader = IsPartyLeader()
 
 	return !isReady && isLeader
 }
-
 
 void function UpdateModeButton()
 {
@@ -1259,10 +1226,10 @@ void function UpdateModeButton()
 
 	bool hasNewModes = false
 
-//if ( IsFullyConnected() )
-	//	hasNewModes = GetCurrentPlaylistVarInt( "gamemodeVersion", 0 ) > GetPersistentVarAsInt( "newModeVersion" )
+	// if ( IsFullyConnected() )
+	// 	hasNewModes = GetCurrentPlaylistVarInt( "gamemodeVersion", 0 ) > GetPersistentVarAsInt( "newModeVersion" )
 
-	Hud_SetNew( file.gamemodeSelectV2Button, hasNewModes && (IsTrainingCompleted() || IsExemptFromTraining()) )
+	Hud_SetNew( file.gamemodeSelectV2Button, hasNewModes && ( IsTrainingCompleted() || IsExemptFromTraining() ) )
 
 	if ( file.wasReady != isReady )
 	{
@@ -1274,9 +1241,9 @@ void function UpdateModeButton()
 		int y = isReady ? Hud_GetBaseY( file.modeButton ) + maxDist : Hud_GetBaseY( file.modeButton )
 
 		int currentY = Hud_GetY( file.modeButton )
-		int diff     = abs( currentY - y )
+		int diff = abs( currentY - y )
 
-		float duration = 0.15 * (float( diff ) / float( maxDist ))
+		float duration = 0.15 * ( float( diff ) / float( maxDist ) )
 
 		Hud_MoveOverTime( file.modeButton, x, y, 0.15 )
 
@@ -1285,13 +1252,13 @@ void function UpdateModeButton()
 
 	bool isLeader = IsPartyLeader()
 
-	string playlistName        = isLeader ? file.selectedPlaylist : GetParty().playlistName
+	string playlistName = isLeader ? file.selectedPlaylist : GetParty().playlistName
 	string invalidPlaylistText = isLeader ? "#SELECT_PLAYLIST" : "#PARTY_LEADER_CHOICE"
 
 	string name = GetPlaylistVarString( playlistName, "name", invalidPlaylistText )
 	HudElem_SetRuiArg( file.modeButton, "buttonText", Localize( name ) )
 
-	bool useGamemodeSelectV2 = GamemodeSelectV2_IsEnabled() && !(ShouldDisplayOptInOptions() && uiGlobal.isOptInEnabled)
+	bool useGamemodeSelectV2 = GamemodeSelectV2_IsEnabled() && !( ShouldDisplayOptInOptions() && uiGlobal.isOptInEnabled )
 	Hud_SetVisible( file.modeButton, !useGamemodeSelectV2 )
 	Hud_SetVisible( file.gamemodeSelectV2Button, useGamemodeSelectV2 )
 	RuiSetBool( Hud_GetRui( file.readyButton ), "showReadyFrame", !useGamemodeSelectV2 )
@@ -1313,7 +1280,6 @@ void function UpdateModeButton()
 	file.lastPlaylistDisplayed = playlistName
 }
 
-
 void function UpdateFillButton()
 {
 	if ( !IsConnected() )
@@ -1333,7 +1299,6 @@ void function UpdateFillButton()
 	Hud_SetLocked( file.fillButton, !IsPartyLeader() || AreWeMatchmaking() || !supportsNoFill )
 }
 
-
 void function FillButton_OnActivate( var button )
 {
 	if ( Hud_IsLocked( button ) )
@@ -1345,17 +1310,15 @@ void function FillButton_OnActivate( var button )
 		ClientCommand( "match_teamNoFill 1" )
 }
 
-
 void function ModeButton_OnActivate( var button )
 {
 	if ( Hud_IsLocked( button ) || !CanActivateModeButton() )
 		return
 
-	//ClientCommand( "ViewedModes" )
+	// ClientCommand( "ViewedModes" )
 
 	AdvanceMenu( GetMenu( "ModeSelectDialog" ) )
 }
-
 
 void function GameModeSelectV2Button_OnActivate( var button )
 {
@@ -1365,30 +1328,26 @@ void function GameModeSelectV2Button_OnActivate( var button )
 	Hud_SetVisible( file.gamemodeSelectV2Button, false )
 	Hud_SetVisible( file.readyButton, false )
 
-	//ClientCommand( "ViewedModes" )
+	// ClientCommand( "ViewedModes" )
 
 	AdvanceMenu( GetMenu( "GamemodeSelectV4Dialog" ) )
 }
-
 
 void function GameModeSelectV2Button_OnGetFocus( var button )
 {
 	GamemodeSelectV2_PlayVideo( button, file.selectedPlaylist )
 }
 
-
 void function GameModeSelectV2Button_OnLoseFocus( var button )
 {
 	//
 }
-
 
 void function Lobby_OnGamemodeSelectV2Close()
 {
 	Hud_SetVisible( file.gamemodeSelectV2Button, true )
 	Hud_SetVisible( file.readyButton, true )
 }
-
 
 void function PlayPanel_OnNavBack( var panel )
 {
@@ -1403,7 +1362,6 @@ void function PlayPanel_OnNavBack( var panel )
 	ClientCommand( "CancelMatchSearch" )
 }
 
-
 void function ReadyShortcut_OnActivate( var panel )
 {
 	if ( AreWeMatchmaking() )
@@ -1412,35 +1370,36 @@ void function ReadyShortcut_OnActivate( var panel )
 	ReadyButton_OnActivate( file.readyButton )
 }
 
-
 void function ReadyButton_OnActivate( var button )
 {
-	if(file.searching) {
+	if ( file.searching )
+	{
 		file.searchCancelled = true
 		file.searching = false
-		return;
+		return
 	}
 
 	file.searching = true
 	EmitUISound( "UI_Menu_ReadyUp_1P" )
-	RuiSetBool(Hud_GetRui(Hud_GetChild(file.panel, "SelfButton")), "isReady", true)
+	RuiSetBool( Hud_GetRui( Hud_GetChild( file.panel, "SelfButton" ) ), "isReady", true )
 
-	GamemodeButtonSetSearching(true)
+	GamemodeButtonSetSearching( true )
 
-	switch( quickplay.quickPlayType )
+	switch ( quickplay.quickPlayType )
 	{
 		case JoinType.ServerJoin:
 			thread JoinMatch( button, "Connecting" )
-			break;
+			break
+
 		case JoinType.QuickPlay:
 			thread JoinMatch( button, "Creating" )
-			break;
+			break
+
 		default:
-			printt("ReadyButton: Unimplemented join type")
-			break;
+			printt( "ReadyButton: Unimplemented join type" )
+			break
 	}
 }
-
 
 void function ReadyButtonActivateForDataCenter( int datacenterIndex )
 {
@@ -1448,12 +1407,10 @@ void function ReadyButtonActivateForDataCenter( int datacenterIndex )
 	ReadyButtonActivate()
 }
 
-
 void function ReadyButtonActivate()
 {
 	if ( Hud_IsLocked( file.readyButton ) || !CanActivateReadyButton() )
 		return
-
 	else
 	{
 		EmitUISound( SOUND_START_MATCHMAKING_1P )
@@ -1465,7 +1422,6 @@ void function ReadyButtonActivate()
 	}
 }
 
-
 void function InviteFriendsButton_OnActivate( var button )
 {
 	if ( Hud_IsLocked( button ) )
@@ -1475,8 +1431,8 @@ void function InviteFriendsButton_OnActivate( var button )
 		if ( !MeetsAgeRequirements() )
 		{
 			ConfirmDialogData dialogData
-			dialogData.headerText   = "#UNAVAILABLE"
-			dialogData.messageText  = "#ORIGIN_UNDERAGE_ONLINE"
+			dialogData.headerText = "#UNAVAILABLE"
+			dialogData.messageText = "#ORIGIN_UNDERAGE_ONLINE"
 			dialogData.contextImage = $"ui/menu/common/dialog_notice"
 
 			OpenOKDialogFromData( dialogData )
@@ -1487,7 +1443,6 @@ void function InviteFriendsButton_OnActivate( var button )
 	thread CreatePartyAndInviteFriends()
 }
 
-
 void function InviteLastPlayedButton_OnActivate( var button )
 {
 	if ( Hud_IsLocked( button ) )
@@ -1496,35 +1451,33 @@ void function InviteLastPlayedButton_OnActivate( var button )
 	int scriptID = int( Hud_GetScriptID( button ) )
 
 	#if(PC_PROG)
-		if ( !MeetsAgeRequirements() )
-		{
-			ConfirmDialogData dialogData
-			dialogData.headerText   = "#UNAVAILABLE"
-			dialogData.messageText  = "#ORIGIN_UNDERAGE_ONLINE"
-			dialogData.contextImage = $"ui/menu/common/dialog_notice"
+	if ( !MeetsAgeRequirements() )
+	{
+		ConfirmDialogData dialogData
+		dialogData.headerText = "#UNAVAILABLE"
+		dialogData.messageText = "#ORIGIN_UNDERAGE_ONLINE"
+		dialogData.contextImage = $"ui/menu/common/dialog_notice"
 
-			OpenOKDialogFromData( dialogData )
-			return
-		}
+		OpenOKDialogFromData( dialogData )
+		return
+	}
 	#endif
-
 
 	if ( scriptID == 0 )
 	{
-		InvitePlayerByUID ( file.lastPlayedPlayerPlatformUid0 )
+		InvitePlayerByUID( file.lastPlayedPlayerPlatformUid0 )
 		file.lastPlayedPlayerInviteSentTimestamp0 = Time()
 		HudElem_SetRuiArg( button, "unitframeFooterText", "#INVITE_PLAYER_INVITED" )
 		Hud_SetLocked( button, true )
 	}
 	else if ( scriptID == 1 )
 	{
-		InvitePlayerByUID ( file.lastPlayedPlayerPlatformUid1 )
+		InvitePlayerByUID( file.lastPlayedPlayerPlatformUid1 )
 		file.lastPlayedPlayerInviteSentTimestamp1 = Time()
 		HudElem_SetRuiArg( button, "unitframeFooterText", "#INVITE_PLAYER_INVITED" )
 		Hud_SetLocked( button, true )
 	}
 }
-
 
 void function InviteLastPlayedButton_OnRightClick( var button )
 {
@@ -1552,16 +1505,14 @@ void function InviteLastPlayedButton_OnRightClick( var button )
 	InspectFriend( friend )
 }
 
-
 void function InvitePlayerByUID( string platformUID )
 {
 	array<string> ids
 	ids.append( platformUID )
 
-	printt( " InviteFriend id:", ids[0] )
+	printt( " InviteFriend id:", ids[ 0 ] )
 	DoInviteToParty( ids )
 }
-
 
 void function FriendButton_OnActivate( var button )
 {
@@ -1587,7 +1538,6 @@ void function FriendButton_OnActivate( var button )
 	}
 }
 
-
 void function FriendButton_OnRightClick( var button )
 {
 	int scriptID = int( Hud_GetScriptID( button ) )
@@ -1597,7 +1547,6 @@ void function FriendButton_OnRightClick( var button )
 	else
 		TogglePlayerVoiceMutedForUID( file.friendInRightSpot.id )
 }
-
 
 void function CreatePartyAndInviteFriends()
 {
@@ -1618,7 +1567,6 @@ void function CreatePartyAndInviteFriends()
 	}
 }
 
-
 void function InviteRoomButton_OnActivate( var button )
 {
 	if ( Hud_IsLocked( button ) )
@@ -1628,13 +1576,12 @@ void function InviteRoomButton_OnActivate( var button )
 
 	if ( !DoesCurrentCommunitySupportInvites() )
 	{
-		//OnBrowseNetworksButton_Activate( button )
+		// OnBrowseNetworksButton_Activate( button )
 		return
 	}
 
 	SendOpenInvite( true )
 }
-
 
 void function OpenLootBoxButton_OnActivate( var button )
 {
@@ -1644,15 +1591,12 @@ void function OpenLootBoxButton_OnActivate( var button )
 	OnLobbyOpenLootBoxMenu_ButtonPress()
 }
 
-
 void function UpdatePlayPanelGRXDependantElements()
 {
-	//if ( GRX_IsInventoryReady() )
+	// if ( GRX_IsInventoryReady() )
 	UpdateLobbyChallengeMenu()
-
-	//UpdateMiniPromoPinning()
+	// UpdateMiniPromoPinning()
 }
-
 
 void function UpdateMiniPromoPinning()
 {
@@ -1681,33 +1625,32 @@ void function UpdateMiniPromoPinning()
 	}
 }
 
-
 void function UpdateLootBoxButton( var button, array<ItemFlavor> specificPackFlavs = [] )
 {
 	ItemFlavor ornull packFlav
-	int lootBoxCount    = 0
-	string buttonText   = "#LOOT_BOXES"
-	string descText     = "#UNAVAILABLE"
-	int nextRarity      = -1
-	asset rarityIcon    = $""
-	vector themeCol     = <1, 1, 1>
-	vector countTextCol = SrgbToLinear( <255, 78, 29> * 1.0 / 255.0 )
+	int lootBoxCount = 0
+	string buttonText = "#LOOT_BOXES"
+	string descText = "#UNAVAILABLE"
+	int nextRarity = -1
+	asset rarityIcon = $""
+	vector themeCol = < 1, 1, 1 >
+	vector countTextCol = SrgbToLinear( < 255, 78, 29 > * 1.0 / 255.0 )
 
-	//if ( GRX_IsInventoryReady() )
+	// if ( GRX_IsInventoryReady() )
 	{
 		if ( specificPackFlavs.len() > 0 )
 		{
 			foreach ( ItemFlavor specificPackFlav in specificPackFlavs )
 			{
 				int count = GRX_GetPackCount( ItemFlavor_GetGRXIndex( specificPackFlav ) )
-				if ( packFlav == null || (lootBoxCount == 0 && count > 0) )
+				if ( packFlav == null || ( lootBoxCount == 0 && count > 0 ) )
 				{
 					packFlav = specificPackFlav
 					buttonText = ItemFlavor_GetShortName( specificPackFlav )
 				}
 				lootBoxCount += count
 			}
-			descText = (lootBoxCount == 1 ? "#EVENT_PACK" : "#EVENT_PACKS")
+			descText = ( lootBoxCount == 1 ? "#EVENT_PACK" : "#EVENT_PACKS" )
 		}
 		else
 		{
@@ -1719,7 +1662,7 @@ void function UpdateLootBoxButton( var button, array<ItemFlavor> specificPackFla
 				nextRarity = ItemFlavor_GetQuality( packFlav )
 			}
 
-			buttonText = (lootBoxCount == 1 ? "#LOOT_BOX" : "#LOOT_BOXES")
+			buttonText = ( lootBoxCount == 1 ? "#LOOT_BOX" : "#LOOT_BOXES" )
 			descText = "#LOOT_REMAINING"
 		}
 	}
@@ -1732,13 +1675,13 @@ void function UpdateLootBoxButton( var button, array<ItemFlavor> specificPackFla
 
 		vector ornull customCol0 = GRXPack_GetCustomColor( packFlav, 0 )
 		if ( customCol0 != null )
-			themeCol = SrgbToLinear( expect vector(customCol0) )
+			themeCol = SrgbToLinear( expect vector( customCol0 ) )
 		else if ( nextRarity >= 2 )
 			themeCol = SrgbToLinear( GetKeyColor( COLORID_TEXT_LOOT_TIER0, nextRarity + 1 ) / 255.0 )
 
 		vector ornull customCountTextCol = GRXPack_GetCustomCountTextCol( packFlav )
 		if ( customCountTextCol != null )
-			countTextCol = SrgbToLinear( expect vector(customCountTextCol) )
+			countTextCol = SrgbToLinear( expect vector( customCountTextCol ) )
 	}
 
 	HudElem_SetRuiArg( button, "bigText", "∞" )
@@ -1754,13 +1697,11 @@ void function UpdateLootBoxButton( var button, array<ItemFlavor> specificPackFla
 	Hud_SetEnabled( button, lootBoxCount > 0 )
 }
 
-
 void function PlayPanelUpdate()
 {
 	UpdateLobbyButtons()
 	UpdateHDTextureProgress()
 }
-
 
 bool function ChatroomIsVisibleAndNotFocused()
 {
@@ -1769,7 +1710,6 @@ bool function ChatroomIsVisibleAndNotFocused()
 
 	return Hud_IsVisible( file.chatroomMenu ) && !Hud_IsFocused( file.chatroomMenu_chatroomWidget )
 }
-
 
 bool function CanInvite()
 {
@@ -1780,14 +1720,13 @@ bool function CanInvite()
 		return false
 
 	#if DURANGO_PROG
-		return (GetMenuVarBool( "isFullyConnected" ) && GetMenuVarBool( "DURANGO_canInviteFriends" ) && GetMenuVarBool( "DURANGO_isJoinable" ))
+		return ( GetMenuVarBool( "isFullyConnected" ) && GetMenuVarBool( "DURANGO_canInviteFriends" ) && GetMenuVarBool( "DURANGO_isJoinable" ) )
 	#elseif PS4_PROG
 		return GetMenuVarBool( "PS4_canInviteFriends" )
 	#elseif PC_PROG
-		return (GetMenuVarBool( "isFullyConnected" ) && GetMenuVarBool( "ORIGIN_isEnabled" ) && GetMenuVarBool( "ORIGIN_isJoinable" ))
+		return ( GetMenuVarBool( "isFullyConnected" ) && GetMenuVarBool( "ORIGIN_isEnabled" ) && GetMenuVarBool( "ORIGIN_isJoinable" ) )
 	#endif
 }
-
 
 bool function IsExemptFromTraining()
 {
@@ -1796,7 +1735,6 @@ bool function IsExemptFromTraining()
 
 	return GetAccountLevelForXP( GetPersistentVarAsInt( "xp" ) ) >= 14 //
 }
-
 
 bool function IsTrainingCompleted()
 {
@@ -1812,32 +1750,29 @@ bool function IsTrainingCompleted()
 	return true
 }
 
-
 void function OnRemoteMatchInfoUpdated()
 {
 	RemoteMatchInfo matchInfo = GetRemoteMatchInfo()
 	if ( matchInfo.playlist == "" )
 		return
-
-	//Party party = GetParty()
-	//foreach ( partyMember in party.members )
-	//{
-	//	var button = GetPartyMemberButton( partyMember.uid )
-	//	if ( button == null )
-	//		continue
+	// Party party = GetParty()
+	// foreach ( partyMember in party.members )
+	// {
+	// 	var button = GetPartyMemberButton( partyMember.uid )
+	// 	if ( button == null )
+	// 		continue
 	//
-	//	bool memberInMatch = false
-	//	foreach ( clientInfo in matchInfo.clients )
-	//	{
-	//		if ( clientInfo.name == partyMember.name ) // TODO: UID or something better... but that doesn't exist in the matchInfo data
-	//			memberInMatch = true
-	//	}
+	// 	bool memberInMatch = false
+	// 	foreach ( clientInfo in matchInfo.clients )
+	// 	{
+	// 		if ( clientInfo.name == partyMember.name ) // TODO: UID or something better... but that doesn't exist in the matchInfo data
+	// 			memberInMatch = true
+	// 	}
 	//
-	//	var rui = Hud_GetRui( button )
-	//	RuiSetBool( rui, "inMatch", memberInMatch )
-	//}
+	// 	var rui = Hud_GetRui( button )
+	// 	RuiSetBool( rui, "inMatch", memberInMatch )
+	// }
 }
-
 
 var function GetPartyMemberButton( string uid )
 {
@@ -1852,66 +1787,65 @@ var function GetPartyMemberButton( string uid )
 }
 
 #if DEVELOPER
-void function DEV_PrintPartyInfo()
-{
-	Party party = GetParty()
-	printt( "party.partyType", party.partyType )
-	printt( "party.playlistName", party.playlistName )
-	printt( "party.originatorName", party.originatorName )
-	printt( "party.originatorUID", party.originatorUID )
-	printt( "party.numSlots", party.numSlots )
-	printt( "party.numClaimedSlots", party.numClaimedSlots )
-	printt( "party.numFreeSlots", party.numFreeSlots )
-	printt( "party.timeLeft", party.timeLeft )
-	printt( "party.amIInThis", party.amIInThis )
-	printt( "party.amILeader", party.amILeader )
-	printt( "party.searching", party.searching )
-
-	foreach ( member in party.members )
+	void function DEV_PrintPartyInfo()
 	{
-		printt( "\tmember.name", member.name )
-		printt( "\tmember.uid", member.uid )
-		printt( "\tmember.hardware", member.hardware )
-		printt( "\tmember.ready", member.ready )
+		Party party = GetParty()
+		printt( "party.partyType", party.partyType )
+		printt( "party.playlistName", party.playlistName )
+		printt( "party.originatorName", party.originatorName )
+		printt( "party.originatorUID", party.originatorUID )
+		printt( "party.numSlots", party.numSlots )
+		printt( "party.numClaimedSlots", party.numClaimedSlots )
+		printt( "party.numFreeSlots", party.numFreeSlots )
+		printt( "party.timeLeft", party.timeLeft )
+		printt( "party.amIInThis", party.amIInThis )
+		printt( "party.amILeader", party.amILeader )
+		printt( "party.searching", party.searching )
 
-		CommunityUserInfo ornull userInfo = GetUserInfo( member.hardware, member.uid )
-		if ( userInfo == null )
-			continue
+		foreach ( member in party.members )
+		{
+			printt( "\tmember.name", member.name )
+			printt( "\tmember.uid", member.uid )
+			printt( "\tmember.hardware", member.hardware )
+			printt( "\tmember.ready", member.ready )
 
-		expect CommunityUserInfo( userInfo )
+			CommunityUserInfo ornull userInfo = GetUserInfo( member.hardware, member.uid )
+			if ( userInfo == null )
+				continue
 
-		DEV_PrintUserInfo( userInfo, "\t\t" )
+			expect CommunityUserInfo( userInfo )
+
+			DEV_PrintUserInfo( userInfo, "\t\t" )
+		}
 	}
-}
 
-void function DEV_PrintUserInfo( CommunityUserInfo userInfo, string prefix = "" )
-{
-	printt( prefix + "userInfo.hardware", userInfo.hardware )
-	printt( prefix + "userInfo.uid", userInfo.uid )
-	printt( prefix + "userInfo.name", userInfo.name )
-	printt( prefix + "userInfo.kills", userInfo.kills )
-	printt( prefix + "userInfo.wins", userInfo.wins )
-	printt( prefix + "userInfo.matches", userInfo.matches )
-	printt( prefix + "userInfo.banReason", userInfo.banReason, "(see MATCHBANREASON_)" )
-	printt( prefix + "userInfo.banSeconds", userInfo.banSeconds )
-	printt( prefix + "userInfo.eliteStreak", userInfo.eliteStreak )
-	printt( prefix + "userInfo.rankScore", userInfo.rankScore )
-	printt( prefix + "userInfo.lastCharIdx", userInfo.lastCharIdx )
-	printt( prefix + "userInfo.isLivestreaming", userInfo.isLivestreaming )
-	printt( prefix + "userInfo.isOnline", userInfo.isOnline )
-	printt( prefix + "userInfo.isJoinable", userInfo.isJoinable )
-	printt( prefix + "userInfo.privacySetting", userInfo.privacySetting )
-	printt( prefix + "userInfo.partyFull", userInfo.partyFull )
-	printt( prefix + "userInfo.partyInMatch", userInfo.partyInMatch )
-	printt( prefix + "userInfo.lastServerChangeTime", userInfo.lastServerChangeTime )
-
-	foreach ( int index, data in userInfo.charData )
+	void function DEV_PrintUserInfo( CommunityUserInfo userInfo, string prefix = "" )
 	{
-		printt( prefix + "\tuserInfo.charData[" + index + "]", data, "\t" + DEV_GetEnumStringSafe( "ePlayerStryderCharDataArraySlots", index ) )
+		printt( prefix + "userInfo.hardware", userInfo.hardware )
+		printt( prefix + "userInfo.uid", userInfo.uid )
+		printt( prefix + "userInfo.name", userInfo.name )
+		printt( prefix + "userInfo.kills", userInfo.kills )
+		printt( prefix + "userInfo.wins", userInfo.wins )
+		printt( prefix + "userInfo.matches", userInfo.matches )
+		printt( prefix + "userInfo.banReason", userInfo.banReason, "(see MATCHBANREASON_)" )
+		printt( prefix + "userInfo.banSeconds", userInfo.banSeconds )
+		printt( prefix + "userInfo.eliteStreak", userInfo.eliteStreak )
+		printt( prefix + "userInfo.rankScore", userInfo.rankScore )
+		printt( prefix + "userInfo.lastCharIdx", userInfo.lastCharIdx )
+		printt( prefix + "userInfo.isLivestreaming", userInfo.isLivestreaming )
+		printt( prefix + "userInfo.isOnline", userInfo.isOnline )
+		printt( prefix + "userInfo.isJoinable", userInfo.isJoinable )
+		printt( prefix + "userInfo.privacySetting", userInfo.privacySetting )
+		printt( prefix + "userInfo.partyFull", userInfo.partyFull )
+		printt( prefix + "userInfo.partyInMatch", userInfo.partyInMatch )
+		printt( prefix + "userInfo.lastServerChangeTime", userInfo.lastServerChangeTime )
+
+		foreach ( int index, data in userInfo.charData )
+		{
+			printt( prefix + "\tuserInfo.charData[" + index + "]", data, "\t" + DEV_GetEnumStringSafe( "ePlayerStryderCharDataArraySlots", index ) )
+		}
 	}
-}
 #endif
-
 
 void function AllChallengesButton_OnActivate( var button )
 {
@@ -1924,7 +1858,6 @@ void function AllChallengesButton_OnActivate( var button )
 	AdvanceMenu( GetMenu( "AllChallengesMenu" ) )
 }
 
-
 void function Lobby_UpdatePlayPanelPlaylists()
 {
 	file.playlists = GetVisiblePlaylistNames()
@@ -1936,9 +1869,9 @@ void function Lobby_UpdatePlayPanelPlaylists()
 	if ( AreWeMatchmaking() )
 		return
 
-	//if ( !file.playlists.contains( file.selectedPlaylist ) )
+	// if ( !file.playlists.contains( file.selectedPlaylist ) )
 	string compareString = "#MATCHMAKING_LOADING"
-	string mmStatus     = GetMyMatchmakingStatus()
+	string mmStatus = GetMyMatchmakingStatus()
 	if ( mmStatus.len() >= compareString.len() && mmStatus.slice( 0, compareString.len() ) == compareString )
 		return
 
@@ -1946,7 +1879,7 @@ void function Lobby_UpdatePlayPanelPlaylists()
 	{
 		Lobby_SetSelectedPlaylist( PLAYLIST_TRAINING )
 	}
-	else if ( !file.playlists.contains( file.selectedPlaylist ) || (file.selectedPlaylist == PLAYLIST_TRAINING) )
+	else if ( !file.playlists.contains( file.selectedPlaylist ) || ( file.selectedPlaylist == PLAYLIST_TRAINING ) )
 	{
 		bool foundDefault = false
 		foreach ( playlist in file.playlists )
@@ -1983,7 +1916,6 @@ void function Lobby_UpdatePlayPanelPlaylists()
 	}
 }
 
-
 void function ForceElitePlaylist()
 {
 	printt( "ForceElitePlaylist" )
@@ -1996,7 +1928,6 @@ void function ForceElitePlaylist()
 		break
 	}
 }
-
 
 void function ForceNonElitePlaylist()
 {
@@ -2011,15 +1942,12 @@ void function ForceNonElitePlaylist()
 	}
 }
 
-
 bool function HasEliteAccess()
 {
-	//if ( !IsFullyConnected() )
-		return false
-
-	//return GetPersistentVarAsInt( "hasEliteAccess" ) > 0
+	// if ( !IsFullyConnected() )
+	return false
+	// return GetPersistentVarAsInt( "hasEliteAccess" ) > 0
 }
-
 
 bool function PartyHasEliteAccess()
 {
@@ -2039,7 +1967,7 @@ bool function PartyHasEliteAccess()
 
 		if ( userInfoOrNull != null )
 		{
-			CommunityUserInfo userInfo = expect CommunityUserInfo(userInfoOrNull)
+			CommunityUserInfo userInfo = expect CommunityUserInfo( userInfoOrNull )
 
 			if ( userInfo.eliteStreak > 0 )
 				return true
@@ -2067,8 +1995,7 @@ bool function PartyHasRankedAccess()
 	}
 
 	bool allPartyMembersMeetRankedLevelRequirement = true
-	bool allPartyMembersHaveNoMatchmakingDelay     = true //
-
+	bool allPartyMembersHaveNoMatchmakingDelay = true //
 
 	foreach ( member in party.members )
 	{
@@ -2076,9 +2003,9 @@ bool function PartyHasRankedAccess()
 
 		if ( userInfoOrNull != null )
 		{
-			CommunityUserInfo userInfo = expect CommunityUserInfo(userInfoOrNull)
+			CommunityUserInfo userInfo = expect CommunityUserInfo( userInfoOrNull )
 
-			if ( userInfo.charData[ePlayerStryderCharDataArraySlots.ACCOUNT_LEVEL] < RANKED_LEVEL_REQUIREMENT )
+			if ( userInfo.charData[ ePlayerStryderCharDataArraySlots.ACCOUNT_LEVEL ] < RANKED_LEVEL_REQUIREMENT )
 			{
 				allPartyMembersMeetRankedLevelRequirement = false
 				break
@@ -2100,13 +2027,11 @@ bool function PartyHasRankedAccess()
 	return allPartyMembersMeetRankedLevelRequirement //
 }
 
-
 void function PulseModeButton()
 {
 	var rui = Hud_GetRui( file.modeButton )
 	RuiSetGameTime( rui, "startPulseTime", Time() )
 }
-
 
 void function Ranked_OnPartyMemberAdded()
 {
@@ -2114,12 +2039,10 @@ void function Ranked_OnPartyMemberAdded()
 	TryShowMatchmakingDelayDialog()
 }
 
-
 void function UpdateCurrentMaxMatchmakingDelayEndTime()
 {
 	file.currentMaxMatchmakingDelayEndTime = Ranked_GetMaxPartyMatchmakingDelay() + Time()
 }
-
 
 void function TryShowMatchmakingDelayDialog()
 {
@@ -2128,7 +2051,6 @@ void function TryShowMatchmakingDelayDialog()
 
 	DialogFlow()
 }
-
 
 bool function ShouldShowMatchmakingDelayDialog()
 {
@@ -2146,19 +2068,19 @@ bool function ShouldShowMatchmakingDelayDialog()
 
 	bool amIbanned = false
 
-	array< PartyMember > bannedPartyMembers
+	array<PartyMember> bannedPartyMembers
 	foreach ( index, member in GetParty().members )
 	{
 		CommunityUserInfo ornull userInfoOrNull = GetUserInfo( member.hardware, member.uid )
 		if ( userInfoOrNull != null )
 		{
 			CommunityUserInfo userInfo = expect CommunityUserInfo( userInfoOrNull )
-			int matchMakingDelay       = Ranked_GetMatchmakingDelayFromCommunityUserInfo( userInfo )
+			int matchMakingDelay = Ranked_GetMatchmakingDelayFromCommunityUserInfo( userInfo )
 			if ( matchMakingDelay > 0 )
 			{
 				bannedPartyMembers.append( member )
 
-				if ( GetPlayerUID() == userInfo.uid )//
+				if ( GetPlayerUID() == userInfo.uid ) //
 				{
 					amIbanned = true
 				}
@@ -2172,15 +2094,14 @@ bool function ShouldShowMatchmakingDelayDialog()
 	if ( amIbanned && bannedPartyMembers.len() == 1 && file.haveShownSelfMatchmakingDelay )
 		return false
 
-	return !(file.haveShownPartyMemberMatchmakingDelay)
+	return !( file.haveShownPartyMemberMatchmakingDelay )
 }
-
 
 void function ShowMatchmakingDelayDialog()
 {
 	bool amIbanned = false
 
-	array< PartyMember > bannedPartyMembers
+	array<PartyMember> bannedPartyMembers
 	int maxDelayTime = -1
 	foreach ( index, member in GetParty().members )
 	{
@@ -2188,7 +2109,7 @@ void function ShowMatchmakingDelayDialog()
 		if ( userInfoOrNull != null )
 		{
 			CommunityUserInfo userInfo = expect CommunityUserInfo( userInfoOrNull )
-			int matchMakingDelay       = Ranked_GetMatchmakingDelayFromCommunityUserInfo( userInfo )
+			int matchMakingDelay = Ranked_GetMatchmakingDelayFromCommunityUserInfo( userInfo )
 			if ( matchMakingDelay > 0 )
 			{
 				bannedPartyMembers.append( member )
@@ -2206,10 +2127,11 @@ void function ShowMatchmakingDelayDialog()
 
 	Assert( bannedPartyMembers.len() > 0 )
 	ConfirmDialogData dialogData
-	dialogData.resultCallback = void function ( int result )
-	{
-		DialogFlow()
-	}
+	dialogData.resultCallback =
+		void function( int result )
+		{
+			DialogFlow()
+		}
 
 	if ( amIbanned && bannedPartyMembers.len() == 1 )
 	{
@@ -2223,7 +2145,7 @@ void function ShowMatchmakingDelayDialog()
 	else
 	{
 		file.haveShownPartyMemberMatchmakingDelay = true
-		switch( bannedPartyMembers.len() )
+		switch ( bannedPartyMembers.len() )
 		{
 			case 1:
 				dialogData.headerText = "#RANKED_ONE_PARTY_MEMBER_ABANDON_PENALTY_HEADER"
@@ -2237,7 +2159,8 @@ void function ShowMatchmakingDelayDialog()
 
 			case 3:
 				dialogData.headerText = "#RANKED_ALL_PARTY_MEMBERS_ABANDON_PENALTY_HEADER"
-				dialogData.messageText = Localize( "#RANKED_ALL_PARTY_MEMBERS_ABANDON_PENALTY_MESSAGE", bannedPartyMembers[ 0 ].name, bannedPartyMembers[ 1 ].name, bannedPartyMembers[ 2 ].name )
+				dialogData.messageText =
+					Localize( "#RANKED_ALL_PARTY_MEMBERS_ABANDON_PENALTY_MESSAGE", bannedPartyMembers[ 0 ].name, bannedPartyMembers[ 1 ].name, bannedPartyMembers[ 2 ].name )
 				break
 
 			default:
@@ -2250,7 +2173,6 @@ void function ShowMatchmakingDelayDialog()
 
 	OpenOKDialogFromData( dialogData )
 }
-
 
 bool function ShouldShowLastGameRankedAbandonForgivenessDialog()
 {
@@ -2274,19 +2196,19 @@ bool function ShouldShowLastGameRankedAbandonForgivenessDialog()
 	if ( lastGameAbandonForgiveness == null )
 		return false
 
-	return expect bool ( lastGameAbandonForgiveness  )
+	return expect bool( lastGameAbandonForgiveness )
 }
-
 
 void function ShowLastGameRankedAbandonForgivenessDialog()
 {
 	ConfirmDialogData dialogData
-	dialogData.resultCallback = void function ( int result )
-	{
-		DialogFlow()
-	}
+	dialogData.resultCallback =
+		void function( int result )
+		{
+			DialogFlow()
+		}
 
-	int numUsedForgivenessAbandons = expect int ( GetRankedPersistenceData( GetUIPlayer(), "numUsedForgivenessAbandons" ) )
+	int numUsedForgivenessAbandons = expect int( GetRankedPersistenceData( GetUIPlayer(), "numUsedForgivenessAbandons" ) )
 
 	if ( numUsedForgivenessAbandons == GetCurrentPlaylistVarInt( "ranked_num_abandon_forgiveness_games", RANKED_NUM_ABANDON_FORGIVENESS_GAMES ) )
 	{
@@ -2306,7 +2228,6 @@ void function ShowLastGameRankedAbandonForgivenessDialog()
 	OpenOKDialogFromData( dialogData )
 }
 
-
 void function Ranked_OnLevelInit()
 {
 	if ( !IsLobby() )
@@ -2325,7 +2246,6 @@ void function Ranked_OnLevelInit()
 
 	TryShowMatchmakingDelayDialog()
 }
-
 
 void function Ranked_OnUserInfoUpdated( string hardware, string id )
 {
@@ -2402,8 +2322,8 @@ void function Lobby_ShowBattlePassPopup( bool forceShow = false )
 
 	foreach ( level in POPUP_LEVEL_MARKERS )
 	{
-		if ( level-1 <= bpLevel )
-			markerLevel=level-1
+		if ( level - 1 <= bpLevel )
+			markerLevel = level - 1
 	}
 
 	if ( markerLevel <= 0 && !forceShow )
@@ -2435,9 +2355,9 @@ void function Lobby_ShowBattlePassPopup( bool forceShow = false )
 	RuiSetImage( Hud_GetRui( popup ), "buttonImage", CustomizeMenu_GetRewardButtonImage( rewardToShow.flav ) )
 	int rarity = ItemFlavor_HasQuality( rewardToShow.flav ) ? ItemFlavor_GetQuality( rewardToShow.flav ) : 0
 	RuiSetInt( Hud_GetRui( popup ), "rarity", rarity )
-	RuiSetInt( Hud_GetRui( popup ), "level", bpLevel+1 )
+	RuiSetInt( Hud_GetRui( popup ), "level", bpLevel + 1 )
 	BattlePass_SetTallButtonSettings( rewardToShow.flav, Hud_GetRui( popup ), null, false )
-	BattlePass_SetUnlockedString( popup, bpLevel+1 )
+	BattlePass_SetUnlockedString( popup, bpLevel + 1 )
 
 	wait 0.2
 
@@ -2486,15 +2406,15 @@ void function Lobby_MovePopupMessage( int tabIndex )
 	var tabButton = Hud_GetChild( lobbyTabs, "Tab0" )
 
 	int offset = 0
-	if ( tabIndex==0 )
+	if ( tabIndex == 0 )
 	{
 		offset += Hud_GetX( tabButton )
 	}
 	else
 	{
-		for ( int i=0; i<tabIndex; i++ )
+		for ( int i = 0; i < tabIndex; i++ )
 		{
-			var bt = Hud_GetChild( lobbyTabs, "Tab"+i )
+			var bt = Hud_GetChild( lobbyTabs, "Tab" + i )
 			offset += Hud_GetWidth( bt )
 			offset += Hud_GetX( bt )
 		}
@@ -2503,7 +2423,7 @@ void function Lobby_MovePopupMessage( int tabIndex )
 	Hud_SetX( button, offset )
 }
 
-void function SetGamemodeButtonRUI(string modeNameText, string modeDescText, bool alwaysShowDesc, asset modeImage)
+void function SetGamemodeButtonRUI( string modeNameText, string modeDescText, bool alwaysShowDesc, asset modeImage )
 {
 	RuiSetString( Hud_GetRui( file.gamemodeSelectV2Button ), "modeNameText", modeNameText )
 	RuiSetString( Hud_GetRui( file.gamemodeSelectV2Button ), "modeDescText", modeDescText )
@@ -2511,87 +2431,88 @@ void function SetGamemodeButtonRUI(string modeNameText, string modeDescText, boo
 	RuiSetImage( Hud_GetRui( file.gamemodeSelectV2Button ), "modeImage", modeImage )
 }
 
-void function R5RPlay_SetSelectedPlaylist(string map, asset mapImage, string playlist, string title)
+void function R5RPlay_SetSelectedPlaylist( string map, asset mapImage, string playlist, string title )
 {
 	quickplay.quickPlayType = JoinType.QuickPlay
 
 	file.g_selectedMap = map
 	file.g_selectedPlaylist = playlist
 
-	SetGamemodeButtonRUI(title, "Not Ready", true, mapImage)
+	SetGamemodeButtonRUI( title, "Not Ready", true, mapImage )
 }
 
-void function R5RPlay_SetSelectedServer(ServerListing server)
+void function R5RPlay_SetSelectedServer( ServerListing server )
 {
 	quickplay.quickPlayType = JoinType.ServerJoin
 
 	file.m_vSelectedServer = server
 	string servername = server.svServerName
 
-	if(server.svServerName.len() > 30)
-		servername = server.svServerName.slice(0, 30) + "..."
+	if ( server.svServerName.len() > 30 )
+		servername = server.svServerName.slice( 0, 30 ) + "..."
 
-	SetGamemodeButtonRUI(servername, "Not Ready", true, GetUIMapAsset(server.svMapName ))
+	SetGamemodeButtonRUI( servername, "Not Ready", true, GetUIMapAsset( server.svMapName ) )
 }
 
-void function GamemodeButtonSetSearching(bool searching)
+void function GamemodeButtonSetSearching( bool searching )
 {
-	HudElem_SetRuiArg( file.gamemodeSelectV2Button, "isReady", searching )	
-	RuiSetBool( Hud_GetRui(file.gamemodeSelectV2Button), "statusVisible", searching )
-	RuiSetBool( Hud_GetRui(file.gamemodeSelectV2Button), "statusHasText", searching )
+	HudElem_SetRuiArg( file.gamemodeSelectV2Button, "isReady", searching )
+	RuiSetBool( Hud_GetRui( file.gamemodeSelectV2Button ), "statusVisible", searching )
+	RuiSetBool( Hud_GetRui( file.gamemodeSelectV2Button ), "statusHasText", searching )
 }
 
-void function SetSearchingText(string text)
+void function SetSearchingText( string text )
 {
-	RuiSetString( Hud_GetRui(file.gamemodeSelectV2Button), "statusText", text )
-	RuiSetString( Hud_GetRui(file.gamemodeSelectV2Button), "waitingText", text )
+	RuiSetString( Hud_GetRui( file.gamemodeSelectV2Button ), "statusText", text )
+	RuiSetString( Hud_GetRui( file.gamemodeSelectV2Button ), "waitingText", text )
 }
 
 void function JoinMatch( var button, string v )
 {
-	HudElem_SetRuiArg(button, "buttonText", Localize("#CANCEL"))
+	HudElem_SetRuiArg( button, "buttonText", Localize( "#CANCEL" ) )
 
-	for (int i = 0; i < 6; i++)
+	for ( int i = 0; i < 6; i++ )
 	{
-		if(file.searchCancelled)
-			break;
-		
+		if ( file.searchCancelled )
+			break
+
 		SetSearchingText( GetProgressText( v, i ) )
 		wait 0.5
 	}
 
-	if (!file.searchCancelled)
+	if ( !file.searchCancelled )
 	{
-		EmitUISound("UI_Menu_Apex_Launch")
-		switch(quickplay.quickPlayType)
+		EmitUISound( "UI_Menu_Apex_Launch" )
+		switch ( quickplay.quickPlayType )
 		{
 			#if LISTEN_SERVER
-			case JoinType.QuickPlay:
-				SetSearchingText("Starting Match")
-				wait 2
-				CreateServer(GetUIMapName(file.g_selectedMap), "", file.g_selectedMap, file.g_selectedPlaylist, eServerVisibility.OFFLINE)
-				break;
-			#endif // LISTEN_SERVER
+				case JoinType.QuickPlay:
+					SetSearchingText( "Starting Match" )
+					wait 2
+					CreateServer( GetUIMapName( file.g_selectedMap ), "", file.g_selectedMap, file.g_selectedPlaylist, eServerVisibility.OFFLINE )
+					break
+				#endif // LISTEN_SERVER
+
 			case JoinType.ServerJoin:
-				SetSearchingText("Joining Match")
+				SetSearchingText( "Joining Match" )
 				wait 2
-				ConnectToListedServer(file.m_vSelectedServer.svServerID)
-				break;
+				ConnectToListedServer( file.m_vSelectedServer.svServerID )
+				break
 		}
 	}
 
-	if(file.searchCancelled)
-		EmitUISound("UI_Menu_Deny")
-	
+	if ( file.searchCancelled )
+		EmitUISound( "UI_Menu_Deny" )
+
 	file.searchCancelled = false
-	file.searching = false;
-	RuiSetBool(Hud_GetRui(Hud_GetChild(file.panel, "SelfButton")), "isReady", false)
-	HudElem_SetRuiArg(button, "buttonText", Localize("#READY"))
-	SetSearchingText("")
-	GamemodeButtonSetSearching(false)
+	file.searching = false
+	RuiSetBool( Hud_GetRui( Hud_GetChild( file.panel, "SelfButton" ) ), "isReady", false )
+	HudElem_SetRuiArg( button, "buttonText", Localize( "#READY" ) )
+	SetSearchingText( "" )
+	GamemodeButtonSetSearching( false )
 }
 
-string function GetProgressText(string v, int n = 0)
+string function GetProgressText( string v, int n = 0 )
 {
-	return v + RepeatString( ".", (n % 3) + 1 )
+	return v + RepeatString( ".", ( n % 3 ) + 1 )
 }

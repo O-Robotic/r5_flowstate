@@ -12,7 +12,7 @@ global function GetMiniPromoRpakName
 global function UICodeCallback_MainMenuPromosUpdated
 
 #if DEVELOPER
-global function DEV_PrintPromoData
+	global function DEV_PrintPromoData
 #endif //
 
 //
@@ -21,7 +21,7 @@ const int PROMO_PROTOCOL = 2
 
 struct
 {
-	MainMenuPromos&      promoData
+	MainMenuPromos& promoData
 	table<string, asset> imageMap
 } file
 
@@ -45,19 +45,18 @@ void function InitPromoData()
 		string name = GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "name" ) ).tolower()
 		asset image = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "image" ) )
 
-		//printf(image)
+		// printf(image)
 
 		if ( name != "" )
-			file.imageMap[name] <- image
+			file.imageMap[ name ] <- image
 	}
 }
-
 
 void function UpdatePromoData()
 {
 	#if DEVELOPER
-		//if ( GetConVarBool( "mainMenuPromos_scriptUpdateDisabled" ) || GetCurrentPlaylistVarBool( "mainMenuPromos_scriptUpdateDisabled", false ) )
-		//	return
+		// if ( GetConVarBool( "mainMenuPromos_scriptUpdateDisabled" ) || GetCurrentPlaylistVarBool( "mainMenuPromos_scriptUpdateDisabled", false ) )
+		// 	return
 	#endif //
 	file.promoData = GetMainMenuPromos()
 }
@@ -79,35 +78,31 @@ void function UICodeCallback_MainMenuPromosUpdated()
 	TEMP_UpdatePromoData()
 }
 
-
 bool function IsPromoDataProtocolValid()
 {
 	return file.promoData.prot == PROMO_PROTOCOL
 }
-
 
 int function GetPromoDataVersion()
 {
 	return file.promoData.version
 }
 
-
 string function GetPromoDataLayout()
 {
 	return file.promoData.layout
 }
 
-
 asset function GetPromoImage( string identifier, bool custom = false )
 {
-	if(custom)
-		return GetAssetFromString(identifier)
+	if ( custom )
+		return GetAssetFromString( identifier )
 
 	identifier = identifier.tolower()
 
 	asset image
 	if ( identifier in file.imageMap )
-		image = file.imageMap[identifier]
+		image = file.imageMap[ identifier ]
 	else
 		image = $"rui/promo/apex_title"
 
@@ -115,12 +110,12 @@ asset function GetPromoImage( string identifier, bool custom = false )
 }
 
 #if DEVELOPER
-void function DEV_PrintPromoData()
-{
-	printt( "protocol:      ", file.promoData.prot )
-	printt( "version:       ", file.promoData.version )
-	printt( "promoRpak:     ", file.promoData.promoRpak )
-	printt( "miniPromoRpak: ", file.promoData.miniPromoRpak )
-	printt( "layout:        ", file.promoData.layout )
-}
+	void function DEV_PrintPromoData()
+	{
+		printt( "protocol:      ", file.promoData.prot )
+		printt( "version:       ", file.promoData.version )
+		printt( "promoRpak:     ", file.promoData.promoRpak )
+		printt( "miniPromoRpak: ", file.promoData.miniPromoRpak )
+		printt( "layout:        ", file.promoData.layout )
+	}
 #endif //

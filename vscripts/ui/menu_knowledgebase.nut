@@ -2,7 +2,7 @@ global function InitKnowledgeBaseMenu
 global function HaveNewPatchNotes
 global function HaveNewCommunityNotes
 
-//script_ui AdvanceMenu( GetMenu( "KnowledgeBaseMenu" ) )
+// script_ui AdvanceMenu( GetMenu( "KnowledgeBaseMenu" ) )
 
 struct
 {
@@ -16,20 +16,20 @@ void function InitKnowledgeBaseMenu()
 	var menu = GetMenu( "KnowledgeBaseMenu" )
 	file.lastSelectedIndex = 0
 
-	int visibleButtonCount = (KNB_SUBJECT_COUNT + 1)	// "Community" takes index #0
+	int visibleButtonCount = ( KNB_SUBJECT_COUNT + 1 ) // "Community" takes index #0
 	for ( int idx = 0; idx < 15; ++idx )
 	{
 		string btnName = "BtnKNBSubject" + format( "%02d", idx )
 		var button = Hud_GetChild( menu, btnName )
 		file.subjectButtons.append( button )
 
-		if ( idx > (visibleButtonCount - 1) )
+		if ( idx > ( visibleButtonCount - 1 ) )
 		{
 			Hud_SetVisible( button, false )
 			continue
 		}
 
-		string labelText = (idx == 0) ? format( "#COMMUNITYUPDATE_NAME" ) : format( "#KNB_SUBJECT_%02d_NAME", (idx - 1) )
+		string labelText = ( idx == 0 ) ? format( "#COMMUNITYUPDATE_NAME" ) : format( "#KNB_SUBJECT_%02d_NAME", ( idx - 1 ) )
 
 		Hud_SetVisible( button, true )
 		SetButtonRuiText( button, labelText )
@@ -77,7 +77,7 @@ void function MarkPatchNotesAsCurrent()
 	SetConVarInt( "menu_faq_patchnotes_version", currentVersion )
 }
 
-////
+// //
 int function GetCommunityNotesCurrentVersion()
 {
 	return GetCurrentPlaylistVarInt( "faq_community_version", -1 )
@@ -110,7 +110,7 @@ void function MarkCommunityNotesAsCurrent()
 	SetConVarInt( "menu_faq_community_version", currentVersion )
 }
 
-////
+// //
 
 void function OnOpenKnowledgeBaseMenu()
 {
@@ -120,10 +120,10 @@ void function OnOpenKnowledgeBaseMenu()
 
 	SetConVarBool( "menu_faq_viewed", true )
 
-	SetNamedRuiBool( file.subjectButtons[0], "isNew", HaveNewCommunityNotes() )
-	SetNamedRuiBool( file.subjectButtons[1], "isNew", HaveNewPatchNotes() )
+	SetNamedRuiBool( file.subjectButtons[ 0 ], "isNew", HaveNewCommunityNotes() )
+	SetNamedRuiBool( file.subjectButtons[ 1 ], "isNew", HaveNewPatchNotes() )
 
-	thread HACK_DelayedSetFocus_BecauseWhy( file.subjectButtons[file.lastSelectedIndex] )
+	thread HACK_DelayedSetFocus_BecauseWhy( file.subjectButtons[ file.lastSelectedIndex ] )
 }
 
 void function OnKBNSubjectButtonClick( var button )
@@ -138,7 +138,7 @@ void function OnKBNSubjectButtonClick( var button )
 	}
 	else
 	{
-		int buttonID = (buttonIDRaw - 1)
+		int buttonID = ( buttonIDRaw - 1 )
 		if ( buttonID == KNB_PATCHNOTES_INDEX )
 			MarkPatchNotesAsCurrent()
 		AdvanceToKnowledgeBaseSubmenu( buttonID )
@@ -159,10 +159,10 @@ void function OnKBNSubjectButtonFocus( var button )
 	}
 	else
 	{
-		int buttonID = (buttonIDRaw - 1)
+		int buttonID = ( buttonIDRaw - 1 )
 		string descText = format( "#KNB_SUBJECT_%02d_DESC", buttonID )
 		RuiSetString( file.descriptionRui, "messageText", Localize( descText ) )
-		RuiSetBool( file.descriptionRui, "isNew", (buttonID == KNB_PATCHNOTES_INDEX) && HaveNewPatchNotes() )
+		RuiSetBool( file.descriptionRui, "isNew", ( buttonID == KNB_PATCHNOTES_INDEX ) && HaveNewPatchNotes() )
 	}
 }
 

@@ -9,12 +9,13 @@ global enum eAccessibilityHint
 	_COUNT
 }
 
-struct {
-	var  menu
-	var  contentRui
+struct
+{
+	var menu
+	var contentRui
 	bool wasNarrationEnabled
 
-	bool[eAccessibilityHint._COUNT] hasPlayed
+	bool[ eAccessibilityHint._COUNT ] hasPlayed
 } file
 
 void function InitAccessibilityDialog( var newMenuArg )
@@ -42,7 +43,6 @@ void function InitAccessibilityDialog( var newMenuArg )
 	AddMenuFooterOption( menu, LEFT, BUTTON_B, true, "#B_BUTTON_CLOSE", "#B_BUTTON_CLOSE", CloseActiveMenuButton )
 }
 
-
 void function OnOpenMenu()
 {
 	#if DURANGO_PROG
@@ -52,7 +52,7 @@ void function OnOpenMenu()
 	#endif
 
 	file.wasNarrationEnabled = IsAccessibilityNarrationEnabled()
-	SetCursorPosition( <1920.0 * 0.5, 1080.0 * 0.5, 0> )
+	SetCursorPosition( < 1920.0 * 0.5, 1080.0 * 0.5, 0 > )
 }
 
 void function OnCloseMenu()
@@ -63,12 +63,10 @@ void function OnCloseMenu()
 	SavePlayerSettings()
 }
 
-
 void function CloseActiveMenuButton( var unused )
 {
 	CloseActiveMenuNoParms()
 }
-
 
 void function SetupAccessibilityButton( var button, string buttonText, string description )
 {
@@ -81,20 +79,18 @@ void function SetupAccessibilityButton( var button, string buttonText, string de
 	Hud_SetToolTipData( button, toolTipData )
 }
 
-
 void function AccessibilityHintReset( int hintType = -1 )
 {
 	if ( hintType == -1 )
 	{
 		for ( int index = 0; index < file.hasPlayed.len(); index++ )
-			file.hasPlayed[index] = false
+			file.hasPlayed[ index ] = false
 	}
 	else
 	{
-		file.hasPlayed[hintType] = false
+		file.hasPlayed[ hintType ] = false
 	}
 }
-
 
 void function AccessibilityHint( int hintType )
 {
@@ -104,7 +100,7 @@ void function AccessibilityHint( int hintType )
 	switch ( hintType )
 	{
 		case eAccessibilityHint.LAUNCH_TO_LOBBY:
-			if ( !file.hasPlayed[hintType] )
+			if ( !file.hasPlayed[ hintType ] )
 			{
 				string text
 				if ( !IsControllerModeActive() )
@@ -115,14 +111,15 @@ void function AccessibilityHint( int hintType )
 					text = "#ACCESSIBILITY_HINT_LAUNCH_TO_LOBBY_A"
 
 				PlayTextToSpeech( Localize( text ) )
-				file.hasPlayed[hintType] = true
+				file.hasPlayed[ hintType ] = true
 			}
 			break
+
 		case eAccessibilityHint.LOBBY_CHAT:
-			if ( !file.hasPlayed[hintType] )
+			if ( !file.hasPlayed[ hintType ] )
 			{
 				PlayTextToSpeech( Localize( "#ACCESSIBILITY_HINT_LOBBY_CHAT" ) )
-				file.hasPlayed[hintType] = true
+				file.hasPlayed[ hintType ] = true
 			}
 			break
 	}

@@ -3,10 +3,11 @@ global function Cl_FsOddballInit
 global function SetBallPosesionIconOnHud
 global function FSDM_GameStateChanged
 global function Oddball_BallOrCarrierEntityChanged
-//Custom Winner Screen
+// Custom Winner Screen
 global function FSDM_CustomWinnerScreen_Start
 
-struct {
+struct
+{
 	var activeQuickHint
 	var ballRui
 } file
@@ -25,9 +26,9 @@ void function FSDM_GameStateChanged( entity player, int old, int new, bool actua
 	if ( !actuallyChanged )
 		return
 
-	if( new == eTDMState.IN_PROGRESS )
+	if ( new == eTDMState.IN_PROGRESS )
 		Oddball_ToggleScoreboardVisibility( true )
-	else if( new == eTDMState.NEXT_ROUND_NOW )
+	else if ( new == eTDMState.NEXT_ROUND_NOW )
 	{
 		Oddball_ToggleScoreboardVisibility( false )
 		Flowstate_ShowRoundEndTimeUI( -1 )
@@ -37,7 +38,7 @@ void function FSDM_GameStateChanged( entity player, int old, int new, bool actua
 
 void function Cl_OnResolutionChanged()
 {
-	if( GetGlobalNetInt( "FSDM_GameState" ) != eTDMState.IN_PROGRESS )
+	if ( GetGlobalNetInt( "FSDM_GameState" ) != eTDMState.IN_PROGRESS )
 	{
 		Oddball_ToggleScoreboardVisibility( false )
 		return
@@ -48,14 +49,17 @@ void function Cl_OnResolutionChanged()
 
 void function OddballNotifyRingTimer()
 {
-    if( GetGlobalNetTime( "flowstate_DMRoundEndTime" ) < Time() || GetGlobalNetInt( "FSDM_GameState" ) != eTDMState.IN_PROGRESS || GetGlobalNetTime( "flowstate_DMRoundEndTime" ) == -1 )
+	if (
+		GetGlobalNetTime( "flowstate_DMRoundEndTime" ) < Time() || GetGlobalNetInt( "FSDM_GameState" ) != eTDMState.IN_PROGRESS ||
+		GetGlobalNetTime( "flowstate_DMRoundEndTime" ) == -1
+	)
 	{
 		Oddball_ToggleScoreboardVisibility( false )
 		Flowstate_ShowRoundEndTimeUI( -1 )
-        return
+		return
 	}
 
-    Flowstate_ShowRoundEndTimeUI( GetGlobalNetTime( "flowstate_DMRoundEndTime" ) )
+	Flowstate_ShowRoundEndTimeUI( GetGlobalNetTime( "flowstate_DMRoundEndTime" ) )
 	Oddball_ToggleScoreboardVisibility( true )
 }
 
@@ -75,27 +79,28 @@ void function AttemptThrowOddball( entity player )
 
 void function Oddball_HintCatalog( int index, int eHandle )
 {
-	if( !IsValid( GetLocalViewPlayer() ) ) return
+	if ( !IsValid( GetLocalViewPlayer() ) )
+		return
 
-	switch(index)
+	switch ( index )
 	{
 		case 0:
-		Oddball_PermaHint( "Press %scriptCommand5% to drop the ball", true, 9999)
-		break
-		
+			Oddball_PermaHint( "Press %scriptCommand5% to drop the ball", true, 9999 )
+			break
+
 		case -1:
-		if(file.activeQuickHint != null)
-		{
-			RuiDestroyIfAlive( file.activeQuickHint )
-			file.activeQuickHint = null
-		}
-		break
+			if ( file.activeQuickHint != null )
+			{
+				RuiDestroyIfAlive( file.activeQuickHint )
+				file.activeQuickHint = null
+			}
+			break
 	}
 }
 
-void function Oddball_PermaHint( string hintText, bool blueText = false, float duration = 2.5)
+void function Oddball_PermaHint( string hintText, bool blueText = false, float duration = 2.5 )
 {
-	if(file.activeQuickHint != null)
+	if ( file.activeQuickHint != null )
 	{
 		RuiDestroyIfAlive( file.activeQuickHint )
 		file.activeQuickHint = null
@@ -109,47 +114,47 @@ void function Oddball_PermaHint( string hintText, bool blueText = false, float d
 	RuiSetString( file.activeQuickHint, "msg", hintText )
 }
 
-void function Oddball_ToggleScoreboardVisibility(bool show)
+void function Oddball_ToggleScoreboardVisibility( bool show )
 {
-    Hud_SetVisible( HudElement( "FS_Oddball_YourTeam" ), show )
+	Hud_SetVisible( HudElement( "FS_Oddball_YourTeam" ), show )
 	Hud_SetVisible( HudElement( "FS_Oddball_YourTeamGoalScore" ), show )
-	Hud_SetText( HudElement( "FS_Oddball_YourTeamGoalScore"), "/" + ODDBALL_POINTS_TO_WIN ) 
-    Hud_SetVisible( HudElement( "FS_Oddball_YourTeamScore" ), show )
-    Hud_SetVisible( HudElement( "FS_Oddball_AllyHas" ), false )
-    Hud_SetVisible( HudElement( "FS_Oddball_EnemyTeam" ), show )
-    Hud_SetVisible( HudElement( "FS_Oddball_EnemyTeamScore" ), show )
-    Hud_SetVisible( HudElement( "FS_Oddball_EnemyHas" ), false )
+	Hud_SetText( HudElement( "FS_Oddball_YourTeamGoalScore" ), "/" + ODDBALL_POINTS_TO_WIN )
+	Hud_SetVisible( HudElement( "FS_Oddball_YourTeamScore" ), show )
+	Hud_SetVisible( HudElement( "FS_Oddball_AllyHas" ), false )
+	Hud_SetVisible( HudElement( "FS_Oddball_EnemyTeam" ), show )
+	Hud_SetVisible( HudElement( "FS_Oddball_EnemyTeamScore" ), show )
+	Hud_SetVisible( HudElement( "FS_Oddball_EnemyHas" ), false )
 
 	RuiSetImage( Hud_GetRui( HudElement( "FS_Oddball_EnemyHas" ) ), "basicImage", $"rui/hud/gametype_icons/ctf/ctf_foreground" )
 	RuiSetImage( Hud_GetRui( HudElement( "FS_Oddball_AllyHas" ) ), "basicImage", $"rui/hud/gametype_icons/ctf/ctf_foreground" )
 	RuiSetImage( Hud_GetRui( HudElement( "FS_Oddball_Scoreboard_Frame" ) ), "basicImage", $"rui/flowstate_custom/scoreboard_bg_oddball" )
-	
+
 	Hud_SetVisible( HudElement( "FS_Oddball_Scoreboard_Frame" ), show )
-	
-	if( !show )
+
+	if ( !show )
 		return
-	
+
 	thread Oddball_StartBuildingTeamsScoreOnHud()
 }
 
 void function SetBallPosesionIconOnHud( int team )
 {
-	switch( team )
+	switch ( team )
 	{
 		case -1:
 			Hud_SetVisible( HudElement( "FS_Oddball_AllyHas" ), false )
 			Hud_SetVisible( HudElement( "FS_Oddball_EnemyHas" ), false )
-		break
-		
+			break
+
 		case 0:
 			Hud_SetVisible( HudElement( "FS_Oddball_AllyHas" ), true )
 			Hud_SetVisible( HudElement( "FS_Oddball_EnemyHas" ), false )
-		break
-		
+			break
+
 		case 1:
 			Hud_SetVisible( HudElement( "FS_Oddball_AllyHas" ), false )
 			Hud_SetVisible( HudElement( "FS_Oddball_EnemyHas" ), true )
-		break
+			break
 	}
 }
 
@@ -162,7 +167,7 @@ void function Oddball_StartBuildingTeamsScoreOnHud()
 	string str_localscore = ""
 	string str_enemyscore = ""
 
-	while( GetGlobalNetInt( "FSDM_GameState" ) == eTDMState.IN_PROGRESS )
+	while ( GetGlobalNetInt( "FSDM_GameState" ) == eTDMState.IN_PROGRESS )
 	{
 		localscore = 0
 		enemyscore = 0
@@ -171,33 +176,35 @@ void function Oddball_StartBuildingTeamsScoreOnHud()
 
 		localscore += player.GetPlayerNetInt( "oddball_ballHeldTime" )
 
-		foreach( sPlayer in GetPlayerArray() )
+		foreach ( sPlayer in GetPlayerArray() )
 		{
-			if( sPlayer == player )
+			if ( sPlayer == player )
 				continue
 
-			if( sPlayer.GetTeam() == player.GetTeam() )
+			if ( sPlayer.GetTeam() == player.GetTeam() )
 			{
 				localscore += sPlayer.GetPlayerNetInt( "oddball_ballHeldTime" )
-			} else
+			}
+			else
 			{
 				enemyscore += sPlayer.GetPlayerNetInt( "oddball_ballHeldTime" )
 			}
 		}
-		
-		if( localscore >= ODDBALL_POINTS_TO_WIN )
+
+		if ( localscore >= ODDBALL_POINTS_TO_WIN )
 		{
 			localscore = ODDBALL_POINTS_TO_WIN
-		}else if( enemyscore >= ODDBALL_POINTS_TO_WIN )
+		}
+		else if ( enemyscore >= ODDBALL_POINTS_TO_WIN )
 		{
 			enemyscore = ODDBALL_POINTS_TO_WIN
 		}
 
 		str_localscore = localscore.tostring()
 		str_enemyscore = enemyscore.tostring() + "/" + ODDBALL_POINTS_TO_WIN.tostring()
-		
-		Hud_SetText( HudElement( "FS_Oddball_YourTeamScore"), str_localscore ) 
-		Hud_SetText( HudElement( "FS_Oddball_EnemyTeamScore"), str_enemyscore ) 
+
+		Hud_SetText( HudElement( "FS_Oddball_YourTeamScore" ), str_localscore )
+		Hud_SetText( HudElement( "FS_Oddball_EnemyTeamScore" ), str_enemyscore )
 
 		wait 0.01
 	}
@@ -211,34 +218,36 @@ void function Oddball_BallOrCarrierEntityChanged( entity player, entity oldEnt, 
 
 	if ( !IsValid( localViewPlayer ) || !IsValid( newEnt ) )
 	{
-		if( file.ballRui != null )
+		if ( file.ballRui != null )
 		{
 			RuiDestroyIfAlive( file.ballRui )
 			file.ballRui = null
 		}
 		return
 	}
-	
+
 	Signal( localViewPlayer, "StopAutoDestroyRuiThread" )
 
 	string msg
 	asset icon
-	
-	if( !newEnt.IsPlayer() )
+
+	if ( !newEnt.IsPlayer() )
 	{
 		msg = "Pick Up"
 		icon = $"rui/hud/gametype_icons/ctf/ctf_foreground"
-	} else if( newEnt.IsPlayer() && newEnt.GetTeam() == localViewPlayer.GetTeam() )
+	}
+	else if ( newEnt.IsPlayer() && newEnt.GetTeam() == localViewPlayer.GetTeam() )
 	{
 		msg = "Defend"
 		icon = $"rui/hud/gametype_icons/ctf/ctf_foreground"
-	} else if( newEnt.IsPlayer() && newEnt.GetTeam() != localViewPlayer.GetTeam() )
+	}
+	else if ( newEnt.IsPlayer() && newEnt.GetTeam() != localViewPlayer.GetTeam() )
 	{
 		msg = "Enemy Scoring"
 		icon = $"rui/hud/gametype_icons/ctf/ctf_foreground"
 	}
-	
-	if( newEnt.IsPlayer() && newEnt == GetLocalViewPlayer() )
+
+	if ( newEnt.IsPlayer() && newEnt == GetLocalViewPlayer() )
 	{
 		msg = "Ball Picked Up!"
 		icon = $"rui/hud/gametype_icons/ctf/ctf_foreground"
@@ -249,17 +258,16 @@ void function Oddball_BallOrCarrierEntityChanged( entity player, entity oldEnt, 
 
 var function Oddball_CreateBallRUI( entity ballOrCarrier, string text, asset icon )
 {
-	if( file.ballRui != null )
+	if ( file.ballRui != null )
 	{
 		RuiDestroyIfAlive( file.ballRui )
 		file.ballRui = null
-		
 		// if( ballOrCarrier == GetLocalViewPlayer() )
-			// return
+		// return
 	}
 
-    if( !IsValid( ballOrCarrier ) )
-        return
+	if ( !IsValid( ballOrCarrier ) )
+		return
 
 	// var rui = CreateFullscreenRui( $"ui/waypoint_hub_areaofinterest.rpak", HUD_Z_BASE - 20 )
 	// RuiTrackFloat3( rui, "targetCenter", ballOrCarrier, RUI_TRACK_OVERHEAD_FOLLOW )
@@ -272,24 +280,24 @@ var function Oddball_CreateBallRUI( entity ballOrCarrier, string text, asset ico
 	// RuiSetImage( rui, "iconImage", icon )
 	// RuiSetString( rui, "outOfAreaText", text )
 	// RuiSetString( rui, "inAreaText", text )
-	
+
 	var rui = CreateCockpitRui( $"ui/ctf_flag_marker.rpak", 200 )
 	RuiSetBool( rui, "isVisible", true )
 	RuiTrackFloat3( rui, "pos", ballOrCarrier, RUI_TRACK_OVERHEAD_FOLLOW )
-	
-	if( ballOrCarrier.IsPlayer() )
+
+	if ( ballOrCarrier.IsPlayer() )
 	{
-		if( GetLocalViewPlayer() != ballOrCarrier )
+		if ( GetLocalViewPlayer() != ballOrCarrier )
 			RuiTrackInt( rui, "teamRelation", ballOrCarrier, RUI_TRACK_TEAM_RELATION_VIEWPLAYER )
-		else 
+		else
 			RuiSetInt( rui, "teamRelation", 1 )
 		RuiSetInt( rui, "flagStateFlags", -1 )
 	}
-	else 
+	else
 	{
-		//pick up
-		RuiSetInt( rui, "teamRelation", 0 ) //pickup with enemy logo
-		RuiSetInt( rui, "flagStateFlags", 1 ) //pick up
+		// pick up
+		RuiSetInt( rui, "teamRelation", 0 ) // pickup with enemy logo
+		RuiSetInt( rui, "flagStateFlags", 1 ) // pick up
 	}
 
 	RuiSetBool( rui, "playerIsCarrying", ballOrCarrier.IsPlayer() && GetLocalViewPlayer() == ballOrCarrier )
@@ -325,7 +333,7 @@ var function Oddball_CreateBallRUI( entity ballOrCarrier, string text, asset ico
 	// RuiSetFloat3( rui, "iconColor", SrgbToLinear( <48, 107, 255> / 255.0 ) )
 	// RuiSetBool( rui, "completeADSFade", true )
 	// RuiSetString( rui, "ownerPlayerName", text )
-	
+
 	// var rui = CreateFullscreenRui( $"ui/waypoint_generic_pve.rpak", HUD_Z_BASE - 20 )
 	// RuiTrackFloat3( rui, "targetPos", ballOrCarrier, RUI_TRACK_OVERHEAD_FOLLOW )
 	// RuiTrackInt( rui, "viewPlayerTeamMemberIndex", GetLocalViewPlayer(), RUI_TRACK_PLAYER_TEAM_MEMBER_INDEX )
@@ -336,7 +344,7 @@ var function Oddball_CreateBallRUI( entity ballOrCarrier, string text, asset ico
 	// RuiSetString( rui, "promptText", text )
 	// RuiSetString( rui, "shortPromptText", text )
 	// RuiSetFloat3( rui, "iconColor", SrgbToLinear( <48, 107, 255> / 255.0 ) )
-	
+
 	// var rui = CreateFullscreenRui( $"ui/waypoint_loot_entpos.rpak", HUD_Z_BASE - 20 )
 	// RuiTrackFloat3( rui, "targetPos", ballOrCarrier, RUI_TRACK_OVERHEAD_FOLLOW )
 	// RuiSetBool( rui, "hasFocus", true )
@@ -366,20 +374,20 @@ var function Oddball_CreateBallRUI( entity ballOrCarrier, string text, asset ico
 	// RuiSetFloat( rui, "distanceFade", 100000 )
 	// RuiSetBool( rui, "adsFade", true )
 	// RuiSetString( rui, "hint", text )
-	
+
 	file.ballRui = rui
-	
-	if( ballOrCarrier == GetLocalViewPlayer() )
+
+	if ( ballOrCarrier == GetLocalViewPlayer() )
 	{
-		thread function () : ( ballOrCarrier )
+		thread function() : ( ballOrCarrier )
 		{
 			EndSignal( GetLocalViewPlayer(), "StopAutoDestroyRuiThread" )
 			float endtime = Time() + 3.5
 
 			OnThreadEnd(
-				function() : ( )
+				function() : ()
 				{
-					if( file.ballRui != null )
+					if ( file.ballRui != null )
 					{
 						RuiDestroyIfAlive( file.ballRui )
 						file.ballRui = null
@@ -387,32 +395,32 @@ var function Oddball_CreateBallRUI( entity ballOrCarrier, string text, asset ico
 				}
 			)
 
-			while( Time() <= endtime )
+			while ( Time() <= endtime )
 				WaitFrame()
 		}()
 	}
-    return rui
+	return rui
 }
 
-void function FSDM_CustomWinnerScreen_Start(int winnerTeam, int reason)
+void function FSDM_CustomWinnerScreen_Start( int winnerTeam, int reason )
 {
-	thread function() : (winnerTeam, reason)
+	thread function() : ( winnerTeam, reason )
 	{
 		printt( "Starting custom winner screen: Winner: " + winnerTeam, reason )
 		entity player = GetLocalClientPlayer()
-		
+
 		// if( player != GetLocalViewPlayer() ) return
-		
-		Signal(player, "StartNewWinnerScreen")
+
+		Signal( player, "StartNewWinnerScreen" )
 		// Signal(player, "NewKillChangeRui")
 		// Signal(player, "OnChargeEnd")
 		// Signal(player, "SND_EndTimer")
 
 		DoF_SetFarDepth( 50, 1000 )
-		EndSignal(player, "StartNewWinnerScreen")
+		EndSignal( player, "StartNewWinnerScreen" )
 
 		OnThreadEnd(
-			function() : ( )
+			function() : ()
 			{
 				DoF_SetNearDepthToDefault()
 				DoF_SetFarDepthToDefault()
@@ -421,83 +429,83 @@ void function FSDM_CustomWinnerScreen_Start(int winnerTeam, int reason)
 
 		EmitSoundOnEntity( player, "Music_CharacterSelect_Wattson" )
 
-		var LTMLogo = HudElement( "SkullLogo")
-		var RoundWinOrLoseText = HudElement( "WinOrLoseText")
-		var WinOrLoseReason = HudElement( "WinOrLoseReason")
-		var LTMBoxMsg = HudElement( "LTMBoxMsg")
-		
+		var LTMLogo = HudElement( "SkullLogo" )
+		var RoundWinOrLoseText = HudElement( "WinOrLoseText" )
+		var WinOrLoseReason = HudElement( "WinOrLoseReason" )
+		var LTMBoxMsg = HudElement( "LTMBoxMsg" )
+
 		bool localPlayerIsWinner = player.GetTeam() == winnerTeam
-		
-		if( localPlayerIsWinner )
+
+		if ( localPlayerIsWinner )
 			RuiSetImage( Hud_GetRui( LTMLogo ), "basicImage", $"rui/flowstatecustom/ltm_logo" )
 		else
 			RuiSetImage( Hud_GetRui( LTMLogo ), "basicImage", $"rui/flowstatecustom/ltm_logo_red" )
-		
-		
-		if( localPlayerIsWinner )
+
+		if ( localPlayerIsWinner )
 			RuiSetImage( Hud_GetRui( LTMBoxMsg ), "basicImage", $"rui/flowstatecustom/ltm_box_msg" )
 		else
 			RuiSetImage( Hud_GetRui( LTMBoxMsg ), "basicImage", $"rui/flowstatecustom/ltm_box_msg_red" )
-		
+
 		string roundText = localPlayerIsWinner ? "MATCH WIN" : "MATCH LOSS"
 
 		string reasonText
 		string teamText
 
-		if( Playlist() == ePlaylists.fs_haloMod_oddball )
+		if ( Playlist() == ePlaylists.fs_haloMod_oddball )
 		{
-			switch(reason)
+			switch ( reason )
 			{
 				case 0:
-					if( localPlayerIsWinner )
+					if ( localPlayerIsWinner )
 						reasonText = "YOUR TEAM DOMINATED THE BALL"
 					else
 						reasonText = "THE ENEMY TEAM HELD THE BALL THE LONGEST"
-				break
+					break
 
 				case 1:
 					roundText = "TIE"
 					reasonText = "TIME RAN OUT, AND BOTH TEAMS HAD THE SAME SCORE"
-				break
+					break
 			}
-		} else if( Playlist() == ePlaylists.fs_haloMod_ctf )
+		}
+		else if ( Playlist() == ePlaylists.fs_haloMod_ctf )
 		{
-			switch(reason)
+			switch ( reason )
 			{
 				case 0:
-					if( localPlayerIsWinner )
+					if ( localPlayerIsWinner )
 						reasonText = "YOUR TEAM HAS WON"
 					else
 						reasonText = "THE ENEMY TEAM HAS WON"
-				break
+					break
 
 				case 1:
 					roundText = "TIE"
 					reasonText = "TIME RAN OUT, AND BOTH TEAMS HAD THE SAME SCORE"
-				break
+					break
 			}
 		}
-		
+
 		Hud_SetText( RoundWinOrLoseText, roundText )
 		Hud_SetText( WinOrLoseReason, reasonText )
 		DoF_SetFarDepth( 2, 10 )
 		wait 2
-		
-		EmitSoundOnEntity(player, "UI_InGame_Top5_Streak_1X")
+
+		EmitSoundOnEntity( player, "UI_InGame_Top5_Streak_1X" )
 		wait 0.7
 
 		Hud_SetEnabled( LTMLogo, true )
 		Hud_SetVisible( LTMLogo, true )
-		
+
 		Hud_SetEnabled( RoundWinOrLoseText, true )
 		Hud_SetVisible( RoundWinOrLoseText, true )
-		
+
 		Hud_SetEnabled( WinOrLoseReason, true )
 		Hud_SetVisible( WinOrLoseReason, true )
-		
+
 		Hud_SetEnabled( LTMBoxMsg, true )
 		Hud_SetVisible( LTMBoxMsg, true )
-		
+
 		Hud_SetSize( LTMLogo, 0, 0 )
 		Hud_SetSize( LTMBoxMsg, 0, 0 )
 		Hud_SetSize( RoundWinOrLoseText, 0, 0 )
@@ -506,50 +514,50 @@ void function FSDM_CustomWinnerScreen_Start(int winnerTeam, int reason)
 		Hud_ScaleOverTime( LTMLogo, 1.2, 1.2, 0.6, INTERPOLATOR_ACCEL )
 
 		wait 0.6
-		
+
 		Hud_ScaleOverTime( LTMLogo, 1, 1, 0.15, INTERPOLATOR_LINEAR )
-		
+
 		wait 0.35
-		
+
 		Hud_ScaleOverTime( RoundWinOrLoseText, 1, 1, 0.35, INTERPOLATOR_SIMPLESPLINE )
 		Hud_ScaleOverTime( LTMBoxMsg, 1, 1, 0.3, INTERPOLATOR_SIMPLESPLINE )
 		Hud_ScaleOverTime( WinOrLoseReason, 1, 1, 0.35, INTERPOLATOR_SIMPLESPLINE )
-		
+
 		wait 5
-		
+
 		Hud_ScaleOverTime( LTMLogo, 1.3, 0.05, 0.15, INTERPOLATOR_ACCEL )
-		
+
 		Hud_ScaleOverTime( RoundWinOrLoseText, 1.3, 0.05, 0.15, INTERPOLATOR_ACCEL )
 		Hud_ScaleOverTime( LTMBoxMsg, 1.3, 0.05, 0.15, INTERPOLATOR_ACCEL )
 		Hud_ScaleOverTime( WinOrLoseReason, 1.3, 0.05, 0.15, INTERPOLATOR_ACCEL )
-		
+
 		wait 0.15
-		
+
 		Hud_ScaleOverTime( LTMLogo, 0, 0, 0.1, INTERPOLATOR_LINEAR )
 		Hud_ScaleOverTime( RoundWinOrLoseText, 0, 0, 0.1, INTERPOLATOR_LINEAR )
 		Hud_ScaleOverTime( LTMBoxMsg, 0, 0, 0.1, INTERPOLATOR_LINEAR )
 		Hud_ScaleOverTime( WinOrLoseReason, 0, 0, 0.1, INTERPOLATOR_LINEAR )
-		
-		if(IsValid(GetLocalViewPlayer()))
-			EmitSoundOnEntity(GetLocalViewPlayer(), "HUD_MP_Match_End_WinLoss_UI_Sweep_1P")
-		
+
+		if ( IsValid( GetLocalViewPlayer() ) )
+			EmitSoundOnEntity( GetLocalViewPlayer(), "HUD_MP_Match_End_WinLoss_UI_Sweep_1P" )
+
 		wait 1.15
-		
+
 		Hud_SetEnabled( LTMLogo, false )
 		Hud_SetVisible( LTMLogo, false )
-		
+
 		Hud_SetEnabled( RoundWinOrLoseText, false )
 		Hud_SetVisible( RoundWinOrLoseText, false )
-		
+
 		Hud_SetEnabled( WinOrLoseReason, false )
 		Hud_SetVisible( WinOrLoseReason, false )
-		
+
 		Hud_SetEnabled( LTMBoxMsg, false )
 		Hud_SetVisible( LTMBoxMsg, false )
-		
+
 		Hud_SetSize( LTMLogo, 1, 1 )
 		Hud_SetSize( RoundWinOrLoseText, 1, 1 )
-		
+
 		FadeOutSoundOnEntity( GetLocalClientPlayer(), "Music_CharacterSelect_Wattson", 0.2 )
 	}()
 }

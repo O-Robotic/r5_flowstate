@@ -23,8 +23,8 @@ struct PageButtonDef
 
 struct
 {
-	var                menu
-	array<Friend>      friends
+	var menu
+	array<Friend> friends
 	table<var, Friend> buttonToFriend
 
 	var myGridButton
@@ -37,8 +37,8 @@ struct
 	var gridSpinner
 
 	FriendsData& friendsData
-	Friend&      actionFriend
-	var          actionButton
+	Friend& actionFriend
+	var actionButton
 
 	int panePageIndex = 0
 	int pagerPageIndex = 0
@@ -63,24 +63,24 @@ struct
 	var menu
 	var combinedCard
 
-	var                      statsSummaryRui
-	var                      statsSeasonButton
-	var                      statsSeasonCloseButton
-	var                      statsSeasonPopUpMenu
-	var                      statsSeasonPopUp
-	var                      statsSeasonList
-	table< var, ItemFlavor > buttonToSeason
-	string                   selectedSeasonName
-	string                   selectedSeasonGUID
+	var statsSummaryRui
+	var statsSeasonButton
+	var statsSeasonCloseButton
+	var statsSeasonPopUpMenu
+	var statsSeasonPopUp
+	var statsSeasonList
+	table<var, ItemFlavor> buttonToSeason
+	string selectedSeasonName
+	string selectedSeasonGUID
 
-	var  statTabsPanel
-	var  statsSummaryPanel
-	var  statsPerformancePanel
-	var  careerStatsCard
-	var  seasonStatsCard
-	var  topLegendsStatsCard
-	var  topWeaponsStatsCard
-	var  graphStatsCard
+	var statTabsPanel
+	var statsSummaryPanel
+	var statsPerformancePanel
+	var careerStatsCard
+	var seasonStatsCard
+	var topLegendsStatsCard
+	var topWeaponsStatsCard
+	var graphStatsCard
 	bool tabsInitialized = false
 
 	var decorationRui
@@ -143,13 +143,13 @@ void function InitSocialMenu( var newMenuArg ) //
 	GridPanel_Init( s_socialFile.friendGrid, FRIEND_GRID_ROWS, FRIEND_GRID_COLUMNS, OnBindFriendGridFriend, GetFriendCount, FriendButtonInit )
 
 	var buttonSizer = Hud_GetChild( s_socialFile.friendGrid, "GridButton0x0" )
-	int baseWidth   = Hud_GetBaseWidth( buttonSizer )
+	int baseWidth = Hud_GetBaseWidth( buttonSizer )
 	GridPanel_InitStatic( s_socialFile.friendGrid, baseWidth, int( baseWidth * 0.2 ) ) //
 
 	GridPanel_SetButtonHandler( s_socialFile.friendGrid, UIE_CLICK, FriendButton_OnActivate )
 	GridPanel_SetButtonHandler( s_socialFile.friendGrid, UIE_CLICKRIGHT, FriendButton_OnJoin )
 	GridPanel_SetKeyPressHandler( s_socialFile.friendGrid, FriendButton_OnKeyPress )
-	//GridPanel_SetButtonHandler( s_socialFile.friendGrid, UIE_CLICKRIGHT, FriendButton_OnInspect )
+	// GridPanel_SetButtonHandler( s_socialFile.friendGrid, UIE_CLICKRIGHT, FriendButton_OnInspect )
 	GridPanel_SetButtonHandler( s_socialFile.friendGrid, UIE_GET_FOCUS, FriendButton_OnGetFocus )
 
 	Hud_SetNavLeft( Hud_GetChild( s_socialFile.friendGrid, "GridButton0x0" ), s_socialFile.myGridButton )
@@ -158,7 +158,7 @@ void function InitSocialMenu( var newMenuArg ) //
 	Hud_SetNavLeft( Hud_GetChild( s_socialFile.friendGrid, "GridButton3x0" ), s_socialFile.lastSquadInvitePrivacyButton )
 
 	#if(PC_PROG)
-		Hud_SetNavLeft( Hud_GetChild( s_socialFile.friendGrid, "GridButton5x0" ), s_socialFile.steamButton )
+	Hud_SetNavLeft( Hud_GetChild( s_socialFile.friendGrid, "GridButton5x0" ), s_socialFile.steamButton )
 	#endif
 
 	RuiSetString( s_socialFile.menuHeaderRui, "menuName", "#MENU_TITLE_FRIENDS" )
@@ -175,7 +175,6 @@ void function InitSocialMenu( var newMenuArg ) //
 		s_socialFile.pageButtonDefs.append( pageButtonDef )
 	}
 }
-
 
 void function SocialMenuThink( var menu )
 {
@@ -197,7 +196,7 @@ void function SocialMenuThink( var menu )
 	else
 		HudElem_SetRuiArg( s_socialFile.partyPrivacyButton, "buttonText", Localize( "#PARTY_PRIVACY_N", Localize( "#SETTING_INVITE" ) ) )
 
-	Hud_SetVisible( s_socialFile.leavePartyButton, AmIPartyMember() || (AmIPartyLeader() && GetPartySize() > 1) )
+	Hud_SetVisible( s_socialFile.leavePartyButton, AmIPartyMember() || ( AmIPartyLeader() && GetPartySize() > 1 ) )
 
 	if ( s_socialFile.cachedMatchPreferenceFlags & eMatchPreferenceFlags.LAST_SQUAD_INVITE_OPT_OUT )
 		HudElem_SetRuiArg( s_socialFile.lastSquadInvitePrivacyButton, "buttonText", Localize( "#LAST_SQUAD_N", Localize( "#SETTING_OPT_OUT" ) ) )
@@ -205,19 +204,16 @@ void function SocialMenuThink( var menu )
 		HudElem_SetRuiArg( s_socialFile.lastSquadInvitePrivacyButton, "buttonText", Localize( "#LAST_SQUAD_N", Localize( "#SETTING_ALLOW_INVITES" ) ) )
 }
 
-
 bool function CurrentlyInParty()
 {
 	return AmIPartyMember() || AmIPartyLeader() && GetPartySize() > 1
 }
 
-
 void function OnBindFriendGridFriend( var panel, var button, int index )
 {
 	int friendOffset = s_socialFile.panePageIndex * FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS
-	FriendButton_Init( button, s_socialFile.friends[friendOffset + index] )
+	FriendButton_Init( button, s_socialFile.friends[ friendOffset + index ] )
 }
-
 
 int function GetFriendCount( var panel )
 {
@@ -228,14 +224,13 @@ int function GetFriendCount( var panel )
 	if ( totalFriends <= FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS )
 		return totalFriends
 
-	if ( (s_socialFile.panePageIndex + 1) * (FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS) > totalFriends )
-		return minint( s_socialFile.friends.len() % (FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS), FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS )
+	if ( ( s_socialFile.panePageIndex + 1 ) * ( FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS ) > totalFriends )
+		return minint( s_socialFile.friends.len() % ( FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS ), FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS )
 	else
-		return (FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS)
+		return ( FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS )
 
 	unreachable
 }
-
 
 void function UpdateMyFriendButton()
 {
@@ -253,7 +248,6 @@ void function UpdateMyFriendButton()
 	FriendButton_Init( s_socialFile.myGridButton, friend )
 }
 
-
 void function UpdateDpadNav()
 {
 	if ( CurrentlyInParty() )
@@ -269,16 +263,14 @@ void function UpdateDpadNav()
 	}
 
 	#if(PC_PROG)
-		Hud_SetNavUp( s_socialFile.steamButton, s_socialFile.lastSquadInvitePrivacyButton )
-		Hud_SetNavDown( s_socialFile.lastSquadInvitePrivacyButton, s_socialFile.steamButton )
+	Hud_SetNavUp( s_socialFile.steamButton, s_socialFile.lastSquadInvitePrivacyButton )
+	Hud_SetNavDown( s_socialFile.lastSquadInvitePrivacyButton, s_socialFile.steamButton )
 	#endif
 }
-
 
 void function FriendButtonInit( var button )
 {
 }
-
 
 void function SocialMenu_OnOpen()
 {
@@ -295,23 +287,19 @@ void function SocialMenu_OnOpen()
 	}
 }
 
-
 void function InitCachedMatchPreferenceFlags()
 {
-	//while ( !IsPersistenceAvailable() )
-	//{
-	//	WaitFrame()
-	//}
-
-	//s_socialFile.cachedMatchPreferenceFlags = GetPersistentVarAsInt( "matchPreferences" )
+	// while ( !IsPersistenceAvailable() )
+	// {
+	// 	WaitFrame()
+	// }
+	// s_socialFile.cachedMatchPreferenceFlags = GetPersistentVarAsInt( "matchPreferences" )
 }
-
 
 void function SocialMenu_OnShow()
 {
 	UI_SetPresentationType( ePresentationType.WEAPON_CATEGORY )
 }
-
 
 void function SocialMenu_Update()
 {
@@ -332,10 +320,10 @@ void function SocialMenu_Update()
 	int onlineCount = 0
 	for ( int index = 0; index < s_socialFile.friends.len(); index++ )
 	{
-		if ( s_socialFile.friends[index].status != eFriendStatus.OFFLINE )
+		if ( s_socialFile.friends[ index ].status != eFriendStatus.OFFLINE )
 			onlineCount++
 
-		if ( s_socialFile.friends[index].status == eFriendStatus.ONLINE_INGAME )
+		if ( s_socialFile.friends[ index ].status == eFriendStatus.ONLINE_INGAME )
 			ingameCount++
 	}
 
@@ -347,20 +335,18 @@ void function SocialMenu_Update()
 	GridPanel_Refresh( s_socialFile.friendGrid )
 }
 
-
 int function GetNumPanePages()
 {
 	int numFriends = s_socialFile.friends.len()
-	int numPages   = int( ceil( numFriends / float(FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS) ) )
+	int numPages = int( ceil( numFriends / float( FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS ) ) )
 
 	return numPages
 }
 
-
 void function OnPageButton_Activate( var button )
 {
-	int buttonIndex             = int( Hud_GetScriptID( button ) )
-	PageButtonDef pageButtonDef = s_socialFile.pageButtonDefs[buttonIndex]
+	int buttonIndex = int( Hud_GetScriptID( button ) )
+	PageButtonDef pageButtonDef = s_socialFile.pageButtonDefs[ buttonIndex ]
 
 	switch ( pageButtonDef.pageButtonType )
 	{
@@ -382,7 +368,6 @@ void function OnPageButton_Activate( var button )
 	GridPanel_Refresh( s_socialFile.friendGrid )
 }
 
-
 void function BindPageButtons( int numItems, int currentPageIdx )
 {
 	int numButtons = s_socialFile.pageButtons.len()
@@ -390,9 +375,9 @@ void function BindPageButtons( int numItems, int currentPageIdx )
 	int numItemsForRegularPage = numButtons - 2
 	// -2 buttons because most pages have the first and last button taken by arrows
 
-	//numItems = 3 * numItemsForRegularPage + 2
+	// numItems = 3 * numItemsForRegularPage + 2
 
-	int pageCount = int(ceil( float(numItems - 1 - 1) / float(numItemsForRegularPage) ))
+	int pageCount = int( ceil( float( numItems - 1 - 1 ) / float( numItemsForRegularPage ) ) )
 	// -1 item for first page being able to have an extra
 	// -1 item for last page being able to have an extra
 
@@ -403,13 +388,13 @@ void function BindPageButtons( int numItems, int currentPageIdx )
 	{
 		firstNonArrowButtonIdx = 0
 		firstItemIdx = currentPageIdx * numItemsForRegularPage
-		lastItemIdx = firstItemIdx + numItemsForRegularPage + 1  //
+		lastItemIdx = firstItemIdx + numItemsForRegularPage + 1 //
 	}
 	else if ( currentPageIdx == pageCount - 1 )
 	{
 		firstNonArrowButtonIdx = 1
-		lastItemIdx = (numItems - 1)
-		firstItemIdx = lastItemIdx - (numItemsForRegularPage)
+		lastItemIdx = ( numItems - 1 )
+		firstItemIdx = lastItemIdx - ( numItemsForRegularPage )
 	}
 	else
 	{
@@ -418,11 +403,11 @@ void function BindPageButtons( int numItems, int currentPageIdx )
 		lastItemIdx = firstItemIdx + numItemsForRegularPage
 	}
 
-	int lastNonArrowButtonIdx = firstNonArrowButtonIdx + (lastItemIdx - firstItemIdx - 1)
+	int lastNonArrowButtonIdx = firstNonArrowButtonIdx + ( lastItemIdx - firstItemIdx - 1 )
 	if ( currentPageIdx == pageCount - 1 )
 		lastNonArrowButtonIdx += 1
 
-	int buttonOffset = maxint( 0, lastItemIdx - (numItems - 1) )
+	int buttonOffset = maxint( 0, lastItemIdx - ( numItems - 1 ) )
 
 	firstNonArrowButtonIdx += buttonOffset
 	lastNonArrowButtonIdx += buttonOffset
@@ -434,12 +419,12 @@ void function BindPageButtons( int numItems, int currentPageIdx )
 
 	for ( int buttonIdx = 0; buttonIdx < numButtons; buttonIdx++ )
 	{
-		PageButtonDef pageButtonDef = s_socialFile.pageButtonDefs[buttonIdx]
-		var pageButton              = pageButtonDef.button
-		Assert( pageButton == s_socialFile.pageButtons[buttonIdx] )
+		PageButtonDef pageButtonDef = s_socialFile.pageButtonDefs[ buttonIdx ]
+		var pageButton = pageButtonDef.button
+		Assert( pageButton == s_socialFile.pageButtons[ buttonIdx ] )
 
 		Hud_SetSelected( pageButton, false )
-		if ( buttonIdx < firstNonArrowButtonIdx - (currentPageIdx == 0 ? 0 : 1) )
+		if ( buttonIdx < firstNonArrowButtonIdx - ( currentPageIdx == 0 ? 0 : 1 ) )
 		{
 			Hud_SetVisible( pageButton, false )
 		}
@@ -468,7 +453,7 @@ void function BindPageButtons( int numItems, int currentPageIdx )
 					Hud_SetSelected( pageButton, true )
 
 				Hud_SetVisible( pageButton, GetNumPanePages() > 1 )
-				HudElem_SetRuiArg( pageButton, "buttonText", "" + (buttonItemIdx + 1) )
+				HudElem_SetRuiArg( pageButton, "buttonText", "" + ( buttonItemIdx + 1 ) )
 			}
 			else
 			{
@@ -478,13 +463,11 @@ void function BindPageButtons( int numItems, int currentPageIdx )
 	}
 }
 
-
 void function SocialMenu_OnClose()
 {
 	RunMenuClientFunction( "ClearAllCharacterPreview" )
 	RemoveCallback_OnPartyUpdated( UpdateDpadNav )
 }
-
 
 void function FriendButton_Init( var button, Friend friend )
 {
@@ -557,11 +540,10 @@ void function FriendButton_Init( var button, Friend friend )
 	Hud_SetToolTipData( button, toolTipData )
 }
 
-
 void function FriendButton_OnActivate( var panel, var button, int index )
 {
 	int friendOffset = s_socialFile.panePageIndex * FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS
-	Friend friend    = s_socialFile.friends[friendOffset + index]
+	Friend friend = s_socialFile.friends[ friendOffset + index ]
 	s_socialFile.actionFriend = friend
 	s_socialFile.actionButton = button
 
@@ -574,7 +556,6 @@ void function FriendButton_OnActivate( var panel, var button, int index )
 	if ( !CanInvite() )
 		return
 
-
 	if ( !CanPlayerInviteDebounce( button ) )
 		return
 
@@ -583,24 +564,22 @@ void function FriendButton_OnActivate( var panel, var button, int index )
 	InviteFriend( friend )
 }
 
-
 bool function CanPlayerInviteDebounce( var button )
 {
-	if ( !(button in s_socialFile.nextInviteTimes) )
-		s_socialFile.nextInviteTimes[button] <- 0.0
+	if ( !( button in s_socialFile.nextInviteTimes ) )
+		s_socialFile.nextInviteTimes[ button ] <- 0.0
 
-	float lastInviteTime = s_socialFile.nextInviteTimes[button]
+	float lastInviteTime = s_socialFile.nextInviteTimes[ button ]
 
 	if ( Time() - lastInviteTime < 2.0 )
 	{
-		s_socialFile.nextInviteTimes[button] = Time() - 1.0;
+		s_socialFile.nextInviteTimes[ button ] = Time() - 1.0
 		return false
 	}
 
-	s_socialFile.nextInviteTimes[button] = Time();
+	s_socialFile.nextInviteTimes[ button ] = Time()
 	return true
 }
-
 
 bool function MyFriendButton_OnKeyPress( var button, int keyId, bool isDown )
 {
@@ -626,7 +605,6 @@ bool function MyFriendButton_OnKeyPress( var button, int keyId, bool isDown )
 	return true
 }
 
-
 bool function FriendButton_OnKeyPress( var panel, var button, int index, int keyId, bool isDown )
 {
 	if ( !isDown )
@@ -636,13 +614,12 @@ bool function FriendButton_OnKeyPress( var panel, var button, int index, int key
 		return false
 
 	int friendOffset = s_socialFile.panePageIndex * FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS
-	Friend friend    = s_socialFile.friends[friendOffset + index]
+	Friend friend = s_socialFile.friends[ friendOffset + index ]
 
 	s_socialFile.actionButton = button
 	InspectFriend( friend )
 	return true
 }
-
 
 void function InspectFriend( Friend friend )
 {
@@ -653,11 +630,10 @@ void function InspectFriend( Friend friend )
 	AdvanceMenu( GetMenu( "InspectMenu" ) )
 }
 
-
 void function FriendButton_OnJoin( var panel, var button, int index )
 {
 	int friendOffset = s_socialFile.panePageIndex * FRIEND_GRID_ROWS * FRIEND_GRID_COLUMNS
-	Friend friend    = s_socialFile.friends[friendOffset + index]
+	Friend friend = s_socialFile.friends[ friendOffset + index ]
 	s_socialFile.actionFriend = friend
 	s_socialFile.actionButton = button
 
@@ -691,7 +667,7 @@ void function FriendButton_OnJoin( var panel, var button, int index )
 			data.messageText = Localize( "#BRING_PARTY_DESC", friend.name )
 			data.resultCallback = OnBringPartyDialogResult
 			data.contextImage = $"ui/menu/common/dialog_notice"
-			data.noText = ["#B_BUTTON_NO", "#NO"]
+			data.noText = [ "#B_BUTTON_NO", "#NO" ]
 
 			OpenConfirmDialogFromData( data )
 			AdvanceMenu( GetMenu( "ConfirmDialog" ) )
@@ -711,7 +687,6 @@ void function FriendButton_OnJoin( var panel, var button, int index )
 	EmitUISound( "menu_accept" )
 }
 
-
 void function OnJoinUserDialogResult( int result )
 {
 	switch ( result )
@@ -729,32 +704,30 @@ void function OnJoinUserDialogResult( int result )
 	}
 }
 
-
 void function OnLeavePartyDialogResult( int result )
 {
 	switch ( result )
 	{
 		case eDialogResult.YES:
-		{
-			if ( IsInParty( s_socialFile.actionFriend.id ) )
-				return
-
-			HudElem_SetRuiArg( s_socialFile.actionButton, "actionSendTime", Time(), eRuiArgType.GAMETIME )
-			if ( JoinUserParty( s_socialFile.actionFriend.hardware, s_socialFile.actionFriend.id, false ) )
 			{
-				HudElem_SetRuiArg( s_socialFile.actionButton, "actionString", "#JOIN_SUCCESS" )
-				CloseActiveMenuNoParms()
-			}
-			else
-			{
-				HudElem_SetRuiArg( s_socialFile.actionButton, "actionString", "#JOIN_FAIL" )
-			}
+				if ( IsInParty( s_socialFile.actionFriend.id ) )
+					return
 
-			break
-		}
+				HudElem_SetRuiArg( s_socialFile.actionButton, "actionSendTime", Time(), eRuiArgType.GAMETIME )
+				if ( JoinUserParty( s_socialFile.actionFriend.hardware, s_socialFile.actionFriend.id, false ) )
+				{
+					HudElem_SetRuiArg( s_socialFile.actionButton, "actionString", "#JOIN_SUCCESS" )
+					CloseActiveMenuNoParms()
+				}
+				else
+				{
+					HudElem_SetRuiArg( s_socialFile.actionButton, "actionString", "#JOIN_FAIL" )
+				}
+
+				break
+			}
 	}
 }
-
 
 void function OnBringPartyDialogResult( int result )
 {
@@ -788,27 +761,23 @@ void function OnBringPartyDialogResult( int result )
 	}
 }
 
-
 void function FriendButton_OnInspect( var panel, var button, int index )
 {
-	s_socialFile.actionFriend = s_socialFile.friends[index]
+	s_socialFile.actionFriend = s_socialFile.friends[ index ]
 	AdvanceMenu( GetMenu( "InspectMenu" ) )
 }
 
-
 void function FriendButton_OnGetFocus( var panel, var button, int index )
 {
-	Friend friend = s_socialFile.friends[index]
+	Friend friend = s_socialFile.friends[ index ]
 	if ( friend.hardware != "" && friend.id != "" )
 		CommunityUserInfo ornull userInfo = GetUserInfo( friend.hardware, friend.id )
 }
-
 
 void function OnLeavePartyButton_Activate( var button )
 {
 	LeavePartyDialog()
 }
-
 
 void function OnPartyPrivacyButton_Activate( var button )
 {
@@ -817,22 +786,20 @@ void function OnPartyPrivacyButton_Activate( var button )
 
 	if ( GetConVarString( "party_privacy" ) == "open" )
 	{
-		//HudElem_SetRuiArg( s_socialFile.partyPrivacyButton, "buttonText", Localize( "#PARTY_PRIVACY_N", Localize( "#SETTING_INVITE") ) )
+		// HudElem_SetRuiArg( s_socialFile.partyPrivacyButton, "buttonText", Localize( "#PARTY_PRIVACY_N", Localize( "#SETTING_INVITE") ) )
 		SetConVarString( "party_privacy", "invite" )
 	}
 	else
 	{
-		//HudElem_SetRuiArg( s_socialFile.partyPrivacyButton, "buttonText", Localize( "#PARTY_PRIVACY_N", Localize( "#SETTING_OPEN") ) )
+		// HudElem_SetRuiArg( s_socialFile.partyPrivacyButton, "buttonText", Localize( "#PARTY_PRIVACY_N", Localize( "#SETTING_OPEN") ) )
 		SetConVarString( "party_privacy", "open" )
 	}
 }
-
 
 void function OnLastSquadInvitePrivacyButton_Activate( var button )
 {
 	if ( Hud_IsLocked( button ) )
 		return
-
 
 	if ( s_socialFile.cachedMatchPreferenceFlags & eMatchPreferenceFlags.LAST_SQUAD_INVITE_OPT_OUT )
 	{
@@ -847,67 +814,67 @@ void function OnLastSquadInvitePrivacyButton_Activate( var button )
 }
 
 #if PC_PROG
-void function UpdateSteamButton()
-{
-	var button = s_socialFile.steamButton
-	Hud_Show( button )
+	void function UpdateSteamButton()
+	{
+		var button = s_socialFile.steamButton
+		Hud_Show( button )
 
-	int linkStatus = GetSteamAccountStatus();
-	if ( linkStatus == -1 )
-	{
-		Hud_SetLocked( button, true )
-		Hud_Hide( button )
-		HudElem_SetRuiArg( s_socialFile.steamButton, "buttonText", "" )
+		int linkStatus = GetSteamAccountStatus()
+		if ( linkStatus == -1 )
+		{
+			Hud_SetLocked( button, true )
+			Hud_Hide( button )
+			HudElem_SetRuiArg( s_socialFile.steamButton, "buttonText", "" )
+		}
+		else if ( linkStatus == 0 )
+		{
+			// printt( "account unlinked - prompting to log in!" )
+			Hud_SetLocked( button, false )
+			Hud_Show( button )
+			HudElem_SetRuiArg( s_socialFile.steamButton, "buttonText", "LINK_STEAM_BUTTON" )
+		}
+		else if ( linkStatus == 1 )
+		{
+			// printt( "account linked - prompting to log out! setting button text to " + GetConVarString( "steam_name" ) )
+			Hud_SetLocked( button, false )
+			Hud_Show( button )
+			HudElem_SetRuiArg( s_socialFile.steamButton, "buttonText", Localize( "#STEAM_ACCOUNT_LINKED", GetConVarString( "steam_name" ) ) )
+		}
 	}
-	else if ( linkStatus == 0 )
-	{
-		// printt( "account unlinked - prompting to log in!" )
-		Hud_SetLocked( button, false )
-		Hud_Show( button )
-		HudElem_SetRuiArg( s_socialFile.steamButton, "buttonText", "LINK_STEAM_BUTTON" )
-	}
-	else if ( linkStatus == 1 )
-	{
-		// printt( "account linked - prompting to log out! setting button text to " + GetConVarString( "steam_name" ) )
-		Hud_SetLocked( button, false )
-		Hud_Show( button )
-		HudElem_SetRuiArg( s_socialFile.steamButton, "buttonText", Localize( "#STEAM_ACCOUNT_LINKED", GetConVarString( "steam_name" ) ) )
-	}
-}
 #endif
 
 #if PC_PROG
-void function OnSteamLinkButton_Activate( var button )
-{
-	int linkStatus = GetSteamAccountStatus();
-	if ( linkStatus == -1 )
+	void function OnSteamLinkButton_Activate( var button )
 	{
+		int linkStatus = GetSteamAccountStatus()
+		if ( linkStatus == -1 )
+		{
+		}
+		else if ( linkStatus == 0 )
+		{
+			LinkSteamAccount()
+		}
+		else if ( linkStatus == 1 )
+		{
+			ConfirmDialogData data
+			data.headerText = "#UNLINK_STEAM_HEADER"
+			data.messageText = "#UNLINK_STEAM_MESSAGE"
+			data.contextImage = $"ui/menu/common/dialog_notice"
+			data.resultCallback = OnUnlinkSteamAccountResult
+			data.noText = [ "#B_BUTTON_NO", "#NO" ]
+
+			OpenConfirmDialogFromData( data )
+			AdvanceMenu( GetMenu( "ConfirmDialog" ) )
+		}
 	}
-	else if ( linkStatus == 0 )
+
+	void function OnUnlinkSteamAccountResult( int result )
 	{
-		LinkSteamAccount()
+		if ( result != eDialogResult.YES )
+			return
+
+		UnlinkSteamAccount()
 	}
-	else if ( linkStatus == 1 )
-	{
-		ConfirmDialogData data
-		data.headerText = "#UNLINK_STEAM_HEADER"
-		data.messageText = "#UNLINK_STEAM_MESSAGE"
-		data.contextImage = $"ui/menu/common/dialog_notice"
-		data.resultCallback = OnUnlinkSteamAccountResult
-		data.noText = ["#B_BUTTON_NO", "#NO"]
-
-		OpenConfirmDialogFromData( data )
-		AdvanceMenu( GetMenu( "ConfirmDialog" ) )
-	}
-}
-
-void function OnUnlinkSteamAccountResult( int result )
-{
-	if ( result != eDialogResult.YES )
-		return
-
-	UnlinkSteamAccount()
-}
 
 #endif
 
@@ -932,12 +899,12 @@ void function PreviewFriendCosmetics( bool isForLocalPlayer, CommunityUserInfo o
 			}
 		}
 
-		entity player      = GetUIPlayer()
+		entity player = GetUIPlayer()
 		Ranked_SetupMenuGladCard( player )
 	}
 	else
 	{
-		CommunityUserInfo userInfo = expect CommunityUserInfo(userInfoOrNull)
+		CommunityUserInfo userInfo = expect CommunityUserInfo( userInfoOrNull )
 		#if DEVELOPER
 			DEV_PrintUserInfo( userInfo )
 		#endif
@@ -961,18 +928,22 @@ void function PreviewFriendCosmetics( bool isForLocalPlayer, CommunityUserInfo o
 		for ( int badgeIndex = 0; badgeIndex < GLADIATOR_CARDS_NUM_BADGES; badgeIndex++ )
 		{
 			ItemFlavor badge = GetBadgeItemFlavorForCommunityUserInfo( userInfo, character, badgeIndex )
-			int dataInteger  = GetBadgeDataIntegerFromCommunityUserInfo( userInfo, badgeIndex )
+			int dataInteger = GetBadgeDataIntegerFromCommunityUserInfo( userInfo, badgeIndex )
 			SendMenuGladCardPreviewCommand( eGladCardPreviewCommandType.BADGE, badgeIndex, badge, dataInteger )
 		}
 
 		for ( int trackerIndex = 0; trackerIndex < GLADIATOR_CARDS_NUM_TRACKERS; trackerIndex++ )
 		{
 			ItemFlavor tracker = GetTrackerItemFlavorForCommunityUserInfo( userInfo, character, trackerIndex )
-			int dataInteger    = GetTrackerDataIntegerFromCommunityUserInfo( userInfo, trackerIndex )
+			int dataInteger = GetTrackerDataIntegerFromCommunityUserInfo( userInfo, trackerIndex )
 			SendMenuGladCardPreviewCommand( eGladCardPreviewCommandType.TRACKER, trackerIndex, tracker, dataInteger )
 		}
 
-		ItemFlavor introQuip = GetItemFlavorForCommunityUserInfo( userInfo, ePlayerStryderCharDataArraySlots.CHARACTER_INTRO_QUIP, eItemType.gladiator_card_intro_quip )
+		ItemFlavor introQuip = GetItemFlavorForCommunityUserInfo(
+			userInfo,
+			ePlayerStryderCharDataArraySlots.CHARACTER_INTRO_QUIP,
+			eItemType.gladiator_card_intro_quip
+		)
 		introQuipSoundEventName = CharacterIntroQuip_GetVoiceSoundEvent( introQuip )
 
 		int rankShouldShow = IsRankedPlaylist( Lobby_GetSelectedPlaylist() ) ? 1 : 0
@@ -980,13 +951,15 @@ void function PreviewFriendCosmetics( bool isForLocalPlayer, CommunityUserInfo o
 		SendMenuGladCardPreviewCommand( eGladCardPreviewCommandType.RANKED_DATA, userInfo.rankedLadderPos, null, userInfo.rankScore )
 	}
 
-	OnThreadEnd( void function() : ( introQuipSoundEventName ) {
-		SetupMenuGladCard( null, "", false )
+	OnThreadEnd(
+		void function() : ( introQuipSoundEventName )
+		{
+			SetupMenuGladCard( null, "", false )
 
-		if ( introQuipSoundEventName != "" )
-			StopUISoundByName( introQuipSoundEventName )
-	} )
-
+			if ( introQuipSoundEventName != "" )
+				StopUISoundByName( introQuipSoundEventName )
+		}
+	)
 
 	if ( introQuipSoundEventName != "" )
 	{
@@ -997,16 +970,14 @@ void function PreviewFriendCosmetics( bool isForLocalPlayer, CommunityUserInfo o
 	WaitForever()
 }
 
-
 void function InviteFriend( Friend friend )
 {
 	array<string> ids
 	ids.append( friend.id )
 
-	printt( " InviteFriend id:", ids[0] )
+	printt( " InviteFriend id:", ids[ 0 ] )
 	DoInviteToParty( ids )
 }
-
 
 void function InitInspectMenu( var newMenuArg )
 {
@@ -1015,8 +986,8 @@ void function InitInspectMenu( var newMenuArg )
 	s_inspectFile.menu = menu
 	s_inspectFile.combinedCard = Hud_GetChild( menu, "CombinedCard" )
 
-	var statTabs           = Hud_GetChild( menu, "TabsCommon" )
-	var summaryPanel       = Hud_GetChild( menu, "StatsSummaryPanel" )
+	var statTabs = Hud_GetChild( menu, "TabsCommon" )
+	var summaryPanel = Hud_GetChild( menu, "StatsSummaryPanel" )
 	var seasonSelectButton = Hud_GetChild( menu, "SelectSeasonButton" )
 
 	ShPlayerStatCards_Init()
@@ -1043,7 +1014,6 @@ void function InitInspectMenu( var newMenuArg )
 	AddMenuFooterOption( menu, LEFT, BUTTON_Y, true, "#Y_BUTTON_VIEW_PROFILE", "#VIEW_PROFILE", OnViewProfile )
 }
 
-
 void function InspectMenu_OnOpen()
 {
 	UI_SetPresentationType( ePresentationType.WEAPON_CATEGORY )
@@ -1056,12 +1026,11 @@ void function InspectMenu_OnOpen()
 	EmitUISound( "ui_menu_friendinspect" )
 }
 
-
 void function OnUserInfoUpdated( string hardware, string id )
 {
-	bool isForLocalPlayer = (s_socialFile.actionFriend.id == GetPlayerUID())
+	bool isForLocalPlayer = ( s_socialFile.actionFriend.id == GetPlayerUID() )
 
-	if ( (s_socialFile.actionFriend.hardware == "" && !isForLocalPlayer) || s_socialFile.actionFriend.id == "" )
+	if ( ( s_socialFile.actionFriend.hardware == "" && !isForLocalPlayer ) || s_socialFile.actionFriend.id == "" )
 		return
 
 	CommunityUserInfo ornull userInfoOrNull
@@ -1092,7 +1061,6 @@ void function OnUserInfoUpdated( string hardware, string id )
 	UpdatePlayerStatsDisplay( GetUIPlayer() )
 }
 
-
 void function InspectMenu_OnClose()
 {
 	Signal( uiGlobal.signalDummy, "HaltPreviewFriendCosmetics" )
@@ -1100,10 +1068,8 @@ void function InspectMenu_OnClose()
 	RunMenuClientFunction( "ClearAllCharacterPreview" )
 
 	RemoveCallback_UserInfoUpdated( OnUserInfoUpdated )
-
-	//ActivateNav(0)
+	// ActivateNav(0)
 }
-
 
 void function OnViewProfile( var button )
 {
@@ -1160,10 +1126,9 @@ void function OnOpenSeasonSelectDialog()
 	}
 	s_inspectFile.buttonToSeason.clear()
 
-
 	var ownerButton = s_inspectFile.statsSeasonButton
 
-	UIPos ownerPos   = REPLACEHud_GetAbsPos( ownerButton )
+	UIPos ownerPos = REPLACEHud_GetAbsPos( ownerButton )
 	UISize ownerSize = REPLACEHud_GetSize( ownerButton )
 
 	array<ItemFlavor> seasonsAndRankedPeriods = []
@@ -1185,11 +1150,11 @@ void function OnOpenSeasonSelectDialog()
 	var scrollPanel = Hud_GetChild( s_inspectFile.statsSeasonList, "ScrollPanel" )
 	for ( int i = 0; i < seasonsAndRankedPeriods.len(); i++ )
 	{
-		var button = Hud_GetChild( scrollPanel, ("GridButton" + i) )
+		var button = Hud_GetChild( scrollPanel, ( "GridButton" + i ) )
 		if ( i == 0 )
 		{
-			int popupHeight = (Hud_GetHeight( button ) * seasonsAndRankedPeriods.len())
-			Hud_SetPos( s_inspectFile.statsSeasonPopUp, ownerPos.x, ownerPos.y/**/ )
+			int popupHeight = ( Hud_GetHeight( button ) * seasonsAndRankedPeriods.len() )
+			Hud_SetPos( s_inspectFile.statsSeasonPopUp, ownerPos.x, ownerPos.y /* */ )
 			Hud_SetSize( s_inspectFile.statsSeasonPopUp, ownerSize.width, popupHeight )
 			Hud_SetSize( s_inspectFile.statsSeasonList, ownerSize.width, popupHeight )
 
@@ -1200,7 +1165,7 @@ void function OnOpenSeasonSelectDialog()
 			}
 		}
 
-		SeasonButton_Init( button, seasonsAndRankedPeriods[i] )
+		SeasonButton_Init( button, seasonsAndRankedPeriods[ i ] )
 	}
 }
 
@@ -1214,7 +1179,10 @@ void function OnCloseSeasonSelectDialog()
 
 void function SeasonButton_Init( var button, ItemFlavor season )
 {
-	Assert( Hud_GetWidth( s_inspectFile.statsSeasonButton ) == Hud_GetWidth( button ), "Stats UI Assertion: " + Hud_GetWidth( s_inspectFile.statsSeasonButton ) + " != " + Hud_GetWidth( button ) )
+	Assert(
+		Hud_GetWidth( s_inspectFile.statsSeasonButton ) == Hud_GetWidth( button ),
+		"Stats UI Assertion: " + Hud_GetWidth( s_inspectFile.statsSeasonButton ) + " != " + Hud_GetWidth( button )
+	)
 
 	InitButtonRCP( button )
 	var rui = Hud_GetRui( button )
@@ -1248,8 +1216,8 @@ void function UpdatePlayerStatsDisplay( entity player = null )
 
 	UpdatePlayerAccountProgressBar( player )
 
-	int refGUID                = ConvertItemFlavorGUIDStringToGUID( s_inspectFile.selectedSeasonGUID )
-	ItemFlavor refFlavor       = GetItemFlavorByGUID( refGUID )
+	int refGUID = ConvertItemFlavorGUIDStringToGUID( s_inspectFile.selectedSeasonGUID )
+	ItemFlavor refFlavor = GetItemFlavorByGUID( refGUID )
 	bool isSelectedGUIDASeason = IsSeasonFlavor( refFlavor )
 
 	if ( isSelectedGUIDASeason )
@@ -1262,7 +1230,7 @@ void function UpdatePlayerStatsDisplay( entity player = null )
 		string ornull currentSeasonRefOrNull = GetCurrentStatSeasonRefOrNull()
 
 		ItemFlavor mostRecentSeason = GetLatestSeason( GetUnixTimestamp() )
-		string mostRecentSeasonRef  = ItemFlavor_GetGUIDString( mostRecentSeason )
+		string mostRecentSeasonRef = ItemFlavor_GetGUIDString( mostRecentSeason )
 
 		if ( currentSeasonRefOrNull != null )
 			s_inspectFile.selectedSeasonGUID = expect string( currentSeasonRefOrNull )
@@ -1278,11 +1246,11 @@ void function UpdatePlayerStatsDisplay( entity player = null )
 
 void function UpdatePlayerAccountProgressBar( entity player )
 {
-	int xpProgress            = GetPlayerAccountXPProgress( ToEHI( player ) )
-	int accountLevel          = GetAccountLevelForXP( xpProgress )
-	int xpForAccountLevel     = GetTotalXPToCompleteAccountLevel( accountLevel - 1 )
+	int xpProgress = GetPlayerAccountXPProgress( ToEHI( player ) )
+	int accountLevel = GetAccountLevelForXP( xpProgress )
+	int xpForAccountLevel = GetTotalXPToCompleteAccountLevel( accountLevel - 1 )
 	int xpForNextAccountLevel = GetTotalXPToCompleteAccountLevel( accountLevel )
-	float accountFrac         = GraphCapped( xpProgress, xpForAccountLevel, xpForNextAccountLevel, 0.0, 1.0 )
+	float accountFrac = GraphCapped( xpProgress, xpForAccountLevel, xpForNextAccountLevel, 0.0, 1.0 )
 
 	StatCard_ConstructAccountProgressBar( s_inspectFile.statsSummaryRui, accountLevel, accountFrac )
 }
@@ -1292,8 +1260,8 @@ void function UpdatePlayerSeasonBattlePassBadge( entity player, string seasonRef
 	Assert( seasonRef != "", "Stat Card UI: Cannot update season battle pass badge without a season ref" )
 
 	SettingsAssetGUID seasonGUID = ConvertItemFlavorGUIDStringToGUID( seasonRef )
-	ItemFlavor season            = GetItemFlavorByGUID( seasonGUID )
-	ItemFlavor battlePass        = Season_GetBattlePass( season )
+	ItemFlavor season = GetItemFlavorByGUID( seasonGUID )
+	ItemFlavor battlePass = Season_GetBattlePass( season )
 
 	int battlePassXP = GetPlayerBattlePassXPProgress( ToEHI( player ), battlePass, true )
 

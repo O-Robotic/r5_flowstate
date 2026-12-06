@@ -18,10 +18,9 @@ const float TITANSWORD_LAUNCHER_MELEE_KNOCKBACK_SCALE = 50.0
 
 struct
 {
-	
-}file
+} file
 
-void function MpWeaponTitanSword_Launcher_Init()	
+void function MpWeaponTitanSword_Launcher_Init()
 {
 	PrecacheParticleSystem( VFX_TITAN_SWORD_LAUNCHER_JETS )
 
@@ -31,7 +30,6 @@ void function MpWeaponTitanSword_Launcher_Init()
 
 void function TitanSword_Launcher_OnWeaponActivate( entity player, entity weapon )
 {
-
 }
 
 void function TitanSword_Launcher_StartVFX( entity weapon )
@@ -54,7 +52,7 @@ bool function TitanSword_Launcher_TryLauncher( entity player, entity weapon )
 	if ( !player.IsOnGround() )
 		return false
 
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return false
 
 	if ( !TitanSword_TryUseFuel( player ) )
@@ -66,7 +64,7 @@ bool function TitanSword_Launcher_TryLauncher( entity player, entity weapon )
 
 	TitanSword_SafelyAddAttackMod( weapon, TITAN_SWORD_LAUNCHER_MOD )
 
-	if( IsValid( melee ) )
+	if ( IsValid( melee ) )
 	{
 		TitanSword_SafelyAddAttackMod( melee, TITAN_SWORD_LAUNCHER_MOD )
 	}
@@ -85,16 +83,16 @@ void function Launcher_Thread( entity player, entity weapon )
 	// weapon.EndSignal( SIG_TITAN_SWORD_DEACTIVATE )
 
 	#if CLIENT
-	if ( TitanSword_ClientPredictCheck( "launcher" ) )
-	{
-		EmitSoundOnEntity( player, SFX_TITAN_SWORD_LAUNCH_1P )
-	}
+		if ( TitanSword_ClientPredictCheck( "launcher" ) )
+		{
+			EmitSoundOnEntity( player, SFX_TITAN_SWORD_LAUNCH_1P )
+		}
 	#endif
 
 	OnThreadEnd(
 		function() : ( player, weapon )
 		{
-			if( !IsValid( player ) || !IsValid( weapon ) )
+			if ( !IsValid( player ) || !IsValid( weapon ) )
 				return
 
 			player.Lunge_ClearTarget()
@@ -108,7 +106,6 @@ void function Launcher_Thread( entity player, entity weapon )
 	TitanSword_Launcher_AirControl( player )
 	wait 0.35
 	printt( "LAUNCHER - AFTER 0.35 NO SIGNALED" )
-
 }
 
 void function TitanSword_Launcher_TryLauncherAnimEvent( entity player, entity weapon )
@@ -118,97 +115,95 @@ void function TitanSword_Launcher_TryLauncherAnimEvent( entity player, entity we
 			return
 	#endif
 
-	if ( !IsValid( weapon ) || !IsValid( player ) ) //|| !weapon.HasMod( TITAN_SWORD_LAUNCHER_MOD )  )
+	if ( !IsValid( weapon ) || !IsValid( player ) ) // || !weapon.HasMod( TITAN_SWORD_LAUNCHER_MOD )  )
 		return
 
 	player.p.targetsForAoeDamage.clear()
 	player.EnableSlowMo()
-	
+
 	#if SERVER
-	float  knockbackMagnitude = TITANSWORD_LAUNCHER_MELEE_KNOCKBACK_SCALE
-	vector currentVel = player.GetVelocity()
-	vector lookDirection    = player.GetViewForward()
-	vector playerKnockBackVelocity	= knockbackMagnitude * lookDirection
+		float knockbackMagnitude = TITANSWORD_LAUNCHER_MELEE_KNOCKBACK_SCALE
+		vector currentVel = player.GetVelocity()
+		vector lookDirection = player.GetViewForward()
+		vector playerKnockBackVelocity = knockbackMagnitude * lookDirection
 
-	const float GroundOffset = 10
-	playerKnockBackVelocity.z = 0.0
-	playerKnockBackVelocity *= 0.5
-	float currentVelDotInKnockbackDir = -1.0
+		const float GroundOffset = 10
+		playerKnockBackVelocity.z = 0.0
+		playerKnockBackVelocity *= 0.5
+		float currentVelDotInKnockbackDir = -1.0
 
-	if ( LengthSqr( playerKnockBackVelocity ) > 0.0 )
-	{
-		currentVelDotInKnockbackDir = DotProduct(Normalize(playerKnockBackVelocity), Normalize(currentVel))
-		if( currentVelDotInKnockbackDir <= 0.0  ) 
+		if ( LengthSqr( playerKnockBackVelocity ) > 0.0 )
 		{
-			// player.KnockBack( playerKnockBackVelocity, 0.25 )
+			currentVelDotInKnockbackDir = DotProduct( Normalize( playerKnockBackVelocity ), Normalize( currentVel ) )
+			if ( currentVelDotInKnockbackDir <= 0.0 )
+			{
+				// player.KnockBack( playerKnockBackVelocity, 0.25 )
+			}
 		}
-	}
-	float velZ = GetWeaponInfoFileKeyField_GlobalFloat( TITAN_SWORD_WEAPON_REF, "launcher_vel_z" )
+		float velZ = GetWeaponInfoFileKeyField_GlobalFloat( TITAN_SWORD_WEAPON_REF, "launcher_vel_z" )
 
-	
-	TitanSword_LaunchEntity( player, <currentVel.x, currentVel.y, velZ> )
-	// weapon.Raise()
-	// TitanSword_Launcher_AirControl( player )
+		TitanSword_LaunchEntity( player, < currentVel.x, currentVel.y, velZ > )
+		// weapon.Raise()
+		// TitanSword_Launcher_AirControl( player )
 
-	printt( "--------------- PLAYER SENT TO AIR", Time() )
-	player.GrappleDetach()
-	
+		printt( "--------------- PLAYER SENT TO AIR", Time() )
+		player.GrappleDetach()
 
-	// play launcher victim sound here
-	EmitSoundOnEntityExceptToPlayer( player, player, SFX_TITAN_SWORD_LAUNCH_3P )
-	EmitSoundOnEntityOnlyToPlayer( player, player, SFX_TITAN_SWORD_LAUNCH_1P )
+		// play launcher victim sound here
+		EmitSoundOnEntityExceptToPlayer( player, player, SFX_TITAN_SWORD_LAUNCH_3P )
+		EmitSoundOnEntityOnlyToPlayer( player, player, SFX_TITAN_SWORD_LAUNCH_1P )
 	#endif
 }
 
-bool function TitanSword_Launcher_VictimHitOverride( entity weapon, entity attacker, entity victim, vector endpos ) //vector velocity )
+bool function TitanSword_Launcher_VictimHitOverride( entity weapon, entity attacker, entity victim, vector endpos ) // vector velocity )
 {
 	#if SERVER
-	if ( attacker.p.launcherStarted )
-	{
-		if ( !IsFriendlyTeam( attacker.GetTeam(), victim.GetTeam() ) )
+		if ( attacker.p.launcherStarted )
 		{
-			float velZ = GetWeaponInfoFileKeyField_GlobalFloat( TITAN_SWORD_WEAPON_REF, "launcher_vel_z" )
-			TitanSword_LaunchEntity( victim, <0, 0, velZ> )
+			if ( !IsFriendlyTeam( attacker.GetTeam(), victim.GetTeam() ) )
+			{
+				float velZ = GetWeaponInfoFileKeyField_GlobalFloat( TITAN_SWORD_WEAPON_REF, "launcher_vel_z" )
+				TitanSword_LaunchEntity( victim, < 0, 0, velZ > )
 
-			int damageAmount     = weapon.GetDamageAmountForArmorType( victim.GetArmorType() )
-			string weaponName = weapon.GetWeaponClassName()
-			int damageScriptType = weapon.GetWeaponDamageFlags()
-			int damageType       = DMG_MELEE_ATTACK
-			int damageSourceId   = (weaponName in eDamageSourceId ? eDamageSourceId[weaponName] : eDamageSourceId.damagedef_unknownBugIt)
-			vector damageForce   = <0,0,0>
-			vector startPos = attacker.GetOrigin()
-			array<entity> ignoreEnts = [ attacker, weapon ]
-			vector damageOrigin  = startPos
+				int damageAmount = weapon.GetDamageAmountForArmorType( victim.GetArmorType() )
+				string weaponName = weapon.GetWeaponClassName()
+				int damageScriptType = weapon.GetWeaponDamageFlags()
+				int damageType = DMG_MELEE_ATTACK
+				int damageSourceId = ( weaponName in eDamageSourceId ? eDamageSourceId[ weaponName ] : eDamageSourceId.damagedef_unknownBugIt )
+				vector damageForce = < 0, 0, 0 >
+				vector startPos = attacker.GetOrigin()
+				array<entity> ignoreEnts = [ attacker, weapon ]
+				vector damageOrigin = startPos
 
-			table damageTable = {
-				scriptType = weapon.GetWeaponDamageFlags(),
-				damageType = damageType,
-				damageSourceId = damageSourceId,
-				origin = damageOrigin,
-				force = damageForce
+				table damageTable = {
+					scriptType = weapon.GetWeaponDamageFlags(),
+					damageType = damageType,
+					damageSourceId = damageSourceId,
+					origin = damageOrigin,
+					force = damageForce
+				}
+				vector startPosition = attacker.GetOrigin()
+				vector endPosition = victim.GetOrigin()
+
+				if ( victim.LookupAttachment( "CHESTFOCUS" ) != 0 )
+					endPosition = victim.GetAttachmentOrigin( victim.LookupAttachment( "CHESTFOCUS" ) )
+				vector hitNormal = Normalize( startPosition - endPosition )
+
+				attacker.DispatchImpactEffects( victim, attacker.GetOrigin(), endPosition, hitNormal, -1, -1, -1, weapon.GetImpactTableIndex(), attacker, -1 )
+
+				if ( !IsValid( attacker.PlayerMelee_GetAttackHitEntity() ) )
+					attacker.PlayerMelee_SetAttackHitEntity( victim )
+
+				victim.TakeDamage( damageAmount, attacker, attacker, damageTable )
+				bool targetIsEnemy = IsEnemyTeam( attacker.GetTeam(), victim.GetTeam() )
+				float severityScale = ( targetIsEnemy ? 1.0 : 0.5 )
+				weapon.DoMeleeHitConfirmation( severityScale )
+
+				printt( "--------------- VICTIM SENT TO AIR", Time() )
+				attacker.p.launcherStarted = false
+				return true
 			}
-			vector startPosition = attacker.GetOrigin()
-			vector endPosition = victim.GetOrigin()
-
-			if( victim.LookupAttachment( "CHESTFOCUS" ) != 0 )
-				endPosition = victim.GetAttachmentOrigin( victim.LookupAttachment( "CHESTFOCUS" ) )
-			vector hitNormal      = Normalize( startPosition - endPosition )
-
-			attacker.DispatchImpactEffects( victim, attacker.GetOrigin(), endPosition, hitNormal, -1, -1, -1, weapon.GetImpactTableIndex(),	attacker, -1 )
-
-			if( !IsValid( attacker.PlayerMelee_GetAttackHitEntity() ) )
-				attacker.PlayerMelee_SetAttackHitEntity( victim )
-
-			victim.TakeDamage( damageAmount, attacker, attacker, damageTable )
-			bool targetIsEnemy  = IsEnemyTeam( attacker.GetTeam(), victim.GetTeam() )
-			float severityScale = ( targetIsEnemy ? 1.0 : 0.5 )
-			weapon.DoMeleeHitConfirmation( severityScale )
-
-			printt( "--------------- VICTIM SENT TO AIR", Time() )
-			attacker.p.launcherStarted = false
-			return true
 		}
-	}
 	#endif
 
 	attacker.p.launcherStarted = false
@@ -224,21 +219,21 @@ void function TitanSword_Launcher_AirControl( entity player )
 
 	player.kv.airSpeed = 300
 	player.kv.airAcceleration = 1000
-	
+
 	#if SERVER
-	AddPlayerMovementEventCallback( player, ePlayerMovementEvents.TOUCH_GROUND, OnPlayerTouchGround )
+		AddPlayerMovementEventCallback( player, ePlayerMovementEvents.TOUCH_GROUND, OnPlayerTouchGround )
 	#endif
 }
 
 #if SERVER
-void function OnPlayerTouchGround( entity player )
-{
-	if( !IsValid(player) ) 
-		return
-	
-	StopSoundOnEntity( player, SFX_TITAN_SWORD_LAUNCH_1P )
-	RemovePlayerMovementEventCallback( player, ePlayerMovementEvents.TOUCH_GROUND, OnPlayerTouchGround )
-	// player.kv.airSpeed = player.GetPlayerSettingFloat( "airSpeed" )
-	// player.kv.airAcceleration = player.GetPlayerSettingFloat( "airAcceleration" )
-}
+	void function OnPlayerTouchGround( entity player )
+	{
+		if ( !IsValid( player ) )
+			return
+
+		StopSoundOnEntity( player, SFX_TITAN_SWORD_LAUNCH_1P )
+		RemovePlayerMovementEventCallback( player, ePlayerMovementEvents.TOUCH_GROUND, OnPlayerTouchGround )
+		// player.kv.airSpeed = player.GetPlayerSettingFloat( "airSpeed" )
+		// player.kv.airAcceleration = player.GetPlayerSettingFloat( "airAcceleration" )
+	}
 #endif

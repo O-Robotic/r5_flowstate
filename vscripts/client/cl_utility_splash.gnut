@@ -2,7 +2,6 @@ untyped
 
 global function CLUtilitySplash_Init
 
-
 global HUDSplashLine = null
 
 void function CLUtilitySplash_Init()
@@ -11,54 +10,54 @@ void function CLUtilitySplash_Init()
 
 	class HUDSplashLine
 	{
-		name 					= null
-		duration 				= null
-		fadeOutDuration 		= null
-		fadeDelay 				= null
-		scrollOffset 			= null
-		scrollDuration 			= null
-		masterGroup 			= null
-		hudGroups 				= null
-		stackCount				= null
-		textGroupStrings		= null
-		textGroupStringsVar1	= null
-		textGroupBrackets		= null
-		textGroupColors			= null
-		iconElems 				= null
-		iconUsage 				= null
-		iconMaterials 			= null
-		flareElems				= null
-		startTime				= null
-		iconSizes 				= null
-		typeWriterDuration 		= null
-		elemOffsetsX 			= null
-		formatted				= null
-		formattingType			= null
-		scale					= null
+		name = null
+		duration = null
+		fadeOutDuration = null
+		fadeDelay = null
+		scrollOffset = null
+		scrollDuration = null
+		masterGroup = null
+		hudGroups = null
+		stackCount = null
+		textGroupStrings = null
+		textGroupStringsVar1 = null
+		textGroupBrackets = null
+		textGroupColors = null
+		iconElems = null
+		iconUsage = null
+		iconMaterials = null
+		flareElems = null
+		startTime = null
+		iconSizes = null
+		typeWriterDuration = null
+		elemOffsetsX = null
+		formatted = null
+		formattingType = null
+		scale = null
 
 		function constructor( _name )
 		{
 			this.name = _name
 
-			this.duration 				= 2.0
-			this.fadeOutDuration 		= 0
-			this.fadeDelay 				= 2.0
-			this.scrollOffset 			= 20
-			this.scrollDuration 		= 0.1
-			this.typeWriterDuration 	= 0
-			this.hudGroups 				= {}
-			this.textGroupStrings 		= {}
-			this.textGroupStringsVar1	= {}
-			this.textGroupBrackets		= {}
-			this.textGroupColors 		= {}
-			this.flareElems				= {}
-			this.iconElems 				= {}
-			this.iconUsage 				= {}
-			this.iconMaterials 			= {}
-			this.iconSizes 				= {}
-			this.elemOffsetsX 			= {}
-			this.formatted				= false
-			this.formattingType			= "none"
+			this.duration = 2.0
+			this.fadeOutDuration = 0
+			this.fadeDelay = 2.0
+			this.scrollOffset = 20
+			this.scrollDuration = 0.1
+			this.typeWriterDuration = 0
+			this.hudGroups = {}
+			this.textGroupStrings = {}
+			this.textGroupStringsVar1 = {}
+			this.textGroupBrackets = {}
+			this.textGroupColors = {}
+			this.flareElems = {}
+			this.iconElems = {}
+			this.iconUsage = {}
+			this.iconMaterials = {}
+			this.iconSizes = {}
+			this.elemOffsetsX = {}
+			this.formatted = false
+			this.formattingType = "none"
 			this.scale = 1.0
 			this.startTime = 0.0
 			this.stackCount = 1
@@ -112,7 +111,7 @@ void function CLUtilitySplash_Init()
 		function SetTextForGroup( groupIndex, text, arg1 = null )
 		{
 			Assert( groupIndex in this.textGroupStrings )
-			this.textGroupStrings[ groupIndex ] = text//.toupper()
+			this.textGroupStrings[ groupIndex ] = text // .toupper()
 			if ( arg1 )
 				this.textGroupStringsVar1[ groupIndex ] = arg1
 			this.textGroupBrackets[ groupIndex ] = false
@@ -167,8 +166,8 @@ void function CLUtilitySplash_Init()
 			foreach ( index, hudGroup in this.hudGroups )
 			{
 				int OffsetX = 0
-				//if ( index in this.elemOffsetsX )
-				//	OffsetX += this.elemOffsetsX[ index ]
+				// if ( index in this.elemOffsetsX )
+				// 	OffsetX += this.elemOffsetsX[ index ]
 
 				int newX = expect int( hudGroup.GetX() ) + OffsetX
 				int newY = expect int( hudGroup.GetBaseY() ) + OffsetY
@@ -225,7 +224,7 @@ void function CLUtilitySplash_Init()
 			foreach ( elem in allElems )
 			{
 				elem.ReturnToBasePos()
-				//elem.ReturnToBaseSize()
+				// elem.ReturnToBaseSize()
 				elem.ReturnToBaseColor()
 				elem.Hide()
 			}
@@ -265,13 +264,13 @@ void function CLUtilitySplash_Init()
 
 				if ( this.textGroupBrackets[ index ] )
 				{
-					//hudGroup.SetTextTypeWriter( "#OBIT_BRACKETED_STRING", this.textGroupStrings[ index ], typeWriterDuration )
+					// hudGroup.SetTextTypeWriter( "#OBIT_BRACKETED_STRING", this.textGroupStrings[ index ], typeWriterDuration )
 					hudGroup.SetText( "#OBIT_BRACKETED_STRING", this.textGroupStrings[ index ] )
-					//hudGroup.SetText( this.textGroupStrings[ index ] )
+					// hudGroup.SetText( this.textGroupStrings[ index ] )
 				}
 				else
 				{
-					//hudGroup.SetTextTypeWriter( this.textGroupStrings[ index ], typeWriterDuration )
+					// hudGroup.SetTextTypeWriter( this.textGroupStrings[ index ], typeWriterDuration )
 					hudGroup.SetText( this.textGroupStrings[ index ], this.textGroupStringsVar1[ index ] )
 				}
 			}
@@ -318,14 +317,14 @@ void function CLUtilitySplash_Init()
 			// Flares
 			foreach ( index, hudGroup in this.hudGroups )
 			{
-				if ( this.flareElems[index] == null )
+				if ( this.flareElems[ index ] == null )
 					continue
 
 				int textWidth = expect int( hudGroup.GetTextWidth() )
-				this.flareElems[index].ReturnToBaseSize()
-				this.flareElems[index].SetBaseSize( textWidth.tofloat() * 3.0, this.flareElems[index].GetHeight() )
-				this.flareElems[index].SetBasePos( ( hudGroup.GetWidth() / 2.0 ) - ( textWidth / 2.0 ), 0 )
-				thread this.DoFlare( this.flareElems[index] )
+				this.flareElems[ index ].ReturnToBaseSize()
+				this.flareElems[ index ].SetBaseSize( textWidth.tofloat() * 3.0, this.flareElems[ index ].GetHeight() )
+				this.flareElems[ index ].SetBasePos( ( hudGroup.GetWidth() / 2.0 ) - ( textWidth / 2.0 ), 0 )
+				thread this.DoFlare( this.flareElems[ index ] )
 			}
 
 			// Show it and fade it out
@@ -350,8 +349,8 @@ void function CLUtilitySplash_Init()
 				table color = StringToColors( expect string( this.textGroupColors[ index ] ) )
 				hudGroup.SetColor( color.r, color.g, color.b, color.a )
 
-				if ( this.flareElems[index] != null )
-					this.flareElems[index].Hide()
+				if ( this.flareElems[ index ] != null )
+					this.flareElems[ index ].Hide()
 
 				float updatedDuration = max( 0, this.duration + this.startTime - Time() )
 				float updatedFadeOutDuration = min( this.fadeOutDuration, updatedDuration )

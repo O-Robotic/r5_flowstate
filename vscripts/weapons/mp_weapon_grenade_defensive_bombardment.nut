@@ -1,4 +1,3 @@
-
 global function MpWeaponGrenadeDefensiveBombardment_Init
 global function OnProjectileCollision_WeaponDefensiveBombardment
 global function OnProjectileCollision_WeaponDefensiveBombardmentExplosion
@@ -7,14 +6,14 @@ global function OnWeaponOwnerChanged_WeaponDefensiveBombardment
 
 const string DEFENSIVE_BOMBARDMENT_MISSILE_WEAPON = "mp_weapon_defensive_bombardment_weapon"
 
-//Gibraltar Ult / Mortar FX
+// Gibraltar Ult / Mortar FX
 const asset FX_BOMBARDMENT_MARKER = $"P_ar_artillery_marker"
 
-const float DEFENSIVE_BOMBARDMENT_DURATION			= 6.0 //The duration the bombardment will last.
-const float DEFENSIVE_BOMBARDMENT_RADIUS 		 	= 1024 //The radius of the bombardment area.
-const int	DEFENSIVE_BOMBARDMENT_DENSITY			= 6	//The density of the distributed shell randomness.
+const float DEFENSIVE_BOMBARDMENT_DURATION = 6.0 // The duration the bombardment will last.
+const float DEFENSIVE_BOMBARDMENT_RADIUS = 1024 // The radius of the bombardment area.
+const int DEFENSIVE_BOMBARDMENT_DENSITY = 6 // The density of the distributed shell randomness.
 const float DEFENSIVE_BOMBARDMENT_SHELLSHOCK_DURATION = 4.0
-const float DEFENSIVE_BOMBARDMENT_DELAY 			= 2.0 //The bombardment will wait 2.0 seconds before firing the first shell.
+const float DEFENSIVE_BOMBARDMENT_DELAY = 2.0 // The bombardment will wait 2.0 seconds before firing the first shell.
 
 const asset FX_DEFENSIVE_BOMBARDMENT_SCAN = $"P_artillery_marker_scan"
 
@@ -33,21 +32,21 @@ void function MpWeaponGrenadeDefensiveBombardment_Init()
 void function OnWeaponOwnerChanged_WeaponDefensiveBombardment( entity weapon, WeaponOwnerChangedParams changeParams )
 {
 	#if SERVER
-	if ( IsValid( changeParams.oldOwner ) )
-	{
-		if ( changeParams.oldOwner.IsPlayer() )
+		if ( IsValid( changeParams.oldOwner ) )
 		{
-			changeParams.oldOwner.TakeOffhandWeapon( OFFHAND_RIGHT )
+			if ( changeParams.oldOwner.IsPlayer() )
+			{
+				changeParams.oldOwner.TakeOffhandWeapon( OFFHAND_RIGHT )
+			}
 		}
-	}
 
-	if ( IsValid( changeParams.newOwner ) )
-	{
-		if ( changeParams.newOwner.IsPlayer() )
+		if ( IsValid( changeParams.newOwner ) )
 		{
-			changeParams.newOwner.GiveOffhandWeapon( DEFENSIVE_BOMBARDMENT_MISSILE_WEAPON, OFFHAND_RIGHT, [] )
+			if ( changeParams.newOwner.IsPlayer() )
+			{
+				changeParams.newOwner.GiveOffhandWeapon( DEFENSIVE_BOMBARDMENT_MISSILE_WEAPON, OFFHAND_RIGHT, [] )
+			}
 		}
-	}
 	#endif
 }
 
@@ -59,9 +58,9 @@ var function OnWeaponTossReleaseAnimEvent_WeaponDefensiveBombardment( entity wea
 		return
 
 	#if SERVER
-	entity bombardmentWeapon = owner.GetOffhandWeapon( OFFHAND_RIGHT )
-	if ( !IsValid( bombardmentWeapon ) )
-		owner.GiveOffhandWeapon( DEFENSIVE_BOMBARDMENT_MISSILE_WEAPON, OFFHAND_RIGHT, [] )
+		entity bombardmentWeapon = owner.GetOffhandWeapon( OFFHAND_RIGHT )
+		if ( !IsValid( bombardmentWeapon ) )
+			owner.GiveOffhandWeapon( DEFENSIVE_BOMBARDMENT_MISSILE_WEAPON, OFFHAND_RIGHT, [] )
 
 		PlayBattleChatterLineToSpeakerAndTeam( owner, "bc_super" )
 	#endif
@@ -79,13 +78,7 @@ void function OnProjectileCollision_WeaponDefensiveBombardment( entity projectil
 	if ( projectile.GrenadeHasIgnited() )
 		return
 
-	table collisionParams =
-	{
-		pos = pos,
-		normal = normal,
-		hitEnt = hitEnt,
-		hitbox = hitbox
-	}
+	table collisionParams = { pos = pos, normal = normal, hitEnt = hitEnt, hitbox = hitbox }
 
 	bool result = PlantStickyEntityOnWorldThatBouncesOffWalls( projectile, collisionParams, 0.7 )
 
@@ -106,118 +99,129 @@ void function OnProjectileCollision_WeaponDefensiveBombardment( entity projectil
 void function OnProjectileCollision_WeaponDefensiveBombardmentExplosion( entity projectile, vector pos, vector normal, entity hitEnt, int hitbox, bool isCritical )
 {
 	#if SERVER
-	entity player = projectile.GetOwner()
-	if ( !IsValid( player ) )
-	{
+		entity player = projectile.GetOwner()
+		if ( !IsValid( player ) )
+		{
+			projectile.Destroy()
+			return
+		}
+		PlayBombardmentImpactSoundIfNeeded( player )
+
+		PlayImpactFXTable( projectile.GetOrigin(), projectile, "exp_artillery_plasma" )
+		Explosion_DamageDefSimple( eDamageSourceId.damagedef_defensive_bombardment, pos, player, projectile, pos )
 		projectile.Destroy()
-		return
-	}
-	PlayBombardmentImpactSoundIfNeeded( player )
-	
-	PlayImpactFXTable( projectile.GetOrigin(), projectile, "exp_artillery_plasma" )
-	Explosion_DamageDefSimple( eDamageSourceId.damagedef_defensive_bombardment, pos, player, projectile, pos )
-	projectile.Destroy()
 	#endif
 }
 
 #if SERVER
-bool function ShouldDoBombardmentDamage( entity victim )
-{
-	//if ( IsPVEMode() && IsProtectedPveEntity( victim ) )
-		//return false
-
-	return true
-}
-void function DefensiveBombardment_DamagedTarget( entity victim, var damageInfo )
-{
-	// Seems like we need this since the invulnerability from phase shift has not kicked in at this point yet
-	if ( victim.IsPhaseShifted() )
-		return
-
-	if ( !ShouldDoBombardmentDamage( victim ) )
+	bool function ShouldDoBombardmentDamage( entity victim )
 	{
-		DamageInfo_SetDamage( damageInfo, 0 )
-		return
+		// if ( IsPVEMode() && IsProtectedPveEntity( victim ) )
+		// return false
+
+		return true
 	}
-
-	//if the attacker is a valid friendly set damage do zero.
-	//Note: We need the FF so we can trigger the shellshock effect.
-	entity attacker = DamageInfo_GetAttacker( damageInfo )
-	if ( IsValid( attacker ) )
+	void function DefensiveBombardment_DamagedTarget( entity victim, var damageInfo )
 	{
-		if( !victim.DoesShareRealms( attacker ) )
+		// Seems like we need this since the invulnerability from phase shift has not kicked in at this point yet
+		if ( victim.IsPhaseShifted() )
+			return
+
+		if ( !ShouldDoBombardmentDamage( victim ) )
 		{
 			DamageInfo_SetDamage( damageInfo, 0 )
 			return
 		}
 
-		if ( IsFriendlyTeam( attacker.GetTeam(), victim.GetTeam() ) && (attacker != victim) )
-			DamageInfo_ScaleDamage( damageInfo, 0 )
+		// if the attacker is a valid friendly set damage do zero.
+		// Note: We need the FF so we can trigger the shellshock effect.
+		entity attacker = DamageInfo_GetAttacker( damageInfo )
+		if ( IsValid( attacker ) )
+		{
+			if ( !victim.DoesShareRealms( attacker ) )
+			{
+				DamageInfo_SetDamage( damageInfo, 0 )
+				return
+			}
+
+			if ( IsFriendlyTeam( attacker.GetTeam(), victim.GetTeam() ) && ( attacker != victim ) )
+				DamageInfo_ScaleDamage( damageInfo, 0 )
+		}
+
+		if ( victim.IsPlayer() )
+			ShellShock_ApplyForDuration( victim, DEFENSIVE_BOMBARDMENT_SHELLSHOCK_DURATION )
 	}
 
-	if ( victim.IsPlayer() )
-		ShellShock_ApplyForDuration( victim, DEFENSIVE_BOMBARDMENT_SHELLSHOCK_DURATION )
-}
-
-                    
-float function DefensiveBombardment_UpgradedRadiusScaler()
-{
-	return GetCurrentPlaylistVarFloat( "passive_upgrade_gibraltar_bombardment_radius_scaler", 1.2 )
-}
-      
-
-float function DefensiveBombardment_GetRadius( entity player )
-{
-	float result = DEFENSIVE_BOMBARDMENT_RADIUS
-
-	                    
-	//if( PlayerHasPassive( player, ePassives.PAS_ULT_UPGRADE_ONE ) ) // upgrade_gibraltar_ult_radius
+	float function DefensiveBombardment_UpgradedRadiusScaler()
 	{
-		result *= DefensiveBombardment_UpgradedRadiusScaler()
+		return GetCurrentPlaylistVarFloat( "passive_upgrade_gibraltar_bombardment_radius_scaler", 1.2 )
 	}
-       
 
-	return DEFENSIVE_BOMBARDMENT_RADIUS
-}
+	float function DefensiveBombardment_GetRadius( entity player )
+	{
+		float result = DEFENSIVE_BOMBARDMENT_RADIUS
 
-void function DefensiveBombardmentSmoke( entity projectile, asset fx )
-{
-	entity owner = projectile.GetThrower()
+		// if( PlayerHasPassive( player, ePassives.PAS_ULT_UPGRADE_ONE ) ) // upgrade_gibraltar_ult_radius
+		{
+			result *= DefensiveBombardment_UpgradedRadiusScaler()
+		}
 
-	if ( !IsValid( owner ) )
-		return
+		return DEFENSIVE_BOMBARDMENT_RADIUS
+	}
 
-	EndSignal( owner, "CleanUpPlayerAbilities" )
+	void function DefensiveBombardmentSmoke( entity projectile, asset fx )
+	{
+		entity owner = projectile.GetThrower()
 
-	entity bombardmentWeapon = VerifyBombardmentWeapon( owner, DEFENSIVE_BOMBARDMENT_MISSILE_WEAPON )
-	if ( !IsValid( bombardmentWeapon ) )
-		return
+		if ( !IsValid( owner ) )
+			return
 
-	vector origin = projectile.GetOrigin()
+		EndSignal( owner, "CleanUpPlayerAbilities" )
 
-	int smokeFxId = GetParticleSystemIndex( fx )
-	entity smokeFX = StartParticleEffectOnEntity_ReturnEntity( projectile, smokeFxId, FX_PATTACH_ABSORIGIN_FOLLOW, 0 )
-	smokeFX.RemoveFromAllRealms()
-	smokeFX.AddToOtherEntitysRealms( owner )
-	
-	//Create a threat zone for the passive voices and store the ID so we can clean it up later.
-	int threatZoneID = ThreatDetection_CreateThreatZone( owner, eThreatDetectionZoneType.BOMBARDMENT, origin, owner.GetTeam(), DEFENSIVE_BOMBARDMENT_RADIUS, DEFENSIVE_BOMBARDMENT_RADIUS/2, 0.1, 0.1, 0)
+		entity bombardmentWeapon = VerifyBombardmentWeapon( owner, DEFENSIVE_BOMBARDMENT_MISSILE_WEAPON )
+		if ( !IsValid( bombardmentWeapon ) )
+			return
 
-	float bombardmentHeight
-	if ( !StatusEffect_GetSeverity( owner, eStatusEffect.bombardment_uses_extended_height ) )
-		bombardmentHeight = DEFAULT_BOMBARDMENT_HEIGHT
-	else
-		bombardmentHeight = EXTENDED_BOMBARDMENT_HEIGHT
+		vector origin = projectile.GetOrigin()
 
-	thread Bombardment_MortarBarrageFocused( bombardmentWeapon, FX_BOMBARDMENT_MARKER, owner.GetOrigin() + <0,0,bombardmentHeight>, projectile.GetOrigin(),
-		DEFENSIVE_BOMBARDMENT_RADIUS,
-		DEFENSIVE_BOMBARDMENT_DENSITY,
-		DEFENSIVE_BOMBARDMENT_DURATION,
-		DEFENSIVE_BOMBARDMENT_DELAY )
+		int smokeFxId = GetParticleSystemIndex( fx )
+		entity smokeFX = StartParticleEffectOnEntity_ReturnEntity( projectile, smokeFxId, FX_PATTACH_ABSORIGIN_FOLLOW, 0 )
+		smokeFX.RemoveFromAllRealms()
+		smokeFX.AddToOtherEntitysRealms( owner )
 
-	wait DEFENSIVE_BOMBARDMENT_DURATION + DEFENSIVE_BOMBARDMENT_DELAY
+		// Create a threat zone for the passive voices and store the ID so we can clean it up later.
+		int threatZoneID = ThreatDetection_CreateThreatZone(
+			owner,
+			eThreatDetectionZoneType.BOMBARDMENT,
+			origin,
+			owner.GetTeam(),
+			DEFENSIVE_BOMBARDMENT_RADIUS,
+			DEFENSIVE_BOMBARDMENT_RADIUS / 2,
+			0.1,
+			0.1,
+			0
+		)
 
-	if ( IsValid( smokeFX ) )
-		EffectStop( smokeFX )
-}
+		float bombardmentHeight
+		if ( !StatusEffect_GetSeverity( owner, eStatusEffect.bombardment_uses_extended_height ) )
+			bombardmentHeight = DEFAULT_BOMBARDMENT_HEIGHT
+		else
+			bombardmentHeight = EXTENDED_BOMBARDMENT_HEIGHT
+
+		thread Bombardment_MortarBarrageFocused(
+			bombardmentWeapon,
+			FX_BOMBARDMENT_MARKER,
+			owner.GetOrigin() + < 0, 0, bombardmentHeight >,
+			projectile.GetOrigin(),
+			DEFENSIVE_BOMBARDMENT_RADIUS,
+			DEFENSIVE_BOMBARDMENT_DENSITY,
+			DEFENSIVE_BOMBARDMENT_DURATION,
+			DEFENSIVE_BOMBARDMENT_DELAY
+		)
+
+		wait DEFENSIVE_BOMBARDMENT_DURATION + DEFENSIVE_BOMBARDMENT_DELAY
+
+		if ( IsValid( smokeFX ) )
+			EffectStop( smokeFX )
+	}
 #endif

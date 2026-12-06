@@ -1,11 +1,10 @@
-//NOTE: This file is deprecated, use code triggers instead of script triggers! - Chin
+// NOTE: This file is deprecated, use code triggers instead of script triggers! - Chin
 untyped
 
 struct
 {
-	table<entity, int > scriptTriggerExclusiveEnts_Deprecated
-}
-file
+	table<entity, int> scriptTriggerExclusiveEnts_Deprecated
+} file
 
 globalize_all_functions
 
@@ -22,22 +21,21 @@ entity function CreateTriggerRadiusMultiple_Deprecated( vector origin, float rad
 {
 	if ( HasForceUseCodeTriggers() )
 	{
-		entity trigger = CreateCodeCylinderTrigger( origin, <0,0,0>, radius, height, height, flags  ) //20000 as a sentinel value, using INT_MAX will cause errors
+		entity trigger = CreateCodeCylinderTrigger( origin, < 0, 0, 0 >, radius, height, height, flags ) // 20000 as a sentinel value, using INT_MAX will cause errors
 
-		if ( ents.len() > 0  )
+		if ( ents.len() > 0 )
 		{
 			int managedEntArray = CreateScriptManagedEntArray()
-			foreach( ent in ents )
+			foreach ( ent in ents )
 			{
 				AddToScriptManagedEntArray( managedEntArray, ent )
 			}
 
-			file.scriptTriggerExclusiveEnts_Deprecated[ trigger  ] <- managedEntArray //Support for deprecated feature of specifying which ents trigger reacts to
+			file.scriptTriggerExclusiveEnts_Deprecated[ trigger ] <- managedEntArray // Support for deprecated feature of specifying which ents trigger reacts to
 		}
 
 		return trigger
 	}
-
 	else
 		return _CreateScriptCylinderTriggerInternal( origin, radius, flags, ents, null, null )
 
@@ -50,7 +48,7 @@ entity function CreateTriggerCylinderMultiple_Deprecated( vector origin, float r
 	{
 		float aboveHeight
 		float belowHeight
-		if ( topDelta == null  )
+		if ( topDelta == null )
 		{
 			aboveHeight = INT_MAX
 		}
@@ -70,17 +68,17 @@ entity function CreateTriggerCylinderMultiple_Deprecated( vector origin, float r
 			belowHeight = bottomDelta
 		}
 
-		entity trigger = CreateCodeCylinderTrigger( origin, <0,0,0>, radius, aboveHeight, belowHeight, flags  )
+		entity trigger = CreateCodeCylinderTrigger( origin, < 0, 0, 0 >, radius, aboveHeight, belowHeight, flags )
 
-		if ( ents.len() > 0  )
+		if ( ents.len() > 0 )
 		{
 			int managedEntArray = CreateScriptManagedEntArray()
-			foreach( ent in ents )
+			foreach ( ent in ents )
 			{
 				AddToScriptManagedEntArray( managedEntArray, ent )
 			}
 
-			file.scriptTriggerExclusiveEnts_Deprecated[ trigger  ] <- managedEntArray //Support for deprecated feature of specifying which ents trigger reacts to
+			file.scriptTriggerExclusiveEnts_Deprecated[ trigger ] <- managedEntArray // Support for deprecated feature of specifying which ents trigger reacts to
 		}
 
 		return trigger
@@ -91,16 +89,16 @@ entity function CreateTriggerCylinderMultiple_Deprecated( vector origin, float r
 	unreachable
 }
 
-entity function CreateCodeCylinderTrigger( vector origin, vector angles, float radius, float aboveHeight, float belowHeight, int flags = TRIG_FLAG_PLAYERONLY  )
+entity function CreateCodeCylinderTrigger( vector origin, vector angles, float radius, float aboveHeight, float belowHeight, int flags = TRIG_FLAG_PLAYERONLY )
 {
-	entity cylinder = CreateEntity( "trigger_cylinder"  )
+	entity cylinder = CreateEntity( "trigger_cylinder" )
 	cylinder.SetOrigin( origin )
 	cylinder.SetAngles( angles )
 	cylinder.SetRadius( radius )
 	cylinder.SetAboveHeight( aboveHeight )
 	cylinder.SetBelowHeight( belowHeight )
 
-	if ( flags & TRIG_FLAG_NO_PHASE_SHIFT  )
+	if ( flags & TRIG_FLAG_NO_PHASE_SHIFT )
 		cylinder.SetPhaseShiftCanTouch( false )
 
 	if ( flags & TRIG_FLAG_START_DISABLED )
@@ -111,7 +109,7 @@ entity function CreateCodeCylinderTrigger( vector origin, vector angles, float r
 		cylinder.kv.triggerFilterPlayer = "all"
 		cylinder.kv.triggerFilterNpc = "none"
 		cylinder.kv.triggerFilterNonCharacter = 0
-	}	
+	}
 
 	DispatchSpawn( cylinder )
 	return cylinder
@@ -141,7 +139,7 @@ entity function _CreateScriptCylinderTriggerInternal( vector origin, float radiu
 
 	if ( ents.len() > 0 )
 	{
-		trigger.e.scriptTriggerData.flags = (flags | TRIG_FLAG_EXCLUSIVE)
+		trigger.e.scriptTriggerData.flags = ( flags | TRIG_FLAG_EXCLUSIVE )
 		trigger.e.scriptTriggerData.managedEntArrayHandle = CreateScriptManagedEntArray()
 
 		foreach ( ent in ents )
@@ -149,7 +147,7 @@ entity function _CreateScriptCylinderTriggerInternal( vector origin, float radiu
 	}
 
 	// if ( ( flags & TRIG_FLAG_DEVDRAW ) )
-		// DebugDrawTrigger( origin, radius, <RandomInt( 255 ), RandomInt( 255 ), RandomInt( 255 )>, TRIGGER_LONG_DEBUG_DRAW_TIME, true )
+	// DebugDrawTrigger( origin, radius, <RandomInt( 255 ), RandomInt( 255 ), RandomInt( 255 )>, TRIGGER_LONG_DEBUG_DRAW_TIME, true )
 
 	thread CylinderTriggerThink_Deprecated( trigger )
 
@@ -160,32 +158,29 @@ void function ScriptTriggerSetEnabled_Deprecated( entity trigger, bool state )
 {
 	if ( HasForceUseCodeTriggers() )
 	{
-		if ( state  )
+		if ( state )
 		{
 			trigger.Enable()
 			trigger.SearchForNewTouchingEntity()
 
-			if( GetBugReproNum() != 1234 )
+			if ( GetBugReproNum() != 1234 )
 				return
 
 			if ( IsValid( trigger.GetParent() ) )
 			{
-				trigger.SetAbsOrigin( trigger.GetOrigin()  ) //Hack, Without doing this it seems like it doesn't actually work for entities already inside the trigger.
+				trigger.SetAbsOrigin( trigger.GetOrigin() ) // Hack, Without doing this it seems like it doesn't actually work for entities already inside the trigger.
 			}
 			else
 			{
-				trigger.SetOrigin( trigger.GetOrigin()  ) //Hack, Without doing this it seems like it doesn't actually work for entities already inside the trigger.
+				trigger.SetOrigin( trigger.GetOrigin() ) // Hack, Without doing this it seems like it doesn't actually work for entities already inside the trigger.
 			}
 		}
-
 		else
 		{
 			trigger.Disable()
 		}
 
-
 		return
-
 	}
 	else
 	{
@@ -196,7 +191,7 @@ void function ScriptTriggerSetEnabled_Deprecated( entity trigger, bool state )
 
 void function CylinderTriggerThink_Deprecated( entity triggerEnt )
 {
-	//Ensures that any callbacks the user sets are in place when the user spawns.
+	// Ensures that any callbacks the user sets are in place when the user spawns.
 	WaitFrame()
 
 	bool wasEnabled = triggerEnt.e.scriptTriggerData.enabled
@@ -239,17 +234,17 @@ void function CylinderTriggerThink_Deprecated( entity triggerEnt )
 			{
 				entities = GetPlayerArray()
 			}
-			//else if ( ( flags, TRIG_FLAG_NPCONLY ) )//{
-			//	entities = GetNPCArray()
-			//}
+			// else if ( ( flags, TRIG_FLAG_NPCONLY ) )//{
+			// 	entities = GetNPCArray()
+			// }
 			else
 			{
 				entities = GetPlayerArray()
 				entities.extend( GetNPCArray() )
 				entities.extend( GetPlayerDecoyArray() )
 			}
-			//entities.extend( GetAllFlyers() )
-			//entities.extend( GetAllLeviathans() )
+			// entities.extend( GetAllFlyers() )
+			// entities.extend( GetAllLeviathans() )
 
 			foreach ( ent in entities )
 			{
@@ -282,21 +277,21 @@ void function CylinderTriggerThink_Deprecated( entity triggerEnt )
 					if ( !triggerEnt.e.scriptTriggerData.infiniteTop && entityOrg.z > triggerOrg.z + triggerEnt.e.scriptTriggerData.topDelta )
 						continue
 
-					//72 is magic number for height of players. Should account for height of NPCs
+					// 72 is magic number for height of players. Should account for height of NPCs
 					if ( !triggerEnt.e.scriptTriggerData.infiniteBottom && entityOrg.z + 72.0 < triggerOrg.z - triggerEnt.e.scriptTriggerData.bottomDelta )
 						continue
 
-					//if ( (flags & TRIG_FLAG_NOCONTEXTBUSY) && !ent.IsPlayerDecoy() && ent.ContextAction_IsBusy() ) //This should probably be ContextAction_IsActive()
-					//	continue
+					// if ( (flags & TRIG_FLAG_NOCONTEXTBUSY) && !ent.IsPlayerDecoy() && ent.ContextAction_IsBusy() ) //This should probably be ContextAction_IsActive()
+					// 	continue
 
-					if ( !(ent in triggerEnt.e.scriptTriggerData.entities) )
+					if ( !( ent in triggerEnt.e.scriptTriggerData.entities ) )
 					{
 						ScriptTriggerAddEntity_Deprecated( triggerEnt, ent )
-						//if ( ( flags, TRIG_FLAG_ONCE ) )//{
-						//	WaitEndFrame()
-						//	triggerEnt.Kill_Deprecated_UseDestroyInstead()
-						//	return
-						//}
+						// if ( ( flags, TRIG_FLAG_ONCE ) )//{
+						// 	WaitEndFrame()
+						// 	triggerEnt.Kill_Deprecated_UseDestroyInstead()
+						// 	return
+						// }
 					}
 				}
 				else if ( ent in triggerEnt.e.scriptTriggerData.entities )
@@ -320,14 +315,14 @@ void function ScriptTriggerRemoveEntity_Deprecated( entity triggerEnt, entity en
 		callbackFunc( triggerEnt, ent )
 	}
 
-	delete triggerEnt.e.scriptTriggerData.entities[ent]
+	delete triggerEnt.e.scriptTriggerData.entities[ ent ]
 }
 
 void function ScriptTriggerAddEntity_Deprecated( entity triggerEnt, entity ent )
 {
-	Assert( !(ent in triggerEnt.e.scriptTriggerData.entities) )
+	Assert( !( ent in triggerEnt.e.scriptTriggerData.entities ) )
 
-	triggerEnt.e.scriptTriggerData.entities[ent] <- ent
+	triggerEnt.e.scriptTriggerData.entities[ ent ] <- ent
 
 	foreach ( callbackFunc in triggerEnt.e.scriptTriggerData.enterCallbacks )
 	{
@@ -364,30 +359,28 @@ array<entity> function GetAllEntitiesInTrigger_Deprecated( entity trigger )
 	{
 		array<entity> ents = trigger.GetTouchingEntities()
 
-		if( GetBugReproNum() == 1234 && ents.len() > 0  )
+		if ( GetBugReproNum() == 1234 && ents.len() > 0 )
 		{
-			foreach( ent in ents )
+			foreach ( ent in ents )
 			{
-				printt( "Touching ent: " + ent  )
+				printt( "Touching ent: " + ent )
 			}
 		}
 
-
-		if ( !( trigger in file.scriptTriggerExclusiveEnts_Deprecated  ) ) //No exclusive ents set up
+		if ( !( trigger in file.scriptTriggerExclusiveEnts_Deprecated ) ) // No exclusive ents set up
 			return ents
 
 		array<entity> managedEntArray = GetScriptManagedEntArray( file.scriptTriggerExclusiveEnts_Deprecated[ trigger ] )
 
 		array<entity> resultArray
 
-		foreach( touchingEnt in ents )
+		foreach ( touchingEnt in ents )
 		{
-			if (  managedEntArray.contains( touchingEnt )  )
-				resultArray.append( touchingEnt  )
+			if ( managedEntArray.contains( touchingEnt ) )
+				resultArray.append( touchingEnt )
 		}
 
 		return resultArray
-
 	}
 	else
 	{
@@ -407,28 +400,25 @@ void function AddCallback_ScriptTriggerEnter_Deprecated( entity trigger, void fu
 {
 	if ( HasForceUseCodeTriggers() )
 	{
-		trigger.SetEnterCallback( callbackFunc  )
+		trigger.SetEnterCallback( callbackFunc )
 		trigger.SearchForNewTouchingEntity()
 	}
 	else
 	{
 		trigger.e.scriptTriggerData.enterCallbacks.append( callbackFunc )
 	}
-
 }
 
-void function AddCallback_ScriptTriggerLeave_Deprecated( entity trigger, void functionref( entity, entity )  callbackFunc )
+void function AddCallback_ScriptTriggerLeave_Deprecated( entity trigger, void functionref( entity, entity ) callbackFunc )
 {
 	if ( HasForceUseCodeTriggers() )
 	{
-		trigger.SetLeaveCallback( callbackFunc  )
+		trigger.SetLeaveCallback( callbackFunc )
 		trigger.SearchForNewTouchingEntity()
-
 	}
 	else
 	{
 		trigger.e.scriptTriggerData.leaveCallbacks.append( callbackFunc )
 	}
-
 }
 

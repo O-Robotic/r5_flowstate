@@ -1,14 +1,14 @@
 global function PassiveGasGear_Init
 
 const float PASSIVE_GAS_GEAR_DEATH_CLOUD_DURATION = 10.0
-const float PASSIVE_GAS_GEAR_DAMAGE_REDUCTION_IN_GAS = 0.50
+const float PASSIVE_GAS_GEAR_DAMAGE_REDUCTION_IN_GAS = 0.5
 
 void function PassiveGasGear_Init()
 {
-	//AddDamageCallback( "player", PassiveGasGear_OnPlayerDamaged )
+	// AddDamageCallback( "player", PassiveGasGear_OnPlayerDamaged )
 	AddDamageCallbackSourceID( eDamageSourceId.damagedef_grenade_gas, PassiveGasGear_StopGasGrenadeDamage )
-	//AddCallback_OnPlayerKilled( PassiveGasGear_OnPlayerKilled )
-	//Bleedout_AddCallback_OnPlayerStartBleedout( PassiveGasGear_OnPlayerStartBleedout )
+	// AddCallback_OnPlayerKilled( PassiveGasGear_OnPlayerKilled )
+	// Bleedout_AddCallback_OnPlayerStartBleedout( PassiveGasGear_OnPlayerStartBleedout )
 }
 
 /*
@@ -30,7 +30,7 @@ void function PassiveGasGear_StopGasGrenadeDamage( entity target, var damageInfo
 	if ( !target.IsPlayer() )
 		return
 
-	//If the player has gas gear passive they take no damage from gas.
+	// If the player has gas gear passive they take no damage from gas.
 	if ( PlayerHasGasProtection( target ) )
 		DamageInfo_SetDamage( damageInfo, 0.0 )
 }

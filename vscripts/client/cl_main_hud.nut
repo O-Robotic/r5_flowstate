@@ -22,19 +22,19 @@ global function ShowChat
 global function IsWatchingReplay
 
 global const MAX_ACTIVE_TRAPS_DISPLAYED = 5
-global const VGUI_CLOSED                = 0
-global const VGUI_CLOSING               = 1
-global const VGUI_OPEN                  = 2
-global const VGUI_OPENING               = 3
+global const VGUI_CLOSED = 0
+global const VGUI_CLOSING = 1
+global const VGUI_OPEN = 2
+global const VGUI_OPENING = 3
 
-global const TEAM_ICON_IMC              = $"ui/scoreboard_imc_logo"
-global const TEAM_ICON_MILITIA          = $"ui/scoreboard_mcorp_logo"
+global const TEAM_ICON_IMC = $"ui/scoreboard_imc_logo"
+global const TEAM_ICON_MILITIA = $"ui/scoreboard_mcorp_logo"
 
 global bool isChatShow = false
 global string chatText = ""
 
 const float OFFHAND_ALERT_ICON_ANIMRATE = 0.35
-const float OFFHAND_ALERT_ICON_SCALE    = 4.5
+const float OFFHAND_ALERT_ICON_SCALE = 4.5
 
 const bool ALWAYS_SHOW_BOOST_MOBILITY_BAR = true
 
@@ -48,16 +48,15 @@ struct HudVisibilityStatus
 
 struct
 {
-	table      crosshairPriorityLevel
+	table crosshairPriorityLevel
 	array<int> crosshairPriorityOrder
 
 	int iconIdx = 0
 
-	var  rodeoRUI //Primarily because cl_rodeo_titan needs to update the rodeo rui
+	var rodeoRUI // Primarily because cl_rodeo_titan needs to update the rodeo rui
 	bool trackingDoF = false
-	
+
 	bool hideChat = false
-	
 } file
 
 void function ClMainHud_Init()
@@ -89,11 +88,11 @@ void function ClMainHud_Init()
 	RegisterSignal( "ClearDoF" )
 
 	AddCreateCallback( "titan_cockpit", CockpitHudInit )
-	PrecacheParticleSystem($"P_player_boost_screen")
-	
+	PrecacheParticleSystem( $"P_player_boost_screen" )
+
 	RegisterServerVarChangeCallback( "gameState", UpdateMainHudFromGameState )
 	AddCallback_OnPlayerLifeStateChanged( UpdateMainHudFromLifeState )
-	
+
 	RegisterServerVarChangeCallback( "minimapState", UpdateMinimapVisibility )
 
 	AddCinematicEventFlagChangedCallback( CE_FLAG_EMBARK, CinematicEventUpdateDoF )
@@ -113,7 +112,6 @@ void function ClMainHud_Init()
 	UpdateShowButtonHintsConvarCache()
 	UpdateAccessibilityChatHintEnabledCache()
 }
-
 
 void function MainHud_AddClient( entity player )
 {
@@ -173,7 +171,6 @@ void function PilotMainHud( entity cockpit, entity player )
 	mainVGUI.Destroy()
 }
 
-
 void function DamageAmpEnabled( entity ent, int statusEffect, bool actuallyChanged )
 {
 	if ( ent.IsTitan() )
@@ -182,7 +179,6 @@ void function DamageAmpEnabled( entity ent, int statusEffect, bool actuallyChang
 		UpdatePilotDamageAmpFX( ent )
 }
 
-
 void function DamageAmpDisabled( entity ent, int statusEffect, bool actuallyChanged )
 {
 	if ( ent.IsTitan() )
@@ -190,7 +186,6 @@ void function DamageAmpDisabled( entity ent, int statusEffect, bool actuallyChan
 	else
 		UpdatePilotDamageAmpFX( ent )
 }
-
 
 void function UpdatePilotDamageAmpFX( entity player )
 {
@@ -204,7 +199,7 @@ void function UpdatePilotDamageAmpFX( entity player )
 	if ( !cockpit )
 		return
 
-	if ( !("pilotDamageAmpFXHandle" in cockpit.s) )
+	if ( !( "pilotDamageAmpFXHandle" in cockpit.s ) )
 		return
 
 	if ( cockpit.s.pilotDamageAmpFXHandle && EffectDoesExist( cockpit.s.pilotDamageAmpFXHandle ) )
@@ -214,10 +209,10 @@ void function UpdatePilotDamageAmpFX( entity player )
 
 	if ( StatusEffect_GetSeverity( player, eStatusEffect.damageAmpFXOnly ) > 0 )
 	{
-		cockpit.s.pilotDamageAmpFXHandle = StartParticleEffectOnEntity( cockpit, GetParticleSystemIndex( $"P_core_DMG_boost_screen" ), FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
+		cockpit.s.pilotDamageAmpFXHandle =
+			StartParticleEffectOnEntity( cockpit, GetParticleSystemIndex( $"P_core_DMG_boost_screen" ), FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
 	}
 }
-
 
 void function UpdateTitanDamageAmpFX( entity player )
 {
@@ -231,7 +226,7 @@ void function UpdateTitanDamageAmpFX( entity player )
 	if ( !cockpit )
 		return
 
-	if ( !("titanDamageAmpFXHandle" in cockpit.s) )
+	if ( !( "titanDamageAmpFXHandle" in cockpit.s ) )
 		return
 
 	if ( cockpit.s.titanDamageAmpFXHandle && EffectDoesExist( cockpit.s.titanDamageAmpFXHandle ) )
@@ -240,12 +235,14 @@ void function UpdateTitanDamageAmpFX( entity player )
 	}
 
 	entity soul = player.GetTitanSoul()
-	if ( IsValid( soul ) && (StatusEffect_GetSeverity( soul, eStatusEffect.damageAmpFXOnly ) + StatusEffect_GetSeverity( soul, eStatusEffect.titan_damage_amp )) > 0 )
+	if (
+		IsValid( soul ) && ( StatusEffect_GetSeverity( soul, eStatusEffect.damageAmpFXOnly ) + StatusEffect_GetSeverity( soul, eStatusEffect.titan_damage_amp ) ) > 0
+	)
 	{
-		cockpit.s.titanDamageAmpFXHandle = StartParticleEffectOnEntity( cockpit, GetParticleSystemIndex( $"P_core_DMG_boost_screen" ), FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
+		cockpit.s.titanDamageAmpFXHandle =
+			StartParticleEffectOnEntity( cockpit, GetParticleSystemIndex( $"P_core_DMG_boost_screen" ), FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
 	}
 }
-
 
 void function ScreenEmpEnabled( entity player, int statusEffect, bool actuallyChanged )
 {
@@ -257,7 +254,6 @@ void function ScreenEmpEnabled( entity player, int statusEffect, bool actuallyCh
 	thread EmpStatusEffectThink( player )
 }
 
-
 void function ScreenEmpDisabled( entity player, int statusEffect, bool actuallyChanged )
 {
 	if ( player != GetLocalViewPlayer() )
@@ -265,7 +261,6 @@ void function ScreenEmpDisabled( entity player, int statusEffect, bool actuallyC
 
 	clGlobal.empScreenEffect.Hide()
 }
-
 
 void function EmpStatusEffectThink( entity player )
 {
@@ -289,7 +284,6 @@ void function EmpStatusEffectThink( entity player )
 	}
 }
 
-
 void function UpdateCoreFX( entity player )
 {
 	if ( player != GetLocalViewPlayer() )
@@ -305,28 +299,21 @@ void function UpdateCoreFX( entity player )
 	}
 }
 
-
 entity function Create_Hud( string cockpitType, entity cockpit, entity player )
 {
 	string attachment = "CAMERA_BASE"
-	int attachId      = cockpit.LookupAttachment( attachment )
+	int attachId = cockpit.LookupAttachment( attachment )
 
-	vector origin = <0, 0, 0>
-	vector angles = <0, 0, 0>
+	vector origin = < 0, 0, 0 >
+	vector angles = < 0, 0, 0 >
 
 	origin += AnglesToForward( angles ) * COCKPIT_UI_XOFFSET
-	table warpSettings = {
-		xWarp = 42.0
-		xScale = 1.22
-		yWarp = 30.0
-		yScale = 0.96
-		viewDist = 1.0
-	}
+	table warpSettings = { xWarp = 42.0, xScale = 1.22, yWarp = 30.0, yScale = 0.96, viewDist = 1.0 }
 
-	origin += AnglesToRight( angles ) * (-COCKPIT_UI_WIDTH / 2)
-	origin += AnglesToUp( angles ) * (-COCKPIT_UI_HEIGHT / 2)
+	origin += AnglesToRight( angles ) * ( -COCKPIT_UI_WIDTH / 2 )
+	origin += AnglesToUp( angles ) * ( -COCKPIT_UI_HEIGHT / 2 )
 
-	angles = AnglesCompose( angles, <0, -90, 90> )
+	angles = AnglesCompose( angles, < 0, -90, 90 > )
 
 	entity vgui = CreateClientsideVGuiScreen( cockpitType, VGUI_SCREEN_PASS_COCKPIT, origin, angles, COCKPIT_UI_WIDTH, COCKPIT_UI_HEIGHT )
 	vgui.s.panel <- vgui.GetPanel()
@@ -340,7 +327,6 @@ entity function Create_Hud( string cockpitType, entity cockpit, entity player )
 	return vgui
 }
 
-
 void function UpdateMinimapVisibility()
 {
 	entity player = GetLocalClientPlayer()
@@ -352,7 +338,6 @@ void function UpdateMinimapVisibility()
 	Minimap_UpdateMinimapVisibility( GetLocalViewPlayer() )
 }
 
-
 void function UpdatePlayerStatusCounts()
 {
 	if ( !GetCurrentPlaylistVarInt( "hud_score_enabled", 1 ) )
@@ -362,19 +347,16 @@ void function UpdatePlayerStatusCounts()
 	clGlobal.levelEnt.Signal( "UpdateTitanCounts" ) //
 }
 
-
 void function UpdateMainHudFromCEFlags( entity player )
 {
 	UpdateMainHudVisibility( player )
 }
-
 
 void function UpdateMainHudFromGameState()
 {
 	entity player = GetLocalViewPlayer()
 	UpdateMainHudVisibility( player, 1.0 )
 }
-
 
 void function UpdateMainHudFromLifeState( entity player, int oldLifeState, int newLifeState )
 {
@@ -384,15 +366,14 @@ void function UpdateMainHudFromLifeState( entity player, int oldLifeState, int n
 	UpdateMainHudVisibility( player, 1.0 )
 }
 
-
 void function UpdateMainHudVisibility( entity player, float duration = 0.0 )
 {
-	int ceFlags                   = player.GetCinematicEventFlags()
+	int ceFlags = player.GetCinematicEventFlags()
 
-	HudVisibilityStatus hudStatus 	= GetHudStatus( player )
-	bool shouldBeVisible          	= hudStatus.mainHud
-	bool shouldBeVisiblePermanent 	= hudStatus.permanentHud
-	bool shouldBeVisibleTargetInfo	= hudStatus.targetInfoHud
+	HudVisibilityStatus hudStatus = GetHudStatus( player )
+	bool shouldBeVisible = hudStatus.mainHud
+	bool shouldBeVisiblePermanent = hudStatus.permanentHud
+	bool shouldBeVisibleTargetInfo = hudStatus.targetInfoHud
 
 	if ( shouldBeVisible )
 		ShowFriendlyIndicatorAndCrosshairNames()
@@ -407,9 +388,9 @@ void function UpdateMainHudVisibility( entity player, float duration = 0.0 )
 	if ( !mainVGUI )
 		return
 
-	bool isVisible = (mainVGUI.s.enabledState == VGUI_OPEN) || (mainVGUI.s.enabledState == VGUI_OPENING)
-	bool hideHudInstantly = ( (ceFlags & CE_FLAG_HIDE_MAIN_HUD_INSTANT) > 0 ) || !isVisible
-		
+	bool isVisible = ( mainVGUI.s.enabledState == VGUI_OPEN ) || ( mainVGUI.s.enabledState == VGUI_OPENING )
+	bool hideHudInstantly = ( ( ceFlags & CE_FLAG_HIDE_MAIN_HUD_INSTANT ) > 0 ) || !isVisible
+
 	if ( !shouldBeVisible )
 		thread MainHud_TurnOff_RUI( hideHudInstantly )
 	else
@@ -427,17 +408,33 @@ void function UpdateMainHudVisibility( entity player, float duration = 0.0 )
 				duration = 0.0
 		}
 
-		thread MainHud_TurnOff( mainVGUI, duration, expect float( warpSettings.xWarp ), expect float( warpSettings.xScale ), expect float( warpSettings.yWarp ), expect float( warpSettings.yScale ), expect float( warpSettings.viewDist ) )
+		thread MainHud_TurnOff(
+			mainVGUI,
+			duration,
+			expect float( warpSettings.xWarp ),
+			expect float( warpSettings.xScale ),
+			expect float( warpSettings.yWarp ),
+			expect float( warpSettings.yScale ),
+			expect float( warpSettings.viewDist )
+		)
 	}
 	else if ( !isVisible && shouldBeVisible )
 	{
-		//printt( "turn on" )
+		// printt( "turn on" )
 		table warpSettings = expect table( mainVGUI.s.warpSettings )
 
 		if ( duration <= 0 )
 			duration = 1.0
 
-		thread MainHud_TurnOn( mainVGUI, duration, expect float( warpSettings.xWarp ), expect float( warpSettings.xScale ), expect float( warpSettings.yWarp ), expect float( warpSettings.yScale ), expect float( warpSettings.viewDist ) )
+		thread MainHud_TurnOn(
+			mainVGUI,
+			duration,
+			expect float( warpSettings.xWarp ),
+			expect float( warpSettings.xScale ),
+			expect float( warpSettings.yWarp ),
+			expect float( warpSettings.yScale ),
+			expect float( warpSettings.viewDist )
+		)
 	}
 
 	if ( shouldBeVisiblePermanent )
@@ -450,7 +447,6 @@ void function UpdateMainHudVisibility( entity player, float duration = 0.0 )
 	else
 		HideTargetInfoHudTopo()
 }
-
 
 void function MainHud_TurnOn( entity vgui, float duration, float xWarp, float xScale, float yWarp, float yScale, float viewDist )
 {
@@ -465,31 +461,31 @@ void function MainHud_TurnOn( entity vgui, float duration, float xWarp, float xS
 
 	vgui.s.enabledState = VGUI_OPENING
 
-	//vgui.s.panel.WarpGlobalSettings( xWarp, xScale, yWarp, yScale, viewDist )
+	// vgui.s.panel.WarpGlobalSettings( xWarp, xScale, yWarp, yScale, viewDist )
 
 	if ( !IsWatchingReplay() )
 	{
 		vgui.s.panel.WarpGlobalSettings( xWarp, 0, yWarp, 0, viewDist )
-		//vgui.SetSize( vgui.s.baseSize[0] * 0.001, vgui.s.baseSize[1] * 0.001 )
+		// vgui.SetSize( vgui.s.baseSize[0] * 0.001, vgui.s.baseSize[1] * 0.001 )
 
 		float xTimeScale = 0
 		float yTimeScale = 0
-		float startTime  = Time()
+		float startTime = Time()
 
 		while ( yTimeScale < 1.0 )
 		{
 			xTimeScale = expect float( Anim_EaseIn( GraphCapped( Time() - startTime, 0.0, duration / 2, 0.0, 1.0 ) ) )
 			yTimeScale = expect float( Anim_EaseIn( GraphCapped( Time() - startTime, duration / 4, duration, 0.01, 1.0 ) ) )
 
-			//vector scaledSize = <vgui.s.baseSize[0] * xTimeScale, vgui.s.baseSize[1] * yTimeScale, 0>
-			//vgui.SetAttachOffsetOrigin( vgui.s.baseOrigin )
-			//vgui.SetSize( scaledSize.x, scaleSize.y )
+			// vector scaledSize = <vgui.s.baseSize[0] * xTimeScale, vgui.s.baseSize[1] * yTimeScale, 0>
+			// vgui.SetAttachOffsetOrigin( vgui.s.baseOrigin )
+			// vgui.SetSize( scaledSize.x, scaleSize.y )
 			vgui.s.panel.WarpGlobalSettings( xWarp, xScale * xTimeScale, yWarp, yScale * yTimeScale, viewDist )
 			WaitFrame()
 		}
 	}
 
-	//vgui.SetSize( vgui.s.baseSize[0], vgui.s.baseSize[1] )
+	// vgui.SetSize( vgui.s.baseSize[0], vgui.s.baseSize[1] )
 	vgui.s.panel.WarpGlobalSettings( xWarp, xScale, yWarp, yScale, viewDist )
 	vgui.s.enabledState = VGUI_OPEN
 }
@@ -502,7 +498,6 @@ void function MainHud_TurnOn_RUI( bool instant = false )
 
 	UpdateFullscreenTopology( clGlobal.topoFullscreenHud, true, true )
 }
-
 
 void function MainHud_TurnOff( entity vgui, float duration, float xWarp, float xScale, float yWarp, float yScale, float viewDist )
 {
@@ -518,28 +513,27 @@ void function MainHud_TurnOff( entity vgui, float duration, float xWarp, float x
 	vgui.s.enabledState = VGUI_CLOSING
 
 	vgui.s.panel.WarpGlobalSettings( xWarp, xScale, yWarp, yScale, viewDist )
-	//vgui.SetSize( vgui.s.baseSize[0], vgui.s.baseSize[1] )
+	// vgui.SetSize( vgui.s.baseSize[0], vgui.s.baseSize[1] )
 
 	float xTimeScale = 1.0
 	float yTimeScale = 1.0
-	float startTime  = Time()
+	float startTime = Time()
 
 	while ( xTimeScale > 0.0 )
 	{
 		xTimeScale = expect float( Anim_EaseOut( GraphCapped( Time() - startTime, duration * 0.1, duration, 1.0, 0.0 ) ) )
 		yTimeScale = expect float( Anim_EaseOut( GraphCapped( Time() - startTime, 0.0, duration * 0.5, 1.0, 0.01 ) ) )
 
-		//vgui.SetSize( vgui.s.baseSize[0] * xTimeScale, vgui.s.baseSize[1] * yTimeScale )
+		// vgui.SetSize( vgui.s.baseSize[0] * xTimeScale, vgui.s.baseSize[1] * yTimeScale )
 		vgui.s.panel.WarpGlobalSettings( xWarp, xScale * xTimeScale, yWarp, yScale * yTimeScale, viewDist )
 		WaitFrame()
 	}
 
-	//vgui.SetSize( vgui.s.baseSize[0] * 0.001, vgui.s.baseSize[1] * 0.001 )
+	// vgui.SetSize( vgui.s.baseSize[0] * 0.001, vgui.s.baseSize[1] * 0.001 )
 	vgui.s.panel.WarpGlobalSettings( xWarp, 0, yWarp, 0, viewDist )
 
 	vgui.s.enabledState = VGUI_CLOSED
 }
-
 
 void function MainHud_TurnOff_RUI( bool instant = false )
 {
@@ -547,17 +541,17 @@ void function MainHud_TurnOff_RUI( bool instant = false )
 	clGlobal.levelEnt.EndSignal( "MainHud_TurnOff" )
 	clGlobal.levelEnt.EndSignal( "MainHud_TurnOn" )
 
-	UISize screenSize              = GetScreenSize()
+	UISize screenSize = GetScreenSize()
 	UISize scaledVirtualScreenSize = GetScaledVirtualScreenSize( GetCurrentVirtualScreenSize( true ), GetScreenSize() )
 
 	if ( !instant )
 	{
 		array<float> flickerTimes = [ 0.025, 0.035, 0.035, 0.035, 0.215, 0.23 ]
-		int flickerIndex          = 0
-		bool visible              = true
+		int flickerIndex = 0
+		bool visible = true
 
 		float startTime = Time()
-		float endTime   = startTime + flickerTimes[ flickerTimes.len() - 1 ]
+		float endTime = startTime + flickerTimes[ flickerTimes.len() - 1 ]
 
 		while ( true )
 		{
@@ -574,23 +568,21 @@ void function MainHud_TurnOff_RUI( bool instant = false )
 				flickerIndex++
 			}
 
-			int width  = visible ? scaledVirtualScreenSize.width : 0
+			int width = visible ? scaledVirtualScreenSize.width : 0
 			int height = visible ? scaledVirtualScreenSize.height : 0
-			RuiTopology_UpdatePos( clGlobal.topoFullscreenHud, <0, 0, 0>, <width, 0, 0>, <0, height, 0> )
+			RuiTopology_UpdatePos( clGlobal.topoFullscreenHud, < 0, 0, 0 >, < width, 0, 0 >, < 0, height, 0 > )
 
 			WaitFrame()
 		}
 	}
 
-	RuiTopology_UpdatePos( clGlobal.topoFullscreenHud, <0, 0, 0>, <0, 0, 0>, <0, 0, 0> )
+	RuiTopology_UpdatePos( clGlobal.topoFullscreenHud, < 0, 0, 0 >, < 0, 0, 0 >, < 0, 0, 0 > )
 }
-
 
 void function HidePermanentHudTopo()
 {
-	RuiTopology_UpdatePos( clGlobal.topoFullscreenHudPermanent, <0, 0, 0>, <0, 0, 0>, <0, 0, 0> )
+	RuiTopology_UpdatePos( clGlobal.topoFullscreenHudPermanent, < 0, 0, 0 >, < 0, 0, 0 >, < 0, 0, 0 > )
 }
-
 
 void function ShowPermanentHudTopo()
 {
@@ -599,15 +591,13 @@ void function ShowPermanentHudTopo()
 
 void function HideTargetInfoHudTopo()
 {
-	RuiTopology_UpdatePos( clGlobal.topFullscreenTargetInfo, <0, 0, 0>, <0, 0, 0>, <0, 0, 0> )
+	RuiTopology_UpdatePos( clGlobal.topFullscreenTargetInfo, < 0, 0, 0 >, < 0, 0, 0 >, < 0, 0, 0 > )
 }
-
 
 void function ShowTargetInfoHudTopo()
 {
 	UpdateFullscreenTopology( clGlobal.topFullscreenTargetInfo, true )
 }
-
 
 void function InitCrosshair()
 {
@@ -620,47 +610,43 @@ void function InitCrosshair()
 	file.crosshairPriorityOrder.append( crosshairPriorityLevel.DEFAULT )
 
 	foreach ( priority in file.crosshairPriorityOrder )
-		file.crosshairPriorityLevel[priority] <- null
+		file.crosshairPriorityLevel[ priority ] <- null
 
 	// Fallback default
-	file.crosshairPriorityLevel[crosshairPriorityLevel.DEFAULT] = CROSSHAIR_STATE_SHOW_ALL
+	file.crosshairPriorityLevel[ crosshairPriorityLevel.DEFAULT ] = CROSSHAIR_STATE_SHOW_ALL
 	UpdateCrosshairState()
 }
-
 
 void function SetCrosshairPriorityState( int priority, int state )
 {
 	Assert( priority != crosshairPriorityLevel.DEFAULT, "Default crosshair state priority level should never be changed." )
 
-	file.crosshairPriorityLevel[priority] = state
+	file.crosshairPriorityLevel[ priority ] = state
 
 	UpdateCrosshairState()
 }
-
 
 void function UpdateCrosshairState()
 {
 	foreach ( priority in file.crosshairPriorityOrder )
 	{
-		if ( priority in file.crosshairPriorityLevel && file.crosshairPriorityLevel[priority] != null )
+		if ( priority in file.crosshairPriorityLevel && file.crosshairPriorityLevel[ priority ] != null )
 		{
-			Crosshair_SetState( file.crosshairPriorityLevel[priority] )
+			Crosshair_SetState( file.crosshairPriorityLevel[ priority ] )
 			return
 		}
 	}
 }
-
 
 void function ClearCrosshairPriority( int priority )
 {
 	Assert( priority != crosshairPriorityLevel.DEFAULT, "Default crosshair state priority level should never be cleared." )
 
 	if ( priority in file.crosshairPriorityLevel )
-		file.crosshairPriorityLevel[priority] = null
+		file.crosshairPriorityLevel[ priority ] = null
 
 	UpdateCrosshairState()
 }
-
 
 void function ServerCallback_Announcement( int titleStringID, int subTextStringID = -1 )
 {
@@ -677,14 +663,12 @@ void function ServerCallback_Announcement( int titleStringID, int subTextStringI
 	AnnouncementFromClass( player, announcement )
 }
 
-
 void function ClientCodeCallback_ControllerModeChanged( bool controllerModeEnabled )
 {
 	entity player = GetLocalClientPlayer()
 	if ( IsValid( player ) )
 		player.Signal( "ControllerModeChanged" )
 }
-
 
 void function DrawAttentionToTestMap( var elem )
 {
@@ -714,7 +698,6 @@ void function CinematicEventUpdateDoF( entity player )
 	}
 }
 
-
 void function TrackDoF( entity player )
 {
 	file.trackingDoF = true
@@ -734,9 +717,9 @@ void function TrackDoF( entity player )
 
 	while ( 1 )
 	{
-		float playerDist    = Distance2D( player.CameraPosition(), player.GetOrigin() )
+		float playerDist = Distance2D( player.CameraPosition(), player.GetOrigin() )
 		float distToCamNear = playerDist
-		float distToCamFar  = distToCamNear
+		float distToCamFar = distToCamNear
 
 		entity target = GetTitanFromPlayer( player )
 
@@ -769,16 +752,15 @@ void function TrackDoF( entity player )
 		}
 
 		float nearDepthStart = 0
-		float nearDepthEnd   = clamp( min( 50, distToCamNear - 100 ), 0, 50 )
+		float nearDepthEnd = clamp( min( 50, distToCamNear - 100 ), 0, 50 )
 		DoF_LerpNearDepth( nearDepthStart, nearDepthEnd, tick )
 		float farDepthStart = distToCamFar + distToCamFar * farDepthScalerA
-		float farDepthEnd   = distToCamFar + distToCamFar * farDepthScalerB
+		float farDepthEnd = distToCamFar + distToCamFar * farDepthScalerB
 		DoF_LerpFarDepth( farDepthStart, farDepthEnd, tick )
 
 		wait tick
 	}
 }
-
 
 bool function ShouldHaveFarDoF( entity player )
 {
@@ -792,7 +774,6 @@ bool function ShouldHaveFarDoF( entity player )
 
 	return false
 }
-
 
 bool function ShouldMainHudBeVisible( entity player )
 {
@@ -812,7 +793,7 @@ bool function ShouldMainHudBeVisible( entity player )
 
 	if ( ceFlags & CE_FLAG_HIDE_MAIN_HUD )
 		return false
-		
+
 	if ( ceFlags & CE_FLAG_HIDE_MAIN_HUD_INSTANT )
 		return false
 
@@ -829,7 +810,7 @@ bool function ShouldMainHudBeVisible( entity player )
 	if ( IsValid( viewEntity ) && viewEntity.IsNPC() )
 		return false
 
-	if ( (!player.IsObserver() || player.GetObserverTarget() == player || player.GetObserverTarget() == null) && !IsAlive( player ) )
+	if ( ( !player.IsObserver() || player.GetObserverTarget() == player || player.GetObserverTarget() == null ) && !IsAlive( player ) )
 		return false
 
 	if ( IsViewingSquadSummary() || IsViewingDeathRecap() )
@@ -839,7 +820,7 @@ bool function ShouldMainHudBeVisible( entity player )
 		return false
 
 	int gameState = GetGameState()
-	switch( gameState )
+	switch ( gameState )
 	{
 		case eGameState.WaitingForCustomStart:
 		case eGameState.WaitingForPlayers:
@@ -878,7 +859,7 @@ HudVisibilityStatus function GetHudStatus( entity player )
 	hudStatus.targetInfoHud = showPermanentHud
 
 	int ceFlags = player.GetCinematicEventFlags()
-	hudStatus.permanentHud = showPermanentHud && ((ceFlags & CE_FLAG_HIDE_PERMANENT_HUD) == 0)
+	hudStatus.permanentHud = showPermanentHud && ( ( ceFlags & CE_FLAG_HIDE_PERMANENT_HUD ) == 0 )
 
 	return hudStatus
 }
@@ -890,7 +871,7 @@ bool function ShouldPermanentHudBeVisible( entity player )
 
 	// this hud contains the minimap, unintframes and overhead names etc.
 	int gameState = GetGameState()
-	switch( gameState )
+	switch ( gameState )
 	{
 		case eGameState.WaitingForCustomStart:
 		case eGameState.WaitingForPlayers:
@@ -922,7 +903,7 @@ bool function ShouldPermanentHudBeVisible( entity player )
 			return false
 	}
 
-	if ( (!player.IsObserver() || player.GetObserverTarget() == player || player.GetObserverTarget() == null) && !IsAlive( player ) )
+	if ( ( !player.IsObserver() || player.GetObserverTarget() == player || player.GetObserverTarget() == null ) && !IsAlive( player ) )
 		return false
 
 	#if DEVELOPER
@@ -933,7 +914,6 @@ bool function ShouldPermanentHudBeVisible( entity player )
 	return true
 }
 
-
 void function InitChatHUD()
 {
 	UpdateChatHUDVisibility()
@@ -941,10 +921,10 @@ void function InitChatHUD()
 	if ( IsLobby() )
 		return
 
-	UISize screenSize   = GetScreenSize()
+	UISize screenSize = GetScreenSize()
 	float resMultiplier = screenSize.height / 1080.0
-	int width           = 630
-	int height          = 155
+	int width = 630
+	int height = 155
 
 	HudElement( "IngameTextChat" ).SetSize( width * resMultiplier, height * resMultiplier )
 }
@@ -952,13 +932,13 @@ void function InitChatHUD()
 void function UpdateChatHUDVisibility()
 {
 	local chat = HudElement( "IngameTextChat" )
-	
-	//Saves what you typed to a global string
-	//used for all chat if they want to implement it into their gamemode
-	if( !isMuted() )
+
+	// Saves what you typed to a global string
+	// used for all chat if they want to implement it into their gamemode
+	if ( !isMuted() )
 	{
 		var chatTextEntry = Hud_GetChild( Hud_GetChild( chat, "ChatInputLine" ), "ChatInputTextEntry" )
-		CHAT_TEXT = Hud_GetUTF8Text(chatTextEntry)
+		CHAT_TEXT = Hud_GetUTF8Text( chatTextEntry )
 	}
 
 	Hud_SetAboveBlur( chat, true )

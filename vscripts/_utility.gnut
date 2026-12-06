@@ -1,23 +1,23 @@
 #if SERVER
-untyped
+	untyped
 #endif
 
 globalize_all_functions
 
-//=========================================================
-//	_utility
+// =========================================================
+// 	_utility
 //
-//=========================================================
+// =========================================================
 
 int functionref( bool = false ) ornull te = null
 int EntTracker = 0
 
-global const C_PLAYFX_SINGLE	= 0
-global const C_PLAYFX_MULTIPLE	= 1
-global const C_PLAYFX_LOOP		= 2
+global const C_PLAYFX_SINGLE = 0
+global const C_PLAYFX_MULTIPLE = 1
+global const C_PLAYFX_LOOP = 2
 
-global const MUTEALLFADEIN 		= 2
-global const GAMEMODE_SP 		= "solo"
+global const MUTEALLFADEIN = 2
+global const GAMEMODE_SP = "solo"
 
 global const string SIGNAL_TELEPORTED = "Teleported"
 
@@ -45,18 +45,18 @@ global struct ShieldDamageModifier
 
 struct
 {
-	table<string, void functionref(entity)> dynamicEntCleanupFuncs_Parented_Targetname
-	table<string, void functionref(entity)> dynamicEntCleanupFuncs_Parented_Scriptname
-	table<string, void functionref(entity)> dynamicEntCleanupFuncs_Area_Scriptname
-	array<void functionref(entity)> onPlayerPositionResetFuncs
+	table<string, void functionref( entity )> dynamicEntCleanupFuncs_Parented_Targetname
+	table<string, void functionref( entity )> dynamicEntCleanupFuncs_Parented_Scriptname
+	table<string, void functionref( entity )> dynamicEntCleanupFuncs_Area_Scriptname
+	array<void functionref( entity )> onPlayerPositionResetFuncs
 	array<void functionref( entity )> callbacks_OnDeployAndEnableWeapons
 
-	table< entity, int >           playerToStoredUltimateCharge
-	table< entity, int >           playerToStoredTacticalCharge
-	table< entity, ItemFlavor >    playerChargeValidation
+	table<entity, int> playerToStoredUltimateCharge
+	table<entity, int> playerToStoredTacticalCharge
+	table<entity, ItemFlavor> playerChargeValidation
 
 	bool isSkyboxView = false
-	
+
 	bool ignoreKillPlayersUnderMap = false
 } file
 
@@ -83,8 +83,8 @@ void function Utility_Init()
 	RegisterSignal( "WaitDeadTimeOut" )
 	RegisterSignal( "InventoryChanged" )
 	RegisterSignal( SIGNAL_TELEPORTED )
-	
-	//AddClientCommandCallback( "OnDevnetBugScreenshot", ClientCommand_OnDevnetBugScreenshot )
+
+	// AddClientCommandCallback( "OnDevnetBugScreenshot", ClientCommand_OnDevnetBugScreenshot )
 	#if DEVELOPER
 		FlagInit( "AimAssistSwitchTest_Enabled" )
 		// AddClientCommandCallback( "DoomTitan", ClientCommand_DoomTitan )
@@ -95,12 +95,11 @@ void function Utility_Init()
 
 void function GiveAllTitans()
 {
-
 	array<entity> players = GetPlayerArray()
 	foreach ( player in players )
 	{
 		#if MP
-		GiveTitanToPlayer( player )
+			GiveTitanToPlayer( player )
 		#endif
 
 		if ( player.IsTitan() )
@@ -123,68 +122,68 @@ void function GiveAllTitans()
 }
 
 #if DEVELOPER
-void function KillAllBadguys()
-{
-	array<entity> npcs = GetNPCArrayOfEnemies( GetPlayerArray()[0].GetTeam() )
-	foreach ( n in npcs )
+	void function KillAllBadguys()
 	{
-		if ( n.GetClassName() == "npc_bullseye" )
-			continue
+		array<entity> npcs = GetNPCArrayOfEnemies( GetPlayerArray()[ 0 ].GetTeam() )
+		foreach ( n in npcs )
+		{
+			if ( n.GetClassName() == "npc_bullseye" )
+				continue
 
-		if ( !IsAlive( n ) )
-			continue
-		n.Die()
-	}
-}
-
-bool function ClientCommand_GoToMapPoint( entity player, array<string> args )
-{
-	if ( GetConVarInt("sv_cheats") != 1 || !IsValid( player ) || args.len() != 3 )
-		return false
-
-	float x = float( args[0] )
-	float y = float( args[1] )
-	float z = float( args[2] )
-
-	vector origin = ClampToWorldspace(<x, y, z>)
-
-	if ( z == 0 )
-	{
-		origin = OriginToGround( <x, y, 20000> )
+			if ( !IsAlive( n ) )
+				continue
+			n.Die()
+		}
 	}
 
-	player.SetOrigin( origin )
+	bool function ClientCommand_GoToMapPoint( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 || !IsValid( player ) || args.len() != 3 )
+			return false
 
-	return true
-}
+		float x = float( args[ 0 ] )
+		float y = float( args[ 1 ] )
+		float z = float( args[ 2 ] )
 
-bool function ClientCommand_ToggleConsole( entity player, array<string> args )
-{
-	ShDevConsole_Init()
-	return true
-}
+		vector origin = ClampToWorldspace( < x, y, z > )
 
-// bool function ClientCommand_DoomTitan( entity player, array<string> args )
-// {
-// 	entity titan
-// 	if ( player.IsTitan() )
-// 		titan = player
-// 	else
-// 		titan = player.GetPetTitan()
+		if ( z == 0 )
+		{
+			origin = OriginToGround( < x, y, 20000 > )
+		}
 
-// 	if ( !IsAlive( titan ) )
-// 		return true
+		player.SetOrigin( origin )
 
-// 	if ( GetDoomedState( titan ) )
-// 		return true
+		return true
+	}
 
-// 	entity soul = titan.GetTitanSoul()
-// 	soul.SetShieldHealth( 0 )
+	bool function ClientCommand_ToggleConsole( entity player, array<string> args )
+	{
+		ShDevConsole_Init()
+		return true
+	}
 
-// 	//titan.TakeDamage( titan.GetHealth(), null, null, { damageSourceId=damagedef_suicide, scriptType = DF_SKIP_DAMAGE_PROT } )
+	// bool function ClientCommand_DoomTitan( entity player, array<string> args )
+	// {
+	// 	entity titan
+	// 	if ( player.IsTitan() )
+	// 		titan = player
+	// 	else
+	// 		titan = player.GetPetTitan()
 
-// 	return true
-// }
+	// 	if ( !IsAlive( titan ) )
+	// 		return true
+
+	// 	if ( GetDoomedState( titan ) )
+	// 		return true
+
+	// 	entity soul = titan.GetTitanSoul()
+	// 	soul.SetShieldHealth( 0 )
+
+	// 	//titan.TakeDamage( titan.GetHealth(), null, null, { damageSourceId=damagedef_suicide, scriptType = DF_SKIP_DAMAGE_PROT } )
+
+	// 	return true
+	// }
 #endif
 
 void function PrintPlaylists()
@@ -200,16 +199,16 @@ void function PrintPlaylists()
 
 entity function CreateEntity( string name )
 {
-//	if ( name == "npc_titan" )
-//	{
-//		DumpStack(3)
-//	}
-//	if ( name == "info_particle_system" )
-//	{
-//		printl( " " )
-		// DumpStack(3)
-//	}
-	
+	// 	if ( name == "npc_titan" )
+	// 	{
+	// 		DumpStack(3)
+	// 	}
+	// 	if ( name == "info_particle_system" )
+	// 	{
+	// 		printl( " " )
+	// DumpStack(3)
+	// 	}
+
 	return Entities_CreateByClassname( name )
 }
 
@@ -286,7 +285,7 @@ void function __WaitUntilDeadInternal( array<entity> guys, int numDead, float ti
 	if ( timeout > 0.0 )
 		thread __WaitUntilDeadTrackerDelayedSignal( master, "WaitDeadTimeOut", timeout )
 
-	//when the thread ends, let child threads know
+	// when the thread ends, let child threads know
 	OnThreadEnd(
 		function() : ( master )
 		{
@@ -300,7 +299,7 @@ void function __WaitUntilDeadInternal( array<entity> guys, int numDead, float ti
 	while ( master.count > 0 )
 	{
 		table result = WaitSignal( master, "OnDeath", "WaitDeadTimeOut" )
-		if ( result.signal == "WaitDeadTimeOut" ) //can't do endsignal, because it will kill the calling function too
+		if ( result.signal == "WaitDeadTimeOut" ) // can't do endsignal, because it will kill the calling function too
 			return
 	}
 }
@@ -354,7 +353,7 @@ int function EntHasSpawnflag( entity ent, int spawnflagHexVal )
 	return ( expect int( ent.kv.spawnflags ) & spawnflagHexVal )
 }
 
-entity function CreateInfoTarget( vector origin = <0, 0, 0>, vector angles = <0, 0, 0> )
+entity function CreateInfoTarget( vector origin = < 0, 0, 0 >, vector angles = < 0, 0, 0 > )
 {
 	entity info_target = CreateEntity( "info_target" )
 	info_target.SetOrigin( origin )
@@ -363,35 +362,32 @@ entity function CreateInfoTarget( vector origin = <0, 0, 0>, vector angles = <0,
 	return info_target
 }
 
-
-entity function CreateScriptMover_NEW( string scriptName, vector origin = <0, 0, 0>, vector angles = <0, 0, 0>, int solidType = 0 )
+entity function CreateScriptMover_NEW( string scriptName, vector origin = < 0, 0, 0 >, vector angles = < 0, 0, 0 >, int solidType = 0 )
 {
 	entity script_mover = CreateScriptMover_BASE( origin, angles, solidType, EMPTY_MODEL, -1, "script_mover_lightweight" )
 	script_mover.SetScriptName( scriptName )
 	return script_mover
 }
 
-
-entity function CreateScriptMoverModel( asset model, vector origin = <0, 0, 0>, vector angles = <0, 0, 0>, int solidType = 0, float fadeDist = -1 )
+entity function CreateScriptMoverModel( asset model, vector origin = < 0, 0, 0 >, vector angles = < 0, 0, 0 >, int solidType = 0, float fadeDist = -1 )
 {
-	entity script_mover = CreateScriptMover_BASE( origin, angles, solidType, model,  fadeDist, "script_mover_lightweight"  )
+	entity script_mover = CreateScriptMover_BASE( origin, angles, solidType, model, fadeDist, "script_mover_lightweight" )
 	return script_mover
 }
 
-entity function CreateExpensiveScriptMover( vector origin = <0, 0, 0>, vector angles = <0, 0, 0>, int solidType = 0 )
+entity function CreateExpensiveScriptMover( vector origin = < 0, 0, 0 >, vector angles = < 0, 0, 0 >, int solidType = 0 )
 {
 	entity script_mover = CreateScriptMover_BASE( origin, angles, solidType )
 	return script_mover
 }
 
-entity function CreateExpensiveScriptMoverModel( asset model, vector origin = <0, 0, 0>, vector angles = <0, 0, 0>, int solidType = 0, float fadeDist = -1 )
+entity function CreateExpensiveScriptMoverModel( asset model, vector origin = < 0, 0, 0 >, vector angles = < 0, 0, 0 >, int solidType = 0, float fadeDist = -1 )
 {
 	entity script_mover = CreateScriptMover_BASE( origin, angles, solidType, model )
 	return script_mover
 }
 
-
-entity function CreateScriptMover_BASE( vector origin = <0, 0, 0>, vector angles = <0, 0, 0>, int solidType = 0, asset model = EMPTY_MODEL, float fadeDist = -1, string entityTypeString = "script_mover", string scriptName = "" )
+entity function CreateScriptMover_BASE( vector origin = < 0, 0, 0 >, vector angles = < 0, 0, 0 >, int solidType = 0, asset model = EMPTY_MODEL, float fadeDist = -1, string entityTypeString = "script_mover", string scriptName = "" )
 {
 	entity script_mover = CreateEntity( entityTypeString )
 	script_mover.kv.solid = solidType
@@ -408,8 +404,7 @@ entity function CreateScriptMover_BASE( vector origin = <0, 0, 0>, vector angles
 	return script_mover
 }
 
-
-entity function CreateScriptMover( vector origin = <0.0, 0.0, 0.0>, vector angles = <0.0, 0.0, 0.0>, int solidType = 0 )
+entity function CreateScriptMover( vector origin = < 0.0, 0.0, 0.0 >, vector angles = < 0.0, 0.0, 0.0 >, int solidType = 0 )
 {
 	entity script_mover = CreateEntity( "script_mover_lightweight" )
 	script_mover.kv.solid = solidType
@@ -423,26 +418,26 @@ entity function CreateScriptMover( vector origin = <0.0, 0.0, 0.0>, vector angle
 
 void function SpawnDummyAtPlayerZero()
 {
-	entity p = GetPlayerArray()[0];
-	vector pos = p.GetAttachmentOrigin( p.LookupAttachment( "CHESTFOCUS" ) );
-	SpawnDummy(pos, <0,0,0>);
+	entity p = GetPlayerArray()[ 0 ]
+	vector pos = p.GetAttachmentOrigin( p.LookupAttachment( "CHESTFOCUS" ) )
+	SpawnDummy( pos, < 0, 0, 0 > )
 }
 
-void function SpawnDummy(vector origin, vector angles)
+void function SpawnDummy( vector origin, vector angles )
 {
 	entity dummy = CreateEntity( "npc_dummie" )
 	SetSpawnOption_AISettings( dummy, "npc_dummie_combat" )
-	SetTargetName(dummy,  "DUMMIE's Revenge")
+	SetTargetName( dummy, "DUMMIE's Revenge" )
 	dummy.SetOrigin( origin )
 	dummy.SetAngles( angles )
-	SetTeam(dummy, 99)
+	SetTeam( dummy, 99 )
 	DispatchSpawn( dummy )
 
-	dummy.SetSkin(RandomInt(6))
+	dummy.SetSkin( RandomInt( 6 ) )
 
-	array<string> weapons = ["mp_weapon_vinson", "mp_weapon_mastiff", "mp_weapon_energy_shotgun", "mp_weapon_lstar"]
-	string randomWeapon = weapons[RandomInt(weapons.len())]
-	dummy.GiveWeapon(randomWeapon, WEAPON_INVENTORY_SLOT_ANY)
+	array<string> weapons = [ "mp_weapon_vinson", "mp_weapon_mastiff", "mp_weapon_energy_shotgun", "mp_weapon_lstar" ]
+	string randomWeapon = weapons[ RandomInt( weapons.len() ) ]
+	dummy.GiveWeapon( randomWeapon, WEAPON_INVENTORY_SLOT_ANY )
 }
 
 entity function CreateOwnedScriptMover( entity owner )
@@ -469,7 +464,7 @@ int function TotalEnts( bool hidden = false )
 
 	entity ent = Entities_FindInSphere( null, < 0, 0, 0 >, 90000 )
 	string name
-	for ( ;; )
+	for ( ; ; )
 	{
 		if ( ent == null )
 			break
@@ -610,15 +605,13 @@ void function TableRemoveDeadByKey( table<entity, entity> Table )
 	}
 }
 
-
 void function ArrayDump( array<var> Array )
 {
 	for ( int i = 0; i < Array.len(); i++ )
 	{
-		printl( "index " + i + " is: " + Array[i] )
+		printl( "index " + i + " is: " + Array[ i ] )
 	}
 }
-
 
 int function DotCompareLargest( ArrayDotResultStruct a, ArrayDotResultStruct b )
 {
@@ -656,7 +649,6 @@ array<ArrayDotResultStruct> function ArrayDotResults( array<entity> Array, entit
 	return allResults
 }
 
-
 // Return an array of entities ordered from closest to furthest from the facing of the entity
 array<entity> function ArrayClosestToView( array<entity> Array, entity ent )
 {
@@ -669,14 +661,13 @@ array<entity> function ArrayClosestToView( array<entity> Array, entity ent )
 
 	foreach ( index, result in allResults )
 	{
-		//printl( "Results are " + result.dot )
+		// printl( "Results are " + result.dot )
 		returnEntities.insert( index, result.ent )
 	}
 
 	// the actual distances aren't returned
 	return returnEntities
 }
-
 
 entity function SpawnRefEnt( entity ent )
 {
@@ -686,7 +677,7 @@ entity function SpawnRefEnt( entity ent )
 	vector angles = ent.GetAttachmentAngles( attach )
 
 	entity ref = CreateEntity( "prop_dynamic" )
-	//ref.kv.SpawnAsPhysicsMover = 0
+	// ref.kv.SpawnAsPhysicsMover = 0
 	ref.SetValueForModelKey( $"mdl/dev/empty_model.rmdl" )
 	DispatchSpawn( ref )
 
@@ -724,7 +715,7 @@ entity function CreateScriptRefMinimap( vector origin, vector angles )
 
 bool function exists( table tbl, string val )
 {
-	if ( !(val in tbl) )
+	if ( !( val in tbl ) )
 		return false
 
 	return tbl[ val ] != null
@@ -753,14 +744,12 @@ float function YawDifference( float yaw1, float yaw2 )
 	float diff = fabs( yaw1 - yaw2 )
 
 	if ( diff > 180 )
-	    return 360 - diff
+		return 360 - diff
 	else
-	    return diff
+		return diff
 
 	unreachable
 }
-
-
 
 /*function TrackIsTouching( ent )
 {
@@ -813,13 +802,13 @@ bool function LoadedMain()
 	return false
 }
 
-//void function Warning( string msg ) // this is defined in native now
-//{
-//	printl( "*** WARNING ***" )
-//	printl( msg )
-//	DumpStack()
-//	printl( "*** WARNING ***" )
-//}
+// void function Warning( string msg ) // this is defined in native now
+// {
+// 	printl( "*** WARNING ***" )
+// 	printl( msg )
+// 	DumpStack()
+// 	printl( "*** WARNING ***" )
+// }
 
 void function TimeOut( float time )
 {
@@ -837,22 +826,22 @@ string function GetActiveWeaponClass( entity player )
 	return weaponclass
 }
 
-//bool function HasWeapon( entity ent, string weaponClassName, array<string> mods = [] )
-//{
-//	Assert( ent.IsPlayer() || ent.IsNPC() )
+// bool function HasWeapon( entity ent, string weaponClassName, array<string> mods = [] )
+// {
+// 	Assert( ent.IsPlayer() || ent.IsNPC() )
 //
-//	array<entity> weaponArray = ent.GetMainWeapons()
-//	foreach ( weapon in weaponArray )
-//	{
-//		if ( weapon.GetWeaponClassName() == weaponClassName )
-//		{
-//			if ( WeaponHasSameMods( weapon, mods ) )
-//				return true
-//		}
-//	}
+// 	array<entity> weaponArray = ent.GetMainWeapons()
+// 	foreach ( weapon in weaponArray )
+// 	{
+// 		if ( weapon.GetWeaponClassName() == weaponClassName )
+// 		{
+// 			if ( WeaponHasSameMods( weapon, mods ) )
+// 				return true
+// 		}
+// 	}
 //
-//	return false
-//}
+// 	return false
+// }
 
 bool function HasOrdnance( entity ent, string weaponClassName, array<string> mods = [] )
 {
@@ -893,17 +882,17 @@ bool function HasOffhandForSlot( entity ent, int slot, string weaponClassName, a
 	return WeaponHasSameMods( weapon, mods )
 }
 
-//bool function WeaponHasSameMods( entity weapon, array<string> mods = [] )
-//{
-//	array hasMods = clone mods
-//	foreach ( mod in weapon.GetMods() )
-//	{
-//		hasMods.removebyvalue( mod )
-//	}
+// bool function WeaponHasSameMods( entity weapon, array<string> mods = [] )
+// {
+// 	array hasMods = clone mods
+// 	foreach ( mod in weapon.GetMods() )
+// 	{
+// 		hasMods.removebyvalue( mod )
+// 	}
 //
-//	// has all the same mods.
-//	return hasMods.len() == 0
-//}
+// 	// has all the same mods.
+// 	return hasMods.len() == 0
+// }
 
 bool function HasOffhandWeapon( entity ent, string weaponClassName )
 {
@@ -967,7 +956,7 @@ float function VectorDot_EntToEnt( entity viewEnt, entity targetEnt )
 	maxs.z *= 0.5
 	vector viewOrg = viewEnt.GetOrigin() + maxs
 
-	//DebugDrawLine( targetOrg, viewOrg, 255, 255, 255, true, 0.5 )
+	// DebugDrawLine( targetOrg, viewOrg, 255, 255, 255, true, 0.5 )
 	vector vecToEnt = ( targetOrg - viewOrg )
 	vecToEnt = Normalize( vecToEnt )
 
@@ -1035,13 +1024,13 @@ entity function CreateGameText( string msg, float xPos, float yPos, int channel,
 {
 	entity game_text = CreateEntity( "game_text" )
 
-	game_text.SetScriptName( "gt" + UniqueString()  )
+	game_text.SetScriptName( "gt" + UniqueString() )
 	game_text.kv.message = msg
-	game_text.kv["x"] = xPos
-	game_text.kv["y"] = yPos
+	game_text.kv[ "x" ] = xPos
+	game_text.kv[ "y" ] = yPos
 	game_text.kv.channel = channel
 	game_text.kv.color = color
-	game_text.kv.color2 = "240 110 0"  // doesn't appear to do anything atm, not supporting in params
+	game_text.kv.color2 = "240 110 0" // doesn't appear to do anything atm, not supporting in params
 	game_text.kv.fadein = fadein
 	game_text.kv.fadeout = fadeout
 	game_text.kv.holdtime = holdtime
@@ -1054,7 +1043,7 @@ entity function CreateGameText( string msg, float xPos, float yPos, int channel,
 
 // pass the origin where the player's feet would be
 // tests a player sized box for any collision and returns true only if it's clear
-bool function PlayerCanTeleportHere( entity player, vector testOrg, entity ignoreEnt = null ) //TODO: This is a copy of SP's PlayerPosInSolid(). Not changing it to avoid patching SP. Merge into one function next game
+bool function PlayerCanTeleportHere( entity player, vector testOrg, entity ignoreEnt = null ) // TODO: This is a copy of SP's PlayerPosInSolid(). Not changing it to avoid patching SP. Merge into one function next game
 {
 	int solidMask = TRACE_MASK_PLAYERSOLID
 	vector mins
@@ -1075,7 +1064,6 @@ bool function PlayerCanTeleportHere( entity player, vector testOrg, entity ignor
 
 	return true
 }
-
 
 enum eAttach
 {
@@ -1100,17 +1088,19 @@ void function LoadDiamond()
 
 	if ( RandomFloat( 1.0 ) > 0.5 )
 	{
-		compare_func = bool function( int a, int b )
-		{
-			return a <= b
-		}
+		compare_func =
+			bool function( int a, int b )
+			{
+				return a <= b
+			}
 	}
 	else
 	{
-		compare_func = bool function( int a, int b )
-		{
-			return a >= b
-		}
+		compare_func =
+			bool function( int a, int b )
+			{
+				return a >= b
+			}
 	}
 
 	for ( int i = 0; i <= random_spread - 2; i++ )
@@ -1139,40 +1129,39 @@ void function LoadDiamond()
 			}
 		}
 
-			printl( msg )
+		printl( msg )
+	}
+
+	for ( int i = random_spread - 1; i >= 0; i-- )
+	{
+		msg = ""
+
+		for ( int p = 0; p <= random_spread - i; p++ )
+		{
+			msg = msg + " "
 		}
 
-		for ( int i = random_spread - 1; i >= 0; i-- )
+		for ( int p = 0; p <= i * 2; p++ )
 		{
-			msg = ""
-
-			for ( int p = 0; p <= random_spread - i; p++ )
+			if ( p == i * 2 || p == 0 )
 			{
-				msg = msg + " "
+				msg = msg + "*"
 			}
-
-
-			for ( int p = 0; p <= i * 2; p++ )
+			else
 			{
-				if ( p == i * 2 || p == 0 )
+				if ( compare_func( p, int( i * random_fullness ) ) )
 				{
 					msg = msg + "*"
 				}
 				else
 				{
-					if ( compare_func( p, int( i * random_fullness ) ) )
-					{
-						msg = msg + "*"
-					}
-					else
-					{
-						msg = msg + " "
-					}
+					msg = msg + " "
 				}
 			}
-
-			printl( msg )
 		}
+
+		printl( msg )
+	}
 
 	printl( " " )
 	printl( "----------------------------" )
@@ -1199,7 +1188,7 @@ void function ClearDroppedWeapons( float delayTime = 0.0 )
 	}
 }
 
-void function ClearActiveProjectilesForTeam( int team, vector searchOrigin = <0,0,0>, float searchDist = -1 )
+void function ClearActiveProjectilesForTeam( int team, vector searchOrigin = < 0, 0, 0 >, float searchDist = -1 )
 {
 	array<entity> projectiles = GetProjectileArrayEx( "any", team, TEAM_ANY, searchOrigin, searchDist )
 
@@ -1209,7 +1198,7 @@ void function ClearActiveProjectilesForTeam( int team, vector searchOrigin = <0,
 
 	foreach ( proj in projectiles )
 	{
-		if( !IsValid( proj ) )
+		if ( !IsValid( proj ) )
 			continue
 
 		proj.Destroy()
@@ -1222,7 +1211,7 @@ void function ClearActiveProjectilesForRealm( int realm )
 	int count = 0
 	foreach ( proj in projectiles )
 	{
-		if( !IsValid( proj ) || !proj.IsInRealm( realm ) )
+		if ( !IsValid( proj ) || !proj.IsInRealm( realm ) )
 			continue
 
 		proj.Destroy()
@@ -1246,11 +1235,9 @@ void function RestockPlayerAmmo( entity player = null, bool isSilent = false )
 		players.append( player )
 	else
 		players = GetPlayerArray_Alive()
-
 	// foreach( player in players )
 	// {
 	// 	player.RefillAllAmmo()
-
 	// 	if ( !isSilent )
 	// 		EmitSoundOnEntityOnlyToPlayer( player, player, "Coop_AmmoBox_AmmoRefill" )
 	// }
@@ -1325,7 +1312,10 @@ void function AddCallback_GameStateEnter( int gameState, void functionref() call
 {
 	Assert( gameState < svGlobal.gameStateEnterCallbacks.len() )
 
-	Assert( !svGlobal.gameStateEnterCallbacks[ gameState ].contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddCallback_GameStateEnter" )
+	Assert(
+		!svGlobal.gameStateEnterCallbacks[ gameState ].contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddCallback_GameStateEnter"
+	)
 
 	svGlobal.gameStateEnterCallbacks[ gameState ].append( callbackFunc )
 }
@@ -1388,7 +1378,7 @@ void function EmitDifferentSoundsAtPositionForPlayerAndWorld( string soundForPla
 	if ( IsValid( player ) && player.IsPlayer() )
 	{
 		EmitSoundAtPositionExceptToPlayer( teamNum, position, player, soundForWorld )
-		EmitSoundAtPositionOnlyToPlayer( teamNum, position, player, soundForPlayer)
+		EmitSoundAtPositionOnlyToPlayer( teamNum, position, player, soundForPlayer )
 	}
 	else
 	{
@@ -1401,7 +1391,7 @@ void function EmitDifferentSoundsOnEntityForPlayerAndWorld( string soundForPlaye
 	if ( IsValid( player ) && player.IsPlayer() )
 	{
 		EmitSoundOnEntityExceptToPlayerNotPredicted( soundEnt, player, soundForWorld )
-		EmitSoundOnEntityOnlyToPlayer(soundEnt, player, soundForPlayer)
+		EmitSoundOnEntityOnlyToPlayer( soundEnt, player, soundForPlayer )
 	}
 	else
 	{
@@ -1412,7 +1402,7 @@ void function EmitDifferentSoundsOnEntityForPlayerAndWorld( string soundForPlaye
 // Drop an entity to the ground by tracing straight down from its z-axis
 void function DropToGround( entity ent )
 {
-	vector targetOrigin = OriginToGround( ent.GetOrigin() + <0,0,1> )
+	vector targetOrigin = OriginToGround( ent.GetOrigin() + < 0, 0, 1 > )
 	ent.SetOrigin( targetOrigin )
 }
 
@@ -1459,7 +1449,7 @@ bool function PlayerSpawnpointIsValid( entity ent )
 
 // ---------------------------------------------------------------------
 // Make an NPC or the player invincible (true/false)
-//	(_npc.nut intercepts incoming damage and negates it if the ent is tagged as invincible)
+// 	(_npc.nut intercepts incoming damage and negates it if the ent is tagged as invincible)
 // ---------------------------------------------------------------------
 void function MakeInvincible( entity ent )
 {
@@ -1482,9 +1472,9 @@ bool function IsInvincible( entity ent )
 	return ent.IsInvulnerable()
 }
 
-//-------------------------------------
+// -------------------------------------
 // Teleport an entity (teleporter) to an entity's org and angles (ent)
-//--------------------------------------
+// --------------------------------------
 void function TeleportToEnt( entity teleporter, entity ent )
 {
 	Assert( teleporter != null, "Unable to teleport null entity" )
@@ -1493,10 +1483,10 @@ void function TeleportToEnt( entity teleporter, entity ent )
 	teleporter.SetAngles( ent.GetAngles() )
 }
 
-//-----------------------------------------------------------
+// -----------------------------------------------------------
 // CreateShake() - create and fire an env_shake at a specified origin
 // - returns the shake in case you want to parent it
-//------------------------------------------------------------
+// ------------------------------------------------------------
 
 entity function CreateShake_internal( vector org, float amplitude, float frequency, float duration, float radius, int spawnFlags )
 {
@@ -1519,37 +1509,37 @@ entity function CreateShake_internal( vector org, float amplitude, float frequen
 
 entity function CreateShake( vector org, float amplitude = 16, float frequency = 150, float duration = 1.5, float radius = 2048 )
 {
-	return CreateShake_internal( org, amplitude, frequency, duration, radius, 0 );
+	return CreateShake_internal( org, amplitude, frequency, duration, radius, 0 )
 }
 
 entity function CreateShakeRumbleOnly( vector org, float amplitude = 16, float frequency = 150, float duration = 1.5, float radius = 2048 )
 {
-	return CreateShake_internal( org, amplitude, frequency, duration, radius, SF_SHAKE_RUMBLE_ONLY );
+	return CreateShake_internal( org, amplitude, frequency, duration, radius, SF_SHAKE_RUMBLE_ONLY )
 }
 
 entity function CreateShakeNoRumble( vector org, float amplitude = 16, float frequency = 150, float duration = 1.5, float radius = 2048 )
 {
-	return CreateShake_internal( org, amplitude, frequency, duration, radius, SF_SHAKE_NO_RUMBLE );
+	return CreateShake_internal( org, amplitude, frequency, duration, radius, SF_SHAKE_NO_RUMBLE )
 }
 
 entity function CreateAirShake( vector org, float amplitude = 16, float frequency = 150, float duration = 1.5, float radius = 2048 )
 {
-	return CreateShake_internal( org, amplitude, frequency, duration, radius, SF_SHAKE_INAIR );
+	return CreateShake_internal( org, amplitude, frequency, duration, radius, SF_SHAKE_INAIR )
 }
 
 entity function CreateAirShakeRumbleOnly( vector org, float amplitude = 16, float frequency = 150, float duration = 1.5, float radius = 2048 )
 {
-	return CreateShake_internal( org, amplitude, frequency, duration, radius, (SF_SHAKE_INAIR | SF_SHAKE_RUMBLE_ONLY) );
+	return CreateShake_internal( org, amplitude, frequency, duration, radius, ( SF_SHAKE_INAIR | SF_SHAKE_RUMBLE_ONLY ) )
 }
 
 entity function CreateAirShakeNoRumble( vector org, float amplitude = 16, float frequency = 150, float duration = 1.5, float radius = 2048 )
 {
-	return CreateShake_internal( org, amplitude, frequency, duration, radius, (SF_SHAKE_INAIR | SF_SHAKE_NO_RUMBLE) );
+	return CreateShake_internal( org, amplitude, frequency, duration, radius, ( SF_SHAKE_INAIR | SF_SHAKE_NO_RUMBLE ) )
 }
 
-//-------------------------------------
+// -------------------------------------
 // CreatePhysExplosion - physExplosion...small, medium or large
-//--------------------------------------
+// --------------------------------------
 entity function CreatePhysExplosion( vector org, float radius, int magnitude = 1, int flags = 1, bool dealsDamage = true )
 {
 	entity env_physexplosion = CreateEntity( "env_physexplosion" )
@@ -1565,7 +1555,11 @@ entity function CreatePhysExplosion( vector org, float radius, int magnitude = 1
 	return env_physexplosion
 }
 
-entity function CreateThreatIndicator( vector origin, int threadIndicatorID = eThreatIndicatorID.GRENADE_INDICATOR_GENERIC, float radius = 128.0, vector visualOffset = <0,0,0>, int threatIndicatorVisibilityType = eThreatIndicatorVisibility.INDICATOR_SHOW_TO_ALL , entity owner = null )
+entity function CreateThreatIndicator( vector origin, int threadIndicatorID = eThreatIndicatorID.GRENADE_INDICATOR_GENERIC, float radius = 128.0, vector visualOffset = <
+	0,
+	0,
+	0
+>, int threatIndicatorVisibilityType = eThreatIndicatorVisibility.INDICATOR_SHOW_TO_ALL, entity owner = null )
 {
 	entity wp = CreateWaypoint_Custom( WAYPOINTTYPE_THREAT_INDICATOR )
 	wp.SetOrigin( origin )
@@ -1580,9 +1574,9 @@ entity function CreateThreatIndicator( vector origin, int threadIndicatorID = eT
 	return wp
 }
 
-//-----------------------------------------------------------
+// -----------------------------------------------------------
 // CreatePropDynamic( model ) - create a generic prop_dynamic with default properties
-//------------------------------------------------------------
+// ------------------------------------------------------------
 entity function CreatePropDynamic( asset model, vector ornull origin = null, vector ornull angles = null, var solidType = 0, float fadeDist = -1 )
 {
 	entity prop_dynamic = CreateEntity( "prop_dynamic" )
@@ -1610,7 +1604,6 @@ entity function CreatePropDynamic( asset model, vector ornull origin = null, vec
 	return prop_dynamic
 }
 
-
 entity function CreateEnvDecoy( asset model, vector ornull origin = null, vector ornull angles = null, int solidType = 0, float fadeDist = -1, bool dispatchSpawn = true )
 {
 	entity decoy = CreateEntity( "env_decoy" )
@@ -1632,9 +1625,9 @@ entity function CreateEnvDecoy( asset model, vector ornull origin = null, vector
 
 	return decoy
 }
-//-----------------------------------------------------------
+// -----------------------------------------------------------
 // CreatePropDynamicLightweight( model ) - create a generic prop_dynamic_lightweight with default properties
-//------------------------------------------------------------
+// ------------------------------------------------------------
 entity function CreatePropDynamicLightweight( asset model, vector ornull origin = null, vector ornull angles = null, var solidType = 0, float fadeDist = -1 )
 {
 	entity prop_dynamic = CreateEntity( "prop_dynamic_lightweight" )
@@ -1662,10 +1655,9 @@ entity function CreatePropDynamicLightweight( asset model, vector ornull origin 
 	return prop_dynamic
 }
 
-
-//-----------------------------------------------------------
+// -----------------------------------------------------------
 // CreatePropScript( model ) - create a generic prop_script with default properties
-//------------------------------------------------------------
+// ------------------------------------------------------------
 entity function CreatePropScript( asset model, vector ornull origin = null, vector ornull angles = null, int solidType = 0, float fadeDist = -1 )
 {
 	entity prop_script = CreateEntity( "prop_script" )
@@ -1707,7 +1699,7 @@ entity function CreatePropScript_NoDispatchSpawn( asset model, vector ornull ori
 		if ( angles )
 			prop_script.SetAngles( expect vector( angles ) )
 	}
-	//DispatchSpawn( prop_script )
+	// DispatchSpawn( prop_script )
 	if ( origin )
 	{
 		// hack: Setting origin twice. SetOrigin needs to happen after DispatchSpawn, otherwise origin is snapped to nearest whole unit
@@ -1719,9 +1711,9 @@ entity function CreatePropScript_NoDispatchSpawn( asset model, vector ornull ori
 	return prop_script
 }
 
-//-----------------------------------------------------------
+// -----------------------------------------------------------
 // CreatePropPhysics( model ) - create a generic prop_physics with default properties
-//------------------------------------------------------------
+// ------------------------------------------------------------
 entity function CreatePropPhysics( asset model, vector origin, vector angles, int spawnFlags = 0 )
 {
 	entity prop_physics = CreateEntity( "prop_physics" )
@@ -1732,7 +1724,7 @@ entity function CreatePropPhysics( asset model, vector origin, vector angles, in
 	prop_physics.kv.inertiaScale = 1.0
 	prop_physics.kv.renderamt = 255
 	prop_physics.kv.rendercolor = "255 255 255"
-	SetTeam( prop_physics, TEAM_NPC_FRIENDLY_TO_PLAYERS )    // need to have a team other then 0 or it won't take impact damage
+	SetTeam( prop_physics, TEAM_NPC_FRIENDLY_TO_PLAYERS ) // need to have a team other then 0 or it won't take impact damage
 
 	prop_physics.SetOrigin( origin )
 	prop_physics.SetAngles( angles )
@@ -1742,9 +1734,13 @@ entity function CreatePropPhysics( asset model, vector origin, vector angles, in
 }
 
 // Spawn loot on an entity and return an array of the loot that got spawned
-array <entity> function SpawnAndThrowItems_ReturnItems( entity itemSource, string itemName, int itemCount, float throwStrength, int spawnSource, vector throwOriginOffset = < 0, 0, 0 > )
+array<entity> function SpawnAndThrowItems_ReturnItems( entity itemSource, string itemName, int itemCount, float throwStrength, int spawnSource, vector throwOriginOffset = <
+	0,
+	0,
+	0
+> )
 {
-	array < entity > spawnedItems = []
+	array<entity> spawnedItems = []
 	if ( !IsValid( itemSource ) )
 		return spawnedItems
 
@@ -1760,10 +1756,10 @@ array <entity> function SpawnAndThrowItems_ReturnItems( entity itemSource, strin
 
 		SetItemSpawnSource( itemEnt, spawnSource, itemSource )
 		throwData.throwAngle = RandomFloatRange( 0.0, 360.0 )
-		vector throwDir = <sin( throwData.throwAngle ), cos( throwData.throwAngle ), 0>
-		float speed     = throwData.throwScale * sqrt( RandomFloatRange( 0.75, 1.0 ) ) * throwStrength
-		vector vel      = throwDir * speed
-		thread FakePhysicsThrow_Retail( itemSource, itemEnt, <vel.x, vel.y, 200>, true )
+		vector throwDir = < sin( throwData.throwAngle ), cos( throwData.throwAngle ), 0 >
+		float speed = throwData.throwScale * sqrt( RandomFloatRange( 0.75, 1.0 ) ) * throwStrength
+		vector vel = throwDir * speed
+		thread FakePhysicsThrow_Retail( itemSource, itemEnt, < vel.x, vel.y, 200 >, true )
 		throwData = SURVIVAL_DropLoot_IncrementThrowAngle( throwData )
 		spawnedItems.append( itemEnt )
 	}
@@ -1771,9 +1767,9 @@ array <entity> function SpawnAndThrowItems_ReturnItems( entity itemSource, strin
 	return spawnedItems
 }
 
-//-----------------------------------------------------------
+// -----------------------------------------------------------
 // SpawnBullseye() - creates a npc_bullseye and attaches it to an entity
-//------------------------------------------------------------
+// ------------------------------------------------------------
 entity function SpawnBullseye( int team, entity ent = null )
 {
 	entity bullseye = CreateEntity( "npc_bullseye" )
@@ -1823,7 +1819,7 @@ void function CenterPrint( ... )
 
 void function DestroyCenterPrint( entity ent, float delay )
 {
-	wait( delay )
+	wait ( delay )
 	ent.Destroy()
 }
 
@@ -1846,52 +1842,49 @@ bool function IsDisconnected( entity player )
 	return player.p.isDisconnected
 }
 
-
 #if !DEVELOPER
-table function GetPlayerPos( entity player = null )
-{
-	if ( !player )
-		player = gp()[0]
+	table function GetPlayerPos( entity player = null )
+	{
+		if ( !player )
+			player = gp()[ 0 ]
 
-	vector org = player.GetOrigin()
-	vector vec = player.GetViewVector()
-	vector ang = VectorToAngles( vec )
+		vector org = player.GetOrigin()
+		vector vec = player.GetViewVector()
+		vector ang = VectorToAngles( vec )
 
-	return { origin = org, angles = ang }
-}
+		return { origin = org, angles = ang }
+	}
 
-
-string function CreateOriginAnglesString( vector origin, vector angles )
-{
-	string returnStr = "< " + origin.x + ", " + origin.y + ", " + origin.z + " >, < " + angles.x + ", " + angles.y + ", " + angles.z + " >"
-	return returnStr
-}
+	string function CreateOriginAnglesString( vector origin, vector angles )
+	{
+		string returnStr = "< " + origin.x + ", " + origin.y + ", " + origin.z + " >, < " + angles.x + ", " + angles.y + ", " + angles.z + " >"
+		return returnStr
+	}
 #endif
 
 string function CreateOriginAnglesString_CC( string name, vector origin, vector angles )
-{		
-	string returnStr = name + ": NewLocPair( < " + origin.x + ", " + origin.y + ", " + origin.z + " >, < " + angles.x + ", " + angles.y + ", " + angles.z + " > ),";
+{
+	string returnStr = name + ": NewLocPair( < " + origin.x + ", " + origin.y + ", " + origin.z + " >, < " + angles.x + ", " + angles.y + ", " + angles.z + " > ),"
 	return returnStr
 }
 
 void function POS_CC( entity player, string name )
-{	
+{
 	table playerPos = GetPlayerPos( player )
 	vector origin = expect vector( playerPos.origin )
 	vector angles = expect vector( playerPos.angles )
 
-	string returnStr = CreateOriginAnglesString_CC( player.GetPlayerName() + " addspawn name: " + name, origin, <angles.x, angles.y, angles.z> )
-	
-	Message( player, "SAVED SPAWN: " + name , returnStr)
+	string returnStr = CreateOriginAnglesString_CC( player.GetPlayerName() + " addspawn name: " + name, origin, < angles.x, angles.y, angles.z > )
+
+	Message( player, "SAVED SPAWN: " + name, returnStr )
 	printt( format( "Pos: %s", returnStr ) )
 }
 
-//////////////////////////////////////////////////////////////////////////////////////////////
-//																							//
-//											PLAY FX											//
-//																							//
-//////////////////////////////////////////////////////////////////////////////////////////////
-
+// ////////////////////////////////////////////////////////////////////////////////////////////
+// 																							//
+// 											PLAY FX											//
+// 																							//
+// ////////////////////////////////////////////////////////////////////////////////////////////
 
 entity function PlayFX( asset effectName, vector org, vector ornull optionalAng = null, vector ornull overrideAngle = null )
 {
@@ -1900,17 +1893,28 @@ entity function PlayFX( asset effectName, vector org, vector ornull optionalAng 
 
 entity function PlayFXWithControlPoint( asset effectName, vector org, entity cpoint1, int visibilityFlagOverride = -1, entity visibilityFlagEntOverride = null, vector ornull overrideAngle = null, int _type = C_PLAYFX_SINGLE )
 {
-	return __CreateFxInternal( effectName, null, "", org, null, _type, cpoint1, visibilityFlagOverride, visibilityFlagEntOverride, overrideAngle)
+	return __CreateFxInternal( effectName, null, "", org, null, _type, cpoint1, visibilityFlagOverride, visibilityFlagEntOverride, overrideAngle )
 }
 
 entity function PlayFXOnEntityWithControlPoint( asset effectName, entity ent, entity cpoint1, int visibilityFlagOverride = -1, entity visibilityFlagEntOverride = null, vector ornull overrideAngle = null, int _type = C_PLAYFX_SINGLE )
 {
-	return __CreateFxInternal( effectName, ent, "", null, null, _type, cpoint1, visibilityFlagOverride, visibilityFlagEntOverride, overrideAngle)
+	return __CreateFxInternal( effectName, ent, "", null, null, _type, cpoint1, visibilityFlagOverride, visibilityFlagEntOverride, overrideAngle )
 }
 
 entity function PlayFXOnEntity( asset effectName, entity ent, string optionalTag = "", vector ornull optionalTranslation = null, vector ornull optionalRotation = null, int visibilityFlagOverride = -1, entity visibilityFlagEntOverride = null, vector ornull overrideAngle = null )
 {
-	return __CreateFxInternal( effectName, ent, optionalTag, optionalTranslation, optionalRotation, C_PLAYFX_SINGLE, null,  visibilityFlagOverride, visibilityFlagEntOverride, overrideAngle )
+	return __CreateFxInternal(
+		effectName,
+		ent,
+		optionalTag,
+		optionalTranslation,
+		optionalRotation,
+		C_PLAYFX_SINGLE,
+		null,
+		visibilityFlagOverride,
+		visibilityFlagEntOverride,
+		overrideAngle
+	)
 }
 
 entity function PlayFXForPlayer( asset effectName, entity player, vector ornull org, vector ornull optionalAng = null )
@@ -1920,12 +1924,22 @@ entity function PlayFXForPlayer( asset effectName, entity player, vector ornull 
 
 entity function PlayFXOnEntityForEveryoneExceptPlayer( asset effectName, entity ent, entity player, string optionalTag = "", vector ornull optionalTranslation = null, vector ornull optionalRotation = null )
 {
-	return __CreateFxInternal( effectName, ent, optionalTag, optionalTranslation, optionalRotation, C_PLAYFX_SINGLE, null, (ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY), player )
+	return __CreateFxInternal(
+		effectName,
+		ent,
+		optionalTag,
+		optionalTranslation,
+		optionalRotation,
+		C_PLAYFX_SINGLE,
+		null,
+		( ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY ),
+		player
+	)
 }
 
 entity function PlayFXForEveryoneExceptPlayer( asset effectName, entity player, vector ornull org, vector ornull optionalAng = null )
 {
-	return __CreateFxInternal( effectName, null, "", org, optionalAng, C_PLAYFX_SINGLE, null, (ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY), player )
+	return __CreateFxInternal( effectName, null, "", org, optionalAng, C_PLAYFX_SINGLE, null, ( ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY ), player )
 }
 
 void function PlayFXOnTitanPlayerForTime( asset effectName, entity titan, string attachment, float duration )
@@ -1937,9 +1951,9 @@ void function PlayFXOnTitanPlayerForTime( asset effectName, entity titan, string
 	entity fx = PlayFXOnEntityForEveryoneExceptPlayer( effectName, titan, titan, attachment )
 
 	OnThreadEnd(
-	function() : ( fx )
+		function() : ( fx )
 		{
-			if ( IsValid(fx) )
+			if ( IsValid( fx ) )
 			{
 				fx.Destroy()
 			}
@@ -1955,7 +1969,7 @@ entity function ClientStylePlayFXOnEntity( asset effectName, entity ent, string 
 	ent.SetScriptName( UniqueString() ) // hack because you can only specify control points by name
 	// hack this is also not quite right because we can't specify the attachment type on the server... should be trivial to add in code:
 	// change DEFINE_FIELD( m_parentAttachmentType, FIELD_INTEGER ), to DEFINE_KEYFIELD( m_parentAttachmentType, FIELD_INTEGER, "attachmentType" ),
-	entity result = __CreateFxInternal( effectName, ent, tag, null, null, C_PLAYFX_SINGLE, ent, (ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY), ent )
+	entity result = __CreateFxInternal( effectName, ent, tag, null, null, C_PLAYFX_SINGLE, ent, ( ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY ), ent )
 	EntFireByHandle( result, "Kill", "", duration, null, null )
 	ent.SetScriptName( name )
 
@@ -1969,15 +1983,28 @@ entity function PlayLoopFX( asset effectName, vector ornull org, vector ornull o
 
 entity function PlayLoopFXOnEntity( asset effectName, entity ent, string optionalTag = "", vector ornull optionalTranslation = null, vector ornull optionalRotation = null, int visibilityFlagOverride = -1, entity visibilityFlagEntOverride = null )
 {
-	return __CreateFxInternal( effectName, ent, optionalTag, optionalTranslation, optionalRotation, C_PLAYFX_LOOP, null, visibilityFlagOverride, visibilityFlagEntOverride )
+	return __CreateFxInternal(
+		effectName,
+		ent,
+		optionalTag,
+		optionalTranslation,
+		optionalRotation,
+		C_PLAYFX_LOOP,
+		null,
+		visibilityFlagOverride,
+		visibilityFlagEntOverride
+	)
 }
 
-entity function __CreateFxInternal( asset effectName, entity ent, string optionalTag = "", vector ornull optionalTranslation = <0,0,0>, vector ornull optionalRotation = <0,0,0>,
-									int _type = C_PLAYFX_SINGLE, entity cpointEnt1 = null, int visibilityFlagOverride = -1, entity visibilityFlagEntOverride = null, vector ornull overrideAngle = null )
+entity function __CreateFxInternal( asset effectName, entity ent, string optionalTag = "", vector ornull optionalTranslation = < 0, 0, 0 >, vector ornull optionalRotation = <
+	0,
+	0,
+	0
+>, int _type = C_PLAYFX_SINGLE, entity cpointEnt1 = null, int visibilityFlagOverride = -1, entity visibilityFlagEntOverride = null, vector ornull overrideAngle = null )
 {
 	entity fx = CreateEntity( "info_particle_system" )
 	fx.SetValueForEffectNameKey( effectName )
-	if( visibilityFlagOverride != -1 )
+	if ( visibilityFlagOverride != -1 )
 		fx.kv.VisibilityFlags = visibilityFlagOverride
 	else
 		fx.kv.VisibilityFlags = ENTITY_VISIBLE_TO_EVERYONE
@@ -1985,15 +2012,15 @@ entity function __CreateFxInternal( asset effectName, entity ent, string optiona
 	fx.e.fxType = _type
 
 	if ( _type == C_PLAYFX_SINGLE )
-		fx.DoNotCreateFXOnRestore();
+		fx.DoNotCreateFXOnRestore()
 
 	vector coreOrg
 	vector coreAng
 
-	//are we attaching to an ent?
+	// are we attaching to an ent?
 	if ( ent )
 	{
-		//are we attaching to a tag on an ent
+		// are we attaching to a tag on an ent
 		if ( optionalTag != "" )
 		{
 			int attachID = ent.LookupAttachment( optionalTag )
@@ -2006,9 +2033,9 @@ entity function __CreateFxInternal( asset effectName, entity ent, string optiona
 			coreAng = ent.GetAngles()
 		}
 
-		fx.Code_SetTeam( ent.GetTeam() );
+		fx.Code_SetTeam( ent.GetTeam() )
 	}
-	else //if not we're just playing in space
+	else // if not we're just playing in space
 	{
 		optionalTag = ""
 		coreOrg = < 0, 0, 0 >
@@ -2059,20 +2086,20 @@ entity function __CreateFxInternal( asset effectName, entity ent, string optiona
 	DispatchSpawn( fx )
 	thread __DeleteFxInternal( fx )
 
-	//SetTargetName( fx, "FX_" + effectName )
+	// SetTargetName( fx, "FX_" + effectName )
 	return fx
 }
 
 void function __DeleteFxInternal( entity fx )
 {
-	//if it loops or is multiple then don't delete internally
+	// if it loops or is multiple then don't delete internally
 	if ( fx.e.fxType == C_PLAYFX_MULTIPLE )
 		return
 
 	if ( fx.e.fxType == C_PLAYFX_LOOP )
 		return
 
-	wait 30 //no way to know when an effect is over
+	wait 30 // no way to know when an effect is over
 	if ( !IsValid( fx ) )
 		return
 
@@ -2095,25 +2122,25 @@ void function StopFX( entity fx )
 void function ReplayFX( entity fx )
 {
 	Assert( fx.e.fxType == C_PLAYFX_MULTIPLE, "Tried to use ReplayFX() on effect that is not MULTIPLE" )
-	//thread it because there is a WaitFrame() inside the function
+	// thread it because there is a WaitFrame() inside the function
 	thread __ReplayFXInternal( fx )
 }
 
 void function __ReplayFXInternal( entity fx )
 {
-	//for non-looping fx, we must stop first before we can fire again
+	// for non-looping fx, we must stop first before we can fire again
 	EntFireByHandle( fx, "Stop", "", 0, null, null )
-	//we can't start in the same frame, WaitFrame() skips 1 false
-	//it should be noted that "WaitFrame()" doesn't work with a timescale above 1
+	// we can't start in the same frame, WaitFrame() skips 1 false
+	// it should be noted that "WaitFrame()" doesn't work with a timescale above 1
 	WaitFrame()
-	//may have died since the last frame
+	// may have died since the last frame
 	if ( IsValid( fx ) )
 		EntFireByHandle( fx, "Start", "", 0, null, null )
 }
 
 void function Entity_StopFXArray( entity ent )
 {
-	foreach( fx in ent.e.fxArray )
+	foreach ( fx in ent.e.fxArray )
 	{
 		if ( IsValid( fx ) )
 		{
@@ -2127,7 +2154,6 @@ void function Entity_StopFXArray( entity ent )
 |*											end play fx
 \****************************************************************************************************/
 
-
 table function GetDamageTableFromInfo( var damageInfo )
 {
 	table Table = {}
@@ -2139,7 +2165,7 @@ table function GetDamageTableFromInfo( var damageInfo )
 	return Table
 }
 
-bool function EntityInSolid( entity ent, entity ignoreEnt = null, int buffer = 0 ) //TODO:  This function returns true for a player standing inside a friendly grunt. It also returns true if you are right up against a ceiling.Needs fixing for next game
+bool function EntityInSolid( entity ent, entity ignoreEnt = null, int buffer = 0 ) // TODO:  This function returns true for a player standing inside a friendly grunt. It also returns true if you are right up against a ceiling.Needs fixing for next game
 {
 	Assert( IsValid( ent ) )
 	int solidMask
@@ -2187,8 +2213,8 @@ bool function EntityInSolid( entity ent, entity ignoreEnt = null, int buffer = 0
 	// if we got into solid, teleport back to safe place
 	vector currentOrigin = ent.GetOrigin()
 	TraceResults result = TraceHull( currentOrigin, currentOrigin + < 0, 0, 1 >, mins, maxs, ignoreEnts, solidMask, collisionGroup )
-	//PrintTable( result )
-	//DrawArrow( result.endPos, Vector(0,0,0), 5, 150 )
+	// PrintTable( result )
+	// DrawArrow( result.endPos, Vector(0,0,0), 5, 150 )
 	if ( result.startSolid )
 		return true
 
@@ -2237,8 +2263,8 @@ bool function EntityInSpecifiedEnt( entity ent, entity specifiedEnt, int buffer 
 	// if we got into solid, teleport back to safe place
 	vector currentOrigin = ent.GetOrigin()
 	TraceResults result = TraceHull( currentOrigin, currentOrigin + < 0, 0, 1 >, mins, maxs, null, solidMask, collisionGroup )
-	//PrintTable( result )
-	//DrawArrow( result.endPos, Vector(0,0,0), 5, 150 )
+	// PrintTable( result )
+	// DrawArrow( result.endPos, Vector(0,0,0), 5, 150 )
 	if ( result.startSolid == false )
 		return false
 
@@ -2249,7 +2275,7 @@ void function KillFromInfo( entity ent, var damageInfo )
 {
 	entity attacker = DamageInfo_GetAttacker( damageInfo )
 	entity weapon = DamageInfo_GetWeapon( damageInfo )
-	//float amount = DamageInfo_GetDamage( damageInfo )
+	// float amount = DamageInfo_GetDamage( damageInfo )
 
 	// JFS: if the player became invalid, the attacker becomes the projectile which is bad
 	if ( attacker.IsProjectile() )
@@ -2264,7 +2290,6 @@ void function KillFromInfo( entity ent, var damageInfo )
 	ent.TakeDamage( 9999, attacker, weapon, Table )
 }
 
-
 entity function GetPlayerTitanInMap( entity player )
 {
 	// temporarily flipped
@@ -2278,7 +2303,6 @@ entity function GetPlayerTitanInMap( entity player )
 
 	return null
 }
-
 
 entity function GetPlayerTitanFromSouls( entity player )
 {
@@ -2354,12 +2378,12 @@ void function EntityDemigod_TryAdjustDamageInfo( entity ent, var damageInfo )
 	if ( dmg <= 0 )
 		return
 
-	if ( ent.IsTitan() && !GetDoomedState( ent ) ) //Allow demigod titans to go into doomed
+	if ( ent.IsTitan() && !GetDoomedState( ent ) ) // Allow demigod titans to go into doomed
 		return
 
 	int bottomLimit = 5
 	if ( ent.GetHealth() <= bottomLimit )
-		ent.SetHealth( bottomLimit + 1 ) //Set it up so that you at least take 1 damage, for hit indicators etc to trigger
+		ent.SetHealth( bottomLimit + 1 ) // Set it up so that you at least take 1 damage, for hit indicators etc to trigger
 
 	int health = ent.GetHealth()
 
@@ -2367,7 +2391,7 @@ void function EntityDemigod_TryAdjustDamageInfo( entity ent, var damageInfo )
 	{
 		int newdmg = health - bottomLimit
 		DamageInfo_SetDamage( damageInfo, newdmg )
-		//printt( "setting damage to ", newdmg )
+		// printt( "setting damage to ", newdmg )
 	}
 }
 
@@ -2410,12 +2434,12 @@ float function GetAnimEventTime( asset modelname, string anim, string event )
 	entity dummy = CreatePropDynamic( modelname )
 	dummy.Hide()
 
-	float duration 	= dummy.GetSequenceDuration( anim )
-	float frac 		= dummy.GetScriptedAnimEventCycleFrac( anim, event )
+	float duration = dummy.GetSequenceDuration( anim )
+	float frac = dummy.GetScriptedAnimEventCycleFrac( anim, event )
 
 	dummy.Destroy()
 
-	//this might cause some issues in R2 - but we'll fix them as we go - it's important this doesn't silently fail
+	// this might cause some issues in R2 - but we'll fix them as we go - it's important this doesn't silently fail
 	Assert( frac > 0.0, "event: " + event + " doesn't exist in animation: " + anim )
 	Assert( frac < 1.0, "event: " + event + " doesn't exist in animation: " + anim )
 
@@ -2452,13 +2476,13 @@ function PopSunLightAngles()
 entity function GetPilotAntiPersonnelWeapon( entity player )
 {
 	array<entity> weaponsArray = player.GetMainWeapons()
-	foreach( weapon in weaponsArray )
+	foreach ( weapon in weaponsArray )
 	{
-			int weaponType = weapon.GetWeaponType()
-			if ( weaponType == WT_SIDEARM || weaponType == WT_ANTITITAN )
-				continue;
+		int weaponType = weapon.GetWeaponType()
+		if ( weaponType == WT_SIDEARM || weaponType == WT_ANTITITAN )
+			continue
 
-			return weapon
+		return weapon
 	}
 
 	return null
@@ -2467,7 +2491,7 @@ entity function GetPilotAntiPersonnelWeapon( entity player )
 entity function GetPilotSideArmWeapon( entity player )
 {
 	array<entity> weaponsArray = player.GetMainWeapons()
-	foreach( weapon in weaponsArray )
+	foreach ( weapon in weaponsArray )
 	{
 		if ( weapon.GetWeaponType() == WT_SIDEARM )
 			return weapon
@@ -2479,7 +2503,7 @@ entity function GetPilotSideArmWeapon( entity player )
 entity function GetPilotAntiTitanWeapon( entity player )
 {
 	array<entity> weaponsArray = player.GetMainWeapons()
-	foreach( weapon in weaponsArray )
+	foreach ( weapon in weaponsArray )
 	{
 		if ( weapon.GetWeaponType() == WT_ANTITITAN )
 			return weapon
@@ -2516,7 +2540,6 @@ void function ScreenFadeToColor( entity player, float r, float g, float b, float
 
 	ScreenFade( player, r, g, b, a, fadeTime, holdTime, FFADE_OUT | FFADE_PURGE )
 }
-
 
 void function ScreenFadeFromColor( entity player, float r, float g, float b, float a, float fadeTime = 2.0, float holdTime = 2.0 )
 {
@@ -2594,8 +2617,8 @@ entity function CreateServerEffect_Owner( asset effectName, entity owner )
 entity function _CreateServerEffect( asset effectName, int visFlags )
 {
 	entity serverEffect = CreateEntity( "info_particle_system" )
-	serverEffect.SetOrigin( <0, 0, 0> )
-	serverEffect.SetAngles( <0, 0, 0> )
+	serverEffect.SetOrigin( < 0, 0, 0 > )
+	serverEffect.SetAngles( < 0, 0, 0 > )
 	serverEffect.SetValueForEffectNameKey( effectName )
 	serverEffect.kv.start_active = 1
 	serverEffect.kv.VisibilityFlags = visFlags
@@ -2705,98 +2728,98 @@ void function EmitSoundOnEntityToTeamExceptPlayer( entity ent, string sound, int
 }
 
 #if DEVELOPER
-// DEVELOPER function to toggle player view between the skybox and the real world.
-void function ToggleSkyboxView( float scale = 0.001 )
-{
-	entity player = GetEntByIndex( 1 )
-
-	entity skyboxCamLevel = GetEnt( "skybox_cam_level" )
-
-	Assert( IsValid( skyboxCamLevel ), "Could not find a sky_camera entity named \"skybox_cam_level\" in this map." )
-
-	vector skyOrigin = skyboxCamLevel.GetOrigin()
-
-	if ( !file.isSkyboxView )
+	// DEVELOPER function to toggle player view between the skybox and the real world.
+	void function ToggleSkyboxView( float scale = 0.001 )
 	{
-		if ( !player.IsNoclipping() )
+		entity player = GetEntByIndex( 1 )
+
+		entity skyboxCamLevel = GetEnt( "skybox_cam_level" )
+
+		Assert( IsValid( skyboxCamLevel ), "Could not find a sky_camera entity named \"skybox_cam_level\" in this map." )
+
+		vector skyOrigin = skyboxCamLevel.GetOrigin()
+
+		if ( !file.isSkyboxView )
 		{
-			ClientCommand( player, "noclip" )
-			wait( 0.25 )
+			if ( !player.IsNoclipping() )
+			{
+				ClientCommand( player, "noclip" )
+				wait ( 0.25 )
+			}
+
+			ClientCommand( player, "sv_noclipspeed 0.1" )
+			file.isSkyboxView = true
+			vector offset = player.GetOrigin()
+			offset *= scale
+
+			player.SetOrigin( skyOrigin + offset - < 0.0, 0.0, 60.0 - ( 60.0 * scale ) > )
 		}
-
-		ClientCommand( player, "sv_noclipspeed 0.1" )
-		file.isSkyboxView = true
-		vector offset = player.GetOrigin()
-		offset *= scale
-
-		player.SetOrigin( skyOrigin + offset - < 0.0, 0.0, 60.0 - (60.0 * scale) > )
-	}
-	else
-	{
-		ClientCommand( player, "sv_noclipspeed 5" )
-		file.isSkyboxView = false
-		vector offset = player.GetOrigin() - skyOrigin + < 0.0, 0.0, 60.0 - (60.0 * scale) >
-		offset *= 1.0 / scale
-
-		offset = ClampToWorldspace( offset )
-
-		player.SetOrigin( offset )
-	}
-}
-
-void function DamageRange( float value, float headShotMultiplier, int playerHealth = 200 )
-{
-	printt( "Damage Range: ", value, headShotMultiplier )
-
-	float bodyShot = value
-	float headShot = value * headShotMultiplier
-
-	int maxHeadshots = 0
-
-	int simHealth = playerHealth
-	while ( simHealth > 0 )
-	{
-		simHealth = (simHealth.tofloat() - headShot).tointeger()
-		maxHeadshots++
-	}
-
-	printt( "HeadShots:    BodyShots:     Total:" )
-
-	simHealth = playerHealth
-	int numHeadshots = 0
-	while ( numHeadshots < maxHeadshots )
-	{
-		simHealth = playerHealth
-		for ( int hsIdx = 0; hsIdx < numHeadshots; hsIdx++ )
+		else
 		{
-			simHealth = (simHealth.tofloat() - headShot).tointeger()
-		}
+			ClientCommand( player, "sv_noclipspeed 5" )
+			file.isSkyboxView = false
+			vector offset = player.GetOrigin() - skyOrigin + < 0.0, 0.0, 60.0 - ( 60.0 * scale ) >
+			offset *= 1.0 / scale
 
-		int numBodyShots = 0
+			offset = ClampToWorldspace( offset )
+
+			player.SetOrigin( offset )
+		}
+	}
+
+	void function DamageRange( float value, float headShotMultiplier, int playerHealth = 200 )
+	{
+		printt( "Damage Range: ", value, headShotMultiplier )
+
+		float bodyShot = value
+		float headShot = value * headShotMultiplier
+
+		int maxHeadshots = 0
+
+		int simHealth = playerHealth
 		while ( simHealth > 0 )
 		{
-			simHealth = (simHealth.tofloat() - bodyShot).tointeger()
-			numBodyShots++
+			simHealth = ( simHealth.tofloat() - headShot ).tointeger()
+			maxHeadshots++
 		}
-		printt( format( "%i             %i              %i", numHeadshots, numBodyShots, numHeadshots + numBodyShots ) )
-		numHeadshots++
-	}
 
-	printt( format( "%i             %i              %i", numHeadshots, 0, numHeadshots ) )
-}
+		printt( "HeadShots:    BodyShots:     Total:" )
+
+		simHealth = playerHealth
+		int numHeadshots = 0
+		while ( numHeadshots < maxHeadshots )
+		{
+			simHealth = playerHealth
+			for ( int hsIdx = 0; hsIdx < numHeadshots; hsIdx++ )
+			{
+				simHealth = ( simHealth.tofloat() - headShot ).tointeger()
+			}
+
+			int numBodyShots = 0
+			while ( simHealth > 0 )
+			{
+				simHealth = ( simHealth.tofloat() - bodyShot ).tointeger()
+				numBodyShots++
+			}
+			printt( format( "%i             %i              %i", numHeadshots, numBodyShots, numHeadshots + numBodyShots ) )
+			numHeadshots++
+		}
+
+		printt( format( "%i             %i              %i", numHeadshots, 0, numHeadshots ) )
+	}
 
 #endif // DEVELOPER
 
 void function MuteAll( entity player, int fadeOutTime = 2 )
 {
-	//DumpStack(2)
+	// DumpStack(2)
 	Assert( player.IsPlayer() )
 
-	Assert( fadeOutTime >= 1 && fadeOutTime <= 4 , "Only have 4 kinds of fadeout to play, time must be in the range [1,4]" )
+	Assert( fadeOutTime >= 1 && fadeOutTime <= 4, "Only have 4 kinds of fadeout to play, time must be in the range [1,4]" )
 
 	string fadeoutSoundString
 
-	switch( fadeOutTime )
+	switch ( fadeOutTime )
 	{
 		case 1:
 			fadeoutSoundString = "1_second_fadeout"
@@ -2816,15 +2839,14 @@ void function MuteAll( entity player, int fadeOutTime = 2 )
 
 		default:
 			unreachable
-
 	}
 
-	printt( "Apply " +  fadeoutSoundString + " to player: " + player )
+	printt( "Apply " + fadeoutSoundString + " to player: " + player )
 
 	EmitSoundOnEntityOnlyToPlayer( player, player, fadeoutSoundString )
 }
 
-//Mutes all except halftime sounds and dialogue
+// Mutes all except halftime sounds and dialogue
 void function MuteHalfTime( entity player )
 {
 	Assert( player.IsPlayer() )
@@ -2834,10 +2856,10 @@ void function MuteHalfTime( entity player )
 
 void function UnMuteAll( entity player )
 {
-	//DumpStack(2)
+	// DumpStack(2)
 	Assert( player.IsPlayer() )
 
-	//Just stop all the possible fadeout sounds.
+	// Just stop all the possible fadeout sounds.
 	printt( "Stopping all fadeout for player: " + player )
 	StopSoundOnEntity( player, "1_second_fadeout" )
 	StopSoundOnEntity( player, "2_second_fadeout" )
@@ -2883,7 +2905,6 @@ void function TakeAmmoFromPlayer( entity player )
 			weapon.SetWeaponPrimaryClipCount( 0 )
 	}
 }
-
 
 bool function NearFlagSpawnPoint( vector dropPoint )
 {
@@ -2956,13 +2977,11 @@ entity function GetLastLinkedEnt( entity startingEnt )
 	return linkChain.top()
 }
 
-
 entity function GetLastLinkedEntOfType( entity startingEnt )
 {
 	array<entity> linkChain = GetEntityChainOfType( startingEnt )
 	return linkChain.top()
 }
-
 
 /*
 function CheckDailyChallengeAchievement( entity player )
@@ -2991,7 +3010,7 @@ function CheckDailyChallengeAchievement( entity player )
 }
 */
 
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Returns an array of all linked entities targeted one after the other down the chain, including the starting ent
 array<entity> function GetEntityChain( entity startingEnt )
 {
@@ -3022,7 +3041,6 @@ array<entity> function GetEntityChain( entity startingEnt )
 
 	unreachable
 }
-
 
 array<entity> function GetEntityChainOfType( entity startingEnt )
 {
@@ -3069,9 +3087,6 @@ array<entity> function GetEntityChainOfType( entity startingEnt )
 	unreachable
 }
 
-
-
-
 string function TryGetEditorClass_ElseGetEntityClass( entity ent )
 {
 	string result = GetEditorClass( ent )
@@ -3081,23 +3096,24 @@ string function TryGetEditorClass_ElseGetEntityClass( entity ent )
 	return result
 }
 
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void function PlayImpactFXTable( vector origin, entity owner, string impactFX, int flags = 0 )
 {
 	Explosion(
-		origin,										//center,
-		owner,										//attacker,
-		owner,										//inflictor,flags
-		0,											//damage,
-		0,											//damageHeavyArmor,
-		1,											//innerRadius,
-		1,											//outerRadius,
-		flags,										//flags,
-		origin,										//projectileLaunchOrigin,
-		0,											//explosionForce,
-		damageTypes.explosive,						//scriptDamageFlags,
-		-1,											//scriptDamageSourceIdentifier,
-		impactFX )									//impactEffectTableName
+		origin, // center,
+		owner, // attacker,
+		owner, // inflictor,flags
+		0, // damage,
+		0, // damageHeavyArmor,
+		1, // innerRadius,
+		1, // outerRadius,
+		flags, // flags,
+		origin, // projectileLaunchOrigin,
+		0, // explosionForce,
+		damageTypes.explosive, // scriptDamageFlags,
+		-1, // scriptDamageSourceIdentifier,
+		impactFX
+	) // impactEffectTableName
 }
 
 void function SetSignalDelayed( entity ent, string signal, float delay )
@@ -3107,7 +3123,7 @@ void function SetSignalDelayed( entity ent, string signal, float delay )
 
 void function __SetSignalDelayedThread( entity ent, string signal, float delay )
 {
-	EndSignal( ent, signal )	// so that if we call this again with the same signal on the same ent we won't get multiple signal events.
+	EndSignal( ent, signal ) // so that if we call this again with the same signal on the same ent we won't get multiple signal events.
 
 	wait delay
 	if ( IsValid( ent ) )
@@ -3115,71 +3131,69 @@ void function __SetSignalDelayedThread( entity ent, string signal, float delay )
 }
 
 #if DEVELOPER
-table function GetPlayerPos( entity player = null )
-{
-	if ( !player )
-		player = gp()[0]
-
-	vector org = player.GetOrigin()
-	vector vec = player.GetViewVector()
-	vector ang = VectorToAngles( vec )
-
-	return { origin = org, angles = ang }
-}
-
-string function GetScriptPos( entity player = null )
-{
-	table playerPos = GetPlayerPos( player )
-	vector origin = expect vector( playerPos.origin )
-	vector angles = expect vector( playerPos.angles )
-
-	string returnStr = CreateOriginAnglesString( origin, <0, angles.y, 0> )
-	return returnStr
-}
-
-string function CreateOriginAnglesString( vector origin, vector angles )
-{
-	string returnStr = "< " + origin.x + ", " + origin.y + ", " + origin.z + " >, < " + angles.x + ", " + angles.y + ", " + angles.z + " >"
-	return returnStr
-}
-
-void function DistCheck_SetTestPoint()
-{
-	svGlobal.distCheckTestPoint = expect vector( GetPlayerPos().origin )
-	printt( "DistCheck test point set to:", svGlobal.distCheckTestPoint )
-}
-
-void function DistCheck()
-{
-	vector here = expect vector( GetPlayerPos().origin )
-	float dist = Distance( here, svGlobal.distCheckTestPoint )
-	printt( "Distance:", dist, "units from", svGlobal.distCheckTestPoint )
-}
-
-void function ToggleHud()
-{
-	entity player = GetPlayerArray()[0]
-
-	if ( !( "hudVisible" in player.s ) )
-		player.s.hudVisible <- true
-
-	player.s.hudVisible = !player.s.hudVisible
-
-	array<int> flagsForHudVisibilityControl = [
-		CE_FLAG_HIDE_MAIN_HUD_INSTANT,
-		CE_FLAG_HIDE_PERMANENT_HUD
-	]
-
-	if ( player.s.hudVisible )
+	table function GetPlayerPos( entity player = null )
 	{
-		foreach ( flag in flagsForHudVisibilityControl )
-			RemoveCinematicFlag( player, flag )
-	} else
-	{
-		foreach ( flag in flagsForHudVisibilityControl )
-			AddCinematicFlag( player, flag )
+		if ( !player )
+			player = gp()[ 0 ]
+
+		vector org = player.GetOrigin()
+		vector vec = player.GetViewVector()
+		vector ang = VectorToAngles( vec )
+
+		return { origin = org, angles = ang }
 	}
-}
+
+	string function GetScriptPos( entity player = null )
+	{
+		table playerPos = GetPlayerPos( player )
+		vector origin = expect vector( playerPos.origin )
+		vector angles = expect vector( playerPos.angles )
+
+		string returnStr = CreateOriginAnglesString( origin, < 0, angles.y, 0 > )
+		return returnStr
+	}
+
+	string function CreateOriginAnglesString( vector origin, vector angles )
+	{
+		string returnStr = "< " + origin.x + ", " + origin.y + ", " + origin.z + " >, < " + angles.x + ", " + angles.y + ", " + angles.z + " >"
+		return returnStr
+	}
+
+	void function DistCheck_SetTestPoint()
+	{
+		svGlobal.distCheckTestPoint = expect vector( GetPlayerPos().origin )
+		printt( "DistCheck test point set to:", svGlobal.distCheckTestPoint )
+	}
+
+	void function DistCheck()
+	{
+		vector here = expect vector( GetPlayerPos().origin )
+		float dist = Distance( here, svGlobal.distCheckTestPoint )
+		printt( "Distance:", dist, "units from", svGlobal.distCheckTestPoint )
+	}
+
+	void function ToggleHud()
+	{
+		entity player = GetPlayerArray()[ 0 ]
+
+		if ( !( "hudVisible" in player.s ) )
+			player.s.hudVisible <- true
+
+		player.s.hudVisible = !player.s.hudVisible
+
+		array<int> flagsForHudVisibilityControl = [ CE_FLAG_HIDE_MAIN_HUD_INSTANT, CE_FLAG_HIDE_PERMANENT_HUD ]
+
+		if ( player.s.hudVisible )
+		{
+			foreach ( flag in flagsForHudVisibilityControl )
+				RemoveCinematicFlag( player, flag )
+		}
+		else
+		{
+			foreach ( flag in flagsForHudVisibilityControl )
+				AddCinematicFlag( player, flag )
+		}
+	}
 #endif // DEVELOPER
 
 void function ToggleHudForPlayer( entity player )
@@ -3189,23 +3203,21 @@ void function ToggleHudForPlayer( entity player )
 
 	player.s.hudVisible = !player.s.hudVisible
 
-	array<int> flagsForHudVisibilityControl = [
-		CE_FLAG_HIDE_MAIN_HUD_INSTANT,
-		CE_FLAG_HIDE_PERMANENT_HUD
-	]
+	array<int> flagsForHudVisibilityControl = [ CE_FLAG_HIDE_MAIN_HUD_INSTANT, CE_FLAG_HIDE_PERMANENT_HUD ]
 
 	if ( player.s.hudVisible )
 	{
 		foreach ( flag in flagsForHudVisibilityControl )
 			RemoveCinematicFlag( player, flag )
-	} else
+	}
+	else
 	{
 		foreach ( flag in flagsForHudVisibilityControl )
 			AddCinematicFlag( player, flag )
 	}
 }
 
-void function ClearChildren( entity parentEnt, bool b0 ) //Probably should have code give us a GetChildren() function that returns a list instead of having to iterate through NextMovePeer
+void function ClearChildren( entity parentEnt, bool b0 ) // Probably should have code give us a GetChildren() function that returns a list instead of having to iterate through NextMovePeer
 {
 	entity childEnt = parentEnt.FirstMoveChild()
 	entity nextChildEnt
@@ -3219,7 +3231,7 @@ void function ClearChildren( entity parentEnt, bool b0 ) //Probably should have 
 	}
 }
 
-array<entity> function GetChildren( entity parentEnt ) //Probably should have code give us a GetChildren() function that returns a list instead of having to iterate through NextMovePeer
+array<entity> function GetChildren( entity parentEnt ) // Probably should have code give us a GetChildren() function that returns a list instead of having to iterate through NextMovePeer
 {
 	entity childEnt = parentEnt.FirstMoveChild()
 	entity nextChildEnt
@@ -3244,12 +3256,11 @@ void function ForceTimeLimitDone()
 	ServerCommand( "mp_enablematchending 1" )
 }
 
-
 void function UpdateBadRepPresent()
 {
 	array<entity> players = GetPlayerArray()
 	bool found = false
-/*	always set to false for now
+	/*	always set to false for now
 	foreach ( player in players )
 	{
 		if ( player.HasBadReputation() )
@@ -3266,29 +3277,29 @@ void function UpdateBadRepPresent()
 void function Dev_PrintMessage( entity player, string text, string subText = "", float duration = 7.0, string soundAlias = "" )
 {
 	#if DEVELOPER
-	// Build the message on the client
-	string sendMessage
-	for ( int textType = 0 ; textType < 2 ; textType++ )
-	{
-		sendMessage = textType == 0 ? text : subText
-
-		for ( int i = 0; i < sendMessage.len(); i++ )
+		// Build the message on the client
+		string sendMessage
+		for ( int textType = 0; textType < 2; textType++ )
 		{
-			Remote_CallFunction_NonReplay( player, "Dev_BuildClientMessage", textType, sendMessage[i] )
+			sendMessage = textType == 0 ? text : subText
+
+			for ( int i = 0; i < sendMessage.len(); i++ )
+			{
+				Remote_CallFunction_NonReplay( player, "Dev_BuildClientMessage", textType, sendMessage[ i ] )
+			}
 		}
-	}
-	Remote_CallFunction_NonReplay( player, "Dev_PrintClientMessage", duration )
-	if ( soundAlias != "" )
-		EmitSoundOnEntityOnlyToPlayer( player, player, soundAlias )
+		Remote_CallFunction_NonReplay( player, "Dev_PrintClientMessage", duration )
+		if ( soundAlias != "" )
+			EmitSoundOnEntityOnlyToPlayer( player, player, soundAlias )
 	#endif
 }
 
-bool function IsAttackDefendBased() //If needed to, we can make this a .nv and then move this function into utility_shared
+bool function IsAttackDefendBased() // If needed to, we can make this a .nv and then move this function into utility_shared
 {
 	return expect bool( level.attackDefendBased )
 }
 
-bool function IsRoundBasedUsingTeamScore()  //If needed to, we can make this a .nv and then move this function into utility_shared
+bool function IsRoundBasedUsingTeamScore() // If needed to, we can make this a .nv and then move this function into utility_shared
 {
 	return IsRoundBased() && expect bool( level.roundBasedUsingTeamScore )
 }
@@ -3299,10 +3310,10 @@ bool function ShouldResetRoundBasedTeamScore()
 }
 array<entity> function CreateZipline( vector startPos, vector endPos, bool disableResting = false, float detatchDistanceOverride = -1, bool skin = false )
 {
-	vector delta     = startPos - endPos
+	vector delta = startPos - endPos
 	vector direction = Normalize( delta )
-	float steepness  = fabs( direction.z )
-	bool isSteep     = steepness > 0.7
+	float steepness = fabs( direction.z )
+	bool isSteep = steepness > 0.7
 
 	string detachDist = isSteep ? "0" : "160"
 
@@ -3338,7 +3349,6 @@ array<entity> function CreateZipline( vector startPos, vector endPos, bool disab
 	return ziplineEnts
 }
 
-
 bool function ShouldZiplineUseShadowFogMaterial()
 {
 	if ( GetMapName() == "mp_rr_canyonlands_mu1_night" )
@@ -3349,14 +3359,14 @@ bool function ShouldZiplineUseShadowFogMaterial()
 
 void function DeployZipline( float deployDuration, vector startPos, vector endPos, bool pushOff, vector startAngles, float detatchDistanceOverride = -1 )
 {
-	Assert ( IsNewThread(), "DeployZipline must be threaded off" )
+	Assert( IsNewThread(), "DeployZipline must be threaded off" )
 
 	// have to create the zipline begin/end on top of each other,
 	// otherwise you'll see the fully complete zipline a frame before it deploys
-	vector delta     = startPos - endPos
+	vector delta = startPos - endPos
 	vector direction = Normalize( delta )
-	float steepness  = fabs( direction.z )
-	bool isSteep     = steepness > 0.7
+	float steepness = fabs( direction.z )
+	bool isSteep = steepness > 0.7
 
 	string detachDist = isSteep ? "0" : "160"
 
@@ -3392,8 +3402,8 @@ void function DeployZipline( float deployDuration, vector startPos, vector endPo
 
 	array<entity> ziplineEnts = [ zipline_start, zipline_end ]
 
-	entity ziplineStart = ziplineEnts[0]
-	entity ziplineEnd = ziplineEnts[1]
+	entity ziplineStart = ziplineEnts[ 0 ]
+	entity ziplineEnd = ziplineEnts[ 1 ]
 	entity mover = CreateScriptMover_NEW( "zipline_script_mover", startPos )
 
 	ziplineStart.Zipline_Disable()
@@ -3405,7 +3415,7 @@ void function DeployZipline( float deployDuration, vector startPos, vector endPo
 
 	ziplineStart.Zipline_Enable()
 
-	ziplineEnd.ClearParent();
+	ziplineEnd.ClearParent()
 	mover.Destroy()
 }
 asset function GetNPCTitanSettingFile( entity titan )
@@ -3418,9 +3428,9 @@ void function DecodeBitField( int bitField )
 {
 	for ( int bitIndex = 0; bitIndex < 32; bitIndex++ )
 	{
-		if ( bitField & (1 << bitIndex) )
+		if ( bitField & ( 1 << bitIndex ) )
 		{
-			printt( "Comparison: ", bitField, "& ( 1 <<", bitIndex, ") = ", bitField & (1 << bitIndex) )
+			printt( "Comparison: ", bitField, "& ( 1 <<", bitIndex, ") = ", bitField & ( 1 << bitIndex ) )
 			printt( "BIT SET: ", bitIndex, bitField, 1 << bitIndex )
 		}
 	}
@@ -3445,7 +3455,7 @@ void function TestGiveGunTo( int index, string weaponName )
 	if ( !ent )
 	{
 		printt( "No entity for index:", index )
-		return;
+		return
 	}
 
 	TakePrimaryWeapon( ent )
@@ -3453,13 +3463,13 @@ void function TestGiveGunTo( int index, string weaponName )
 	ent.SetActiveWeaponByName( eActiveInventorySlot.mainHand, weaponName )
 }
 
-//string function GetEditorClass( entity self )
-//{
-//	if ( self.HasKey( "editorclass" ) )
-//		return expect string( self.kv.editorclass )
+// string function GetEditorClass( entity self )
+// {
+// 	if ( self.HasKey( "editorclass" ) )
+// 		return expect string( self.kv.editorclass )
 //
-//	return ""
-//}
+// 	return ""
+// }
 
 bool function SoulHasPassive( entity soul, int passive )
 {
@@ -3487,18 +3497,18 @@ void function DelayShieldDecayTime( entity soul, float delay )
 
 void function HighlightWeapon( entity weapon )
 {
-#if HAS_WEAPON_PICKUP_HIGHLIGHT
-	if ( weapon.IsLoadoutPickup() )
-	{
-		Highlight_SetOwnedHighlight( weapon, "sp_loadout_pickup" )
-		Highlight_SetNeutralHighlight( weapon, "sp_loadout_pickup" )
-	}
-	else
-	{
-		Highlight_SetOwnedHighlight( weapon, "weapon_drop_active" )
-		Highlight_SetNeutralHighlight( weapon, "weapon_drop_normal" )
-	}
-#endif // #if HAS_WEAPON_PICKUP_HIGHLIGHT
+	#if HAS_WEAPON_PICKUP_HIGHLIGHT
+		if ( weapon.IsLoadoutPickup() )
+		{
+			Highlight_SetOwnedHighlight( weapon, "sp_loadout_pickup" )
+			Highlight_SetNeutralHighlight( weapon, "sp_loadout_pickup" )
+		}
+		else
+		{
+			Highlight_SetOwnedHighlight( weapon, "weapon_drop_active" )
+			Highlight_SetNeutralHighlight( weapon, "weapon_drop_normal" )
+		}
+	#endif // #if HAS_WEAPON_PICKUP_HIGHLIGHT
 }
 
 void function WaitTillLookingAt( entity player, entity ent, bool doTrace, float degrees, float minDist = 0, float timeOut = 0, entity trigger = null, string failsafeFlag = "" )
@@ -3506,8 +3516,8 @@ void function WaitTillLookingAt( entity player, entity ent, bool doTrace, float 
 	EndSignal( ent, "OnDestroy" )
 	EndSignal( player, "OnDeath" )
 
-	//trigger = the trigger ther player must be touching while doing the check
-	//failsafeFlag = bypass everything if this flag gets set
+	// trigger = the trigger ther player must be touching while doing the check
+	// failsafeFlag = bypass everything if this flag gets set
 
 	if ( failsafeFlag != "" )
 		EndSignal( level, failsafeFlag )
@@ -3516,9 +3526,8 @@ void function WaitTillLookingAt( entity player, entity ent, bool doTrace, float 
 	Assert( minDistSqr >= 0 )
 	float timeoutTime = Time() + timeOut
 
-	while( true )
+	while ( true )
 	{
-
 		if ( timeOut > 0 && Time() > timeoutTime )
 			break
 
@@ -3576,7 +3585,7 @@ ZipLine function CreateZipLine( vector start, vector end, int autoDetachDistance
 	SetTargetName( rope_mid, midpointName )
 	rope_start.kv.NextKey = endpointName
 	rope_mid.SetOrigin( ( start + end ) * 0.5 )
-	//rope_mid.SetOrigin( start )
+	// rope_mid.SetOrigin( start )
 
 	entity rope_end = CreateEntity( "keyframe_rope" )
 	SetTargetName( rope_end, endpointName )
@@ -3627,7 +3636,7 @@ void function SetHumanRagdollImpactTable( entity ent )
 
 bool function ScriptManagedEntArrayContains( int handle )
 {
-	array< entity > ents = GetScriptManagedEntArray( handle )
+	array<entity> ents = GetScriptManagedEntArray( handle )
 	foreach ( ent in ents )
 	{
 		if ( ent == ent )
@@ -3661,85 +3670,84 @@ void function ShowCrit( entity ent )
 	ent.SetBodygroup( bodyGroupIndex, 0 )
 }
 
-
 #if DEVELOPER
-void function TeleportEnemyBotToView()
-{
-	entity player = gp()[0]
-
-	TraceResults traceResults = PlayerViewTrace( player )
-
-	if ( traceResults.fraction >= 1.0 )
-		return
-
-	array<entity> players = GetPlayerArrayOfEnemies_Alive( player.GetTeam() )
-	foreach ( enemy in players )
+	void function TeleportEnemyBotToView()
 	{
-		if ( !enemy.IsBot() )
-			continue
+		entity player = gp()[ 0 ]
 
-		enemy.SetOrigin( traceResults.endPos )
-		return
+		TraceResults traceResults = PlayerViewTrace( player )
+
+		if ( traceResults.fraction >= 1.0 )
+			return
+
+		array<entity> players = GetPlayerArrayOfEnemies_Alive( player.GetTeam() )
+		foreach ( enemy in players )
+		{
+			if ( !enemy.IsBot() )
+				continue
+
+			enemy.SetOrigin( traceResults.endPos )
+			return
+		}
 	}
-}
 
-void function TeleportEntityToView( entity ent )
-{
-	entity player = gp()[0]
-
-	TraceResults traceResults = PlayerViewTrace( player )
-
-	if ( traceResults.fraction >= 1.0 )
-		return
-
-	ent.SetOrigin( traceResults.endPos )
-	//traceResults.surfaceNormal
-}
-
-void function TeleportFriendlyBotToView()
-{
-	entity player = gp()[0]
-
-	TraceResults traceResults = PlayerViewTrace( player )
-
-	if ( traceResults.fraction >= 1.0 )
-		return
-
-	array<entity> players = GetPlayerArrayOfTeam_Alive( player.GetTeam() )
-	foreach ( enemy in players )
+	void function TeleportEntityToView( entity ent )
 	{
-		if ( !enemy.IsBot() )
-			continue
+		entity player = gp()[ 0 ]
 
-		enemy.SetOrigin( traceResults.endPos )
-		return
+		TraceResults traceResults = PlayerViewTrace( player )
+
+		if ( traceResults.fraction >= 1.0 )
+			return
+
+		ent.SetOrigin( traceResults.endPos )
+		// traceResults.surfaceNormal
 	}
-}
 
-void function TeleportBotToAbove()
-{
-	entity player = gp()[0]
-
-	array<entity> players = GetPlayerArray_AlivePilots()
-	foreach ( enemy in players )
+	void function TeleportFriendlyBotToView()
 	{
-		if ( !enemy.IsBot() )
-			continue
+		entity player = gp()[ 0 ]
 
-		enemy.SetOrigin( player.GetOrigin() + < 0, 0, 512 > )
-		return
+		TraceResults traceResults = PlayerViewTrace( player )
+
+		if ( traceResults.fraction >= 1.0 )
+			return
+
+		array<entity> players = GetPlayerArrayOfTeam_Alive( player.GetTeam() )
+		foreach ( enemy in players )
+		{
+			if ( !enemy.IsBot() )
+				continue
+
+			enemy.SetOrigin( traceResults.endPos )
+			return
+		}
 	}
-}
 
-TraceResults function PlayerViewTrace( entity player, float distance = 10000 )
-{
-	vector eyePosition = player.EyePosition()
-	vector viewVector = player.GetViewVector()
+	void function TeleportBotToAbove()
+	{
+		entity player = gp()[ 0 ]
 
-	TraceResults traceResults = TraceLine( eyePosition, eyePosition + viewVector * distance, player, TRACE_MASK_SHOT_BRUSHONLY, TRACE_COLLISION_GROUP_NONE )
+		array<entity> players = GetPlayerArray_AlivePilots()
+		foreach ( enemy in players )
+		{
+			if ( !enemy.IsBot() )
+				continue
 
-	return traceResults
-}
+			enemy.SetOrigin( player.GetOrigin() + < 0, 0, 512 > )
+			return
+		}
+	}
+
+	TraceResults function PlayerViewTrace( entity player, float distance = 10000 )
+	{
+		vector eyePosition = player.EyePosition()
+		vector viewVector = player.GetViewVector()
+
+		TraceResults traceResults = TraceLine( eyePosition, eyePosition + viewVector * distance, player, TRACE_MASK_SHOT_BRUSHONLY, TRACE_COLLISION_GROUP_NONE )
+
+		return traceResults
+	}
 #endif
 
 void function ClearPlayerAnimViewEntity( entity player, float time = 0.3 )
@@ -3753,7 +3761,6 @@ void function ClearPlayerAnimViewEntity( entity player, float time = 0.3 )
 	player.p.currViewConeFunction = null
 }
 
-
 void function BrushMoves( entity brush )
 {
 	float moveTime = float( brush.kv.move_time )
@@ -3761,7 +3768,6 @@ void function BrushMoves( entity brush )
 
 	BrushMovesInDirection( brush, movedir, moveTime )
 }
-
 
 void function BrushMovesInDirection( entity ent, int dir, float moveTime = 0, float blendIn = 0, float blendOut = 0, float lip = 8 )
 {
@@ -3833,9 +3839,11 @@ void function BrushMovesInDirection( entity ent, int dir, float moveTime = 0, fl
 		case "x":
 			origin.x += moveAmount
 			break
+
 		case "y":
 			origin.y += moveAmount
 			break
+
 		case "z":
 			origin.z += moveAmount
 			break
@@ -3862,7 +3870,6 @@ string function GetMoveAxisFromDir( int dir )
 
 	return "y"
 }
-
 
 float function GetEntHeight( entity ent )
 {
@@ -3913,8 +3920,8 @@ void function PushEntWithVelocity( entity ent, vector velocity )
 
 bool function IsPlayerFemale( entity player )
 {
-	if (player.IsNPC)
-		return true//player.Dev_GetAISettingByKeyField( "raceOrSex" ) == "race_human_female" // TODO: Fix this. Dev_GetPlayerSettingByKeyField does not exist in r5 server vm
+	if ( player.IsNPC )
+		return true // player.Dev_GetAISettingByKeyField( "raceOrSex" ) == "race_human_female" // TODO: Fix this. Dev_GetPlayerSettingByKeyField does not exist in r5 server vm
 	return false
 }
 
@@ -3957,8 +3964,14 @@ void function SetSquad( entity guy, string squadName )
 
 	// we only want squads containing NPCs of the same class
 	#if HAS_AI_SQUAD_LIMITS
-	Assert( SquadValidForClass( squadName, guy.GetClassName() ), "Can't put AI " + guy + " in squad " + squadName + ", because it contains one or more AI with a different class." )
-	Assert( SquadCanAcceptNewMembers( guy, squadName ), "Can't add AI " + guy + " to squad " + squadName + ", because that squad already has " + SQUAD_SIZE + " slots filled or reserved." )
+		Assert(
+			SquadValidForClass( squadName, guy.GetClassName() ),
+			"Can't put AI " + guy + " in squad " + squadName + ", because it contains one or more AI with a different class."
+		)
+		Assert(
+			SquadCanAcceptNewMembers( guy, squadName ),
+			"Can't add AI " + guy + " to squad " + squadName + ", because that squad already has " + SQUAD_SIZE + " slots filled or reserved."
+		)
 	#endif
 
 	guy.SetSquad( squadName )
@@ -3975,16 +3988,15 @@ void function PushPlayersApart( entity target, entity attacker, float speed )
 void function PushPlayerAway( entity target, vector velocity )
 {
 	#if MP
-	if ( !target.IsPlayer() && !target.IsNPC() )
-		return
+		if ( !target.IsPlayer() && !target.IsNPC() )
+			return
 	#endif
 
 	vector result = velocity // + target.GetVelocity()
 	result.z = max( 200, fabs( velocity.z ) )
 	target.SetVelocity( result )
-	//DebugDrawLine( target.GetOrigin(), target.GetOrigin() + result * 5, 255, 0, 0, true, 5.0 )
+	// DebugDrawLine( target.GetOrigin(), target.GetOrigin() + result * 5, 255, 0, 0, true, 5.0 )
 }
-
 
 int function SortBySpawnTime( entity ent1, entity ent2 )
 {
@@ -4007,25 +4019,23 @@ void function HolsterAndDisableWeapons( entity player )
 	player.p.holsterAndDisableWeaponCount++
 }
 
-
 void function HolsterAndDisableWeapons_Raw( entity player )
-//(mk): This ignores the stack system for multiple conditions, performing the action immediately.
+// (mk): This ignores the stack system for multiple conditions, performing the action immediately.
 {
 	player.HolsterWeapon()
 	player.Server_TurnOffhandWeaponsDisabledOn()
 }
 
-
 void function HolsterViewModelAndDisableWeapons( entity player, bool show3pTossWeapons = false )
-//Note that this skips the first person holster animation, and it appears to 3p observers you still have a gun out
-//However, toss weapons will be holstered on hand. Usually, we do not want to show toss weapons to 3p observers
+// Note that this skips the first person holster animation, and it appears to 3p observers you still have a gun out
+// However, toss weapons will be holstered on hand. Usually, we do not want to show toss weapons to 3p observers
 {
 	if ( player.p.holsterAndDisableWeaponCount == 0 )
 	{
 		entity weapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
-		if( IsValid( weapon ) )
+		if ( IsValid( weapon ) )
 		{
-			if( !weapon.IsTossWeapon() || show3pTossWeapons )
+			if ( !weapon.IsTossWeapon() || show3pTossWeapons )
 				player.DisableWeaponViewModel()
 			else
 				player.HolsterWeapon()
@@ -4035,7 +4045,6 @@ void function HolsterViewModelAndDisableWeapons( entity player, bool show3pTossW
 	}
 	player.p.holsterAndDisableWeaponCount++
 }
-
 
 void function DeployAndEnableWeapons( entity player )
 {
@@ -4049,7 +4058,7 @@ void function DeployAndEnableWeapons( entity player )
 }
 
 void function DeployAndEnableWeapons_Raw( entity player )
-//(mk): This ignores the stack system for multiple conditions, performing the action immediately.
+// (mk): This ignores the stack system for multiple conditions, performing the action immediately.
 {
 	player.DeployWeapon()
 	player.Server_TurnOffhandWeaponsDisabledOff()
@@ -4075,7 +4084,8 @@ void function DeployViewModelAndEnableWeapons( entity player )
 	EnableOffhandWeapons( player )
 }
 
-//Investigate: This might be getting called without enableoffhandweapons being called. If so,  Server_TurnOffhandWeaponsDisabledOn() should be used instead of this stack system.
+// Investigate: This might be getting called without enableoffhandweapons being called. If
+// so,  Server_TurnOffhandWeaponsDisabledOn() should be used instead of this stack system.
 void function DisableOffhandWeapons( entity player )
 {
 	Assert( IsValid( player ), "Warning! Called DisableOffhandWeapons() but the player is invalid!" )
@@ -4084,11 +4094,10 @@ void function DisableOffhandWeapons( entity player )
 	player.p.disableOffhandWeaponsStackCount++
 }
 
-
 void function EnableOffhandWeapons( entity player )
 {
 	string errorMsg = format( "%s(): player data invalid!", FUNC_NAME() )
-	Assert ( IsValid ( player ) || (  !IsValid ( player ) && IsInvalidButMemberVarsStillValid ( player ) ), errorMsg )
+	Assert( IsValid( player ) || ( !IsValid( player ) && IsInvalidButMemberVarsStillValid( player ) ), errorMsg )
 
 	player.p.disableOffhandWeaponsStackCount--
 	if ( player.p.disableOffhandWeaponsStackCount <= 0 )
@@ -4110,8 +4119,8 @@ void function PushEntWithDamageInfo( entity ent, var damageInfo, float forceMult
 	int source = DamageInfo_GetDamageSourceIdentifier( damageInfo )
 	switch ( source )
 	{
- 		case eDamageSourceId.mp_titanweapon_vortex_shield:
-  		case eDamageSourceId.mp_titanweapon_vortex_shield_ion:
+		case eDamageSourceId.mp_titanweapon_vortex_shield:
+		case eDamageSourceId.mp_titanweapon_vortex_shield_ion:
 			return
 	}
 
@@ -4127,21 +4136,20 @@ void function PushEntWithDamageInfo( entity ent, var damageInfo, float forceMult
 
 void function PushEntWithDamageFromDirection( entity ent, float damage, vector attackDirection, float forceMultiplier_dotBase = 0.5, float forceMultiplier_dotScale = 0.5 )
 {
-
 	float speed
 	if ( damage < 900 )
 		speed = GraphCapped( damage, 0, 900, 0, 650 )
 	else
 		speed = GraphCapped( damage, 900, 1400, 650, 1400 )
 
-	vector direction = attackDirection + <0,0,0>
+	vector direction = attackDirection + < 0, 0, 0 >
 	direction.z *= 0.25
 	vector force = direction * speed
 
 	force += < 0, 0, fabs( direction.z ) * 0.25 >
 
 	vector velocity = ent.GetVelocity()
-	vector baseVel = Normalize( velocity + <0,0,0> )
+	vector baseVel = Normalize( velocity + < 0, 0, 0 > )
 
 	float dot = DotProduct( baseVel, attackDirection ) * -1
 	float dotMultiplier
@@ -4155,11 +4163,10 @@ void function PushEntWithDamageFromDirection( entity ent, float damage, vector a
 	}
 
 	force *= ( forceMultiplier_dotBase + dot )
-	//printt( "force " + Length( force ) )
+	// printt( "force " + Length( force ) )
 	velocity += force
 	PushEntWithVelocity( ent, velocity )
 }
-
 
 void function SetPlayerAnimViewEntity( entity player, entity model )
 {
@@ -4168,23 +4175,22 @@ void function SetPlayerAnimViewEntity( entity player, entity model )
 	player.AnimViewEntity_SetEntity( model )
 }
 
-
-void function RandomizeHead( entity model ) //Randomize head across all available heads
+void function RandomizeHead( entity model ) // Randomize head across all available heads
 {
 	var headIndex
 	if ( model.GetModelName() == "mdl/robots/spectre/imc_spectre.rmdl" )
-		return//headIndex = model.FindBodyGroup( "removableHead" )
+		return // headIndex = model.FindBodyGroup( "removableHead" )
 	if ( model.GetModelName() == "mdl/humans/pilots/pilot_medium_reaper_m.rmdl" )
-		return//headIndex = model.FindBodyGroup( "removableHead" )
+		return // headIndex = model.FindBodyGroup( "removableHead" )
 	else
 		headIndex = model.FindBodyGroup( "head" )
 	if ( headIndex == -1 )
 	{
-		//printt( "HeadIndex == -1, returning" )
+		// printt( "HeadIndex == -1, returning" )
 		return
 	}
 	var numOfHeads = model.GetBodyGroupModelCount( headIndex ) - 1 // last one is no head
-	//printt( "Num of Heads: " + numOfHeads )
+	// printt( "Num of Heads: " + numOfHeads )
 
 	if ( HasTeamSkin( model ) )
 	{
@@ -4194,17 +4200,17 @@ void function RandomizeHead( entity model ) //Randomize head across all availabl
 	else
 	{
 		var randomHeadIndex = RandomInt( numOfHeads )
-		//printt( "Set head to: : " + randomHeadIndex )
+		// printt( "Set head to: : " + randomHeadIndex )
 		model.SetBodygroup( headIndex, randomHeadIndex )
 	}
 }
 
 bool function HasTeamSkin( entity model )
 {
-	return  "teamSkin" in model.CreateTableFromModelKeyValues()
+	return "teamSkin" in model.CreateTableFromModelKeyValues()
 }
 
-void function RandomizeHeadByTeam( entity model, var headIndex, var numOfHeads ) //Randomize head across heads available to a particular team. Assumes for a model all imc heads are first, then all militia heads are later.
+void function RandomizeHeadByTeam( entity model, var headIndex, var numOfHeads ) // Randomize head across heads available to a particular team. Assumes for a model all imc heads are first, then all militia heads are later.
 {
 	float midPoint = float( numOfHeads / 2 )
 
@@ -4217,9 +4223,9 @@ void function RandomizeHeadByTeam( entity model, var headIndex, var numOfHeads )
 	{
 		randomHeadIndex = RandomIntRange( midPoint, numOfHeads )
 	}
-	//printt( "Model ", model.GetModelName(), " is using ", numOfHeads, " randomHeadIndex")
+	// printt( "Model ", model.GetModelName(), " is using ", numOfHeads, " randomHeadIndex")
 
-	//printt( "Set head to: : " + randomHeadIndex )
+	// printt( "Set head to: : " + randomHeadIndex )
 	model.SetBodygroup( headIndex, randomHeadIndex )
 }
 
@@ -4265,7 +4271,7 @@ float function ShieldModifyDamage( entity ent, var damageInfo )
 
 	float healthFrac = GetHealthFrac( victim )
 
-	float permanentDamage = (damage * damageModifier.permanentDamageFrac * healthFrac)
+	float permanentDamage = ( damage * damageModifier.permanentDamageFrac * healthFrac )
 
 	float shieldDamage
 
@@ -4352,7 +4358,7 @@ ShieldDamageModifier function GetShieldDamageModifier( var damageInfo )
 		if ( damageSourceIdentifier == eDamageSourceId.mp_titanweapon_arc_cannon )
 			damageModifier.damageScale *= 1.5
 	}
-	*/
+*/
 
 	if ( DamageInfo_GetCustomDamageType( damageInfo ) & DF_ELECTRICAL )
 	{
@@ -4362,11 +4368,8 @@ ShieldDamageModifier function GetShieldDamageModifier( var damageInfo )
 			damageModifier.damageScale *= 1.5
 	}
 
-
 	return damageModifier
 }
-
-
 
 void function AddCallback_NPCLeeched( void functionref( entity, entity ) callbackFunc )
 {
@@ -4381,9 +4384,8 @@ void function MessageToPlayer( entity player, int eventID, entity ent = null, va
 		eHandle = ent.GetEncodedEHandle()
 
 	Remote_CallFunction_NonReplay( player, "ServerCallback_EventNotification", eventID, eHandle, eventVal )
-	//SendHudMessage( player, message, 0.33, 0.28, 255, 255, 255, 255, 0.15, 3.0, 0.5 )
+	// SendHudMessage( player, message, 0.33, 0.28, 255, 255, 255, 255, 0.15, 3.0, 0.5 )
 }
-
 
 void function MessageToTeam( int team, int eventID, entity excludePlayer = null, entity ent = null, var eventVal = null )
 {
@@ -4414,8 +4416,6 @@ void function MessageToAll( int eventID, entity excludePlayer = null, entity ent
 	}
 }
 
-
-
 string function ReloadScriptsInternal()
 {
 	reloadingScripts = true
@@ -4442,7 +4442,7 @@ string function ReloadScriptsInternal()
 string function ReloadScripts()
 {
 	ServerCommand( "fs_report_sync_opens 0" ) // makes reload scripts slow
-	delaythread ( 0 ) ReloadScriptsInternal()
+	delaythread( 0 ) ReloadScriptsInternal()
 
 	return ( "reloaded server scripts" )
 }
@@ -4485,7 +4485,7 @@ int function GameTime_TimeLeftMinutes()
 	if ( GetGameState() == eGameState.WaitingForPlayers )
 		return 0
 	if ( GetGameState() == eGameState.Prematch )
-		return int( ( expect float( GetServerVar( "gameStartTime" ) ) - Time()) / 60.0 )
+		return int( ( expect float( GetServerVar( "gameStartTime" ) ) - Time() ) / 60.0 )
 
 	return floor( GameTime_TimeLimitMinutes() - GameTime_PlayingTime() / 60 ).tointeger()
 }
@@ -4523,15 +4523,14 @@ float function GameTime_PlayingTimeSince( float sinceTime )
 	if ( IsRoundBased() )
 	{
 		if ( gameState > eGameState.SuddenDeath )
-			return (expect float( GetServerVar( "roundEndTime" ) ) - expect float( GetServerVar( "roundStartTime" ) ) )
+			return ( expect float( GetServerVar( "roundEndTime" ) ) - expect float( GetServerVar( "roundStartTime" ) ) )
 		else
 			return sinceTime - expect float( GetServerVar( "roundStartTime" ) )
-
 	}
 	else
 	{
 		if ( gameState > eGameState.SuddenDeath )
-			return (expect float( GetServerVar( "gameEndTime" ) ) - expect float( GetServerVar( "gameStartTime" ) ) )
+			return ( expect float( GetServerVar( "gameEndTime" ) ) - expect float( GetServerVar( "gameStartTime" ) ) )
 		else
 			return sinceTime - expect float( GetServerVar( "gameStartTime" ) )
 	}
@@ -4582,7 +4581,7 @@ int function GameScore_GetWinningTeam_ThisRound()
 	if ( GameScore_GetFirstToScoreLimit() )
 		return GameScore_GetFirstToScoreLimit()
 
-	Assert ( IsRoundBased() )
+	Assert( IsRoundBased() )
 
 	if ( GameRules_GetTeamScore( TEAM_IMC ) > GameRules_GetTeamScore( TEAM_MILITIA ) )
 		return TEAM_IMC
@@ -4593,34 +4592,33 @@ int function GameScore_GetWinningTeam_ThisRound()
 }
 
 #if DEVELOPER
-void function KillIMC()
-{
-	array<entity> enemies = GetNPCArrayOfTeam( TEAM_IMC )
-	foreach ( enemy in enemies )
+	void function KillIMC()
 	{
-		enemy.Die()
+		array<entity> enemies = GetNPCArrayOfTeam( TEAM_IMC )
+		foreach ( enemy in enemies )
+		{
+			enemy.Die()
+		}
 	}
-}
 
-void function killtitans()
-{
-	printt( "Script command: Kill all titans" )
-	array<entity> titans = GetTitanArray()
-	foreach ( titan in titans )
-		titan.Die()
-}
-
-void function killminions()
-{
-	printt( "Script command: Kill all minions" )
-	array<entity> minions = GetAllMinions()
-	foreach ( minion in minions )
+	void function killtitans()
 	{
-		minion.Die()
+		printt( "Script command: Kill all titans" )
+		array<entity> titans = GetTitanArray()
+		foreach ( titan in titans )
+			titan.Die()
 	}
-}
+
+	void function killminions()
+	{
+		printt( "Script command: Kill all minions" )
+		array<entity> minions = GetAllMinions()
+		foreach ( minion in minions )
+		{
+			minion.Die()
+		}
+	}
 #endif
-
 
 array<entity> function GetTeamMinions( int team )
 {
@@ -4629,9 +4627,9 @@ array<entity> function GetTeamMinions( int team )
 
 	for ( int i = 0; i < ai.len(); i++ )
 	{
-		if ( ai[i].GetTeam() != team )
+		if ( ai[ i ].GetTeam() != team )
 		{
-			ai.remove(i)
+			ai.remove( i )
 			i--
 		}
 	}
@@ -4663,12 +4661,12 @@ bool function GameScore_IsLowScoreDifference()
 	if ( IsRoundBased() )
 	{
 		winningTeamScore = GameRules_GetTeamScore2( winningTeam )
-		losingTeamScore =  GameRules_GetTeamScore2( losingTeam )
+		losingTeamScore = GameRules_GetTeamScore2( losingTeam )
 	}
 	else
 	{
-		winningTeamScore =  GameRules_GetTeamScore( winningTeam )
-		losingTeamScore =   GameRules_GetTeamScore( losingTeam )
+		winningTeamScore = GameRules_GetTeamScore( winningTeam )
+		losingTeamScore = GameRules_GetTeamScore( losingTeam )
 	}
 
 	return ( winningTeamScore - losingTeamScore < 2 )
@@ -4687,7 +4685,7 @@ bool function IsFastPilot( entity player )
 	if ( !player.IsOnGround() )
 		return true
 
-	if ( LengthSqr( player.GetSmoothedVelocity() ) > 180*180 || LengthSqr( player.GetVelocity() ) > 180*180 )
+	if ( LengthSqr( player.GetSmoothedVelocity() ) > 180 * 180 || LengthSqr( player.GetVelocity() ) > 180 * 180 )
 		return true
 
 	return false
@@ -4705,7 +4703,6 @@ void function KillPlayer( entity player, int damageSource )
 	player.Die( svGlobal.worldspawn, svGlobal.worldspawn, { damageSourceId = damageSource, scriptType = DF_SKIPS_DOOMED_STATE } )
 }
 
-
 void function KillPlayersUnderMap_Thread( float kill_depth )
 {
 	if ( !ShouldKillPlayersUnderMap() )
@@ -4714,16 +4711,16 @@ void function KillPlayersUnderMap_Thread( float kill_depth )
 	while ( true )
 	{
 		wait 1.0
-		
-		if( file.ignoreKillPlayersUnderMap )
+
+		if ( file.ignoreKillPlayersUnderMap )
 			continue
-		
+
 		array<entity> players = GetPlayerArray_AliveConnected()
 		foreach ( entity player in players )
 		{
-			if ( IsValid(player) )
+			if ( IsValid( player ) )
 			{
-				Assert( IsAlive(player) )
+				Assert( IsAlive( player ) )
 
 				#if DEVELOPER
 					if ( player.IsPlayer() && player.IsNoclipping() )
@@ -4732,7 +4729,7 @@ void function KillPlayersUnderMap_Thread( float kill_depth )
 
 				float playerZ = player.GetLocalOrigin().z
 
-				if (playerZ < kill_depth)
+				if ( playerZ < kill_depth )
 				{
 					KillPlayer( player, eDamageSourceId.fall )
 				}
@@ -4743,14 +4740,14 @@ void function KillPlayersUnderMap_Thread( float kill_depth )
 
 bool function ShouldKillPlayersUnderMap()
 {
-	return GetCurrentPlaylistVarBool("kill_players_under_map",true) // || file.ignoreKillPlayersUnderMap
+	return GetCurrentPlaylistVarBool( "kill_players_under_map", true ) // || file.ignoreKillPlayersUnderMap
 }
 
 void function SetIgnoreKillPlayersUnderMap( bool set = false )
 {
 	file.ignoreKillPlayersUnderMap = set
 }
-//////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////
 void function TurretChangeTeam( entity turret, int team )
 {
 	if ( team != TEAM_UNASSIGNED )
@@ -4769,18 +4766,17 @@ void function MakeTurretInvulnerable( entity turret )
 {
 	Assert( IsValid( turret ) )
 	turret.SetInvulnerable()
-	turret.SetNoTarget(true)
-	turret.SetNoTargetSmartAmmo(true)
+	turret.SetNoTarget( true )
+	turret.SetNoTargetSmartAmmo( true )
 }
 
 void function MakeTurretVulnerable( entity turret )
 {
 	Assert( IsValid( turret ) )
 	turret.ClearInvulnerable()
-	turret.SetNoTarget(false)
-	turret.SetNoTargetSmartAmmo(false)
+	turret.SetNoTarget( false )
+	turret.SetNoTargetSmartAmmo( false )
 }
-
 
 void function UpdateTurretClientSideParticleEffects( entity turret )
 {
@@ -4789,13 +4785,11 @@ void function UpdateTurretClientSideParticleEffects( entity turret )
 
 	int turretEHandle = turret.GetEncodedEHandle()
 	array<entity> players = GetPlayerArray()
-	foreach( player in players )
+	foreach ( player in players )
 	{
 		Remote_CallFunction_Replay( player, "ServerCallback_TurretRefresh", turretEHandle )
 	}
 }
-
-
 
 bool function TakePrimaryWeapon( entity player )
 {
@@ -4804,7 +4798,7 @@ bool function TakePrimaryWeapon( entity player )
 	{
 		int weaponType = weaponEnt.GetWeaponType()
 		if ( weaponType == WT_SIDEARM || weaponType == WT_ANTITITAN )
-			continue;
+			continue
 
 		string weapon = weaponEnt.GetWeaponClassName()
 		player.TakeWeaponNow( weapon )
@@ -4845,42 +4839,44 @@ bool function TakeSidearmWeapon( entity player )
 
 void function TakeAllWeapons( entity ent )
 {
-try{
-	if ( ent.IsPlayer() )
-	{	
-		if( FlowState_GiveTactical() )
-		{
-			ent.TakeOffhandWeapon(OFFHAND_TACTICAL)
-		}
-		
-		ent.RemoveAllItems()
-		array<entity> weapons = ent.GetMainWeapons()
-		foreach ( weapon in weapons )
-		{
-			Assert( 0, ent + " still has weapon " + weapon.GetWeaponClassName() + " after doing takeallweapons" )
-		}
-	}
-	else
+	try
 	{
-		array<entity> weapons = ent.GetMainWeapons()
-		TakeWeaponsForArray( ent, weapons )
-
-		weapons = ent.GetOffhandWeapons()
-		foreach ( index, weapon in clone weapons )
+		if ( ent.IsPlayer() )
 		{
-			ent.TakeOffhandWeapon( index )
-		}
-		TakeWeaponsForArray( ent, weapons )
-	}
-	}catch(e){}
-}
+			if ( FlowState_GiveTactical() )
+			{
+				ent.TakeOffhandWeapon( OFFHAND_TACTICAL )
+			}
 
+			ent.RemoveAllItems()
+			array<entity> weapons = ent.GetMainWeapons()
+			foreach ( weapon in weapons )
+			{
+				Assert( 0, ent + " still has weapon " + weapon.GetWeaponClassName() + " after doing takeallweapons" )
+			}
+		}
+		else
+		{
+			array<entity> weapons = ent.GetMainWeapons()
+			TakeWeaponsForArray( ent, weapons )
+
+			weapons = ent.GetOffhandWeapons()
+			foreach ( index, weapon in clone weapons )
+			{
+				ent.TakeOffhandWeapon( index )
+			}
+			TakeWeaponsForArray( ent, weapons )
+		}
+	}
+	catch ( e )
+	{
+	}
+}
 
 void function SetSpawnflags( entity ent, int spawnFlags )
 {
 	ent.kv.spawnflags = spawnFlags
 }
-
 
 void function DestroyAfterDelay( entity ent, float delay )
 {
@@ -4888,7 +4884,7 @@ void function DestroyAfterDelay( entity ent, float delay )
 
 	ent.EndSignal( "OnDestroy" )
 
-	wait( delay )
+	wait ( delay )
 
 	ent.Destroy()
 }
@@ -4897,7 +4893,7 @@ void function AddToUltimateRealm( entity player, entity offhandWeapon )
 {
 	entity ultimateAbility = player.GetOffhandWeapon( OFFHAND_INVENTORY )
 
-	if( !IsValid( ultimateAbility ) )
+	if ( !IsValid( ultimateAbility ) )
 		return
 
 	offhandWeapon.RemoveFromAllRealms()
@@ -4906,9 +4902,8 @@ void function AddToUltimateRealm( entity player, entity offhandWeapon )
 
 void function UpdateDamageState( entity ent, var damageInfo )
 {
-	//stub
+	// stub
 }
-
 
 array<entity> function GetLinkedEntsByClassName( entity ent, string className )
 {
@@ -4922,7 +4917,6 @@ array<entity> function GetLinkedEntsByClassName( entity ent, string className )
 	return returnEnts
 }
 
-
 array<entity> function GetLinkedEntsByEditorClass( entity ent, string editorClass )
 {
 	array<entity> linkedEnts = ent.GetLinkEntArray()
@@ -4935,7 +4929,6 @@ array<entity> function GetLinkedEntsByEditorClass( entity ent, string editorClas
 	return returnEnts
 }
 
-
 array<entity> function GetParentLinkedEntsByClassName( entity ent, string className )
 {
 	array<entity> linkedEnts = ent.GetLinkParentArray()
@@ -4947,7 +4940,6 @@ array<entity> function GetParentLinkedEntsByClassName( entity ent, string classN
 	}
 	return returnEnts
 }
-
 
 array<entity> function GetParentLinkedEntsByEditorClass( entity ent, string editorClass )
 {
@@ -4973,26 +4965,26 @@ void function EnableMantle( entity player )
 
 void function DelayedDestroy( entity mover, float lifetime )
 {
-	wait( lifetime )
-	
-	if( IsValid( mover ) )
+	wait ( lifetime )
+
+	if ( IsValid( mover ) )
 		mover.Destroy()
 }
 
 bool function SwapToLastEquippedPrimary( entity player )
 {
 	entity weapon = SURVIVAL_GetLastActiveWeapon( player )
-	
-	if( !IsValid( weapon ) )
+
+	if ( !IsValid( weapon ) )
 		return false
-	
+
 	string weaponString = weapon.GetClassName()
-	
-	if( weaponString == "" )
+
+	if ( weaponString == "" )
 		return false
-		
+
 	player.SetActiveWeaponByName( eActiveInventorySlot.mainHand, weaponString )
-		
+
 	return true
 }
 
@@ -5000,7 +4992,7 @@ entity function CreateTraceBlockerVolume( vector fxOrigin, float radius, bool b0
 {
 	entity traceBlockerVol = CreateEntity( "trace_volume" )
 	traceBlockerVol.kv.origin = fxOrigin
-	traceBlockerVol.kv.angles = Vector(0,0,0)
+	traceBlockerVol.kv.angles = Vector( 0, 0, 0 )
 	traceBlockerVol.kv.contents = contents
 	traceBlockerVol.kv.team = team
 
@@ -5015,7 +5007,7 @@ entity function CreateTraceBlockerVolume( vector fxOrigin, float radius, bool b0
 
 void function SetOutOfBoundsTimeLimit( float maxtime )
 {
-	//stub
+	// stub
 }
 
 // Screen cover transition functions
@@ -5041,17 +5033,17 @@ array<entity> function GetAllPlayersOfLockstepIndex( int index )
 	return result
 }
 
-/////////////////////////////////////////////////////////////////////////////////
-table< int, array<entity> > function GetAllPlayersSortedByTeam()
+// ///////////////////////////////////////////////////////////////////////////////
+table<int, array<entity> > function GetAllPlayersSortedByTeam()
 {
-	table< int, array<entity> > groupedPlayers
-	
+	table<int, array<entity> > groupedPlayers
+
 	foreach ( player in GetPlayerArray() )
 	{
 		if ( !( player.GetTeam() in groupedPlayers ) )
-			groupedPlayers[player.GetTeam()] <- []
-		
-		groupedPlayers[player.GetTeam()].append( player )
+			groupedPlayers[ player.GetTeam() ] <- []
+
+		groupedPlayers[ player.GetTeam() ].append( player )
 	}
 
 	return groupedPlayers
@@ -5080,8 +5072,8 @@ void function LockWeaponsAndMelee( entity player )
 	#if DEVELOPER
 		// printt( FUNC_NAME( 0 ) + " from " + FUNC_NAME( 1 ) )
 		// printt( "Player = " + player.GetPlayerName() + ", current count = " + player.p.weaponsAndMeleeLockedCount )
-	#endif 
-	
+	#endif
+
 	if ( player.p.weaponsAndMeleeLockedCount == 0 )
 	{
 		player.LockWeaponChange()
@@ -5095,9 +5087,9 @@ void function UnlockWeaponsAndMelee_Retail( entity player, string debug_source )
 	#if DEVELOPER
 		// printt( FUNC_NAME( 0 ) + " from " + FUNC_NAME( 1 ) )
 		// printt( "Player = " + player.GetPlayerName() + ", current count = " + player.p.weaponsAndMeleeLockedCount )
-	#endif 
-	//player.p.weaponsAndMeleeLockedSources[ debug_source ] -= 1
-	//Assert( player.p.weaponsAndMeleeLockedSources[ debug_source ] >= 0, debug_source + " is calling UnlockWeaponsAndMelee too many times" )
+	#endif
+	// player.p.weaponsAndMeleeLockedSources[ debug_source ] -= 1
+	// Assert( player.p.weaponsAndMeleeLockedSources[ debug_source ] >= 0, debug_source + " is calling UnlockWeaponsAndMelee too many times" )
 
 	player.p.weaponsAndMeleeLockedCount--
 	Assert( player.p.weaponsAndMeleeLockedCount >= 0, "< 0 can cause bugs" )
@@ -5113,8 +5105,8 @@ void function UnlockWeaponsAndMelee( entity player )
 	#if DEVELOPER
 		// printt( FUNC_NAME( 0 ) + " from " + FUNC_NAME( 1 ) )
 		// printt( "Player = " + player.GetPlayerName() + ", current count = " + player.p.weaponsAndMeleeLockedCount )
-	#endif 
-	
+	#endif
+
 	player.p.weaponsAndMeleeLockedCount--
 	Assert( player.p.weaponsAndMeleeLockedCount >= 0, "< 0 can cause bugs" )
 	if ( player.p.weaponsAndMeleeLockedCount == 0 )
@@ -5124,27 +5116,27 @@ void function UnlockWeaponsAndMelee( entity player )
 	}
 }
 
-//Home made version of player.DisableWeaponTypes( WPT_MELEE ) code function that is used in s21
+// Home made version of player.DisableWeaponTypes( WPT_MELEE ) code function that is used in s21
 
 void function DisableMeleeWeapons( entity player )
 {
 	player.SetMeleeDisabled()
-	
-	if( IsValid( player.GetOffhandWeapon( OFFHAND_MELEE ) ) )
+
+	if ( IsValid( player.GetOffhandWeapon( OFFHAND_MELEE ) ) )
 		player.GetOffhandWeapon( OFFHAND_MELEE ).AllowUse( false )
 
-	if( IsValid( player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_2 ) ) )
+	if ( IsValid( player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_2 ) ) )
 		player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_2 ).AllowUse( false )
 }
 
 void function EnableMeleeWeapons( entity player )
 {
 	player.ClearMeleeDisabled()
-	
-	if( IsValid( player.GetOffhandWeapon( OFFHAND_MELEE ) ) )
+
+	if ( IsValid( player.GetOffhandWeapon( OFFHAND_MELEE ) ) )
 		player.GetOffhandWeapon( OFFHAND_MELEE ).AllowUse( true )
 
-	if( IsValid( player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_2 ) ) )
+	if ( IsValid( player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_2 ) ) )
 		player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_2 ).AllowUse( true )
 }
 
@@ -5154,14 +5146,14 @@ int function GiveHealthAndShieldToPlayer( entity player, int amountPossible )
 		return 0
 
 	int remain = amountPossible
-	int gave   = 0
+	int gave = 0
 
 	// Health:
 	if ( remain > 0 )
 	{
-		int stockOld  = player.GetHealth()
-		int stockMax  = player.GetMaxHealth()
-		int stockNeed = (stockMax - stockOld)
+		int stockOld = player.GetHealth()
+		int stockMax = player.GetMaxHealth()
+		int stockNeed = ( stockMax - stockOld )
 		if ( stockNeed > 0 )
 		{
 			int toGive = minint( remain, stockNeed )
@@ -5174,9 +5166,9 @@ int function GiveHealthAndShieldToPlayer( entity player, int amountPossible )
 	// Shield:
 	if ( remain > 0 )
 	{
-		int stockOld  = player.GetShieldHealth()
-		int stockMax  = player.GetShieldHealthMax()
-		int stockNeed = (stockMax - stockOld)
+		int stockOld = player.GetShieldHealth()
+		int stockMax = player.GetShieldHealthMax()
+		int stockNeed = ( stockMax - stockOld )
 		if ( stockNeed > 0 )
 		{
 			int toGive = minint( remain, stockNeed )
@@ -5201,17 +5193,16 @@ void function DisableAllWeaponsExceptHandsOrIncap( entity player )
 
 	foreach ( weaponEnt in weapons )
 	{
-		if( !IsValid( weaponEnt ) || IsValid( utilityWeapon ) && weaponEnt == utilityWeapon ) //|| IsValid( hands ) && weaponEnt == hands )
+		if ( !IsValid( weaponEnt ) || IsValid( utilityWeapon ) && weaponEnt == utilityWeapon ) // || IsValid( hands ) && weaponEnt == hands )
 			continue
-		
+
 		weaponEnt.AllowUse( false )
 	}
-	
-	if( IsValid( utilityWeapon ) )
+
+	if ( IsValid( utilityWeapon ) )
 		utilityWeapon.AllowUse( true )
-	
 	// if( IsValid( hands ) )
-		// hands.AllowUse( true )
+	// hands.AllowUse( true )
 }
 
 void function EnableAllWeaponsExceptHandsOrIncap( entity player )
@@ -5226,17 +5217,16 @@ void function EnableAllWeaponsExceptHandsOrIncap( entity player )
 
 	foreach ( weaponEnt in weapons )
 	{
-		if( !IsValid( weaponEnt ) || IsValid( utilityWeapon ) && weaponEnt == utilityWeapon ) //|| IsValid( hands ) && weaponEnt == hands )
+		if ( !IsValid( weaponEnt ) || IsValid( utilityWeapon ) && weaponEnt == utilityWeapon ) // || IsValid( hands ) && weaponEnt == hands )
 			continue
-		
+
 		weaponEnt.AllowUse( true )
 	}
-	
-	if( IsValid( utilityWeapon ) )
+
+	if ( IsValid( utilityWeapon ) )
 		utilityWeapon.AllowUse( false )
-	
 	// if( IsValid( hands ) )
-		// hands.AllowUse( true )
+	// hands.AllowUse( true )
 }
 
 bool function NPC_GruntChatterSPEnabled( entity npc )
@@ -5255,9 +5245,9 @@ bool function NPC_GruntChatterSPEnabled( entity npc )
 
 void function BigWarningLog( string warning )
 {
-	printl ( "############################" )
-	printl ( "Warning: " + warning )
-	printl ( "############################" )
+	printl( "############################" )
+	printl( "Warning: " + warning )
+	printl( "############################" )
 }
 
 void function UnlockAchievement( entity player, int achievementID )
@@ -5273,9 +5263,9 @@ void function UpdateHeroStatsForPlayer( entity player )
 {
 	if ( !IsValid( player ) )
 		return
-	
+
 	Remote_CallFunction_ByRef( player, "ServerCallback_UpdateHeroStats" )
-	//Remote_CallFunction_NonReplay( player, "ServerCallback_UpdateHeroStats" )
+	// Remote_CallFunction_NonReplay( player, "ServerCallback_UpdateHeroStats" )
 }
 
 void function TestDeathFall()
@@ -5301,7 +5291,7 @@ bool function PlayerHasTitan( entity player )
 }
 
 entity function CreateDeathBox( vector origin, vector angles, string targetName = DEATH_BOX_TARGETNAME, int fadeDistance = 100000 )
-//Simple create deathbox function that just creates the prop_dynamic. Survivial, Training, etc all add functionality on top of this.
+// Simple create deathbox function that just creates the prop_dynamic. Survivial, Training, etc all add functionality on top of this.
 {
 	entity box = CreateEntity( "prop_death_box" )
 	box.SetValueForModelKey( DEATH_BOX )
@@ -5320,9 +5310,8 @@ entity function CreateDeathBox( vector origin, vector angles, string targetName 
 	return box
 }
 
-
 entity function CreateDeathBox_NoDispatch( vector origin, vector angles, string targetName = DEATH_BOX_TARGETNAME, int fadeDistance = 100000 )
-//Call this version when we need to set other things before dispatching spawn
+// Call this version when we need to set other things before dispatching spawn
 {
 	entity box = CreateEntity( "prop_death_box" )
 	box.SetValueForModelKey( DEATH_BOX )
@@ -5355,7 +5344,7 @@ entity function CreatePropDynamic_NoDispatchSpawn( asset model, vector ornull or
 		if ( angles )
 			prop_dynamic.SetAngles( expect vector( angles ) )
 	}
-	
+
 	return prop_dynamic
 }
 
@@ -5407,7 +5396,7 @@ entity function CreatePropDeathBox_NoDispatchSpawn( asset model, vector ornull o
 		if ( angles )
 			prop_death_box.SetAngles( expect vector( angles ) )
 	}
-	
+
 	return prop_death_box
 }
 
@@ -5427,75 +5416,76 @@ void function AvoidBeingPutInsideDoorFromCrush( entity door, entity pushed )
 	{
 		int doorType = GetDoorType( door )
 
-		//Large sliding doors are classified as "PLAIN".  For those we want to move the pushed entity out of the way.
-		//Any other door type should be a swing door, in which case we won't bother moving and just let us ignore the crush kill as part of setting up SetDoOnBeingCrushedEntityCallback() and AddCallback_OnEntityBeingCrushed()
+		// Large sliding doors are classified as "PLAIN".  For those we want to move the pushed entity out of the way.
+		// Any other door type should be a swing door, in which case we won't bother moving and just let us ignore the
+		// crush kill as part of setting up SetDoOnBeingCrushedEntityCallback() and AddCallback_OnEntityBeingCrushed()
 		switch ( GetDoorType( door ) )
 		{
 			case eDoorType.PLAIN:
 				#if DEV
-				if ( AvoidCrushedByPlainDoorDebug )
-				{
-					DebugDrawMark( door.GetOrigin(), 15, COLOR_RED, true, 15.0 )
-					DebugDrawArrow( door.GetOrigin(), (door.GetOrigin() + (door.GetForwardVector() * 30)), 10, COLOR_BLUE, true, 15.0 )
-				}
+					if ( AvoidCrushedByPlainDoorDebug )
+					{
+						DebugDrawMark( door.GetOrigin(), 15, COLOR_RED, true, 15.0 )
+						DebugDrawArrow( door.GetOrigin(), ( door.GetOrigin() + ( door.GetForwardVector() * 30 ) ), 10, COLOR_BLUE, true, 15.0 )
+					}
 				#endif
 
 				vector doorToPushed = Normalize( pushed.GetOrigin() - door.GetOrigin() )
 				float doorToPushedDotDoorForward = DotProduct( door.GetForwardVector(), doorToPushed )
 
 				#if DEV
-				if ( AvoidCrushedByPlainDoorDebug )
-				{
-					printt( FUNC_NAME() + " entToDoorToForwardDot: " + doorToPushedDotDoorForward )
-				}
+					if ( AvoidCrushedByPlainDoorDebug )
+					{
+						printt( FUNC_NAME() + " entToDoorToForwardDot: " + doorToPushedDotDoorForward )
+					}
 				#endif
 
 				vector pushDir = ( doorToPushedDotDoorForward > 0.0 ) ? door.GetForwardVector() : -door.GetForwardVector()
 
-				//ensure its square or else the trace will fail.  Seer ult has a non square mins/maxs, tech art could maybe fix?
+				// ensure its square or else the trace will fail.  Seer ult has a non square mins/maxs, tech art could maybe fix?
 				vector mins = pushed.GetBoundingMins()
 				vector maxs = pushed.GetBoundingMaxs()
 
 				float maxMinsXY = min( mins.x, mins.y )
 				float maxMaxsXY = max( maxs.x, maxs.y )
 
-				//half the bounding box since we're trying to get out of a tight position.
-				mins = <maxMinsXY, maxMinsXY, mins.z> * 0.5
-				maxs = <maxMaxsXY, maxMaxsXY, mins.z> * 0.5
+				// half the bounding box since we're trying to get out of a tight position.
+				mins = < maxMinsXY, maxMinsXY, mins.z > * 0.5
+				maxs = < maxMaxsXY, maxMaxsXY, mins.z > * 0.5
 
 				float fabsZ = fabs( mins.z ) + fabs( maxs.z )
-				vector zOffSet = <0.0, 0.0, fabsZ>
+				vector zOffSet = < 0.0, 0.0, fabsZ >
 
 				vector startPos = pushed.GetOrigin()
 				vector targetPos = startPos + ( pushDir * maxMaxsXY )
-				array<entity> ignoreList = [pushed, door]
+				array<entity> ignoreList = [ pushed, door ]
 
 				TraceResults trace = TraceHull( startPos, targetPos, mins, maxs, ignoreList, TRACE_MASK_SOLID_BRUSHONLY, TRACE_COLLISION_GROUP_NONE )
 
 				#if DEV
-				if ( AvoidCrushedByPlainDoorDebug )
-					DebugDrawArrow( startPos, targetPos, 10, COLOR_DARK_BLUE, false, 15.0)
+					if ( AvoidCrushedByPlainDoorDebug )
+						DebugDrawArrow( startPos, targetPos, 10, COLOR_DARK_BLUE, false, 15.0 )
 				#endif
 
 				int traceAttempts = 0
 
-				while ( ( trace.startSolid || trace.allSolid )  && traceAttempts <= 5 )
+				while ( ( trace.startSolid || trace.allSolid ) && traceAttempts <= 5 )
 				{
 					startPos = targetPos
 					targetPos = startPos + ( pushDir * maxMaxsXY )
 
 					#if DEV
-					if ( AvoidCrushedByPlainDoorDebug )
-						DebugDrawArrow( startPos, targetPos, 10, COLOR_DARK_BLUE, false, 15.0)
+						if ( AvoidCrushedByPlainDoorDebug )
+							DebugDrawArrow( startPos, targetPos, 10, COLOR_DARK_BLUE, false, 15.0 )
 					#endif
 
-					//check for ground so that our hullTrace doesn't just keep getting caught on the ground as we move along pushDir.
+					// check for ground so that our hullTrace doesn't just keep getting caught on the ground as we move along pushDir.
 					trace = TraceHull( startPos + zOffSet, targetPos, mins, maxs, ignoreList, TRACE_MASK_SOLID_BRUSHONLY, TRACE_COLLISION_GROUP_NONE )
 
 					#if DEV
 						if ( AvoidCrushedByPlainDoorDebug )
 						{
-							DebugDrawArrow( startPos, targetPos, 10, COLOR_DARK_BLUE, false, 15.0)
+							DebugDrawArrow( startPos, targetPos, 10, COLOR_DARK_BLUE, false, 15.0 )
 							DebugDrawBoxSimple( startPos + zOffSet, mins, maxs, COLOR_LIGHT_BLUE, 25, 15.0 )
 							DebugDrawBoxSimple( targetPos, mins, maxs, COLOR_BLUE, 25, 15.0 )
 						}
@@ -5507,8 +5497,8 @@ void function AvoidBeingPutInsideDoorFromCrush( entity door, entity pushed )
 						targetPos.z = trace.endPos.z
 
 						#if DEV
-						if ( AvoidCrushedByPlainDoorDebug )
-							DebugDrawMark( trace.endPos, 10, COLOR_GREEN, true, 15.0 )
+							if ( AvoidCrushedByPlainDoorDebug )
+								DebugDrawMark( trace.endPos, 10, COLOR_GREEN, true, 15.0 )
 						#endif
 					}
 
@@ -5520,6 +5510,7 @@ void function AvoidBeingPutInsideDoorFromCrush( entity door, entity pushed )
 					pushed.SetOrigin( trace.endPos )
 
 				break
+
 			case eDoorType.UNKNOWN:
 			case eDoorType.MODEL:
 			case eDoorType.MOVER:
@@ -5534,7 +5525,7 @@ void function AvoidBeingPutInsideDoorFromCrush( entity door, entity pushed )
 
 void function summonplayers()
 {
-	entity player0 = GetPlayerArray()[0]
+	entity player0 = GetPlayerArray()[ 0 ]
 
 	vector pos = player0.GetOrigin()
 	pos.z += 5
@@ -5546,8 +5537,8 @@ void function summonplayers()
 			continue
 
 		// circle
-		float r = float(i) / float(GetPlayerArray().len()) * 2 * PI
-		player.SetOrigin( pos + 500.0 * <sin( r ), cos( r ), 0.0> )
+		float r = float( i ) / float( GetPlayerArray().len() ) * 2 * PI
+		player.SetOrigin( pos + 500.0 * < sin( r ), cos( r ), 0.0 > )
 
 		DecideRespawnPlayer( player )
 
@@ -5577,78 +5568,84 @@ void function SetRandomStagingPositionForPlayer( entity player )
 	player.SetAngles( randomSpawnPoint.GetAngles() )
 }
 
-array<entity> function ArrayEntSphere( vector origin, float radius ) 
+array<entity> function ArrayEntSphere( vector origin, float radius )
 {
-    array<entity> entities
-    entity ent = Entities_FindInSphere( null, origin, radius )
+	array<entity> entities
+	entity ent = Entities_FindInSphere( null, origin, radius )
 
-    for ( ; ; )
-    {
-        if ( ent == null )
-            break			
+	for ( ; ; )
+	{
+		if ( ent == null )
+			break
 		entities.append( ent )
-		
+
 		#if DEVELOPER && false
 			printt( ent.GetTargetName() )
 		#endif
-		
-        ent = Entities_FindInSphere( ent, origin, radius )
-    }
-	
-    return entities
+
+		ent = Entities_FindInSphere( ent, origin, radius )
+	}
+
+	return entities
 }
 
-entity function Create_Invis_Button(vector pos, vector ang, bool up)
+entity function Create_Invis_Button( vector pos, vector ang, bool up )
 {
-    string prompt = "%use% Back"
-    if (up) {
-        prompt = "%use% Next"
-    }
-    entity button = CreateEntity("prop_dynamic")
-    button.kv.solid = 0
-    button.SetValueForModelKey($"mdl/props/global_access_panel_button/global_access_panel_button_console_w_stand.rmdl")
-    button.SetOrigin(pos)
-    button.SetAngles(ang)
-    DispatchSpawn(button)
-    button.SetUsable()
-    button.SetUsableByGroup("pilot")
-    button.MakeInvisible()
-    button.SetUsePrompts(prompt, prompt)
-    return button
+	string prompt = "%use% Back"
+	if ( up )
+	{
+		prompt = "%use% Next"
+	}
+	entity button = CreateEntity( "prop_dynamic" )
+	button.kv.solid = 0
+	button.SetValueForModelKey( $"mdl/props/global_access_panel_button/global_access_panel_button_console_w_stand.rmdl" )
+	button.SetOrigin( pos )
+	button.SetAngles( ang )
+	DispatchSpawn( button )
+	button.SetUsable()
+	button.SetUsableByGroup( "pilot" )
+	button.MakeInvisible()
+	button.SetUsePrompts( prompt, prompt )
+	return button
 }
 
-void function Invis_Button(vector pos, vector ang, bool up, vector destination, vector direction, string message = "", string submessage = "", int type = 4, float duration = 5.0, string token = "#FS_STRING_VAR", bool addToArray = false ) {
-    // arrow
-    vector offset_pos = <0,0,100>
-    vector offset_angle = <90,-90,0>
-    if (up) {
-        offset_pos = <0,0,-25>
-        offset_angle = <-90, 90, 0>
-    }
+void function Invis_Button( vector pos, vector ang, bool up, vector destination, vector direction, string message = "", string submessage = "", int type = 4, float duration = 5.0, string token = "#FS_STRING_VAR", bool addToArray = false )
+{
+	// arrow
+	vector offset_pos = < 0, 0, 100 >
+	vector offset_angle = < 90, -90, 0 >
+	if ( up )
+	{
+		offset_pos = < 0, 0, -25 >
+		offset_angle = < -90, 90, 0 >
+	}
 
-    entity arrow = MapEditor_CreateProp( $"mdl/Weapons/bullets/damage_arrow.rmdl", pos + offset_pos, ang + offset_angle, false, 300, -1, 10)
+	entity arrow = MapEditor_CreateProp( $"mdl/Weapons/bullets/damage_arrow.rmdl", pos + offset_pos, ang + offset_angle, false, 300, -1, 10 )
 
-    // button
-    entity panel = Create_Invis_Button(pos, ang, up)
+	// button
+	entity panel = Create_Invis_Button( pos, ang, up )
 
-    AddCallback_OnUseEntity( panel, void function(entity panel, entity ent, int input) : (destination, direction, message, submessage, type, duration, token)
-    {
-        if (!IsValid(ent) || !ent.IsPlayer())
-            return
-
-        if (ent.p.isTimerActive) 
+	AddCallback_OnUseEntity(
+		panel,
+		void function( entity panel, entity ent, int input ) : ( destination, direction, message, submessage, type, duration, token )
 		{
-			LocalMsg( ent, token, "", type, duration, "Can't use it while timer is running" ) //make this string a token
-			return
-        }
+			if ( !IsValid( ent ) || !ent.IsPlayer() )
+				return
 
-        ent.SetOrigin(destination)
-        ent.SetAngles(direction)
-        ent.SetVelocity(<0, 0, 0>)
+			if ( ent.p.isTimerActive )
+			{
+				LocalMsg( ent, token, "", type, duration, "Can't use it while timer is running" ) // make this string a token
+				return
+			}
 
-        if (message.len() || submessage.len())
-			LocalMsg(ent, token, "", type, duration, message, submessage, "" )
-    })
+			ent.SetOrigin( destination )
+			ent.SetAngles( direction )
+			ent.SetVelocity( < 0, 0, 0 > )
+
+			if ( message.len() || submessage.len() )
+				LocalMsg( ent, token, "", type, duration, message, submessage, "" )
+		}
+	)
 
 	if ( addToArray )
 	{
@@ -5657,7 +5654,7 @@ void function Invis_Button(vector pos, vector ang, bool up, vector destination, 
 	}
 }
 
-void function RegisterDynamicEntCleanupItem_Parented_Scriptname( string scriptname, void functionref(entity) func = null )
+void function RegisterDynamicEntCleanupItem_Parented_Scriptname( string scriptname, void functionref( entity ) func = null )
 {
 	file.dynamicEntCleanupFuncs_Parented_Scriptname[ scriptname ] <- func
 }
@@ -5668,7 +5665,7 @@ void function CleanUpPermanentsParentedToDynamicEnt( entity dynamicEnt )
 	{
 		if ( !IsValid( ent ) )
 			continue
-		
+
 		string targetName = ent.GetTargetName()
 		string scriptName = ent.GetScriptName()
 
@@ -5689,33 +5686,33 @@ void function CleanUpPermanentsParentedToDynamicEnt( entity dynamicEnt )
 	}
 }
 
-#if DEVELOPER 
+#if DEVELOPER
 	void function HP( int index )
 	{
-		if( index > GetPlayerArray().len() - 1 || index < 0 )
+		if ( index > GetPlayerArray().len() - 1 || index < 0 )
 		{
-			printt("Player doesn't exist.")
+			printt( "Player doesn't exist." )
 			return
 		}
-		
+
 		entity p = p( index )
-		
-		if( IsValid( p ) )
+
+		if ( IsValid( p ) )
 		{
 			printt( "\n\n", p, "\n", "Health:", p.GetHealth(), "Shields:", p.GetShieldHealth() )
 		}
-		else 
+		else
 		{
-			printt("Invalid entity.")
+			printt( "Invalid entity." )
 		}
 	}
-#endif 
+#endif
 
 #if SERVER //ty cafe for remotefunc impl
 	// void function CreateClientLight( entity player, LocPair loc, int color = 0, float brightness = 255, exponent = 0.5 )
 	// {
-		// if( IsValid( player ) )
-			// Remote_CallFunction_NonReplay( player, "ServerCallback_SpawnClientSideDynamicLight", loc.origin, loc.angles, color, brightness, exponent )
+	// if( IsValid( player ) )
+	// Remote_CallFunction_NonReplay( player, "ServerCallback_SpawnClientSideDynamicLight", loc.origin, loc.angles, color, brightness, exponent )
 	// }
 #endif
 
@@ -5730,7 +5727,7 @@ float function GetWeaponReloadTime( entity weapon, int currentClipCount )
 		else
 			totalReloadTime = weapon.GetWeaponSettingFloat( eWeaponVar.reloadempty_time ) + weapon.GetWeaponSettingFloat( eWeaponVar.reloadsegmentempty_time_end )
 
-		totalReloadTime += (weapon.GetWeaponPrimaryClipCountMax() - currentClipCount) *weapon.GetWeaponSettingFloat( eWeaponVar.reloadsegment_time_loop )
+		totalReloadTime += ( weapon.GetWeaponPrimaryClipCountMax() - currentClipCount ) * weapon.GetWeaponSettingFloat( eWeaponVar.reloadsegment_time_loop )
 		return totalReloadTime
 	}
 	else
@@ -5741,7 +5738,7 @@ float function GetWeaponReloadTime( entity weapon, int currentClipCount )
 	unreachable
 }
 
-void function RegisterDynamicEntCleanupItem_Area_Scriptname( string scriptname, void functionref(entity) func = null )
+void function RegisterDynamicEntCleanupItem_Area_Scriptname( string scriptname, void functionref( entity ) func = null )
 {
 	file.dynamicEntCleanupFuncs_Area_Scriptname[ scriptname ] <- func
 }
@@ -5758,9 +5755,9 @@ void function PreparePlayerForPositionReset( entity player )
 		func( player )
 }
 
-void function CreateDoorMoverModel( asset door, pos, angle, physics)
+void function CreateDoorMoverModel( asset door, pos, angle, physics )
 {
-	//stub
+	// stub
 }
 
 entity function GetLinkedTrigger( entity ent )
@@ -5790,8 +5787,8 @@ void function RefreshOrdnanceSlot( entity player, string item )
 				heldOrdnance.SetWeaponPrimaryClipCount( ammo )
 			else
 			{
-				int maxClip        = heldOrdnance.GetWeaponSettingInt( eWeaponVar.ammo_clip_size )
-				int clipCount      = minint( ammo, maxClip )
+				int maxClip = heldOrdnance.GetWeaponSettingInt( eWeaponVar.ammo_clip_size )
+				int clipCount = minint( ammo, maxClip )
 				int stockpileCount = maxint( 0, ammo - clipCount )
 
 				heldOrdnance.SetWeaponPrimaryClipCount( clipCount )
@@ -5814,22 +5811,22 @@ void function RefreshOrdnanceSlot( entity player, string item )
 	}
 #endif
 
-void function StoreUltimateChargeForPlayer( entity victim, entity attacker, var attackerDamageInfo)
+void function StoreUltimateChargeForPlayer( entity victim, entity attacker, var attackerDamageInfo )
 {
 	StoreChargeForPlayer( victim, eChargeStorageType.Ultimate )
 }
 
-void function StoreAllChargeForPlayer( entity victim, entity attacker, var attackerDamageInfo)
+void function StoreAllChargeForPlayer( entity victim, entity attacker, var attackerDamageInfo )
 {
 	StoreChargeForPlayer( victim, eChargeStorageType.All )
 }
 
-void function StoreChargeForPlayer( entity victim, int type)
+void function StoreChargeForPlayer( entity victim, int type )
 {
 	if ( victim in file.playerChargeValidation )
-		file.playerChargeValidation[victim] = LoadoutSlot_GetItemFlavor( ToEHI( victim ), Loadout_CharacterClass() )
+		file.playerChargeValidation[ victim ] = LoadoutSlot_GetItemFlavor( ToEHI( victim ), Loadout_CharacterClass() )
 	else
-		file.playerChargeValidation[victim] <- LoadoutSlot_GetItemFlavor( ToEHI( victim ), Loadout_CharacterClass() )
+		file.playerChargeValidation[ victim ] <- LoadoutSlot_GetItemFlavor( ToEHI( victim ), Loadout_CharacterClass() )
 
 	if ( type & eChargeStorageType.Ultimate )
 	{
@@ -5844,14 +5841,14 @@ void function StoreChargeForPlayer( entity victim, int type)
 
 			bool hasDropOnDeath = false // bool( GetWeaponInfoFileKeyField_GlobalInt_WithDefault( ultimateWeapon.GetWeaponClassName(), "drops_on_death", 0 ) ) //Revisit. Cafe
 
-			if( IsValid( activeWeapon ) && activeWeapon == ultimateWeapon && hasDropOnDeath )
+			if ( IsValid( activeWeapon ) && activeWeapon == ultimateWeapon && hasDropOnDeath )
 				ultimateCharge = ultimateCharge - ultimateAmmoPerShot
 		}
 
 		if ( victim in file.playerToStoredUltimateCharge )
-			file.playerToStoredUltimateCharge[victim] = ultimateCharge
+			file.playerToStoredUltimateCharge[ victim ] = ultimateCharge
 		else
-			file.playerToStoredUltimateCharge[victim] <- ultimateCharge
+			file.playerToStoredUltimateCharge[ victim ] <- ultimateCharge
 	}
 
 	if ( type & eChargeStorageType.Tactical )
@@ -5864,9 +5861,9 @@ void function StoreChargeForPlayer( entity victim, int type)
 			tacticalCharge = offhandTacticalWeapon.GetWeaponPrimaryClipCount()
 		}
 		if ( victim in file.playerToStoredTacticalCharge )
-			file.playerToStoredTacticalCharge[victim] = tacticalCharge
+			file.playerToStoredTacticalCharge[ victim ] = tacticalCharge
 		else
-			file.playerToStoredTacticalCharge[victim] <- tacticalCharge
+			file.playerToStoredTacticalCharge[ victim ] <- tacticalCharge
 	}
 }
 
@@ -5878,7 +5875,7 @@ void function RestoreChargesForPlayer( entity player )
 	if ( !IsAlive( player ) )
 		return
 
-	if ( player in file.playerChargeValidation && LoadoutSlot_GetItemFlavor( ToEHI( player ), Loadout_CharacterClass() ) == file.playerChargeValidation[player] )
+	if ( player in file.playerChargeValidation && LoadoutSlot_GetItemFlavor( ToEHI( player ), Loadout_CharacterClass() ) == file.playerChargeValidation[ player ] )
 	{
 		if ( player in file.playerToStoredUltimateCharge )
 		{
@@ -5886,10 +5883,13 @@ void function RestoreChargesForPlayer( entity player )
 			if ( IsValid( ultWeapon ) )
 			{
 				#if DEVELOPER
-				Warning( "Restored ultimate charge for player " + player + " Stored:" + file.playerToStoredUltimateCharge[player] + " Max: " + ultWeapon.GetWeaponPrimaryClipCountMax() )
+					Warning(
+						"Restored ultimate charge for player " + player + " Stored:" + file.playerToStoredUltimateCharge[ player ] + " Max: " +
+							ultWeapon.GetWeaponPrimaryClipCountMax()
+					)
 				#endif
-				ultWeapon.SetWeaponPrimaryClipCount( minint( file.playerToStoredUltimateCharge[player], ultWeapon.GetWeaponPrimaryClipCountMax() ) )
-				delete file.playerToStoredUltimateCharge[player]
+				ultWeapon.SetWeaponPrimaryClipCount( minint( file.playerToStoredUltimateCharge[ player ], ultWeapon.GetWeaponPrimaryClipCountMax() ) )
+				delete file.playerToStoredUltimateCharge[ player ]
 			}
 		}
 
@@ -5899,10 +5899,10 @@ void function RestoreChargesForPlayer( entity player )
 			if ( IsValid( tacWeapon ) )
 			{
 				#if DEVELOPER
-				Warning( "Restored tactical charge for player", player )
+					Warning( "Restored tactical charge for player", player )
 				#endif
-				tacWeapon.SetWeaponPrimaryClipCount( minint( file.playerToStoredTacticalCharge[player], tacWeapon.GetWeaponPrimaryClipCountMax() ) )
-				delete file.playerToStoredTacticalCharge[player]
+				tacWeapon.SetWeaponPrimaryClipCount( minint( file.playerToStoredTacticalCharge[ player ], tacWeapon.GetWeaponPrimaryClipCountMax() ) )
+				delete file.playerToStoredTacticalCharge[ player ]
 			}
 		}
 	}
@@ -5936,9 +5936,9 @@ void function ForceAutoSprintOff( entity player )
 	}
 }
 
-entity function FindScriptNameInChildren ( entity ent, string scriptName )
+entity function FindScriptNameInChildren( entity ent, string scriptName )
 {
-	if (!IsValid(ent))
+	if ( !IsValid( ent ) )
 		return null
 	else if ( ent.GetScriptName() == scriptName )
 		return ent
@@ -5946,7 +5946,7 @@ entity function FindScriptNameInChildren ( entity ent, string scriptName )
 	array<entity> children = GetChildren( ent )
 	for ( int i = 0; i < children.len(); i++ )
 	{
-		entity result = FindScriptNameInChildren( children[i], scriptName )
+		entity result = FindScriptNameInChildren( children[ i ], scriptName )
 		if ( result != null )
 		{
 			return result
@@ -5955,9 +5955,9 @@ entity function FindScriptNameInChildren ( entity ent, string scriptName )
 	return null
 }
 
-entity function FindTargetNameInChildren ( entity ent, string targetName )
+entity function FindTargetNameInChildren( entity ent, string targetName )
 {
-	if (!IsValid(ent))
+	if ( !IsValid( ent ) )
 		return null
 	else if ( ent.GetTargetName() == targetName )
 		return ent
@@ -5965,7 +5965,7 @@ entity function FindTargetNameInChildren ( entity ent, string targetName )
 	array<entity> children = GetChildren( ent )
 	for ( int i = 0; i < children.len(); i++ )
 	{
-		entity result = FindTargetNameInChildren( children[i], targetName )
+		entity result = FindTargetNameInChildren( children[ i ], targetName )
 		if ( result != null )
 		{
 			return result
@@ -5988,10 +5988,10 @@ void function ChargeTactical_ForceEnd( entity player )
 			}
 			else
 			{
-				array <entity> activeWeapons = player.GetAllActiveWeapons()
+				array<entity> activeWeapons = player.GetAllActiveWeapons()
 				if ( activeWeapons.len() > 1 )
 				{
-					entity offhandWeapon = activeWeapons[1]
+					entity offhandWeapon = activeWeapons[ 1 ]
 					if ( offhandWeapon == tactical )
 					{
 						player.ClearOffhand( eActiveInventorySlot.altHand )
@@ -6009,65 +6009,66 @@ void function SetStatsReadyFlag( entity player, bool value )
 
 // void function GiveP2020AkimboTest()
 // {
-	// try 
-	// {
-		// entity player = p(0)
-		
-		// player.TakeNormalWeaponByIndex( WEAPON_INVENTORY_SLOT_DUALPRIMARY_0 )
-		// player.TakeNormalWeaponByIndex( WEAPON_INVENTORY_SLOT_PRIMARY_0 )
+// try
+// {
+// entity player = p(0)
 
-		// entity main = player.GiveWeapon( "mp_weapon_p20akimbo", WEAPON_INVENTORY_SLOT_PRIMARY_0, ["optic_cq_hcog_classic", "bullets_mag_l3", "laser_sight_l3"] )
-		// entity second = player.GiveWeapon( "mp_weapon_p20akimbo", WEAPON_INVENTORY_SLOT_DUALPRIMARY_0, ["optic_cq_hcog_classic", "bullets_mag_l3", "laser_sight_l3"] )
-		
-		// player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, WEAPON_INVENTORY_SLOT_PRIMARY_0 )
-		
-		// SetupInfiniteAmmoForWeapon( player, main )
-		// SetupInfiniteAmmoForWeapon( player, second )
-		
-		// foreach( string ammo in ["bullet"] )
-		// {
-			// entity loot = SpawnGenericLoot( ammo, player.GetOrigin(), player.GetAngles(), 200 )
+// player.TakeNormalWeaponByIndex( WEAPON_INVENTORY_SLOT_DUALPRIMARY_0 )
+// player.TakeNormalWeaponByIndex( WEAPON_INVENTORY_SLOT_PRIMARY_0 )
 
-			// if( !Survival_PickupItem( loot, player ) )
-				// loot.Destroy()
-		// }
-	// }
-	// catch( e )
-	// {
-		// sqerror( string( e ) )
-	// }
+// entity main = player.GiveWeapon( "mp_weapon_p20akimbo", WEAPON_INVENTORY_SLOT_PRIMARY_0, ["optic_cq_hcog_classic", "bullets_mag_l3", "laser_sight_l3"] )
+// entity second = player.GiveWeapon( "mp_weapon_p20akimbo", WEAPON_INVENTORY_SLOT_DUALPRIMARY_0,
+// ["optic_cq_hcog_classic", "bullets_mag_l3", "laser_sight_l3"] )
+
+// player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, WEAPON_INVENTORY_SLOT_PRIMARY_0 )
+
+// SetupInfiniteAmmoForWeapon( player, main )
+// SetupInfiniteAmmoForWeapon( player, second )
+
+// foreach( string ammo in ["bullet"] )
+// {
+// entity loot = SpawnGenericLoot( ammo, player.GetOrigin(), player.GetAngles(), 200 )
+
+// if( !Survival_PickupItem( loot, player ) )
+// loot.Destroy()
+// }
+// }
+// catch( e )
+// {
+// sqerror( string( e ) )
+// }
 // }
 
 void function DEV_ToggleInfiniteAmmo( bool toggle = true )
 {
-	if( !GetConVarInt( "sv_cheats" ) )
+	if ( !GetConVarInt( "sv_cheats" ) )
 	{
 		printl( "ToggleInfiniteAmmo was called but sv_cheats is disabled. Try setting in console:  sv_cheats 1" )
 		return
 	}
-		
-	foreach( player in GetConnectedPlayers() )
+
+	foreach ( player in GetConnectedPlayers() )
 		DEV_ToggleInfiniteAmmo_Internal( player, player.GetMainWeapons(), toggle, true )
-	
-	if( toggle )
-		Loot_AddCallback_OnGiveMainWeapon( AutoGiveInfinite ) //Todo(mk): use AddCallback_OnPlayerWeaponActivated after code callback added.
+
+	if ( toggle )
+		Loot_AddCallback_OnGiveMainWeapon( AutoGiveInfinite ) // Todo(mk): use AddCallback_OnPlayerWeaponActivated after code callback added.
 	else
-		Loot_RemoveCallback_OnGiveMainWeapon( AutoGiveInfinite ) //use RemoveCallback_OnPlayerWeaponActivated
+		Loot_RemoveCallback_OnGiveMainWeapon( AutoGiveInfinite ) // use RemoveCallback_OnPlayerWeaponActivated
 }
 
 void function DEV_ToggleInfiniteAmmo_Internal( entity player, array<entity> weapons, bool toggle, bool bMsg = false )
 {
-	foreach( weapon in weapons )
+	foreach ( weapon in weapons )
 	{
-		if( toggle )
+		if ( toggle )
 		{
-			if( weapon.HasMod( "survival_finite_ammo" ) )
+			if ( weapon.HasMod( "survival_finite_ammo" ) )
 				weapon.RemoveMod( "survival_finite_ammo" )
-			
-			if( !weapon.HasMod( "infinite_ammo" ) )
+
+			if ( !weapon.HasMod( "infinite_ammo" ) )
 				weapon.AddMod( "infinite_ammo" )
-				
-			if( weapon.UsesClipsForAmmo() )
+
+			if ( weapon.UsesClipsForAmmo() )
 				weapon.SetWeaponPrimaryClipCount( weapon.GetWeaponPrimaryClipCountMax() )
 			else
 			{
@@ -6075,19 +6076,19 @@ void function DEV_ToggleInfiniteAmmo_Internal( entity player, array<entity> weap
 				player.AmmoPool_SetCount( weapon.GetWeaponAmmoPoolType(), 65535 )
 			}
 		}
-		else 
-		{			
-			if( weapon.HasMod( "infinite_ammo" ) )
+		else
+		{
+			if ( weapon.HasMod( "infinite_ammo" ) )
 				weapon.RemoveMod( "infinite_ammo" )
-				
-			if( !weapon.HasMod( "survival_finite_ammo" ) )
+
+			if ( !weapon.HasMod( "survival_finite_ammo" ) )
 				weapon.AddMod( "survival_finite_ammo" )
-			
+
 			SetupPlayerReserveAmmo( player, weapon )
 		}
 	}
-	
-	if( bMsg )
+
+	if ( bMsg )
 		Message( player, format( "Infinite ammo %s", toggle ? "Enabled" : "Disabled" ) )
 }
 
@@ -6096,15 +6097,15 @@ void function AutoGiveInfinite( entity player, entity pickup, entity weapon )
 	DEV_ToggleInfiniteAmmo_Internal( player, [ weapon ], true, false )
 }
 
-#if DEVELOPER 
+#if DEVELOPER
 	entity function GetPrimary()
 	{
-		return p(0).GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_0 )
+		return p( 0 ).GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_0 )
 	}
-	
+
 	entity function GetAkimbo()
 	{
-		return p(0).GetNormalWeapon( WEAPON_INVENTORY_SLOT_DUALPRIMARY_0 )
+		return p( 0 ).GetNormalWeapon( WEAPON_INVENTORY_SLOT_DUALPRIMARY_0 )
 	}
 #endif
 
@@ -6120,7 +6121,7 @@ void function LoadPak( string pak )
 
 void function DisablePlayerCollision( entity player )
 {
-	player.kv.contents = CONTENTS_BULLETCLIP | CONTENTS_MONSTERCLIP | CONTENTS_HITBOX | CONTENTS_BLOCKLOS | CONTENTS_PHYSICSCLIP; //CONTENTS_PLAYERCLIP
+	player.kv.contents = CONTENTS_BULLETCLIP | CONTENTS_MONSTERCLIP | CONTENTS_HITBOX | CONTENTS_BLOCKLOS | CONTENTS_PHYSICSCLIP // CONTENTS_PLAYERCLIP
 }
 
 void function EnablePlayerCollision( entity player )
@@ -6130,12 +6131,12 @@ void function EnablePlayerCollision( entity player )
 
 bool function CountDamageSourceAsDeath( int damageSourceId )
 {
-	if( !Onboarding_GetNegateDespawnStats() )
+	if ( !Onboarding_GetNegateDespawnStats() )
 		return true
 
-	if( damageSourceId == eDamageSourceId.damagedef_despawn )
-		return false 
-		
+	if ( damageSourceId == eDamageSourceId.damagedef_despawn )
+		return false
+
 	return true
 }
 
@@ -6151,9 +6152,9 @@ void function TakeWeaponBySlot( entity player, int slot )
 
 void function GiveMelee( entity player )
 {
-	if( !HasWeaponInWeaponSlot( player, WEAPON_INVENTORY_SLOT_PRIMARY_2 ) )
+	if ( !HasWeaponInWeaponSlot( player, WEAPON_INVENTORY_SLOT_PRIMARY_2 ) )
 		player.GiveWeapon( "mp_weapon_melee_survival", WEAPON_INVENTORY_SLOT_PRIMARY_2, [] )
-		
+
 	player.TakeOffhandWeapon( OFFHAND_MELEE )
 	player.GiveOffhandWeapon( "melee_pilot_emptyhanded", OFFHAND_MELEE, [] )
 }
@@ -6161,12 +6162,12 @@ void function GiveMelee( entity player )
 int function GetDisconnectingPlayerCount()
 {
 	int disconnectCount
-	
-	foreach( player in GetPlayerArray() )
+
+	foreach ( player in GetPlayerArray() )
 	{
-		if( player.p.isDisconnected )
+		if ( player.p.isDisconnected )
 			disconnectCount++
 	}
-	
+
 	return disconnectCount
 }

@@ -31,10 +31,10 @@ void function OnShowLegendPage( var panel )
 	RuiSetString( characterSelectInfoRui, "subtitleText", Localize( CharacterClass_GetCharacterSelectSubtitle( character ) ) )
 	RuiSetGameTime( characterSelectInfoRui, "initTime", Time() )
 
-	PopulateSkillElem( Hud_GetChild( panel, "Ultimate" ) , character )
-	PopulateSkillElem( Hud_GetChild( panel, "Passive" ) , character )
-	PopulateSkillElem( Hud_GetChild( panel, "Tactical" ) , character )
-	PopulateSkillElem( Hud_GetChild( panel, "SpecialPerk" ) , character )
+	PopulateSkillElem( Hud_GetChild( panel, "Ultimate" ), character )
+	PopulateSkillElem( Hud_GetChild( panel, "Passive" ), character )
+	PopulateSkillElem( Hud_GetChild( panel, "Tactical" ), character )
+	PopulateSkillElem( Hud_GetChild( panel, "SpecialPerk" ), character )
 }
 
 void function OnHideLegendPage( var panel )
@@ -55,17 +55,19 @@ void function PopulateSkillElem( var elem, ItemFlavor character )
 			RuiSetString( rui, "skillName", Localize( ItemFlavor_GetLongName( CharacterClass_GetPassiveAbility( character ) ) ) )
 			RuiSetString( rui, "skillDesc", Localize( ItemFlavor_GetLongDescription( CharacterClass_GetPassiveAbility( character ) ) ) )
 			RuiSetString( rui, "skillType", Localize( "#PASSIVE" ) )
-			RuiSetColorAlpha( rui, "tintColor", <1,1,1>, 1 )
-			RuiSetColorAlpha( rui, "tintColorHighlight", <1,1,1>, 1 )
+			RuiSetColorAlpha( rui, "tintColor", < 1, 1, 1 >, 1 )
+			RuiSetColorAlpha( rui, "tintColorHighlight", < 1, 1, 1 >, 1 )
 			break
+
 		case "tactical":
 			RuiSetImage( rui, "skillIcon", ItemFlavor_GetIcon( CharacterClass_GetTacticalAbility( character ) ) )
 			RuiSetString( rui, "skillName", Localize( ItemFlavor_GetLongName( CharacterClass_GetTacticalAbility( character ) ) ) )
 			RuiSetString( rui, "skillDesc", Localize( ItemFlavor_GetLongDescription( CharacterClass_GetTacticalAbility( character ) ) ) )
 			RuiSetString( rui, "skillType", Localize( "#TACTICAL" ) )
-			RuiSetColorAlpha( rui, "tintColor", <1,1,1>, 1 )
-			RuiSetColorAlpha( rui, "tintColorHighlight", <1,1,1>, 1 )
+			RuiSetColorAlpha( rui, "tintColor", < 1, 1, 1 >, 1 )
+			RuiSetColorAlpha( rui, "tintColorHighlight", < 1, 1, 1 >, 1 )
 			break
+
 		case "ultimate":
 			RuiSetImage( rui, "skillIcon", ItemFlavor_GetIcon( CharacterClass_GetUltimateAbility( character ) ) )
 			RuiSetString( rui, "skillName", Localize( ItemFlavor_GetLongName( CharacterClass_GetUltimateAbility( character ) ) ) )
@@ -75,6 +77,7 @@ void function PopulateSkillElem( var elem, ItemFlavor character )
 			RuiSetColorAlpha( rui, "tintColor", SrgbToLinear( colorData.ultimateColor ), 1 )
 			RuiSetColorAlpha( rui, "tintColorHighlight", SrgbToLinear( colorData.ultimateColorHighlight ), 1 )
 			break
+
 		case "specialPerk":
 			float damageScale = CharacterClass_GetDamageScale( character )
 
@@ -89,7 +92,7 @@ void function PopulateSkillElem( var elem, ItemFlavor character )
 				if ( damageScale < 1.0 )
 				{
 					passiveFlav = PAS_FORTIFIED_FLAV
-					percent = int( ((1.0 - damageScale)*100) + 0.5 )
+					percent = int( ( ( 1.0 - damageScale ) * 100 ) + 0.5 )
 					name = ItemFlavor_GetShortName( PAS_FORTIFIED_FLAV )
 					desc = ItemFlavor_GetLongDescription( PAS_FORTIFIED_FLAV )
 					icon = ItemFlavor_GetIcon( PAS_FORTIFIED_FLAV )
@@ -97,7 +100,7 @@ void function PopulateSkillElem( var elem, ItemFlavor character )
 				else if ( damageScale > 1.0 )
 				{
 					passiveFlav = PAS_LOW_PROFILE_FLAV
-					percent = int( (fabs( 1.0 - damageScale ) * 100) + 0.5 )
+					percent = int( ( fabs( 1.0 - damageScale ) * 100 ) + 0.5 )
 					name = ItemFlavor_GetShortName( PAS_LOW_PROFILE_FLAV )
 					desc = ItemFlavor_GetLongDescription( PAS_LOW_PROFILE_FLAV )
 					icon = ItemFlavor_GetIcon( PAS_LOW_PROFILE_FLAV )
@@ -119,5 +122,4 @@ void function PopulateSkillElem( var elem, ItemFlavor character )
 	RuiSetBool( rui, "isUltimate", skillType == "ultimate" )
 	RuiSetGameTime( rui, "initTime", Time() )
 }
-
 

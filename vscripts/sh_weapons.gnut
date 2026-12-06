@@ -18,94 +18,90 @@ global function GetAllWeaponsInCategory
 global function MainWeapon_GetIsShippingWeapon
 
 #if SERVER || CLIENT
-global function ShowDefaultBodygroupsOnFakeWeapon
-#endif 
+	global function ShowDefaultBodygroupsOnFakeWeapon
+#endif
 
-
-//////////////////////
-//////////////////////
-//// Global Types ////
-//////////////////////
-//////////////////////
+// ////////////////////
+// ////////////////////
+// // Global Types ////
+// ////////////////////
+// ////////////////////
 //
 
-//global const array<string> DEFAULT_WEAPON_SIGHTS_BODYGROUP_NAMES = [ "sight_front", "sight_rear" ]
+// global const array<string> DEFAULT_WEAPON_SIGHTS_BODYGROUP_NAMES = [ "sight_front", "sight_rear" ]
 
 global const string WEAPON_STAT_CATEGORY_GOLD_WEAPON = "crate_unique"
 
-///////////////////////
-///////////////////////
-//// Private Types ////
-///////////////////////
-///////////////////////
+// /////////////////////
+// /////////////////////
+// // Private Types ////
+// /////////////////////
+// /////////////////////
 struct FileStruct_LifetimeLevel
 {
 	table<string, ItemFlavor> weaponClassnameItemFlavorMap
 }
 FileStruct_LifetimeLevel& fileLevel
 
-
-
-////////////////////////
-////////////////////////
-//// Initialization ////
-////////////////////////
-////////////////////////
+// //////////////////////
+// //////////////////////
+// // Initialization ////
+// //////////////////////
+// //////////////////////
 #if SERVER || CLIENT || UI
-void function ShWeapons_LevelInit()
-{
-	FileStruct_LifetimeLevel newFileLevel
-	fileLevel = newFileLevel
+	void function ShWeapons_LevelInit()
+	{
+		FileStruct_LifetimeLevel newFileLevel
+		fileLevel = newFileLevel
 
-	#if SERVER && DEVELOPER
-		AddCallback_GeneratePDef( GenerateWeaponsPDef )
-	#endif
+		#if SERVER && DEVELOPER
+			AddCallback_GeneratePDef( GenerateWeaponsPDef )
+		#endif
 
-	#if (SERVER || CLIENT) //&& DEVELOPER // (dw): needs to be precached even in non-DEV to support DEV clients connecting to non-DEV servers
-		PrecacheWeapon( $"weapon_cubemap" )
-	#endif
+		#if (SERVER || CLIENT) //&& DEVELOPER // (dw): needs to be precached even in non-DEV to support DEV clients connecting to non-DEV servers
+			PrecacheWeapon( $"weapon_cubemap" )
+		#endif
 
-	AddCallback_RegisterRootItemFlavors( void function() {
-		foreach( asset weaponAsset in WEAPON_ASSETS )
-			RegisterItemFlavorFromSettingsAsset( weaponAsset )
+		AddCallback_RegisterRootItemFlavors(
+			void function()
+			{
+				foreach ( asset weaponAsset in WEAPON_ASSETS )
+					RegisterItemFlavorFromSettingsAsset( weaponAsset )
 
-		foreach( var block in IterateSettingsAssetArray( $"settings/itemflavlist/weapon_categories.rpak", "list" ) )
-			RegisterItemFlavorFromSettingsAsset( GetSettingsBlockAsset( block, "flavor" ) )
-	} )
-	AddCallback_OnItemFlavorRegistered( eItemType.loot_main_weapon, OnItemFlavorRegistered_WeaponItemFlavor )
-}
+				foreach ( var block in IterateSettingsAssetArray( $"settings/itemflavlist/weapon_categories.rpak", "list" ) )
+					RegisterItemFlavorFromSettingsAsset( GetSettingsBlockAsset( block, "flavor" ) )
+			}
+		)
+		AddCallback_OnItemFlavorRegistered( eItemType.loot_main_weapon, OnItemFlavorRegistered_WeaponItemFlavor )
+	}
 #endif
 
-
 #if SERVER || CLIENT || UI
-void function OnItemFlavorRegistered_WeaponItemFlavor( ItemFlavor weaponFlavor )
-{
-	string classname = WeaponItemFlavor_GetClassname( weaponFlavor )
-	fileLevel.weaponClassnameItemFlavorMap[classname] <- weaponFlavor
+	void function OnItemFlavorRegistered_WeaponItemFlavor( ItemFlavor weaponFlavor )
+	{
+		string classname = WeaponItemFlavor_GetClassname( weaponFlavor )
+		fileLevel.weaponClassnameItemFlavorMap[ classname ] <- weaponFlavor
 
-	RegisterWeaponForUse( classname )
-}
+		RegisterWeaponForUse( classname )
+	}
 #endif
 
-
 #if SERVER || CLIENT || UI
-void function RegisterWeaponForUse( string weaponClassname )
-{
-	//printt( VM_NAME(), FUNC_NAME(), FUNC_NAME( 1 ), weaponClassname )
-	#if SERVER || CLIENT
-		PrecacheWeapon( weaponClassname )
-		RegisterWeaponDamageSource( weaponClassname )
-	#endif
-}
+	void function RegisterWeaponForUse( string weaponClassname )
+	{
+		// printt( VM_NAME(), FUNC_NAME(), FUNC_NAME( 1 ), weaponClassname )
+		#if SERVER || CLIENT
+			PrecacheWeapon( weaponClassname )
+			RegisterWeaponDamageSource( weaponClassname )
+		#endif
+	}
 #endif
 
-
-
-//////////////////////////
-//////////////////////////
-//// Global functions ////
-//////////////////////////
-//////////////////////////
+// ////////////////////////
+// ////////////////////////
+// // Global functions ////
+// ////////////////////////
+// ////////////////////////
 string function WeaponItemFlavor_GetClassname( ItemFlavor weapon )
 {
 	Assert( ItemFlavor_GetType( weapon ) == eItemType.loot_main_weapon )
@@ -113,15 +109,13 @@ string function WeaponItemFlavor_GetClassname( ItemFlavor weapon )
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( weapon ), "entityClassname" )
 }
 
-
 ItemFlavor ornull function GetWeaponItemFlavorByClass( string classname )
 {
 	if ( classname in fileLevel.weaponClassnameItemFlavorMap )
-		return fileLevel.weaponClassnameItemFlavorMap[classname]
+		return fileLevel.weaponClassnameItemFlavorMap[ classname ]
 
 	return null
 }
-
 
 ItemFlavor function WeaponItemFlavor_GetCategory( ItemFlavor weapon )
 {
@@ -130,14 +124,12 @@ ItemFlavor function WeaponItemFlavor_GetCategory( ItemFlavor weapon )
 	return GetItemFlavorByAsset( GetGlobalSettingsAsset( ItemFlavor_GetAsset( weapon ), "category" ) )
 }
 
-
 string function WeaponItemFlavor_GetStatsCategory( ItemFlavor weapon )
 {
 	Assert( ItemFlavor_GetType( weapon ) == eItemType.loot_main_weapon )
 
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( weapon ), "statsCategory" )
 }
-
 
 float function WeaponItemFlavor_GetArmoryScale( ItemFlavor weapon )
 {
@@ -146,14 +138,12 @@ float function WeaponItemFlavor_GetArmoryScale( ItemFlavor weapon )
 	return GetGlobalSettingsFloat( ItemFlavor_GetAsset( weapon ), "armoryScale" )
 }
 
-
 float function WeaponItemFlavor_GetLootCeremonyScale( ItemFlavor weapon )
 {
 	Assert( ItemFlavor_GetType( weapon ) == eItemType.loot_main_weapon )
 
 	return GetGlobalSettingsFloat( ItemFlavor_GetAsset( weapon ), "lootCeremonyScale" )
 }
-
 
 float function WeaponItemFlavor_GetBattlePassScale( ItemFlavor weapon )
 {
@@ -162,15 +152,12 @@ float function WeaponItemFlavor_GetBattlePassScale( ItemFlavor weapon )
 	return GetGlobalSettingsFloat( ItemFlavor_GetAsset( weapon ), "battlePassScale" )
 }
 
-
 asset function WeaponItemFlavor_GetHudIcon( ItemFlavor weapon )
 {
 	string weaponName = WeaponItemFlavor_GetClassname( weapon )
 
 	return GetWeaponInfoFileKeyFieldAsset_Global( weaponName, "hud_icon" )
-
 }
-
 
 vector function WeaponCategoryFlavor_GetMenuZoomOffset( ItemFlavor weaponCategory )
 {
@@ -179,18 +166,15 @@ vector function WeaponCategoryFlavor_GetMenuZoomOffset( ItemFlavor weaponCategor
 	return GetGlobalSettingsVector( ItemFlavor_GetAsset( weaponCategory ), "menuZoomOffset" )
 }
 
-
 array<ItemFlavor> function GetAllWeaponItemFlavors()
 {
 	return GetAllItemFlavorsOfType( eItemType.loot_main_weapon )
 }
 
-
 array<ItemFlavor> function GetAllWeaponCategories()
 {
 	return GetAllItemFlavorsOfType( eItemType.weapon_category )
 }
-
 
 array<ItemFlavor> function GetWeaponsInCategory( ItemFlavor category )
 {
@@ -218,7 +202,6 @@ array<ItemFlavor> function GetWeaponsInCategory( ItemFlavor category )
 	return categoryWeapons
 }
 
-
 array<ItemFlavor> function GetAllWeaponsInCategory( ItemFlavor category )
 {
 	Assert( ItemFlavor_GetType( category ) == eItemType.weapon_category )
@@ -235,7 +218,6 @@ array<ItemFlavor> function GetAllWeaponsInCategory( ItemFlavor category )
 	return categoryWeapons
 }
 
-
 bool function MainWeapon_GetIsShippingWeapon( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.loot_main_weapon )
@@ -243,46 +225,40 @@ bool function MainWeapon_GetIsShippingWeapon( ItemFlavor flavor )
 	return GetGlobalSettingsBool( ItemFlavor_GetAsset( flavor ), "shippingWeapon" )
 }
 
-
-
 #if SERVER || CLIENT
-void function ShowDefaultBodygroupsOnFakeWeapon( entity ent, string weaponClassName )
-{
-	SetBodyGroupsForWeaponConfig( ent, weaponClassName, [] )
-}
+	void function ShowDefaultBodygroupsOnFakeWeapon( entity ent, string weaponClassName )
+	{
+		SetBodyGroupsForWeaponConfig( ent, weaponClassName, [] )
+	}
 #endif
 
+// #if SERVER || CLIENT
+// void function ShowDefaultSightsOnWeapon( entity ent, string weaponClassName )
+// {
+// 	foreach ( group in DEFAULT_WEAPON_SIGHTS )
+// 	{
+// 		int bodyGroupIndex = ent.FindBodygroup( group )
+// 		if ( bodyGroupIndex >= 0 )
+// 		{
+// 			ent.SetBodygroupModelByIndex( bodyGroupIndex, 1 )
+// 		}
+// 	}
+// }
+// #endif
 
-//#if SERVER || CLIENT
-//void function ShowDefaultSightsOnWeapon( entity ent, string weaponClassName )
-//{
-//	foreach ( group in DEFAULT_WEAPON_SIGHTS )
-//	{
-//		int bodyGroupIndex = ent.FindBodygroup( group )
-//		if ( bodyGroupIndex >= 0 )
-//		{
-//			ent.SetBodygroupModelByIndex( bodyGroupIndex, 1 )
-//		}
-//	}
-//}
-//#endif
-
-
-
-///////////////////
-///////////////////
-//// Internals ////
-///////////////////
-///////////////////
+// /////////////////
+// /////////////////
+// // Internals ////
+// /////////////////
+// /////////////////
 #if SERVER && DEVELOPER
-void function GenerateWeaponsPDef()
-{
-	// this persistent data enum is required by sh_xp.gnut
-	array<string> allWeaponRefs = []
-	foreach( ItemFlavor character in GetAllWeaponItemFlavors() )
-		allWeaponRefs.append( ItemFlavor_GetGUIDString( character ) )
-	DEV_PDefGen_AddEnum( "eWeaponFlavor", allWeaponRefs, "All the weapon item flavors from Bakery that are registered in the game." )
-}
+	void function GenerateWeaponsPDef()
+	{
+		// this persistent data enum is required by sh_xp.gnut
+		array<string> allWeaponRefs = []
+		foreach ( ItemFlavor character in GetAllWeaponItemFlavors() )
+			allWeaponRefs.append( ItemFlavor_GetGUIDString( character ) )
+		DEV_PDefGen_AddEnum( "eWeaponFlavor", allWeaponRefs, "All the weapon item flavors from Bakery that are registered in the game." )
+	}
 #endif
-
 

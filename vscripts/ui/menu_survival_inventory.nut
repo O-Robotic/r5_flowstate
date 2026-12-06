@@ -41,7 +41,7 @@ global function SurvivalInventory_SetBGVisible
 
 struct
 {
-	var  menu
+	var menu
 	bool playerIsTitan
 	bool playerIsRodeoing
 
@@ -74,13 +74,12 @@ void function InitSurvivalInventoryMenu( var newMenuArg )
 
 	file.quickInventoryPanel = GetPanel( "SurvivalQuickInventoryPanel" )
 
-	HudElem_SetChildRuiArg( Hud_GetChild( menu, "TabsCommon" ), "Background" , "bgColor", <0,0,0>, eRuiArgType.VECTOR )
-	HudElem_SetChildRuiArg( Hud_GetChild( menu, "TabsCommon" ), "Background" , "bgAlpha", 1.6, eRuiArgType.FLOAT )
+	HudElem_SetChildRuiArg( Hud_GetChild( menu, "TabsCommon" ), "Background", "bgColor", < 0, 0, 0 >, eRuiArgType.VECTOR )
+	HudElem_SetChildRuiArg( Hud_GetChild( menu, "TabsCommon" ), "Background", "bgAlpha", 1.6, eRuiArgType.FLOAT )
 
 	SetTabRightSound( menu, "UI_InGame_InventoryTab_Select" )
 	SetTabLeftSound( menu, "UI_InGame_InventoryTab_Select" )
 }
-
 
 bool function PROTO_Survival_DoInventoryMenusUseCommands()
 {
@@ -119,11 +118,9 @@ void function Survival_AddPassthroughCommandsToMenu( var menu )
 	AddCommandForMenuToPassThrough( menu, "say_team" )
 }
 
-
 void function SurvivalInventoryMenu_Clear()
 {
 }
-
 
 void function SurvivalMenu_OnAction()
 {
@@ -131,13 +128,11 @@ void function SurvivalMenu_OnAction()
 	Hud_Show( Hud_GetChild( file.quickInventoryPanel, "BUSYBLOCKER" ) )
 }
 
-
 void function SurvivalMenu_AckAction()
 {
 	Hud_SetEnabled( GetPanel( "SurvivalQuickInventoryPanel" ), true )
 	Hud_Hide( Hud_GetChild( file.quickInventoryPanel, "BUSYBLOCKER" ) )
 }
-
 
 void function OpenSurvivalInventoryMenu( bool playerIsTitan )
 {
@@ -149,10 +144,8 @@ void function OpenSurvivalInventoryMenu( bool playerIsTitan )
 	ActivateTab( tabData, 0 )
 }
 
-
 void function OnSurvivalInventoryMenu_Open()
 {
-
 	if ( !file.tabsInitialized )
 	{
 		TabData tabData = GetTabDataForPanel( file.menu )
@@ -164,7 +157,7 @@ void function OnSurvivalInventoryMenu_Open()
 	}
 
 	TabData squadData = GetTabDataForPanel( file.menu )
-	TabDef squadDef   = Tab_GetTabDefByBodyName( squadData, "SquadPanel" )
+	TabDef squadDef = Tab_GetTabDefByBodyName( squadData, "SquadPanel" )
 	if ( IsSoloMode() )
 		squadDef.title = "#STATS"
 	else
@@ -176,28 +169,24 @@ void function OnSurvivalInventoryMenu_Open()
 	file.menuOpenTime = Time()
 
 	UISize screenSize = GetScreenSize()
-	SetCursorPosition( <1920.0 * 0.5, 1080.0 * 0.5, 0> )
+	SetCursorPosition( < 1920.0 * 0.5, 1080.0 * 0.5, 0 > )
 }
-
 
 void function OnSurvivalInventoryMenu_Show()
 {
 	SetMenuReceivesCommands( file.menu, PROTO_Survival_DoInventoryMenusUseCommands() && !IsControllerModeActive() )
 }
 
-
 void function OnSurvivalInventory_OnInputModeChange()
 {
 	SetMenuReceivesCommands( file.menu, PROTO_Survival_DoInventoryMenusUseCommands() && !IsControllerModeActive() )
 }
-
 
 void function OnSurvivalInventoryMenu_Close()
 {
 	HidePanel( GetPanel( "SurvivalQuickInventoryPanel" ) )
 	SetBlurEnabled( false )
 }
-
 
 void function OnSurvivalInventoryMenu_NavBack()
 {
@@ -210,7 +199,6 @@ void function OnSurvivalInventoryMenu_NavBack()
 
 	CloseActiveMenu()
 }
-
 
 void function CloseSurvivalInventoryMenu()
 {
@@ -243,30 +231,25 @@ bool function IsSurvivalMenuEnabled()
 	return GetCurrentPlaylistVarInt( "survival_menu_enabled", 1 ) == 1
 }
 
-
 void function Survival_SetPlayerIsTitan( bool value )
 {
 	file.playerIsTitan = value
 }
-
 
 bool function Survival_PlayerIsTitan()
 {
 	return file.playerIsTitan
 }
 
-
 void function Survival_SetPlayerIsRodeoing( bool value )
 {
 	file.playerIsRodeoing = value
 }
 
-
 bool function Survival_PlayerIsRodeoing()
 {
 	return file.playerIsRodeoing
 }
-
 
 bool function Survival_CanPlayerUseTitanItem()
 {
@@ -279,7 +262,6 @@ void function SurvivalInventoryMenu_SetInventoryLimit( int limit )
 	file.inventoryLimit = limit
 }
 
-
 int function SurvivalInventoryMenu_GetInventoryLimit()
 {
 	return file.inventoryLimit
@@ -289,7 +271,6 @@ void function SurvivalInventoryMenu_SetInventoryLimitMax( int limitMax )
 {
 	file.maxInventoryLimit = limitMax
 }
-
 
 int function SurvivalInventoryMenu_GetInventoryLimitMax()
 {
@@ -301,7 +282,6 @@ int function SurvivalInventoryMenu_GetMaxInventoryLimit()
 	return SURVIVAL_GetMaxInventoryLimit( GetUIPlayer() )
 }
 
-
 void function SurvivalInventoryMenu_BeginUpdate()
 {
 	if ( GetActiveMenu() == file.menu )
@@ -310,14 +290,13 @@ void function SurvivalInventoryMenu_BeginUpdate()
 	}
 }
 
-
 void function SurvivalInventoryMenu_EndUpdate()
 {
 	if ( GetActiveMenu() == file.menu )
 	{
 		SurvivalQuickInventory_OnUpdate()
 
-		if( !GetDpadNavigationActive() )
+		if ( !GetDpadNavigationActive() )
 			ForceVGUIFocusUpdate()
 	}
 
@@ -346,7 +325,6 @@ int function SURVIVAL_GetMaxInventoryLimit( entity player )
 {
 	return SurvivalInventoryMenu_GetInventoryLimitMax()
 }
-
 
 int function SURVIVAL_GetInventoryLimit( entity player )
 {

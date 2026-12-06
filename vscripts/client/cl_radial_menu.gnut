@@ -25,7 +25,7 @@ struct
 	int focusedSlot = -1
 	float lastFocusTime = 0
 
-	table<string,RadialMenuData> menuData
+	table<string, RadialMenuData> menuData
 } file
 
 void function ClRadialMenu_Init()
@@ -55,7 +55,7 @@ void function RadialMenu_OnUseEntGainFocus( entity useEntity )
 		RadialMenu_Destroy()
 }
 
-void function RadialMenu_Create( string menuName, asset ruiAsset, int functionref( var ) onShow, bool functionref( var, int ) onSelect,	void functionref( var, int ) onViewUpdate )
+void function RadialMenu_Create( string menuName, asset ruiAsset, int functionref( var ) onShow, bool functionref( var, int ) onSelect, void functionref( var, int ) onViewUpdate )
 {
 	RadialMenuData data
 	data.ruiAsset = ruiAsset
@@ -75,7 +75,7 @@ void function RadialMenu_Open( string menuName )
 
 void function RadialMenu_Show( string menuName )
 {
-	if (!( menuName in file.menuData ))
+	if ( !( menuName in file.menuData ) )
 		return
 
 	EndSignal( GetLocalClientPlayer(), "RadialMenuClosed" )
@@ -170,15 +170,15 @@ bool function RadialMenu_HandleViewInput( float x, float y )
 
 	if ( file.slotCount > 0 && fabs( x ) + fabs( y ) > 0.4 )
 	{
-		float circle = 2.0*PI
+		float circle = 2.0 * PI
 		float angle = atan2( x, y ) // Indexed angle starts a 12 o'clock and is clockwise
 		if ( angle < 0.0 )
-		 	angle += circle
+			angle += circle
 
 		float slotWidth = circle / float( file.slotCount )
-		angle += slotWidth*0.5
+		angle += slotWidth * 0.5
 
-		int focusedSlot = int( (angle / circle) * file.slotCount ) % file.slotCount
+		int focusedSlot = int( ( angle / circle ) * file.slotCount ) % file.slotCount
 
 		// if ( file.focusedSlot == -1 )
 		{

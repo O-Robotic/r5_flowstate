@@ -2,7 +2,8 @@ global function InitReportPlayerDialog
 global function InitReportReasonPopup
 global function ClientToUI_ShowReportPlayerDialog
 
-struct {
+struct
+{
 	var menu
 	var reportReasonButton
 	var reportCheatButton
@@ -49,7 +50,6 @@ void function InitReportPlayerDialog( var newMenuArg )
 	AddMenuFooterOption( menu, LEFT, BUTTON_B, true, "#B_BUTTON_CANCEL", "#B_BUTTON_CANCEL", ReportPlayerDialog_No )
 }
 
-
 void function ClientToUI_ShowReportPlayerDialog( string playerName, string playerHardware, string playerUID, string friendlyOrEnemy )
 {
 	if ( IsDialog( GetActiveMenu() ) )
@@ -62,7 +62,7 @@ void function ClientToUI_ShowReportPlayerDialog( string playerName, string playe
 
 	int ver = GetReportStyle()
 	#if(CONSOLE_PROG)
-		ver = minint( ver, 1 )
+	ver = minint( ver, 1 )
 	#endif
 
 	if ( ver == 1 )
@@ -70,7 +70,6 @@ void function ClientToUI_ShowReportPlayerDialog( string playerName, string playe
 	else if ( ver == 2 )
 		AdvanceMenu( GetMenu( "ReportPlayerDialog" ) )
 }
-
 
 void function ReportPlayerDialog_OnOpen()
 {
@@ -86,11 +85,10 @@ void function ReportPlayerDialog_OnOpen()
 	file.selectedReportReason = ""
 }
 
-
 void function ReportPlayerDialog_Yes( var button )
 {
 	#if(PC_PROG)
-		string pcOrConsole = "pc"
+	string pcOrConsole = "pc"
 	#else
 		string pcOrConsole = "console"
 	#endif
@@ -103,7 +101,6 @@ void function ReportPlayerDialog_Yes( var button )
 		CloseAllToTargetMenu( file.menu )
 		CloseActiveMenu()
 	}
-
 }
 
 void function ReportPlayerDialog_No( var button )
@@ -111,7 +108,6 @@ void function ReportPlayerDialog_No( var button )
 	CloseAllToTargetMenu( file.menu )
 	CloseActiveMenu()
 }
-
 
 void function ReportReasonButton_OnActivate( var button )
 {
@@ -132,30 +128,30 @@ void function ReportCheatButton_OnActivate( var button )
 void function ReportOtherButton_OnActivate( var button )
 {
 	#if(PC_PROG)
-/*
+	/*
 */
-		if ( file.friendlyOrEnemy == "friendly" )
-		{
-			file.reasons = GetHarassmentReportReasons()
-			Hud_SetVisible( file.reportReasonButton, GetHarassmentReportReasons().len() > 0 )
-			Hud_SetVisible( file.reportCheatButton, false )
-			Hud_SetVisible( file.reportOtherButton, false )
-		}
-		else
-		{
-			CloseActiveMenu( true, true )
+	if ( file.friendlyOrEnemy == "friendly" )
+	{
+		file.reasons = GetHarassmentReportReasons()
+		Hud_SetVisible( file.reportReasonButton, GetHarassmentReportReasons().len() > 0 )
+		Hud_SetVisible( file.reportCheatButton, false )
+		Hud_SetVisible( file.reportOtherButton, false )
+	}
+	else
+	{
+		CloseActiveMenu( true, true )
 
-			if ( !Origin_IsOverlayAvailable() )
-			{
-				ConfirmDialogData dialogData
-				dialogData.headerText = ""
-				dialogData.messageText = "#ORIGIN_INGAME_REQUIRED"
-				dialogData.contextImage = $"ui/menu/common/dialog_notice"
+		if ( !Origin_IsOverlayAvailable() )
+		{
+			ConfirmDialogData dialogData
+			dialogData.headerText = ""
+			dialogData.messageText = "#ORIGIN_INGAME_REQUIRED"
+			dialogData.contextImage = $"ui/menu/common/dialog_notice"
 
-				OpenOKDialogFromData( dialogData )
-			}
-			ShowPlayerProfileCardForUID( file.reportPlayerUID )
+			OpenOKDialogFromData( dialogData )
 		}
+		ShowPlayerProfileCardForUID( file.reportPlayerUID )
+	}
 	#else
 		CloseActiveMenu( true, true )
 		ShowPlayerProfileCardForUID( file.reportPlayerUID )
@@ -168,7 +164,7 @@ array<string> function GetCheatReportReasons()
 	array<string> reportReasons = []
 
 	#if(PC_PROG)
-		prefixes.append( "report_player_reason_pc_cheat_" )
+	prefixes.append( "report_player_reason_pc_cheat_" )
 	#else
 		prefixes.append( "report_player_reason_console_cheat_" )
 	#endif
@@ -178,7 +174,7 @@ array<string> function GetCheatReportReasons()
 		int numReasons = GetCurrentPlaylistVarInt( playlistVarPrefix + "count", 0 )
 		for ( int index = 0; index < numReasons; index++ )
 		{
-			reportReasons.append( GetCurrentPlaylistVarString( playlistVarPrefix + (index + 1), "#UNAVAILABLE" ) )
+			reportReasons.append( GetCurrentPlaylistVarString( playlistVarPrefix + ( index + 1 ), "#UNAVAILABLE" ) )
 		}
 	}
 
@@ -191,7 +187,7 @@ array<string> function GetHarassmentReportReasons()
 	array<string> reportReasons = []
 
 	#if(PC_PROG)
-		prefixes.append( "report_player_reason_pc_other_" )
+	prefixes.append( "report_player_reason_pc_other_" )
 	#else
 		prefixes.append( "report_player_reason_console_other_" )
 	#endif
@@ -201,13 +197,12 @@ array<string> function GetHarassmentReportReasons()
 		int numReasons = GetCurrentPlaylistVarInt( playlistVarPrefix + "count", 0 )
 		for ( int index = 0; index < numReasons; index++ )
 		{
-			reportReasons.append( GetCurrentPlaylistVarString( playlistVarPrefix + (index + 1), "#UNAVAILABLE" ) )
+			reportReasons.append( GetCurrentPlaylistVarString( playlistVarPrefix + ( index + 1 ), "#UNAVAILABLE" ) )
 		}
 	}
 
 	return reportReasons
 }
-
 
 void function InitReportReasonPopup( var newMenuArg )
 {
@@ -225,7 +220,6 @@ void function InitReportReasonPopup( var newMenuArg )
 	file.closeButton = Hud_GetChild( reportReasonMenu, "CloseButton" )
 	Hud_AddEventHandler( file.closeButton, UIE_CLICK, OnCloseButton_Activate )
 }
-
 
 void function OnCloseButton_Activate( var button )
 {
@@ -245,7 +239,7 @@ void function OnOpenReportPlayerDialog()
 
 	var ownerButton = file.reportReasonButton
 
-	UIPos ownerPos   = REPLACEHud_GetAbsPos( ownerButton )
+	UIPos ownerPos = REPLACEHud_GetAbsPos( ownerButton )
 	UISize ownerSize = REPLACEHud_GetSize( ownerButton )
 
 	array<string> reasons = file.reasons
@@ -259,11 +253,11 @@ void function OnOpenReportPlayerDialog()
 	var scrollPanel = Hud_GetChild( file.reportReasonList, "ScrollPanel" )
 	for ( int i = 0; i < reasons.len(); i++ )
 	{
-		var button = Hud_GetChild( scrollPanel, ("GridButton" + i) )
+		var button = Hud_GetChild( scrollPanel, ( "GridButton" + i ) )
 		if ( i == 0 )
 		{
-			int popupHeight = (Hud_GetHeight( button ) * reasons.len())
-			Hud_SetPos( file.reportReasonPopup, ownerPos.x, ownerPos.y/**/)
+			int popupHeight = ( Hud_GetHeight( button ) * reasons.len() )
+			Hud_SetPos( file.reportReasonPopup, ownerPos.x, ownerPos.y /* */ )
 			Hud_SetSize( file.reportReasonPopup, ownerSize.width, popupHeight )
 			Hud_SetSize( file.reportReasonList, ownerSize.width, popupHeight )
 
@@ -274,10 +268,9 @@ void function OnOpenReportPlayerDialog()
 			}
 		}
 
-		ReasonButton_Init( button, reasons[i] )
+		ReasonButton_Init( button, reasons[ i ] )
 	}
 }
-
 
 void function OnCloseReportPlayerDialog()
 {
@@ -286,7 +279,6 @@ void function OnCloseReportPlayerDialog()
 	if ( GetDpadNavigationActive() )
 		Hud_SetFocused( file.reportReasonButton )
 }
-
 
 void function ReasonButton_Init( var button, string reason )
 {
@@ -298,13 +290,12 @@ void function ReasonButton_Init( var button, string reason )
 	RuiSetString( rui, "buttonText", Localize( reason ) )
 
 	Hud_AddEventHandler( button, UIE_CLICK, OnReasonButton_Activate )
-	file.buttonToReason[button] <- reason
+	file.buttonToReason[ button ] <- reason
 }
-
 
 void function OnReasonButton_Activate( var button )
 {
-	file.selectedReportReason = file.buttonToReason[button]
+	file.selectedReportReason = file.buttonToReason[ button ]
 	HudElem_SetRuiArg( file.reportReasonButton, "buttonText", Localize( file.selectedReportReason ) )
 	Hud_SetSelected( file.reportReasonButton, false )
 

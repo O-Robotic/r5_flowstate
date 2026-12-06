@@ -18,16 +18,14 @@ struct
 
 	string eulaContents
 	string eulaLanguage
-	
+
 	bool bEulaFetched
 	bool bIsEulaFetching
 	bool bHasSeenEula
-	
 } file
 
-
 void function InitEULADialog( var newMenuArg )
-{	
+{
 	var menu = GetMenu( "EULADialog" )
 	file.menu = menu
 
@@ -50,63 +48,56 @@ void function InitEULADialog( var newMenuArg )
 	FetchEULA()
 }
 
-
-//(mk): This does not need coroutined in scripts, since native handles via a callback.
+// (mk): This does not need coroutined in scripts, since native handles via a callback.
 void function FetchEULA()
 {
-	if( file.bEulaFetched || file.bIsEulaFetching )
+	if ( file.bEulaFetched || file.bIsEulaFetching )
 		return
-		
-	file.bIsEulaFetching = true	
-	RequestEULAContents() //(mk): this must be fired or file.bEulaFetched will remain false forever, causing "continue" to not appear for players.
+
+	file.bIsEulaFetching = true
+	RequestEULAContents() // (mk): this must be fired or file.bEulaFetched will remain false forever, causing "continue" to not appear for players.
 }
 
-
-//(mk): This function is a dependency and must always exist exactly as named.
+// (mk): This function is a dependency and must always exist exactly as named.
 void function UICodeCallback_OnEULARequestCompleted( bool success, string errorMsg, string language, string eulaData )
 {
-	file.bIsEulaFetching = false 
-	
-	if( !success )
+	file.bIsEulaFetching = false
+
+	if ( !success )
 	{
 		string error = format( "Failed getting eula: %s", errorMsg )
 		printl( error )
-		
-		file.eulaContents = error	
+
+		file.eulaContents = error
 	}
 	else
 	{
 		file.eulaContents = eulaData
 		file.eulaLanguage = language
 	}
-	
+
 	file.bEulaFetched = true
 }
-
 
 bool function IsReviewing()
 {
 	return file.reviewing
 }
 
-
 bool function IsEUVersion()
 {
-	return true //ShouldUserSeeEULAForEU()
+	return true // ShouldUserSeeEULAForEU()
 }
-
 
 bool function IsNotReviewingAndStandardVersion()
 {
 	return !IsReviewing() && !IsEUVersion()
 }
 
-
 bool function IsNotReviewingAndEUVersion()
 {
 	return !IsReviewing() && IsEUVersion()
 }
-
 
 void function OpenEULADialog( bool review, var parentMenu = null )
 {
@@ -115,12 +106,11 @@ void function OpenEULADialog( bool review, var parentMenu = null )
 	AdvanceMenu( file.menu )
 }
 
-
 void function EULADialog_OnOpen()
 {
-	if( file.reviewing && file.parentMenuPanel != null )
+	if ( file.reviewing && file.parentMenuPanel != null )
 		ScrollPanel_SetActive( file.parentMenuPanel, false )
-	
+
 	RegisterStickMovedCallback( ANALOG_RIGHT_Y, FocusAgreementForScrolling )
 	RegisterButtonPressedCallback( BUTTON_DPAD_UP, FocusAgreementForScrolling )
 	RegisterButtonPressedCallback( BUTTON_DPAD_DOWN, FocusAgreementForScrolling )
@@ -133,44 +123,41 @@ void function EULADialog_OnOpen()
 
 	int footerPanelWidth = IsReviewing() ? 200 : 422
 	Hud_SetWidth( file.footersPanel, ContentScaledXAsInt( footerPanelWidth ) )
-	
+
 	thread SetEulaText_Thread()
 }
-
 
 void function SetEulaText_Thread()
 {
 	Assert( IsNewThread(), "Must be spun off" )
-	
+
 	EndSignal( uiGlobal.signalDummy, "LevelShutdown", "OpenErrorDialog" )
-	OnThreadEnd
-	( 
+	OnThreadEnd(
 		void function()
 		{
-			if( !file.bHasSeenEula )
+			if ( !file.bHasSeenEula )
 				file.bHasSeenEula = true
 		}
 	)
-	
+
 	Hud_SetText( file.agreement, "Eula content is loading..." )
-	
-	while( !file.bEulaFetched )
+
+	while ( !file.bEulaFetched )
 		WaitFrame()
-	
-	//(mk): these must be set after the eula has been fetched and the return callback has fired to prevent a race conditon.
+
+	// (mk): these must be set after the eula has been fetched and the return callback has fired to prevent a race conditon.
 	file.eulaVersion = GetCurrentEULAVersion()
 	Hud_SetText( file.agreement, file.eulaContents )
-	
-	//(mk): Don't set the accept button until it has been fetched fully, in order to prevent a rare case where a fast click accepts a stale file.eulaVersion
+
+	// (mk): Don't set the accept button until it has been fetched fully, in order to prevent a rare case where a fast click accepts a stale file.eulaVersion
 	string acknowledgementText = ""
 	if ( !IsReviewing() )
-		acknowledgementText = "#EULA_ACKNOWLEDGEMENT" //IsEUVersion() ? "#EULA_ACKNOWLEDGEMENT_EU" : "#EULA_ACKNOWLEDGEMENT"
+		acknowledgementText = "#EULA_ACKNOWLEDGEMENT" // IsEUVersion() ? "#EULA_ACKNOWLEDGEMENT_EU" : "#EULA_ACKNOWLEDGEMENT"
 	RuiSetArg( file.acknowledgement, "acknowledgementText", Localize( acknowledgementText ) )
-	
-	RegisterButtonPressedCallback( KEY_ENTER, AcceptEULA ) //(mk): likewise, don't register the callback until file.bEulaFetched is true to prevent rare case as well. This callback is a fallback to rare issue where mouse cannot click accept.
-	RegisterButtonPressedCallback( BUTTON_START, AcceptEULA ) //(mk): controller fallback
-}
 
+	RegisterButtonPressedCallback( KEY_ENTER, AcceptEULA ) // (mk): likewise, don't register the callback until file.bEulaFetched is true to prevent rare case as well. This callback is a fallback to rare issue where mouse cannot click accept.
+	RegisterButtonPressedCallback( BUTTON_START, AcceptEULA ) // (mk): controller fallback
+}
 
 void function EULADialog_OnClose()
 {
@@ -182,7 +169,7 @@ void function EULADialog_OnClose()
 			SetLaunchState( eLaunchState.WAIT_TO_CONTINUE, "", Localize( "#MAINMENU_CONTINUE" ) )
 	}
 
-	if( file.reviewing && file.parentMenuPanel != null )
+	if ( file.reviewing && file.parentMenuPanel != null )
 		ScrollPanel_SetActive( file.parentMenuPanel, true )
 
 	DeregisterStickMovedCallback( ANALOG_RIGHT_Y, FocusAgreementForScrolling )
@@ -192,38 +179,32 @@ void function EULADialog_OnClose()
 	DeregisterButtonPressedCallback( BUTTON_START, AcceptEULA )
 }
 
-
 void function AcceptEULA( var button )
 {
 	SetEULAVersionAccepted( file.eulaVersion )
 	CloseActiveMenu()
 }
 
-
 bool function IsEULAAccepted()
 {
 	return GetEULAVersionAccepted() >= GetCurrentEULAVersion()
 }
 
-
 bool function IsLobbyAndEULAAccepted()
 {
-	return IsLobby() &&	IsEULAAccepted()
+	return IsLobby() && IsEULAAccepted()
 }
-
 
 void function FocusAgreementForScrolling( ... )
 {
-	if( !Hud_IsFocused( file.agreement ) )
+	if ( !Hud_IsFocused( file.agreement ) )
 		Hud_SetFocused( file.agreement )
 }
-
 
 bool function HasSeenEula()
 {
 	return file.bHasSeenEula
 }
-
 
 bool function IsEulaFetched()
 {

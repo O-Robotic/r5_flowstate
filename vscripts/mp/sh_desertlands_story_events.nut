@@ -13,14 +13,12 @@ const asset WARP_ROOM_PLAYER_SCREEN_FX = $"P_ability_warp_screen"
 const string WARP_ROOM_END_PLAYER_SCREEN_FX_SIGNAL = "S05T_Warp_Warp_StopVisualEffect"
 const string WARP_ROOM_DESTROY_FAKE_TEAM_RUIS_SIGNAL = "S05T_CleanupMinimap"
 
-const array< table<string, float> > WARP_ROOM_TWEAK_LIGHT_NAME_BRIGHTNESS_GROUPS =
-[
+const array<table<string, float> > WARP_ROOM_TWEAK_LIGHT_NAME_BRIGHTNESS_GROUPS = [
 	{ light_s5_column_03 = 0.05 },
 	{ light_s5_column_02 = 0.05 },
 	{ light_s5_column_01 = 0.05 }
 ]
 #endif
-
 
 #if(CLIENT)
 const string WAYPOINTTYPE_S05T = "S05T_lightSequence"
@@ -32,37 +30,35 @@ const float WARP_ROOM_POST_LIGHT_DELAY = 4.5
 struct
 {
 	#if(CLIENT)
-		var fakeMinimap_BaseRui
-		var fakeMinimap_FrameRui
-		var fakeMinimap_YouArrowRui
+	var fakeMinimap_BaseRui
+	var fakeMinimap_FrameRui
+	var fakeMinimap_YouArrowRui
 	#endif
 } file
-
 
 #if(CLIENT)
 void function ClDesertlandsStoryEvents_Init()
 {
-	//if ( !IsS05TEnabled() )
-		//return
+	// if ( !IsS05TEnabled() )
+	// return
 
 	RegisterSignal( WARP_ROOM_END_PLAYER_SCREEN_FX_SIGNAL )
 	RegisterSignal( WARP_ROOM_DESTROY_FAKE_TEAM_RUIS_SIGNAL )
 
 	PrecacheParticleSystem( WARP_ROOM_PLAYER_SCREEN_FX )
-	//StatusEffect_RegisterEnabledCallback( eStatusEffect.s05t_warp_visual_effect, Warp_StartVisualEffect )
-	//StatusEffect_RegisterDisabledCallback( eStatusEffect.s05t_warp_visual_effect, Warp_StopVisualEffect )
+	// StatusEffect_RegisterEnabledCallback( eStatusEffect.s05t_warp_visual_effect, Warp_StartVisualEffect )
+	// StatusEffect_RegisterDisabledCallback( eStatusEffect.s05t_warp_visual_effect, Warp_StopVisualEffect )
 
 	AddCallback_EntitiesDidLoad( EntitiesDidLoad )
 	Waypoints_RegisterCustomType( WAYPOINTTYPE_S05T, WpInstance_HallwayLightSequence )
 }
 #endif
 
-
 #if(CLIENT)
 void function EntitiesDidLoad()
 {
 	#if(CLIENT)
-		InitHallwayTweakLights()
+	InitHallwayTweakLights()
 	#endif
 }
 #endif //
@@ -72,43 +68,53 @@ const VAULT_MODEL_FADE_DIST = 2000.0
 #if(CLIENT)
 void function Warp_StartVisualEffect( entity player, int statusEffect, bool actuallyChanged )
 {
-	//if ( player != GetLocalViewPlayer() || (GetLocalViewPlayer() == GetLocalClientPlayer() && !actuallyChanged) )
-		//return
+	// if ( player != GetLocalViewPlayer() || (GetLocalViewPlayer() == GetLocalClientPlayer() && !actuallyChanged) )
+	// return
 
-	thread (void function() : ( player, statusEffect ) {
-		EndSignal( player, "OnDeath" )
-		EndSignal( player, WARP_ROOM_END_PLAYER_SCREEN_FX_SIGNAL )
-
-		int fxHandle = StartParticleEffectOnEntityWithPos( player,
-			GetParticleSystemIndex( WARP_ROOM_PLAYER_SCREEN_FX ),
-			FX_PATTACH_ABSORIGIN_FOLLOW, -1, player.EyePosition(), <0, 0, 0> )
-
-		EffectSetIsWithCockpit( fxHandle, true )
-
-		OnThreadEnd( function() : ( fxHandle ) {
-			CleanupFXHandle( fxHandle, false, true )
-		} )
-
-		while( true )
+	thread (
+		void function() : ( player, statusEffect )
 		{
-			if ( !EffectDoesExist( fxHandle ) )
-				break
+			EndSignal( player, "OnDeath" )
+			EndSignal( player, WARP_ROOM_END_PLAYER_SCREEN_FX_SIGNAL )
 
-			float severity = StatusEffect_GetSeverity( player, statusEffect )
-			//
-			EffectSetControlPointVector( fxHandle, 1, <severity, 999, 0> )
+			int fxHandle = StartParticleEffectOnEntityWithPos(
+				player,
+				GetParticleSystemIndex( WARP_ROOM_PLAYER_SCREEN_FX ),
+				FX_PATTACH_ABSORIGIN_FOLLOW,
+				-1,
+				player.EyePosition(),
+				< 0, 0, 0 >
+			)
 
-			WaitFrame()
+			EffectSetIsWithCockpit( fxHandle, true )
+
+			OnThreadEnd(
+				function() : ( fxHandle )
+				{
+					CleanupFXHandle( fxHandle, false, true )
+				}
+			)
+
+			while ( true )
+			{
+				if ( !EffectDoesExist( fxHandle ) )
+					break
+
+				float severity = StatusEffect_GetSeverity( player, statusEffect )
+				//
+				EffectSetControlPointVector( fxHandle, 1, < severity, 999, 0 > )
+
+				WaitFrame()
+			}
 		}
-	})()
+	)()
 }
 #endif //
-
 
 #if(CLIENT)
 void function Warp_StopVisualEffect( entity player, int statusEffect, bool actuallyChanged )
 {
-	if ( player != GetLocalViewPlayer() || (GetLocalViewPlayer() == GetLocalClientPlayer() && !actuallyChanged) )
+	if ( player != GetLocalViewPlayer() || ( GetLocalViewPlayer() == GetLocalClientPlayer() && !actuallyChanged ) )
 		return
 
 	player.Signal( WARP_ROOM_END_PLAYER_SCREEN_FX_SIGNAL )
@@ -136,7 +142,7 @@ void function WpInstance_HallwayLightSequence( entity wp )
 {
 	const int MAX_SQUAD_COUNT_TO_CHECK = 5
 
-	entity viewPlayer        = GetLocalViewPlayer()
+	entity viewPlayer = GetLocalViewPlayer()
 	bool isPartOfWarpSequence = false
 	array<entity> teamPlayers
 
@@ -161,7 +167,6 @@ void function WpInstance_HallwayLightSequence( entity wp )
 		thread HallwayLightSequence( wp, teamPlayers )
 }
 #endif //
-
 
 #if(CLIENT)
 void function HallwayLightSequence( entity wp, array<entity> teamPlayers )
@@ -193,13 +198,13 @@ void function HallwayLightSequence( entity wp, array<entity> teamPlayers )
 		}
 	)
 
-	while( true )
+	while ( true )
 	{
 		int lightValue = wp.GetWaypointInt( 0 )
 
 		if ( lightValue == 0 && !lightsHaveTurnedOn_0 )
 		{
-			foreach ( string scriptName, float brightness in WARP_ROOM_TWEAK_LIGHT_NAME_BRIGHTNESS_GROUPS[0] )
+			foreach ( string scriptName, float brightness in WARP_ROOM_TWEAK_LIGHT_NAME_BRIGHTNESS_GROUPS[ 0 ] )
 			{
 				array<entity> lights = GetEntArrayByScriptName( scriptName )
 
@@ -211,7 +216,7 @@ void function HallwayLightSequence( entity wp, array<entity> teamPlayers )
 		}
 		else if ( lightValue == 1 && !lightsHaveTurnedOn_1 )
 		{
-			foreach ( string scriptName, float brightness in WARP_ROOM_TWEAK_LIGHT_NAME_BRIGHTNESS_GROUPS[1] )
+			foreach ( string scriptName, float brightness in WARP_ROOM_TWEAK_LIGHT_NAME_BRIGHTNESS_GROUPS[ 1 ] )
 			{
 				array<entity> lights = GetEntArrayByScriptName( scriptName )
 
@@ -223,7 +228,7 @@ void function HallwayLightSequence( entity wp, array<entity> teamPlayers )
 		}
 		else if ( lightValue == 2 && !lightsHaveTurnedOn_2 )
 		{
-			foreach ( string scriptName, float brightness in WARP_ROOM_TWEAK_LIGHT_NAME_BRIGHTNESS_GROUPS[2] )
+			foreach ( string scriptName, float brightness in WARP_ROOM_TWEAK_LIGHT_NAME_BRIGHTNESS_GROUPS[ 2 ] )
 			{
 				array<entity> lights = GetEntArrayByScriptName( scriptName )
 
@@ -243,7 +248,6 @@ const float FAKE_MINIMAP_SCALE = 6.0
 const float FAKE_MINIMAP_DISPLAY_DIST = 2500.0
 const float FAKE_MINIMAP_MAP_CORNER_X = -24000.0
 const float FAKE_MINIMAP_MAP_CORNER_Y = 10000.0
-
 
 #if(CLIENT)
 void function CreateFakeMinimap( array<entity> teamPlayers )
@@ -266,7 +270,7 @@ void function CreateFakeMinimap( array<entity> teamPlayers )
 	RuiSetFloat( file.fakeMinimap_FrameRui, "minimapSizeScale", 1.0 )
 	RuiSetFloat( file.fakeMinimap_YouArrowRui, "minimapSizeScale", 1.0 )
 
-	RuiSetFloat3( file.fakeMinimap_BaseRui, "mapCorner", <FAKE_MINIMAP_MAP_CORNER_X, FAKE_MINIMAP_MAP_CORNER_Y, 0> )
+	RuiSetFloat3( file.fakeMinimap_BaseRui, "mapCorner", < FAKE_MINIMAP_MAP_CORNER_X, FAKE_MINIMAP_MAP_CORNER_Y, 0 > )
 	RuiSetFloat( file.fakeMinimap_BaseRui, "displayDist", FAKE_MINIMAP_DISPLAY_DIST )
 	RuiSetFloat( file.fakeMinimap_BaseRui, "mapScale", FAKE_MINIMAP_SCALE )
 
@@ -276,7 +280,6 @@ void function CreateFakeMinimap( array<entity> teamPlayers )
 		thread FakeMinimap_PlayerObjectThread( teamPlayer )
 }
 #endif
-
 
 #if(CLIENT)
 void function DestroyFakeMinimap()
@@ -290,7 +293,6 @@ void function DestroyFakeMinimap()
 	Minimap_EnableDraw()
 }
 #endif
-
 
 #if(CLIENT)
 void function UpdatePlayerRuiTracking_FakeMinimap( entity player )
@@ -309,12 +311,11 @@ void function UpdatePlayerRuiTracking_FakeMinimap( entity player )
 	RuiTrackInt( file.fakeMinimap_YouArrowRui, "customState", viewPlayer, RUI_TRACK_MINIMAP_CUSTOM_STATE )
 	RuiTrackFloat3( file.fakeMinimap_YouArrowRui, "playerAngles", viewPlayer, RUI_TRACK_CAMANGLES_FOLLOW )
 	#if(true)
-		RuiTrackInt( file.fakeMinimap_YouArrowRui, "teamMemberIndex", viewPlayer, RUI_TRACK_PLAYER_TEAM_MEMBER_INDEX )
+	RuiTrackInt( file.fakeMinimap_YouArrowRui, "teamMemberIndex", viewPlayer, RUI_TRACK_PLAYER_TEAM_MEMBER_INDEX )
 	#endif //
 	RuiTrackInt( file.fakeMinimap_YouArrowRui, "squadID", viewPlayer, RUI_TRACK_SQUADID )
 }
 #endif
-
 
 #if(CLIENT)
 void function FakeMinimap_PlayerObjectThread( entity ent )
@@ -334,7 +335,7 @@ void function FakeMinimap_PlayerObjectThread( entity ent )
 		{
 			if ( "rui" in e )
 			{
-				var rui = e["rui"]
+				var rui = e[ "rui" ]
 				if ( rui != null )
 					RuiDestroy( rui )
 			}
@@ -343,9 +344,9 @@ void function FakeMinimap_PlayerObjectThread( entity ent )
 
 	while ( IsValid( ent ) )
 	{
-		if ( !("rui" in e) && IsValid( viewPlayer ) )
+		if ( !( "rui" in e ) && IsValid( viewPlayer ) )
 		{
-			e["rui"] <- CreateMinimapRuiForEnt( ent, viewPlayer, minimapAsset )
+			e[ "rui" ] <- CreateMinimapRuiForEnt( ent, viewPlayer, minimapAsset )
 			break
 		}
 		waitthread WaitForEntUpdate( ent, viewPlayer )
@@ -355,12 +356,11 @@ void function FakeMinimap_PlayerObjectThread( entity ent )
 }
 #endif
 
-
 #if(CLIENT)
 var function CreateMinimapRuiForEnt( entity ent, entity viewPlayer, asset minimapAsset )
 {
 	int zOrder = ent.Minimap_GetZOrder()
-	var rui    = CreateMinimapRui( minimapAsset, MINIMAP_Z_BASE + zOrder )
+	var rui = CreateMinimapRui( minimapAsset, MINIMAP_Z_BASE + zOrder )
 
 	Minimap_RuiSetPlayerData( rui )
 
@@ -388,7 +388,6 @@ var function CreateMinimapRuiForEnt( entity ent, entity viewPlayer, asset minima
 }
 #endif
 
-
 #if(CLIENT)
 void function Minimap_RuiSetPlayerData( var rui )
 {
@@ -398,7 +397,6 @@ void function Minimap_RuiSetPlayerData( var rui )
 	RuiTrackFloat3( rui, "playerAngles", viewPlayer, RUI_TRACK_CAMANGLES_FOLLOW )
 }
 #endif
-
 
 #if(CLIENT)
 void function WaitForEntUpdate( entity ent, entity viewPlayer )
@@ -411,13 +409,12 @@ void function WaitForEntUpdate( entity ent, entity viewPlayer )
 }
 #endif
 
-
 #if(CLIENT)
 void function FakeMinimapPackage_PlayerInit( entity ent, var rui )
 {
 	RuiTrackGameTime( rui, "lastFireTime", ent, RUI_TRACK_LAST_FIRED_TIME )
 	#if(true)
-		RuiTrackInt( rui, "teamMemberIndex", ent, RUI_TRACK_PLAYER_TEAM_MEMBER_INDEX )
+	RuiTrackInt( rui, "teamMemberIndex", ent, RUI_TRACK_PLAYER_TEAM_MEMBER_INDEX )
 	#endif
 
 	RuiSetInt( rui, "squadIDLocalPlayer", GetLocalViewPlayer().GetSquadID() )
@@ -431,7 +428,6 @@ bool function IsS05TEnabled()
 	return GetCurrentPlaylistVarBool( "s5t_enabled", true )
 }
 #endif //
-
 
 #if(CLIENT)
 bool function IsS05T_Phase5Enabled()

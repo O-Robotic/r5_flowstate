@@ -8,13 +8,12 @@ global function OnWeaponPrimaryAttack_weapon_rocket_launcher
 global function OnWeaponOwnerChanged_weapon_rocket_launcher
 
 #if SERVER
-global function OnWeaponNpcPrimaryAttack_weapon_rocket_launcher
+	global function OnWeaponNpcPrimaryAttack_weapon_rocket_launcher
 #endif // #if SERVER
 
-
-//14 //RUMBLE_FLAT_BOTH
-const LOCKON_RUMBLE_INDEX 	= 1 //RUMBLE_PISTOL
-const LOCKON_RUMBLE_AMOUNT	= 45
+// 14 //RUMBLE_FLAT_BOTH
+const LOCKON_RUMBLE_INDEX = 1 // RUMBLE_PISTOL
+const LOCKON_RUMBLE_AMOUNT = 45
 const S2S_MISSILE_SPEED = 2500.0
 const S2S_MISSILE_HOMING = 5000
 
@@ -24,7 +23,7 @@ void function MpWeaponRocketLauncher_Init()
 	RegisterSignal( "StopGuidedLaser" )
 }
 
-//void function MissileThink( entity weapon, entity missile )
+// void function MissileThink( entity weapon, entity missile )
 function MissileThink( weapon, missile )
 {
 	expect entity( weapon )
@@ -76,7 +75,7 @@ void function OnWeaponActivate_weapon_rocket_launcher( entity weapon )
 		else
 			SmartAmmo_SetMissileSpeedLimit( weapon, 1400 )
 
-		SmartAmmo_SetMissileShouldDropKick( weapon, false )  // TODO set to true to see drop kick behavior issues
+		SmartAmmo_SetMissileShouldDropKick( weapon, false ) // TODO set to true to see drop kick behavior issues
 		SmartAmmo_SetUnlockAfterBurst( weapon, true )
 	}
 
@@ -84,7 +83,7 @@ void function OnWeaponActivate_weapon_rocket_launcher( entity weapon )
 
 	if ( hasGuidedMissiles )
 	{
-		if ( !("guidedLaserPoint" in weaponOwner.s) )
+		if ( !( "guidedLaserPoint" in weaponOwner.s ) )
 			weaponOwner.s.guidedLaserPoint <- null
 
 		thread CalculateGuidancePoint( weapon, weaponOwner )
@@ -109,8 +108,8 @@ var function OnWeaponPrimaryAttack_weapon_rocket_launcher( entity weapon, Weapon
 	vector right = AnglesToRight( angles )
 	vector up = AnglesToUp( angles )
 	#if SERVER
-		//if ( weaponOwner.GetTitanSoulBeingRodeoed() != null )
-			//attackParams.pos = attackParams.pos + up * 20
+		// if ( weaponOwner.GetTitanSoulBeingRodeoed() != null )
+		// attackParams.pos = attackParams.pos + up * 20
 	#endif
 
 	if ( !weapon.HasMod( "guided_missile" ) )
@@ -126,7 +125,7 @@ var function OnWeaponPrimaryAttack_weapon_rocket_launcher( entity weapon, Weapon
 	}
 	else
 	{
-		if( !weapon.IsWeaponAdsButtonPressed() )
+		if ( !weapon.IsWeaponAdsButtonPressed() )
 			return 0
 
 		bool shouldPredict = weapon.ShouldPredictProjectiles()
@@ -136,12 +135,12 @@ var function OnWeaponPrimaryAttack_weapon_rocket_launcher( entity weapon, Weapon
 		#endif
 
 		float speed = 1200.0
-		if ( weapon.HasMod("titanhammer") )
+		if ( weapon.HasMod( "titanhammer" ) )
 			speed = 800.0
 
 		weapon.EmitWeaponNpcSound( LOUD_WEAPON_AI_SOUND_RADIUS_MP, 0.2 )
 
-		//bool shouldPredict = true
+		// bool shouldPredict = true
 		WeaponFireMissileParams fireMissileParams
 		fireMissileParams.pos = attackParams.pos
 		fireMissileParams.dir = attackParams.dir
@@ -156,7 +155,7 @@ var function OnWeaponPrimaryAttack_weapon_rocket_launcher( entity weapon, Weapon
 		{
 			if ( "guidedMissileTarget" in weapon.s && IsValid( weapon.s.guidedMissileTarget ) )
 			{
-				missile.SetMissileTarget( weapon.s.guidedMissileTarget, <0,0,0> )
+				missile.SetMissileTarget( weapon.s.guidedMissileTarget, < 0, 0, 0 > )
 				missile.SetHomingSpeeds( 300, 0 )
 			}
 
@@ -166,9 +165,9 @@ var function OnWeaponPrimaryAttack_weapon_rocket_launcher( entity weapon, Weapon
 }
 
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_weapon_rocket_launcher( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	/*
+	var function OnWeaponNpcPrimaryAttack_weapon_rocket_launcher( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		/*
 	// NPC can shoot the weapon at non-players, but when shooting at players it must be a titan
 	entity owner = weapon.GetWeaponOwner()
 	if ( IsValid( owner ) )
@@ -180,31 +179,31 @@ var function OnWeaponNpcPrimaryAttack_weapon_rocket_launcher( entity weapon, Wea
 				return
 		}
 	}
-	*/
+*/
 
-	const MISSILE_SPEED = 1800
-	weapon.EmitWeaponNpcSound( LOUD_WEAPON_AI_SOUND_RADIUS_MP, 0.2 )
-	WeaponFireMissileParams fireMissileParams
-	fireMissileParams.pos = attackParams.pos
-	fireMissileParams.dir = attackParams.dir
-	fireMissileParams.speed = MISSILE_SPEED
-	fireMissileParams.scriptTouchDamageType = damageTypes.projectileImpact
-	fireMissileParams.scriptExplosionDamageType = damageTypes.explosive
-	fireMissileParams.doRandomVelocAndThinkVars = false
-	fireMissileParams.clientPredicted = false
-	entity missile = weapon.FireWeaponMissile( fireMissileParams )
-	if ( missile )
-	{
-		missile.InitMissileForRandomDriftFromWeaponSettings( attackParams.pos, attackParams.dir )
-		if ( weapon.w.missileFiredCallback != null )
+		const MISSILE_SPEED = 1800
+		weapon.EmitWeaponNpcSound( LOUD_WEAPON_AI_SOUND_RADIUS_MP, 0.2 )
+		WeaponFireMissileParams fireMissileParams
+		fireMissileParams.pos = attackParams.pos
+		fireMissileParams.dir = attackParams.dir
+		fireMissileParams.speed = MISSILE_SPEED
+		fireMissileParams.scriptTouchDamageType = damageTypes.projectileImpact
+		fireMissileParams.scriptExplosionDamageType = damageTypes.explosive
+		fireMissileParams.doRandomVelocAndThinkVars = false
+		fireMissileParams.clientPredicted = false
+		entity missile = weapon.FireWeaponMissile( fireMissileParams )
+		if ( missile )
 		{
-			weapon.w.missileFiredCallback( missile, weapon.GetWeaponOwner() )
+			missile.InitMissileForRandomDriftFromWeaponSettings( attackParams.pos, attackParams.dir )
+			if ( weapon.w.missileFiredCallback != null )
+			{
+				weapon.w.missileFiredCallback( missile, weapon.GetWeaponOwner() )
+			}
 		}
 	}
-}
 #endif // #if SERVER
 
-//GUIDED MISSILE FUNCTIONS
+// GUIDED MISSILE FUNCTIONS
 void function CalculateGuidancePoint( entity weapon, entity weaponOwner )
 {
 	weaponOwner.EndSignal( "OnDestroy" )
@@ -237,7 +236,7 @@ void function CalculateGuidancePoint( entity weapon, entity weaponOwner )
 			return
 
 		weaponOwner.s.guidedLaserPoint = null
-		if ( weapon.IsWeaponInAds())
+		if ( weapon.IsWeaponInAds() )
 		{
 			TraceResults result = GetViewTrace( weaponOwner )
 			weaponOwner.s.guidedLaserPoint = result.endPos
@@ -252,41 +251,40 @@ void function CalculateGuidancePoint( entity weapon, entity weaponOwner )
 
 void function InitializeGuidedMissile( entity weaponOwner, entity missile )
 {
-		missile.s.guidedMissile <- true
-		if ( "missileInFlight" in weaponOwner.s )
-			weaponOwner.s.missileInFlight = true
-		else
-			weaponOwner.s.missileInFlight <- true
+	missile.s.guidedMissile <- true
+	if ( "missileInFlight" in weaponOwner.s )
+		weaponOwner.s.missileInFlight = true
+	else
+		weaponOwner.s.missileInFlight <- true
 
-		missile.kv.lifetime = 10
+	missile.kv.lifetime = 10
 
-		#if SERVER
-			missile.SetOwner( weaponOwner )
-			thread playerHasMissileInFlight( weaponOwner, missile )
-		#endif
+	#if SERVER
+		missile.SetOwner( weaponOwner )
+		thread playerHasMissileInFlight( weaponOwner, missile )
+	#endif
 }
 
 #if SERVER
-void function playerHasMissileInFlight( entity weaponOwner, entity missile )
-{
-	weaponOwner.EndSignal( "OnDestroy" )
+	void function playerHasMissileInFlight( entity weaponOwner, entity missile )
+	{
+		weaponOwner.EndSignal( "OnDestroy" )
 
-	OnThreadEnd(
-		function() : ( weaponOwner )
-		{
-			if ( IsValid( weaponOwner ) )
+		OnThreadEnd(
+			function() : ( weaponOwner )
 			{
-				weaponOwner.s.missileInFlight = false
-				//Using a remote call because if this thread is on the client it gets triggered prematurely due to prediction.
-				Remote_CallFunction_NonReplay( weaponOwner, "ServerCallback_GuidedMissileDestroyed" )
+				if ( IsValid( weaponOwner ) )
+				{
+					weaponOwner.s.missileInFlight = false
+					// Using a remote call because if this thread is on the client it gets triggered prematurely due to prediction.
+					Remote_CallFunction_NonReplay( weaponOwner, "ServerCallback_GuidedMissileDestroyed" )
+				}
 			}
-		}
-	)
+		)
 
-	WaitSignal( missile, "OnDestroy" )
-}
+		WaitSignal( missile, "OnDestroy" )
+	}
 #endif // SERVER
-
 
 void function OnWeaponOwnerChanged_weapon_rocket_launcher( entity weapon, WeaponOwnerChangedParams changeParams )
 {

@@ -23,29 +23,29 @@ struct
 
 	var panel
 	var contentPanel
-	
+
 	var buttonStartNew
 	var buttonClose
 
 	var buttonStartNewText
 	var buttonCloseText
-	
-	array< recordingInfo_Identifier > coachingRecordingList //Ask client vm to repopulate on resolution changed
+
+	array<recordingInfo_Identifier> coachingRecordingList // Ask client vm to repopulate on resolution changed
 } file
 
 void function InitCoachingMenu( var menu )
-{	
+{
 	file.menu = menu
-	
+
 	file.buttonStartNew = Hud_GetChild( menu, "StartNewButton" )
 	file.buttonStartNewText = Hud_GetChild( menu, "StartNewText" )
-	
+
 	file.buttonClose = Hud_GetChild( menu, "CloseButton" )
 	file.buttonCloseText = Hud_GetChild( menu, "CloseText" )
-	
+
 	AddButtonEventHandler( file.buttonStartNew, UIE_CLICK, UI_StartNewButton )
 	AddButtonEventHandler( file.buttonClose, UIE_CLICK, UI_Close1v1CoachingMenuButton )
-	
+
 	SetMenuReceivesCommands( menu, false )
 	SetGamepadCursorEnabled( menu, true )
 
@@ -54,7 +54,7 @@ void function InitCoachingMenu( var menu )
 	AddMenuEventHandler( menu, eUIEvent.MENU_NAVIGATE_BACK, CoachingMenuOnNavBack )
 }
 
-void function Init_CoachingRecordingsList( var panel ) 
+void function Init_CoachingRecordingsList( var panel )
 {
 	file.panel = panel
 	var contentPanel = Hud_GetChild( panel, "ContentPanel" )
@@ -62,12 +62,12 @@ void function Init_CoachingRecordingsList( var panel )
 
 	ScrollPanel_InitPanel( panel )
 	ScrollPanel_InitScrollBar( panel, Hud_GetChild( panel, "ScrollBar" ) )
-	
+
 	AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, OnCoachingRecordingsListPanel_Show )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, OnCoachingRecordingsListPanel_Hide )
 
-	//Setup buttons
-	for( int i = 0; i <= 50 ; i++ )
+	// Setup buttons
+	for ( int i = 0; i <= 50; i++ )
 	{
 		AddButtonEventHandler( Hud_GetChild( file.contentPanel, "Button" + i ), UIE_CLICK, RequestFightToPlay )
 	}
@@ -89,17 +89,18 @@ void function UI_Open1v1CoachingMenu()
 	CloseAllMenus()
 
 	AdvanceMenu( file.menu )
-	
+
 	entity player = GetUIPlayer()
-	
-	if( !uiGlobal.bIsServerAdmin )
+
+	if ( !uiGlobal.bIsServerAdmin )
 	{
 		Hud_SetVisible( file.buttonStartNew, false )
 		Hud_SetVisible( file.buttonClose, false )
 
 		Hud_SetVisible( file.buttonStartNewText, false )
 		Hud_SetVisible( file.buttonCloseText, false )
-	} else
+	}
+	else
 	{
 		Hud_SetVisible( file.buttonStartNew, true )
 		Hud_SetVisible( file.buttonClose, true )
@@ -107,40 +108,46 @@ void function UI_Open1v1CoachingMenu()
 		Hud_SetVisible( file.buttonStartNewText, true )
 		Hud_SetVisible( file.buttonCloseText, true )
 	}
-	
-	if( file.coachingRecordingList.len() == 0 )
+
+	if ( file.coachingRecordingList.len() == 0 )
 	{
 		Hud_SetVisible( Hud_GetChild( file.contentPanel, "NoRecordingsText" ), true )
 		Hud_SetVisible( Hud_GetChild( file.contentPanel, "HeaderText" ), false )
-	} else
+	}
+	else
 	{
 		Hud_SetVisible( Hud_GetChild( file.contentPanel, "NoRecordingsText" ), false )
 		Hud_SetVisible( Hud_GetChild( file.contentPanel, "HeaderText" ), true )
 	}
-	
+
 	PopulateRecordingsList()
 }
 
 void function PopulateRecordingsList()
 {
-	for( int i = 0; i < file.coachingRecordingList.len() ; i++ )
+	for ( int i = 0; i < file.coachingRecordingList.len(); i++ )
 	{
-		Assert( file.coachingRecordingList[i].index == i )
-		
+		Assert( file.coachingRecordingList[ i ].index == i )
+
 		SetButtonAndTextVisible( i, true )
-		
-		DisplayTime dt = SecondsToDHMS( int( file.coachingRecordingList[i].duration ) )
+
+		DisplayTime dt = SecondsToDHMS( int( file.coachingRecordingList[ i ].duration ) )
 		string winnerName
-		try{
-			winnerName = EHI_GetName( file.coachingRecordingList[i].winnerHandle )
-		}catch(e420)
+		try
+		{
+			winnerName = EHI_GetName( file.coachingRecordingList[ i ].winnerHandle )
+		}
+		catch ( e420 )
 		{
 			winnerName = "NoName"
 		}
-		Hud_SetText( Hud_GetChild( file.contentPanel, "Text" + i ), ( i + 1 ).tostring() + ". " + winnerName + " Win - Duration: " + format( "%.2d:%.2d", dt.minutes, dt.seconds ) )
+		Hud_SetText(
+			Hud_GetChild( file.contentPanel, "Text" + i ),
+			( i + 1 ).tostring() + ". " + winnerName + " Win - Duration: " + format( "%.2d:%.2d", dt.minutes, dt.seconds )
+		)
 	}
 
-	for( int i = file.coachingRecordingList.len(); i < 50 ; i++ )
+	for ( int i = file.coachingRecordingList.len(); i < 50; i++ )
 	{
 		SetButtonAndTextVisible( i, false )
 	}
@@ -155,7 +162,7 @@ void function SetButtonAndTextVisible( int index, bool visible )
 void function RequestFightToPlay( var button )
 {
 	int scriptID = int( Hud_GetScriptID( button ) )
-	
+
 	printt( "try to play fight with id ", scriptID )
 	CloseAllMenus()
 	RunClientScript( "CC_ReplayFight", scriptID )
@@ -197,7 +204,7 @@ void function CoachingMenuOnNavBack()
 void function ClearRecordings()
 {
 	printw( "ClearRecordings coaching" )
-	
+
 	file.coachingRecordingList.clear()
 }
 
@@ -208,7 +215,7 @@ void function UI_Flowstate_AddRecordingIdentifierToClient( int index, float dura
 	newRecording.duration = duration
 	newRecording.dateTime = dateTime
 	newRecording.winnerHandle = winnerHandle
-	
+
 	printt( "Recording info sent to UI" )
 	file.coachingRecordingList.append( newRecording )
 }

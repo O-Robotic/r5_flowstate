@@ -1,8 +1,8 @@
 global function Sh_Airdrops_Init
 
 #if SERVER
-global function AirdropSpawnThink
-global function AirdropForRound
+	global function AirdropSpawnThink
+	global function AirdropForRound
 #endif
 
 global function GetAirdropForHitEnt
@@ -22,14 +22,14 @@ global const float AIRDROP_ANGLE_DEVIATION = 180.0
 
 global struct AirdropData
 {
-	int           dropCircle
-	int           dropCount
-	float         preWait
+	int dropCircle
+	int dropCount
+	float preWait
 	array<vector> originArray
 	array<vector> anglesArray
-	string        type = "titan"
-	array< array<string> > contents
-	array< array<string> > functionref(int) optionalGetContentsFunc
+	string type = "titan"
+	array<array<string> > contents
+	array<array<string> > functionref( int ) optionalGetContentsFunc
 	float minDelayBetweenPods = 3.0
 	float maxDelayBetweenPods = 5.0
 	string animation = CARE_PACKAGE_ANIMATION
@@ -38,10 +38,9 @@ global struct AirdropData
 global array<AirdropData> calculatedAirdropData
 
 struct
-{
-	#if SERVER
+{#if SERVER
 
-	#endif
+#endif
 
 } file
 
@@ -53,112 +52,111 @@ void function Sh_Airdrops_Init()
 	#if CLIENT
 		AddCreateCallback( "prop_dynamic", OnAirdropCreated )
 	#elseif SERVER
-        AddSpawnCallback( "prop_dynamic", OnAirdropCreated )
-    #endif
-    
+		AddSpawnCallback( "prop_dynamic", OnAirdropCreated )
+	#endif
 }
 
 #if SERVER
-void function AirdropSpawnThink()
-{
-    int curStage = SURVIVAL_GetCurrentDeathFieldStage()
-    int prevStage = curStage
+	void function AirdropSpawnThink()
+	{
+		int curStage = SURVIVAL_GetCurrentDeathFieldStage()
+		int prevStage = curStage
 
-    while (true)
-    {
-        curStage = SURVIVAL_GetCurrentDeathFieldStage()
-        if( curStage <= prevStage )
-        {
-            WaitFrame()
-            continue
-        }
+		while ( true )
+		{
+			curStage = SURVIVAL_GetCurrentDeathFieldStage()
+			if ( curStage <= prevStage )
+			{
+				WaitFrame()
+				continue
+			}
 
-        printt("Advanced Stage! ", curStage)
-        prevStage = curStage
-        printt( "Total Data: ", calculatedAirdropData.len() )
+			printt( "Advanced Stage! ", curStage )
+			prevStage = curStage
+			printt( "Total Data: ", calculatedAirdropData.len() )
 
-        foreach( data in calculatedAirdropData )
-        {
-            if( data.dropCircle != curStage )
-                continue
+			foreach ( data in calculatedAirdropData )
+			{
+				if ( data.dropCircle != curStage )
+					continue
 
-            printt("Matched a stage!")
-                
-            // Wait for ring to start shrinking
-            while( !SURVIVAL_GetDeathFieldShrinking() )
-                WaitFrame()
+				printt( "Matched a stage!" )
 
-            // Got data for this stage so let's start to spawn the airdrops
-            int numAirdropsInData = data.dropCount
- 
-            // Must wait for preWait to expire before running spawns
-            wait data.preWait
+				// Wait for ring to start shrinking
+				while ( !SURVIVAL_GetDeathFieldShrinking() )
+					WaitFrame()
 
-            // Play the announcement
-            AddSurvivalCommentaryEvent( eSurvivalEventType.CARE_PACKAGE_DROPPING )
+				// Got data for this stage so let's start to spawn the airdrops
+				int numAirdropsInData = data.dropCount
 
-            for( int i = 0; i < numAirdropsInData; i++ )
-            {
-                printt( "Spawned an airdrop! (", i, ") This dropcircle is ", data.dropCircle, " and there are ", numAirdropsInData, " this round." )
-                entity fx = StartParticleEffectInWorld_ReturnEntity( GetParticleSystemIndex( DROPPOD_SPAWN_FX ), data.originArray[ i ], data.anglesArray[ i ] )
+				// Must wait for preWait to expire before running spawns
+				wait data.preWait
 
-                thread AirdropItems( data.originArray[i], data.anglesArray[i], data.contents[i], fx, "droppod_loot_drop", null, 0, "" )
-                if( numAirdropsInData > 1 )
-                {
-                    // If we have more than one pod spawning, wait between spawning the airdrops.
-                    wait RandomFloatRange( data.minDelayBetweenPods,  data.maxDelayBetweenPods )
-                }
-            }
-        }
+				// Play the announcement
+				AddSurvivalCommentaryEvent( eSurvivalEventType.CARE_PACKAGE_DROPPING )
 
-        WaitFrame()
-    }
-}
+				for ( int i = 0; i < numAirdropsInData; i++ )
+				{
+					printt( "Spawned an airdrop! (", i, ") This dropcircle is ", data.dropCircle, " and there are ", numAirdropsInData, " this round." )
+					entity fx = StartParticleEffectInWorld_ReturnEntity( GetParticleSystemIndex( DROPPOD_SPAWN_FX ), data.originArray[ i ], data.anglesArray[ i ] )
+
+					thread AirdropItems( data.originArray[ i ], data.anglesArray[ i ], data.contents[ i ], fx, "droppod_loot_drop", null, 0, "" )
+					if ( numAirdropsInData > 1 )
+					{
+						// If we have more than one pod spawning, wait between spawning the airdrops.
+						wait RandomFloatRange( data.minDelayBetweenPods, data.maxDelayBetweenPods )
+					}
+				}
+			}
+
+			WaitFrame()
+		}
+	}
 #endif
 
 void function OnAirdropCreated( entity dropPod )
 {
-    #if CLIENT
-    if ( dropPod.GetTargetName() == CARE_PACKAGE_PROXY)
-    {
-        ShowGrenadeArrow( GetLocalViewPlayer(), dropPod, 192, 0, true )
-    }
-    #endif
+	#if CLIENT
+		if ( dropPod.GetTargetName() == CARE_PACKAGE_PROXY )
+		{
+			ShowGrenadeArrow( GetLocalViewPlayer(), dropPod, 192, 0, true )
+		}
+	#endif
 
 	if ( dropPod.GetTargetName() != CARE_PACKAGE_TARGETNAME && dropPod.GetTargetName() != CARE_PACKAGE_LIFELINE_TARGETNAME )
 		return
 
 	AddCallback_OnUseEntity( dropPod, OnAirdropUse )
 	#if CLIENT
-	AddEntityCallback_GetUseEntOverrideText( dropPod, ExtendedUseTextOverride )
+		AddEntityCallback_GetUseEntOverrideText( dropPod, ExtendedUseTextOverride )
 	#endif
 }
 
 void function OnAirdropUse( entity dropPod, entity player, int useInputFlags )
 {
-    if ( !dropPod.DoesShareRealms( player ) )
+	if ( !dropPod.DoesShareRealms( player ) )
 		return
-    
+
 	if ( useInputFlags & USE_INPUT_DEFAULT )
 	{
 		#if SERVER
-        PIN_Interact( player, "care_package", dropPod.GetOrigin() )
+			PIN_Interact( player, "care_package", dropPod.GetOrigin() )
 		#endif
 	}
-    
-    dropPod.Signal( "OpenDroppod" )
+
+	dropPod.Signal( "OpenDroppod" )
 }
 
 void function AirdropUseThink( entity dropPod, entity playerUser )
 {
 	ExtendedUseSettings settings
 	#if CLIENT
-	settings.loopSound       = "survival_titan_linking_loop"
-	settings.successSound    = "ui_menu_store_purchase_success"
-	settings.displayRui      = $"ui/extended_use_hint.rpak"
-	settings.displayRuiFunc  = DefaultExtendedUseRui
-	settings.icon            = $""
-	settings.hint            = "#PROMPT_OPEN"
+		settings.loopSound = "survival_titan_linking_loop"
+		settings.successSound = "ui_menu_store_purchase_success"
+		settings.displayRui = $"ui/extended_use_hint.rpak"
+		settings.displayRuiFunc = DefaultExtendedUseRui
+		settings.icon = $""
+		settings.hint = "#PROMPT_OPEN"
 	#elseif SERVER
 
 	#endif
@@ -175,9 +173,9 @@ void function SignalOpenAirdrop( entity dropPod, entity player, ExtendedUseSetti
 {
 	dropPod.Signal( "OpenDroppod" )
 
-#if SERVER
-    PIN_Interact( player, "care_package", dropPod.GetOrigin() )
-#endif
+	#if SERVER
+		PIN_Interact( player, "care_package", dropPod.GetOrigin() )
+	#endif
 }
 
 entity function GetAirdropForHitEnt( entity hitEnt )
@@ -193,26 +191,26 @@ entity function GetAirdropForHitEnt( entity hitEnt )
 }
 
 #if SERVER
-void function AirdropForRound( vector position, vector angles, int round, entity ent )
-{
-    if( calculatedAirdropData.len() < round || calculatedAirdropData.len() == 0 )
-    {
-        printt( "Airdrop of round " + ( round + 1 ) + " does not exist" )
-        return
-    }
+	void function AirdropForRound( vector position, vector angles, int round, entity ent )
+	{
+		if ( calculatedAirdropData.len() < round || calculatedAirdropData.len() == 0 )
+		{
+			printt( "Airdrop of round " + ( round + 1 ) + " does not exist" )
+			return
+		}
 
-    AirdropData data = calculatedAirdropData[ round ]
+		AirdropData data = calculatedAirdropData[ round ]
 
-    // Got data for this stage so let's start to spawn the airdrops
-    int numAirdropsInData = data.dropCount
-    
-    // Play the announcement
-    AddSurvivalCommentaryEvent( eSurvivalEventType.CARE_PACKAGE_DROPPING )
-    
-    for( int i = 0; i < numAirdropsInData; i++ )
-    {
-        entity fx = StartParticleEffectInWorld_ReturnEntity( GetParticleSystemIndex( DROPPOD_SPAWN_FX ), position, angles )
-        thread AirdropItems( position, angles, data.contents[ i ], fx, "droppod_loot_drop", null, 0, "" )
-    }
-}
+		// Got data for this stage so let's start to spawn the airdrops
+		int numAirdropsInData = data.dropCount
+
+		// Play the announcement
+		AddSurvivalCommentaryEvent( eSurvivalEventType.CARE_PACKAGE_DROPPING )
+
+		for ( int i = 0; i < numAirdropsInData; i++ )
+		{
+			entity fx = StartParticleEffectInWorld_ReturnEntity( GetParticleSystemIndex( DROPPOD_SPAWN_FX ), position, angles )
+			thread AirdropItems( position, angles, data.contents[ i ], fx, "droppod_loot_drop", null, 0, "" )
+		}
+	}
 #endif

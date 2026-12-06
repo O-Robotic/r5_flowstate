@@ -3,13 +3,13 @@ global function OpenEliteIntroMenu
 global function OpenEliteIntroMenuNonAnimated
 
 #if DEVELOPER
-global function TestEliteIntroMenu
+	global function TestEliteIntroMenu
 #endif
 
 struct
 {
-	var   menu
-	int   menuState
+	var menu
+	int menuState
 	float nextClickAllowTime = -1
 } file
 
@@ -144,15 +144,12 @@ void function OnEliteIntroMenu_Open()
 		Hud_Hide( Hud_GetChild( file.menu, "EquipButton" ) )
 		Hud_Hide( Hud_GetChild( file.menu, "CloseButton" ) )
 	}
-
 }
-
 
 void function OnEliteIntroMenu_Close()
 {
 	ClientCommand( "MarkEliteIntroAsSeen" )
 }
-
 
 void function OnEliteIntroMenu_Show()
 {
@@ -172,19 +169,15 @@ void function OnEliteIntroMenu_Show()
 	thread EliteIntroThread()
 }
 
-
 void function OnEliteIntroMenu_Hide()
 {
-
 }
-
 
 void function OnNavBack()
 {
 	OnOverlayClick( null )
 	return
 }
-
 
 void function OnOverlayClick( var button )
 {
@@ -194,7 +187,6 @@ void function OnOverlayClick( var button )
 	SkipToNextState()
 }
 
-
 void function OnEquipClick( var button )
 {
 	if ( Hud_IsLocked( button ) )
@@ -202,9 +194,9 @@ void function OnEquipClick( var button )
 		return
 	}
 
-	asset badgeAsset  = $"settings/itemflav/gcard_badge/account/elite_max_streak.rpak"
+	asset badgeAsset = $"settings/itemflav/gcard_badge/account/elite_max_streak.rpak"
 	ItemFlavor flavor = GetItemFlavorByAsset( badgeAsset )
-	int itemType      = ItemFlavor_GetType( flavor )
+	int itemType = ItemFlavor_GetType( flavor )
 
 	foreach ( character in GetAllCharacters() )
 	{
@@ -216,7 +208,7 @@ void function OnEquipClick( var button )
 			bool foundEmptySlot = false
 			int equipIndex = 0
 
-			for ( int i=0; i<GLADIATOR_CARDS_NUM_BADGES; i++ )
+			for ( int i = 0; i < GLADIATOR_CARDS_NUM_BADGES; i++ )
 			{
 				LoadoutEntry entry = Loadout_GladiatorCardBadge( character, i )
 				ItemFlavor ornull badgeOrNull = LoadoutSlot_GetItemFlavor( LocalClientEHI(), entry )
@@ -229,7 +221,7 @@ void function OnEquipClick( var button )
 					{
 						foundBadge = true
 					}
-					else if ( GladiatorCardBadge_IsTheEmpty( badgeOrNull ) &&  !foundEmptySlot )
+					else if ( GladiatorCardBadge_IsTheEmpty( badgeOrNull ) && !foundEmptySlot )
 					{
 						equipIndex = i
 						foundEmptySlot = true
@@ -257,7 +249,6 @@ void function OnEquipClick( var button )
 	RuiSetString( rui, "buttonText", "#EQUIPPED_LOOT_REWARD" )
 }
 
-
 void function OnCloseClick( var button )
 {
 	if ( PartyHasEliteAccess() )
@@ -268,7 +259,6 @@ void function OnCloseClick( var button )
 
 	CloseActiveMenu()
 }
-
 
 void function EliteIntroThread()
 {
@@ -303,7 +293,6 @@ void function EliteIntroThread()
 	}
 }
 
-
 void function DelayedMoveToNextState( float delay )
 {
 	EndSignal( uiGlobal.signalDummy, "SkipWait" )
@@ -313,7 +302,6 @@ void function DelayedMoveToNextState( float delay )
 	if ( GetActiveMenu() == file.menu )
 		thread SkipToNextState()
 }
-
 
 void function SkipToNextState()
 {

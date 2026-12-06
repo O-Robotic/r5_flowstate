@@ -82,25 +82,26 @@ global enum eGroundListBehavior
 struct CurrentGroundListData
 {
 	entity deathBox
-	int    behavior
+	int behavior
 }
 
 struct GroundLootData
 {
-	LootData&         lootData
-	array<int>        guids
-	int               count
-	bool              TEMP_hasMods
-	bool              isUpgrade
-	bool              isRelevant
-	bool              isHeader
+	LootData& lootData
+	array<int> guids
+	int count
+	bool TEMP_hasMods
+	bool isUpgrade
+	bool isRelevant
+	bool isHeader
 }
 
-struct {
-	table<string, void functionref( entity, string )>         itemUseFunctions
+struct
+{
+	table<string, void functionref( entity, string )> itemUseFunctions
 	table<string, void functionref( entity, string, string )> specialItemUseFunctions
-	table<int, void functionref( entity, string )>            itemTypeUseFunctions
-	table<int, void functionref( entity, string, string )>    specialItemTypeUseFunctions
+	table<int, void functionref( entity, string )> itemTypeUseFunctions
+	table<int, void functionref( entity, string, string )> specialItemTypeUseFunctions
 
 	array<GroundLootData> allGroundItems = []
 	array<GroundLootData> filteredGroundItems = []
@@ -109,8 +110,8 @@ struct {
 	bool groundlistOpened = false
 	bool shouldResetGroundItems = true
 	bool shouldUpdateGroundItems = false
-	
-	string                swapString
+
+	string swapString
 	CurrentGroundListData currentGroundListData
 
 	float lastHealHintDisplayTime
@@ -118,14 +119,13 @@ struct {
 	table<string, string> triggerBinds
 } file
 
-
 void function Cl_Survival_InventoryInit()
 {
 	//
 	//
 	#if(false)
 
-#endif
+	#endif
 	file.itemTypeUseFunctions[ eLootType.HEALTH ] <- UseHealthPickupRefFromInventory
 	file.itemTypeUseFunctions[ eLootType.ORDNANCE ] <- EquipOrdnance
 	file.specialItemTypeUseFunctions[ eLootType.ATTACHMENT ] <- EquipAttachment
@@ -143,18 +143,15 @@ void function Cl_Survival_InventoryInit()
 	AddLocalPlayerTookDamageCallback( ShowHealHint )
 }
 
-
 void function ServerCallback_RefreshInventory()
 {
 	ResetInventoryMenu( GetLocalClientPlayer() )
 }
 
-
 void function ResetInventoryMenu( entity player )
 {
 	thread ResetInventoryMenuInternal( player )
 }
-
 
 void function ResetInventoryMenuInternal( entity player )
 {
@@ -192,14 +189,13 @@ void function ResetInventoryMenuInternal( entity player )
 	PerfEnd( PerfIndexClient.InventoryRefreshTotal )
 }
 
-
 void function Survival_UseInventoryItem( string ref, string secondRef )
 {
 	if ( GetLocalViewPlayer() != GetLocalClientPlayer() )
 		return
 
 	LootData data = SURVIVAL_Loot_GetLootDataByRef( ref )
-	int type      = data.lootType
+	int type = data.lootType
 
 	if ( ref in file.itemUseFunctions )
 	{
@@ -221,7 +217,6 @@ void function Survival_UseInventoryItem( string ref, string secondRef )
 	ResetInventoryMenu( GetLocalViewPlayer() )
 }
 
-
 void function Survival_DropInventoryItem( string ref, int num )
 {
 	entity player = GetLocalViewPlayer()
@@ -240,7 +235,7 @@ void function Survival_DropInventoryItem( string ref, int num )
 	ResetInventoryMenu( player )
 }
 
-void function RegisterUseFunctionForItem( string ref, void functionref(entity, string) func )
+void function RegisterUseFunctionForItem( string ref, void functionref( entity, string ) func )
 {
 	file.itemUseFunctions[ ref ] <- func
 }
@@ -256,14 +251,13 @@ void function Survival_DropEquipment( string ref )
 	ResetInventoryMenu( player )
 }
 
-
 void function BackpackAction( int lootAction, string slotIndexString )
 {
 	int slotIndex = int( slotIndexString )
 
-	entity player                                  = GetLocalClientPlayer()
+	entity player = GetLocalClientPlayer()
 	array<ConsumableInventoryItem> playerInventory = SURVIVAL_GetPlayerInventory( player )
-	int foundIndex                                 = -1
+	int foundIndex = -1
 
 	foreach ( index, item in playerInventory )
 	{
@@ -280,21 +274,20 @@ void function BackpackAction( int lootAction, string slotIndexString )
 		return
 	}
 
-	LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( playerInventory[foundIndex].type )
+	LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( playerInventory[ foundIndex ].type )
 
 	switch ( lootAction )
 	{
 		case eLootAction.DROP:
 			int numToDrop = 1
 			if ( lootData.lootType == eLootType.AMMO )
-				numToDrop = minint( lootData.countPerDrop, playerInventory[foundIndex].count )
+				numToDrop = minint( lootData.countPerDrop, playerInventory[ foundIndex ].count )
 			Survival_DropInventoryItem( lootData.ref, numToDrop )
 			break
 
 		case eLootAction.DROP_ALL:
-			Survival_DropInventoryItem( lootData.ref, playerInventory[foundIndex].count )
+			Survival_DropInventoryItem( lootData.ref, playerInventory[ foundIndex ].count )
 			break
-
 			//
 
 		case eLootAction.ATTACH_TO_ACTIVE:
@@ -318,7 +311,6 @@ void function BackpackAction( int lootAction, string slotIndexString )
 	}
 }
 
-
 void function EquipmentAction( int lootAction, string equipmentSlot )
 {
 	switch ( lootAction )
@@ -330,7 +322,7 @@ void function EquipmentAction( int lootAction, string equipmentSlot )
 				if ( EquipmentSlot_IsMainWeaponSlot( equipmentSlot ) )
 				{
 					EquipmentSlot es = Survival_GetEquipmentSlotDataByRef( equipmentSlot )
-					int slot         = es.weaponSlot
+					int slot = es.weaponSlot
 					player.ClientCommand( "weaponSelectPrimary" + slot )
 				}
 			}
@@ -347,7 +339,11 @@ void function EquipmentAction( int lootAction, string equipmentSlot )
 			if ( IsValid( weaponEnt ) )
 			{
 				EquipmentSlot es = Survival_GetEquipmentSlotDataByRef( equipmentSlot )
-				Survival_UnequipAttachment( SURVIVAL_GetWeaponAttachmentForPoint( GetLocalViewPlayer(), weaponSlot, es.attachmentPoint ), weaponSlot, lootAction == eLootAction.REMOVE_TO_GROUND )
+				Survival_UnequipAttachment(
+					SURVIVAL_GetWeaponAttachmentForPoint( GetLocalViewPlayer(), weaponSlot, es.attachmentPoint ),
+					weaponSlot,
+					lootAction == eLootAction.REMOVE_TO_GROUND
+				)
 			}
 			break
 
@@ -362,7 +358,6 @@ void function EquipmentAction( int lootAction, string equipmentSlot )
 			break
 	}
 }
-
 
 void function GroundAction( int lootAction, string guid, bool isAltAction, bool actionFromMenu )
 {
@@ -389,16 +384,17 @@ void function GroundAction( int lootAction, string guid, bool isAltAction, bool 
 	if ( lootEnt.GetNetworkedClassName() != "prop_survival" )
 		return
 
-	if( Gamemode() == eGamemodes.fs_aimtrainer ) //&& 
+	if ( Gamemode() == eGamemodes.fs_aimtrainer ) // &&
 	{
 		LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( lootEnt.GetSurvivalInt() )
-		
-		if(lootData.ref != "armor_pickup_lv4_all_fast" && lootData.ref != "armor_pickup_lv3" && lootData.ref != "armor_pickup_lv2" ) return
-		
+
+		if ( lootData.ref != "armor_pickup_lv4_all_fast" && lootData.ref != "armor_pickup_lv3" && lootData.ref != "armor_pickup_lv2" )
+			return
+
 		RunUIScript( "SurvivalMenu_AckAction" )
 		GetLocalClientPlayer().ClientCommand( "PickupSurvivalItem " + guid + " " + extraFlags + " " + boxString )
 		RunUIScript( "TryCloseSurvivalInventory", null )
-		
+
 		return
 	}
 
@@ -421,11 +417,11 @@ void function GroundAction( int lootAction, string guid, bool isAltAction, bool 
 			break
 
 		case eLootAction.ATTACH_TO_ACTIVE:
-			GetLocalClientPlayer().ClientCommand( "PickupSurvivalItem " + guid + " " + (PICKUP_FLAG_ATTACH_ACTIVE_ONLY | extraFlags) + " " + boxString )
+			GetLocalClientPlayer().ClientCommand( "PickupSurvivalItem " + guid + " " + ( PICKUP_FLAG_ATTACH_ACTIVE_ONLY | extraFlags ) + " " + boxString )
 			break
 
 		case eLootAction.ATTACH_TO_STOWED:
-			GetLocalClientPlayer().ClientCommand( "PickupSurvivalItem " + guid + " " + (PICKUP_FLAG_ATTACH_STOWED_ONLY | extraFlags) + " " + boxString )
+			GetLocalClientPlayer().ClientCommand( "PickupSurvivalItem " + guid + " " + ( PICKUP_FLAG_ATTACH_STOWED_ONLY | extraFlags ) + " " + boxString )
 			break
 
 		case eLootAction.CARRY:
@@ -441,7 +437,6 @@ void function GroundAction( int lootAction, string guid, bool isAltAction, bool 
 	}
 }
 
-
 void function UICallback_BackpackOpened()
 {
 	file.backpackOpened = true
@@ -453,7 +448,6 @@ void function UICallback_BackpackOpened()
 	if ( IsAlive( player ) )
 		player.ClientCommand( "BackpackOpened" )
 }
-
 
 void function UICallback_BackpackClosed()
 {
@@ -477,7 +471,6 @@ void function UICallback_BackpackClosed()
 		player.ClientCommand( "BackpackClosed" )
 }
 
-
 void function UICallback_GroundlistOpened()
 {
 	file.shouldResetGroundItems = true
@@ -490,7 +483,6 @@ void function UICallback_GroundlistOpened()
 	if ( IsAlive( player ) && GetGameState() >= eGameState.Prematch )
 		player.ClientCommand( "BackpackOpened" )
 }
-
 
 void function UICallback_GroundlistClosed()
 {
@@ -506,7 +498,6 @@ void function UICallback_GroundlistClosed()
 		player.ClientCommand( "BackpackClosed" )
 }
 
-
 void function Survival_UnequipAttachment( string ref, int weaponSlot, bool removeToGround )
 {
 	if ( GetLocalViewPlayer() != GetLocalClientPlayer() )
@@ -518,7 +509,6 @@ void function Survival_UnequipAttachment( string ref, int weaponSlot, bool remov
 	LootData data = SURVIVAL_Loot_GetLootDataByRef( ref )
 	GetLocalViewPlayer().ClientCommand( "Sur_UnequipAttachment " + ref + " " + weaponSlot + " " + removeToGround )
 }
-
 
 void function Survival_TransferAttachment( string ref, int weaponSlot )
 {
@@ -532,7 +522,6 @@ void function Survival_TransferAttachment( string ref, int weaponSlot )
 	GetLocalViewPlayer().ClientCommand( "Sur_TransferAttachment " + ref + " " + weaponSlot )
 }
 
-
 void function Survival_SwapPrimary()
 {
 	entity player = GetLocalViewPlayer()
@@ -543,14 +532,12 @@ void function Survival_SwapPrimary()
 	thread WeaponCycle( player )
 }
 
-
 void function WeaponCycle( entity player )
 {
 	player.EndSignal( "OnDestroy" )
 
 	player.ClientCommand( "invnext" )
 }
-
 
 void function Survival_SwapToMelee()
 {
@@ -562,7 +549,6 @@ void function Survival_SwapToMelee()
 	player.ClientCommand( "+ability 10" )
 }
 
-
 void function Survival_SwapToOrdnance()
 {
 	entity player = GetLocalViewPlayer()
@@ -572,7 +558,6 @@ void function Survival_SwapToOrdnance()
 
 	player.ClientCommand( "weaponSelectOrdnance" )
 }
-
 
 bool function CanSwapWeapons( entity player )
 {
@@ -594,10 +579,9 @@ bool function CanSwapWeapons( entity player )
 	return true
 }
 
-
 void function OpenSurvivalInventory( entity player, entity deathBox = null )
 {
-	if ( !player.GetPlayerNetBool( "inventoryEnabled" )	)
+	if ( !player.GetPlayerNetBool( "inventoryEnabled" ) )
 		return
 
 	SurvivalMenu_Internal( player, "OpenSurvivalInventoryMenu", deathBox )
@@ -621,9 +605,9 @@ void function SurvivalMenu_Internal( entity player, string uiScript, entity deat
 
 	if ( IsValid( deathBox ) )
 	{
-		if( Gamemode() == eGamemodes.fs_aimtrainer )
+		if ( Gamemode() == eGamemodes.fs_aimtrainer )
 			thread StartUpdatingArmorSwapLastTime()
-		
+
 		thread TrackDistanceFromDeathBox( player, deathBox )
 	}
 }
@@ -647,26 +631,25 @@ bool function CanOpenInventory( entity player )
 
 void function TrackDistanceFromDeathBox( entity player, entity deathBox )
 {
-	if( !IsValid( player ) ) //(mk): this is spun off.
-		return 
-	
-	OnThreadEnd
-	(
+	if ( !IsValid( player ) ) // (mk): this is spun off.
+		return
+
+	OnThreadEnd(
 		void function() : ( player )
 		{
-			if( Gamemode() == eGamemodes.fs_aimtrainer )
+			if ( Gamemode() == eGamemodes.fs_aimtrainer )
 				Signal( player, "StopArmorSwapStopwatch" )
-			
+
 			if ( Survival_IsGroundlistOpen() )
 				RunUIScript( "TryCloseSurvivalInventory", null )
 		}
 	)
-	
+
 	player.EndSignal( "OnDeath" )
 	deathBox.EndSignal( "OnDestroy" )
-	
-	if( PlayerSetting_DamageClosesMenu() )
-		player.EndSignal( "OnDamaged" ) //(mk): this reflects the user's setting for on damage closes menu.
+
+	if ( PlayerSetting_DamageClosesMenu() )
+		player.EndSignal( "OnDamaged" ) // (mk): this reflects the user's setting for on damage closes menu.
 
 	WaitFrame()
 
@@ -727,8 +710,8 @@ void function UICallback_UpdateInventoryButton( var button, int position )
 	RuiSetInt( rui, "lootTier", lootData.tier )
 
 	// if( lootData.tier > 5 )
-		// RuiSetInt( rui, "lootTier", 5 )
-	
+	// RuiSetInt( rui, "lootTier", 5 )
+
 	RuiSetInt( rui, "count", item.count )
 	RuiSetInt( rui, "maxCount", SURVIVAL_GetInventorySlotCountForPlayer( player, lootData ) )
 
@@ -769,7 +752,6 @@ void function UICallback_PingInventoryItem( var button, int position )
 	}
 }
 
-
 void function UICallback_OnInventoryButtonAction( var button, int position )
 {
 	if ( IsLobby() )
@@ -778,7 +760,6 @@ void function UICallback_OnInventoryButtonAction( var button, int position )
 	OnInventoryButtonAction( button, position, false )
 }
 
-
 void function UICallback_OnInventoryButtonAltAction( var button, int position )
 {
 	if ( IsLobby() )
@@ -786,7 +767,6 @@ void function UICallback_OnInventoryButtonAltAction( var button, int position )
 
 	OnInventoryButtonAction( button, position, true )
 }
-
 
 void function OnInventoryButtonAction( var button, int position, bool isAltAction )
 {
@@ -807,7 +787,6 @@ void function OnInventoryButtonAction( var button, int position, bool isAltActio
 		RunUIScript( "SurvivalQuickInventory_MarkInventoryButtonUsed", button )
 }
 
-
 void function UpdateLockStatusForBackpackItem( var button, entity player, LootData lootData )
 {
 	if ( !SURVIVAL_Loot_IsRefValid( lootData.ref ) )
@@ -815,7 +794,6 @@ void function UpdateLockStatusForBackpackItem( var button, entity player, LootDa
 
 	Hud_SetLocked( button, SURVIVAL_IsLootIrrelevant( player, null, lootData, eLootContext.BACKPACK ) )
 }
-
 
 bool function IsItemEquipped( entity player, string ref )
 {
@@ -826,7 +804,6 @@ bool function IsItemEquipped( entity player, string ref )
 
 	return false
 }
-
 
 bool function DispatchLootAction( int lootContext, int lootAction, var param, bool isAltAction = false, bool actionFromMenu = true )
 {
@@ -851,7 +828,6 @@ bool function DispatchLootAction( int lootContext, int lootAction, var param, bo
 	return false
 }
 
-
 int function GetCommsActionForBackpackItem( var button, int position )
 {
 	entity player = GetLocalClientPlayer()
@@ -861,7 +837,7 @@ int function GetCommsActionForBackpackItem( var button, int position )
 		ConsumableInventoryItem item = playerInventory[ position ]
 		LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( item.type )
 
-		if (lootData.lootType == eLootType.AMMO)
+		if ( lootData.lootType == eLootType.AMMO )
 		{
 			switch ( AmmoType_GetTypeFromRef( lootData.ref ) )
 			{
@@ -879,7 +855,7 @@ int function GetCommsActionForBackpackItem( var button, int position )
 
 				case eAmmoPoolType.sniper:
 					return eCommsAction.INVENTORY_NEED_AMMO_SNIPER
-					
+
 				case eAmmoPoolType.explosive:
 					return eCommsAction.INVENTORY_NEED_AMMO_EXPLOSIVE
 			}
@@ -889,11 +865,10 @@ int function GetCommsActionForBackpackItem( var button, int position )
 	return eCommsAction.BLANK
 }
 
-
 void function UICallback_UpdateEquipmentButton( var button )
 {
-	entity player        = GetLocalClientPlayer()
-	var rui              = Hud_GetRui( button )
+	entity player = GetLocalClientPlayer()
+	var rui = Hud_GetRui( button )
 	string equipmentSlot = Hud_GetScriptID( button )
 
 	if ( !EquipmentSlot_IsValidEquipmentSlot( equipmentSlot ) )
@@ -902,7 +877,7 @@ void function UICallback_UpdateEquipmentButton( var button )
 		return
 	}
 
-	LootData data    = EquipmentSlot_GetEquippedLootDataForSlot( player, equipmentSlot )
+	LootData data = EquipmentSlot_GetEquippedLootDataForSlot( player, equipmentSlot )
 	string equipment = data.ref
 
 	RuiSetImage( rui, "iconImage", GetEmptyEquipmentImage( equipmentSlot ) )
@@ -923,22 +898,27 @@ void function UICallback_UpdateEquipmentButton( var button )
 	if ( equipment == "" )
 	{
 		int tooltipFlags = IsPingEnabledForPlayer( player ) ? 0 : eToolTipFlag.PING_DISSABLED
-		RunUIScript( "SurvivalQuickInventory_SetEmptyTooltipForSlot", button, Localize( "#TOOLTIP_EMPTY_PROMPT", Localize( es.title ) ), eCommsAction.BLANK, tooltipFlags )
+		RunUIScript(
+			"SurvivalQuickInventory_SetEmptyTooltipForSlot",
+			button,
+			Localize( "#TOOLTIP_EMPTY_PROMPT", Localize( es.title ) ),
+			eCommsAction.BLANK,
+			tooltipFlags
+		)
 	}
 	else
 	{
 		EquipmentButtonInit( button, equipmentSlot, data, 0 )
 	}
 
-
 	if ( EquipmentSlot_IsAttachmentSlot( equipmentSlot ) )
 	{
 		string attachmentPoint = EquipmentSlot_GetAttachmentPointForSlot( equipmentSlot )
 		EquipmentSlot esWeapon = Survival_GetEquipmentSlotDataByRef( es.attachmentWeaponSlot )
-		entity weapon          = player.GetNormalWeapon( esWeapon.weaponSlot )
+		entity weapon = player.GetNormalWeapon( esWeapon.weaponSlot )
 
 		LootData wData = SURVIVAL_GetLootDataFromWeapon( weapon )
-		                                                     
+
 		RuiSetBool( rui, "isFullyKitted", SURVIVAL_IsAttachmentPointLocked( wData.ref, attachmentPoint ) )
 		RuiSetBool( rui, "showBrackets", true )
 
@@ -949,7 +929,7 @@ void function UICallback_UpdateEquipmentButton( var button )
 			if ( equipment == "" )
 			{
 				string attachmentStyle = GetAttachmentPointStyle( attachmentPoint, wData.ref )
-				RuiSetImage( rui, "iconImage", emptyAttachmentSlotImages[attachmentStyle] )
+				RuiSetImage( rui, "iconImage", emptyAttachmentSlotImages[ attachmentStyle ] )
 			}
 			else
 			{
@@ -1001,7 +981,7 @@ void function UICallback_UpdateEquipmentButton( var button )
 			if ( IsValidItemFlavorNetworkIndex_DEPRECATED( weapon.GetGrade(), eValidation.DONT_ASSERT ) )
 			{
 				ItemFlavor weaponSkin = GetItemFlavorByNetworkIndex_DEPRECATED( weapon.GetGrade() )
-				ItemFlavor weaponCharm = GetItemFlavorByNetworkIndex_DEPRECATED( weapon.GetGrade() )//TODO: FIX THIS!!!! weapon.GetWeaponCharmIndex()
+				ItemFlavor weaponCharm = GetItemFlavorByNetworkIndex_DEPRECATED( weapon.GetGrade() ) // TODO: FIX THIS!!!! weapon.GetWeaponCharmIndex()
 				RuiSetString( rui, "skinName", ItemFlavor_GetLongName( weaponSkin ) )
 				if ( ItemFlavor_HasQuality( weaponSkin ) )
 					RuiSetInt( rui, "skinTier", ItemFlavor_GetQuality( weaponSkin ) + 1 )
@@ -1009,7 +989,7 @@ void function UICallback_UpdateEquipmentButton( var button )
 				ItemFlavor ornull weaponItemOrNull = GetWeaponItemFlavorByClass( weapon.GetWeaponClassName() )
 				if ( weaponItemOrNull != null )
 				{
-					ItemFlavor ornull weaponSkinOrNull = LoadoutSlot_GetItemFlavor( ToEHI( player ), Loadout_WeaponSkin( expect ItemFlavor(weaponItemOrNull) ) )
+					ItemFlavor ornull weaponSkinOrNull = LoadoutSlot_GetItemFlavor( ToEHI( player ), Loadout_WeaponSkin( expect ItemFlavor( weaponItemOrNull ) ) )
 					if ( weaponSkinOrNull != null && weaponSkinOrNull != weaponSkin )
 					{
 						expect ItemFlavor( weaponSkinOrNull )
@@ -1020,7 +1000,7 @@ void function UICallback_UpdateEquipmentButton( var button )
 						}
 					}
 
-					ItemFlavor ornull weaponCharmOrNull = LoadoutSlot_GetItemFlavor( ToEHI( player ), Loadout_WeaponCharm( expect ItemFlavor(weaponItemOrNull) ) )
+					ItemFlavor ornull weaponCharmOrNull = LoadoutSlot_GetItemFlavor( ToEHI( player ), Loadout_WeaponCharm( expect ItemFlavor( weaponItemOrNull ) ) )
 					if ( weaponCharmOrNull != null && weaponCharmOrNull != weaponCharm )
 					{
 						expect ItemFlavor( weaponCharmOrNull )
@@ -1035,30 +1015,26 @@ void function UICallback_UpdateEquipmentButton( var button )
 	}
 }
 
-
 void function EquipmentButtonInit( var button, string equipmentSlot, LootData lootData, int count )
 {
 	entity player = GetLocalClientPlayer()
-	var rui       = Hud_GetRui( button )
+	var rui = Hud_GetRui( button )
 	RuiSetImage( rui, "iconImage", lootData.hudIcon )
 	RuiSetInt( rui, "lootTier", lootData.tier )
 
 	// if( lootData.tier > 5 )
-		// RuiSetInt( rui, "lootTier", 5 )
-					
+	// RuiSetInt( rui, "lootTier", 5 )
+
 	RuiSetInt( rui, "count", count )
 
-	                                              
-	  	                                                                      
-	                                                                                     
-	RuiSetString( rui, "passiveText", "" )                                
+	RuiSetString( rui, "passiveText", "" )
 
 	bool isMainWeapon = EquipmentSlot_IsMainWeaponSlot( equipmentSlot )
 
 	if ( isMainWeapon )
 	{
 		string ammoType = lootData.ammoType
-		asset icon      = lootData.fakeAmmoIcon
+		asset icon = lootData.fakeAmmoIcon
 		if ( SURVIVAL_Loot_IsRefValid( ammoType ) )
 		{
 			LootData ammoData = SURVIVAL_Loot_GetLootDataByRef( ammoType )
@@ -1087,19 +1063,18 @@ void function EquipmentButtonInit( var button, string equipmentSlot, LootData lo
 	RunUIScript( "SurvivalQuickInventory_SetClientUpdateDefaultTooltipData", button )
 }
 
-
 void function PopulateTooltipWithTitleAndDesc( LootData lootData, ToolTipData dt )
 {
 	string combinedTitle = lootData.pickupString
-	string combinedDesc  = lootData.desc
+	string combinedDesc = lootData.desc
 
 	string passiveName
 	string passiveDesc
 
 	if ( lootData.passive != ePassives.INVALID )
 	{
-		passiveName = PASSIVE_NAME_MAP[lootData.passive]
-		passiveDesc = PASSIVE_DESCRIPTION_SHORT_MAP[lootData.passive]
+		passiveName = PASSIVE_NAME_MAP[ lootData.passive ]
+		passiveDesc = PASSIVE_DESCRIPTION_SHORT_MAP[ lootData.passive ]
 		//
 		combinedDesc = Localize( "#HUD_LOOT_WITH_PASSIVE_DESC", Localize( lootData.desc ), Localize( passiveName ).toupper(), Localize( passiveDesc ) )
 	}
@@ -1107,7 +1082,6 @@ void function PopulateTooltipWithTitleAndDesc( LootData lootData, ToolTipData dt
 	dt.titleText = combinedTitle
 	dt.descText = combinedDesc
 }
-
 
 void function UICallback_OnEquipmentButtonAction( var button )
 {
@@ -1117,7 +1091,6 @@ void function UICallback_OnEquipmentButtonAction( var button )
 	OnEquipmentButtonAction( button, false )
 }
 
-
 void function UICallback_OnEquipmentButtonAltAction( var button, bool fromExtendedUse )
 {
 	if ( IsLobby() )
@@ -1126,20 +1099,19 @@ void function UICallback_OnEquipmentButtonAltAction( var button, bool fromExtend
 	OnEquipmentButtonAction( button, true, fromExtendedUse )
 }
 
-
 void function OnEquipmentButtonAction( var button, bool isAltAction, bool fromExtendedUse = false )
 {
 	entity player = GetLocalClientPlayer()
 
 	string equipmentType = Hud_GetScriptID( button )
-	LootData data        = EquipmentSlot_GetEquippedLootDataForSlot( player, equipmentType )
-	string equipmentRef  = data.ref
+	LootData data = EquipmentSlot_GetEquippedLootDataForSlot( player, equipmentType )
+	string equipmentRef = data.ref
 	if ( equipmentRef == "" )
 		return
 
-	LootData lootData   = SURVIVAL_Loot_GetLootDataByRef( equipmentRef )
+	LootData lootData = SURVIVAL_Loot_GetLootDataByRef( equipmentRef )
 	LootActionStruct as = SURVIVAL_GetActionForEquipment( player, lootData, isAltAction )
-	LootRef lootRef     = SURVIVAL_CreateLootRef( lootData, null )
+	LootRef lootRef = SURVIVAL_CreateLootRef( lootData, null )
 
 	SURVIVAL_UpdateStringForEquipmentAction( player, equipmentType, as, lootRef )
 	if ( as.action == eLootAction.DROP && lootData.lootType == eLootType.MAINWEAPON && !fromExtendedUse )
@@ -1154,15 +1126,14 @@ void function OnEquipmentButtonAction( var button, bool isAltAction, bool fromEx
 	}
 }
 
-
 void function UICallback_PingEquipmentItem( var button )
 {
 	if ( IsLobby() )
 		return
 
-	entity player    = GetLocalClientPlayer()
+	entity player = GetLocalClientPlayer()
 	string equipSlot = Hud_GetScriptID( button )
-	int commsAction  = GetCommsActionForEquipmentSlot( equipSlot )
+	int commsAction = GetCommsActionForEquipmentSlot( equipSlot )
 	if ( commsAction == eCommsAction.BLANK )
 		return
 
@@ -1172,17 +1143,15 @@ void function UICallback_PingEquipmentItem( var button )
 	player.ClientCommand( "ClientCommand_Quickchat " + commsAction + " 0 " + equipSlot )
 }
 
-
 int function GetCommsActionForEquipmentSlot( string equipSlot )
 {
-	entity player       = GetLocalClientPlayer()
-	LootData data       = EquipmentSlot_GetEquippedLootDataForSlot( player, equipSlot )
+	entity player = GetLocalClientPlayer()
+	LootData data = EquipmentSlot_GetEquippedLootDataForSlot( player, equipSlot )
 	string equipmentRef = data.ref
-	bool isEmpty        = (equipmentRef == "")
+	bool isEmpty = ( equipmentRef == "" )
 
 	return Survival_GetCommsActionForEquipmentSlot( equipSlot, equipmentRef, isEmpty )
 }
-
 
 int function SortByAmmoThenTierThenPriority( GroundLootData a, GroundLootData b )
 {
@@ -1198,7 +1167,6 @@ int function SortByAmmoThenTierThenPriority( GroundLootData a, GroundLootData b 
 
 	return SortByTierThenPriority( a, b )
 }
-
 
 int function SortByTierThenPriority( GroundLootData a, GroundLootData b )
 {
@@ -1253,7 +1221,6 @@ int function SortByPriorityThenTierForGroundLoot( GroundLootData a, GroundLootDa
 	if ( a.lootData.tier < b.lootData.tier )
 		return 1
 
-
 	if ( a.lootData.lootType < b.lootData.lootType )
 		return -1
 	if ( a.lootData.lootType > b.lootData.lootType )
@@ -1266,10 +1233,10 @@ int function SortAmmoByEnum( GroundLootData a, GroundLootData b )
 {
 	LootData A = a.lootData
 	LootData B = b.lootData
-	
-	if( A.ammoType == "" || B.ammoType == "" )
+
+	if ( A.ammoType == "" || B.ammoType == "" )
 		return 0
-	
+
 	int ammoIndex1 = AmmoType_GetTypeFromRef( A.ammoType )
 	int ammoIndex2 = AmmoType_GetTypeFromRef( B.ammoType )
 
@@ -1277,7 +1244,7 @@ int function SortAmmoByEnum( GroundLootData a, GroundLootData b )
 		return -1
 	else if ( ammoIndex1 > ammoIndex2 )
 		return 1
-	
+
 	return 0
 }
 
@@ -1299,10 +1266,9 @@ void function UICallback_DisableTriggerStrafing()
 	//
 }
 
-
 void function UICallback_SetGroundMenuHeaderToPlayerName( void elem )
 {
-	var rui     = Hud_GetRui( elem )
+	var rui = Hud_GetRui( elem )
 	string text = "#PLAYER_ITEMS"
 
 	if ( IsValid( file.currentGroundListData.deathBox ) && file.currentGroundListData.behavior == eGroundListBehavior.CONTENTS )
@@ -1330,11 +1296,10 @@ void function UICallback_SetGroundMenuHeaderToPlayerName( void elem )
 	RuiSetString( rui, "headerText", text )
 }
 
-
 void function UICallback_UpdateGroundItem( var button, int position )
 {
 	entity player = GetLocalClientPlayer()
-	var rui       = Hud_GetRui( button )
+	var rui = Hud_GetRui( button )
 	Hud_ClearToolTipData( button )
 
 	if ( IsLobby() )
@@ -1343,7 +1308,7 @@ void function UICallback_UpdateGroundItem( var button, int position )
 	if ( position >= file.filteredGroundItems.len() )
 		return
 
-	GroundLootData groundLootData = file.filteredGroundItems[position]
+	GroundLootData groundLootData = file.filteredGroundItems[ position ]
 
 	Hud_SetEnabled( button, !groundLootData.isHeader )
 
@@ -1373,28 +1338,28 @@ void function UICallback_UpdateGroundItem( var button, int position )
 	{
 		Hud_SetEnabled( button, false )
 
-		if( groundLootData.lootData.lootType != eLootType.AMMO )
+		if ( groundLootData.lootData.lootType != eLootType.AMMO )
 			return
 	}
 
 	string combinedTitle = groundLootData.lootData.pickupString
-	string combinedDesc  = groundLootData.lootData.desc
+	string combinedDesc = groundLootData.lootData.desc
 
 	string passiveName
 	string passiveDesc
 
 	if ( groundLootData.lootData.passive != ePassives.INVALID )
 	{
-		passiveName = PASSIVE_NAME_MAP[groundLootData.lootData.passive]
-		passiveDesc = PASSIVE_DESCRIPTION_SHORT_MAP[groundLootData.lootData.passive]
+		passiveName = PASSIVE_NAME_MAP[ groundLootData.lootData.passive ]
+		passiveDesc = PASSIVE_DESCRIPTION_SHORT_MAP[ groundLootData.lootData.passive ]
 		combinedTitle = Localize( "#HUD_LOOT_WITH_PASSIVE", Localize( groundLootData.lootData.pickupString ), Localize( passiveName ) )
 		combinedDesc = Localize( "#HUD_LOOT_WITH_PASSIVE_DESC", Localize( groundLootData.lootData.desc ), Localize( passiveName ), Localize( passiveDesc ) )
 	}
 
-	bool isMainWeapon = (groundLootData.lootData.lootType == eLootType.MAINWEAPON)
-	bool isAmmo = (groundLootData.lootData.lootType == eLootType.AMMO)
-	
-	bool isPinged     = IsGroundLootPinged( groundLootData )
+	bool isMainWeapon = ( groundLootData.lootData.lootType == eLootType.MAINWEAPON )
+	bool isAmmo = ( groundLootData.lootData.lootType == eLootType.AMMO )
+
+	bool isPinged = IsGroundLootPinged( groundLootData )
 	bool isPingedByUs = IsGroundLootPinged( groundLootData, player )
 
 	RuiSetString( rui, "buttonText", combinedTitle )
@@ -1409,7 +1374,7 @@ void function UICallback_UpdateGroundItem( var button, int position )
 	if ( isMainWeapon )
 	{
 		string ammoType = groundLootData.lootData.ammoType
-		asset icon      = $""
+		asset icon = $""
 		if ( SURVIVAL_Loot_IsRefValid( ammoType ) )
 		{
 			LootData ammoData = SURVIVAL_Loot_GetLootDataByRef( ammoType )
@@ -1417,16 +1382,16 @@ void function UICallback_UpdateGroundItem( var button, int position )
 		}
 		RuiSetImage( rui, "ammoTypeImage", icon )
 	}
-	
+
 	Hud_SetLocked( button, !groundLootData.isRelevant )
 
 	RuiSetBool( rui, "isUpgrade", groundLootData.isUpgrade )
-		
-	if( isAmmo )
+
+	if ( isAmmo )
 	{
 		RuiSetString( rui, "buttonText", "" )
-		
-		if( !IsValid( ent ) ) // si es un fake slot, no mostrar tooltip data
+
+		if ( !IsValid( ent ) ) // si es un fake slot, no mostrar tooltip data
 			return
 	}
 
@@ -1434,14 +1399,14 @@ void function UICallback_UpdateGroundItem( var button, int position )
 	dt.tooltipStyle = isMainWeapon ? eTooltipStyle.WEAPON_LOOT_PROMPT : eTooltipStyle.LOOT_PROMPT
 
 	if ( groundLootData.guids.len() > 0 )
-		dt.lootPromptData.guid = groundLootData.guids[0]
+		dt.lootPromptData.guid = groundLootData.guids[ 0 ]
 
 	dt.lootPromptData.count = groundLootData.count
 	dt.lootPromptData.index = groundLootData.lootData.index
 	dt.lootPromptData.lootContext = eLootContext.GROUND
 	dt.lootPromptData.isPinged = isPinged
 	dt.lootPromptData.isPingedByUs = isPingedByUs
-	if( IsValid( ent ) )
+	if ( IsValid( ent ) )
 		dt.lootPromptData.property = ent.GetSurvivalProperty()
 	dt.tooltipFlags = IsPingEnabledForPlayer( player ) ? dt.tooltipFlags : dt.tooltipFlags | eToolTipFlag.PING_DISSABLED
 
@@ -1452,7 +1417,6 @@ void function UICallback_UpdateGroundItem( var button, int position )
 
 	RunUIScript( "SurvivalQuickInventory_SetClientUpdateLootTooltipData", button, groundLootData.lootData.lootType == eLootType.MAINWEAPON )
 }
-
 
 bool function IsGroundLootPinged( GroundLootData grounLootData, entity player = null )
 {
@@ -1478,7 +1442,6 @@ bool function IsGroundLootPinged( GroundLootData grounLootData, entity player = 
 	return false
 }
 
-
 void function UICallback_GroundItemAction( var button, int position, bool fromExtendedUse )
 {
 	entity player = GetLocalClientPlayer()
@@ -1489,7 +1452,7 @@ void function UICallback_GroundItemAction( var button, int position, bool fromEx
 	if ( position >= file.filteredGroundItems.len() )
 		return
 
-	GroundLootData groundLootData = file.filteredGroundItems[position]
+	GroundLootData groundLootData = file.filteredGroundItems[ position ]
 
 	if ( groundLootData.guids.len() == 0 )
 		return
@@ -1498,7 +1461,7 @@ void function UICallback_GroundItemAction( var button, int position, bool fromEx
 
 	entity ent = GetEntFromGroundLootData( groundLootData )
 
-	LootRef lootRef  = SURVIVAL_CreateLootRef( groundLootData.lootData, ent )
+	LootRef lootRef = SURVIVAL_CreateLootRef( groundLootData.lootData, ent )
 	int groundAction = SURVIVAL_GetActionForGroundItem( player, lootRef, false ).action
 
 	if ( groundAction == eLootAction.SWAP && !fromExtendedUse )
@@ -1508,7 +1471,7 @@ void function UICallback_GroundItemAction( var button, int position, bool fromEx
 	else if ( isInventoryFull && groundAction == eLootAction.PICKUP )
 	{
 		file.swapString = Localize( groundLootData.lootData.pickupString )
-		RunUIScript( "GroundItem_OpenQuickSwap", button, position, groundLootData.guids[0] )
+		RunUIScript( "GroundItem_OpenQuickSwap", button, position, groundLootData.guids[ 0 ] )
 	}
 	else
 	{
@@ -1518,7 +1481,6 @@ void function UICallback_GroundItemAction( var button, int position, bool fromEx
 	}
 }
 
-
 void function UICallback_GroundItemAltAction( var button, int position )
 {
 	if ( IsLobby() )
@@ -1527,8 +1489,8 @@ void function UICallback_GroundItemAltAction( var button, int position )
 	if ( position >= file.filteredGroundItems.len() )
 		return
 
-	entity player                 = GetLocalClientPlayer()
-	GroundLootData groundLootData = file.filteredGroundItems[position]
+	entity player = GetLocalClientPlayer()
+	GroundLootData groundLootData = file.filteredGroundItems[ position ]
 
 	if ( groundLootData.guids.len() == 0 )
 		return
@@ -1544,16 +1506,21 @@ void function UICallback_GroundItemAltAction( var button, int position )
 	if ( isInventoryFull && groundAction == eLootAction.PICKUP )
 	{
 		file.swapString = Localize( groundLootData.lootData.pickupString )
-		RunUIScript( "GroundItem_OpenQuickSwap", button, position, groundLootData.guids[0] )
+		RunUIScript( "GroundItem_OpenQuickSwap", button, position, groundLootData.guids[ 0 ] )
 	}
 	else
 	{
-		bool didSomething = DispatchLootAction( eLootContext.GROUND, SURVIVAL_GetActionForGroundItem( player, lootRef, true ).action, groundLootData.guids.top(), true, false )
+		bool didSomething = DispatchLootAction(
+			eLootContext.GROUND,
+			SURVIVAL_GetActionForGroundItem( player, lootRef, true ).action,
+			groundLootData.guids.top(),
+			true,
+			false
+		)
 		if ( didSomething )
 			RunUIScript( "SurvivalQuickInventory_MarkInventoryButtonUsed", button )
 	}
 }
-
 
 void function UICallback_PingGroundListItem( var button, int position )
 {
@@ -1565,7 +1532,7 @@ void function UICallback_PingGroundListItem( var button, int position )
 	if ( position >= file.filteredGroundItems.len() )
 		return
 
-	GroundLootData groundLootData = file.filteredGroundItems[position]
+	GroundLootData groundLootData = file.filteredGroundItems[ position ]
 
 	if ( groundLootData.guids.len() == 0 )
 		return
@@ -1573,11 +1540,10 @@ void function UICallback_PingGroundListItem( var button, int position )
 	UIFunc_PingGroundLoot( groundLootData.guids.top() )
 }
 
-
 void function UICallback_UpdateQuickSwapItem( var button, int position )
 {
 	entity player = GetLocalClientPlayer()
-	var rui       = Hud_GetRui( button )
+	var rui = Hud_GetRui( button )
 
 	Hud_SetSelected( button, false )
 	Hud_SetLocked( button, false )
@@ -1605,15 +1571,15 @@ void function UICallback_UpdateQuickSwapItem( var button, int position )
 		return
 	}
 
-	ConsumableInventoryItem item = playerInventory[position]
+	ConsumableInventoryItem item = playerInventory[ position ]
 
 	LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( item.type )
 	RuiSetImage( rui, "iconImage", lootData.hudIcon )
 	RuiSetInt( rui, "lootTier", lootData.tier )
-	
+
 	// if( lootData.tier > 5 )
-		// RuiSetInt( rui, "lootTier", 5 )
-	
+	// RuiSetInt( rui, "lootTier", 5 )
+
 	RuiSetInt( rui, "count", item.count )
 	RuiSetInt( rui, "maxCount", SURVIVAL_GetInventorySlotCountForPlayer( player, lootData ) )
 
@@ -1638,13 +1604,12 @@ void function UICallback_UpdateQuickSwapItem( var button, int position )
 	Hud_SetLocked( button, SURVIVAL_IsLootIrrelevant( player, null, lootData, eLootContext.BACKPACK ) )
 }
 
-
 void function UICallback_OnQuickSwapItemClick( var button, int position )
 {
 	if ( IsLobby() )
 		return
 
-	entity player                                  = GetLocalClientPlayer()
+	entity player = GetLocalClientPlayer()
 	array<ConsumableInventoryItem> playerInventory = SURVIVAL_GetPlayerInventory( player )
 
 	int slot = -1
@@ -1662,13 +1627,12 @@ void function UICallback_OnQuickSwapItemClick( var button, int position )
 	RunUIScript( "SurvivalQuickInventory_DoQuickSwap", slot, deathBoxEntIndex )
 }
 
-
 void function UICallback_OnQuickSwapItemClickRight( var button, int position )
 {
 	if ( IsLobby() )
 		return
 
-	entity player                                  = GetLocalClientPlayer()
+	entity player = GetLocalClientPlayer()
 	array<ConsumableInventoryItem> playerInventory = SURVIVAL_GetPlayerInventory( player )
 	if ( playerInventory.len() <= position )
 	{
@@ -1677,7 +1641,6 @@ void function UICallback_OnQuickSwapItemClickRight( var button, int position )
 
 	BackpackAction( eLootAction.DROP, string( position ) )
 }
-
 
 void function UICallback_UpdateQuickSwapItemButton( var button, int guid )
 {
@@ -1700,14 +1663,14 @@ void function UICallback_UpdateQuickSwapItemButton( var button, int guid )
 	LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( lootIdx )
 
 	entity player = GetLocalClientPlayer()
-	var rui       = Hud_GetRui( button )
+	var rui = Hud_GetRui( button )
 	Hud_ClearToolTipData( button )
 
 	if ( IsLobby() )
 		return
 
 	string combinedTitle = lootData.pickupString
-	string combinedDesc  = lootData.desc
+	string combinedDesc = lootData.desc
 
 	string passiveName
 	string passiveDesc
@@ -1716,23 +1679,23 @@ void function UICallback_UpdateQuickSwapItemButton( var button, int guid )
 
 	if ( lootData.passive != ePassives.INVALID )
 	{
-		passiveName = PASSIVE_NAME_MAP[lootData.passive]
-		passiveDesc = PASSIVE_DESCRIPTION_SHORT_MAP[lootData.passive]
+		passiveName = PASSIVE_NAME_MAP[ lootData.passive ]
+		passiveDesc = PASSIVE_DESCRIPTION_SHORT_MAP[ lootData.passive ]
 		combinedTitle = Localize( "#HUD_LOOT_WITH_PASSIVE", Localize( lootData.pickupString ), Localize( passiveName ) )
 		combinedDesc = Localize( "#HUD_LOOT_WITH_PASSIVE_DESC", Localize( lootData.desc ), Localize( passiveName ), Localize( passiveDesc ) )
 	}
 
 	file.swapString = Localize( lootData.pickupString )
 
-	bool isMainWeapon = (lootData.lootType == eLootType.MAINWEAPON)
+	bool isMainWeapon = ( lootData.lootType == eLootType.MAINWEAPON )
 
 	RuiSetString( rui, "buttonText", combinedTitle )
 	RuiSetImage( rui, "iconImage", lootData.hudIcon )
 	RuiSetInt( rui, "lootTier", lootData.tier )
 
 	// if( lootData.tier > 5 )
-		// RuiSetInt( rui, "lootTier", 5 )
-	
+	// RuiSetInt( rui, "lootTier", 5 )
+
 	RuiSetInt( rui, "count", count )
 	RuiSetInt( rui, "lootType", isMainWeapon ? 1 : 0 )
 
@@ -1743,7 +1706,7 @@ void function UICallback_UpdateQuickSwapItemButton( var button, int guid )
 	if ( isMainWeapon )
 	{
 		string ammoType = lootData.ammoType
-		asset icon      = lootData.fakeAmmoIcon
+		asset icon = lootData.fakeAmmoIcon
 		if ( SURVIVAL_Loot_IsRefValid( ammoType ) )
 		{
 			LootData ammoData = SURVIVAL_Loot_GetLootDataByRef( ammoType )
@@ -1752,7 +1715,6 @@ void function UICallback_UpdateQuickSwapItemButton( var button, int guid )
 		RuiSetImage( rui, "ammoTypeImage", icon )
 	}
 }
-
 
 void function OpenSwapForItem( string ref, string guid )
 {
@@ -1765,12 +1727,11 @@ void function OpenSwapForItem( string ref, string guid )
 	RunUIScript( "SurvivalQuickInventory_OpenSwapForItem", guid )
 }
 
-
 bool function FilteredGroundItemsContains( string ref )
 {
 	for ( int i = 0; i < file.filteredGroundItems.len(); i++ )
 	{
-		GroundLootData item = file.filteredGroundItems[i]
+		GroundLootData item = file.filteredGroundItems[ i ]
 		if ( item.lootData.ref == ref )
 			return true
 	}
@@ -1778,26 +1739,24 @@ bool function FilteredGroundItemsContains( string ref )
 	return false
 }
 
-
 void function OnUpdateLootPrompt( int style, ToolTipData dt )
 {
 	UpdateLootTooltip( dt )
 }
 
-
 void function UpdateLootTooltip( ToolTipData dt )
 {
-	int index       = dt.lootPromptData.index
-	int count       = dt.lootPromptData.count
-	int entIndex    = dt.lootPromptData.guid
+	int index = dt.lootPromptData.index
+	int count = dt.lootPromptData.count
+	int entIndex = dt.lootPromptData.guid
 	int lootContext = dt.lootPromptData.lootContext
-	int property    = dt.lootPromptData.property
+	int property = dt.lootPromptData.property
 
 	entity ent
 	if ( entIndex != -1 )
 		ent = GetEntityFromEncodedEHandle( entIndex )
 
-	LootData data   = SURVIVAL_Loot_GetLootDataByIndex( index )
+	LootData data = SURVIVAL_Loot_GetLootDataByIndex( index )
 	LootRef lootRef = SURVIVAL_CreateLootRef( data, ent )
 	lootRef.count = count
 	lootRef.lootProperty = property
@@ -1816,7 +1775,6 @@ void function UpdateLootTooltip( ToolTipData dt )
 	UpdateLootRuiWithData( player, rui, data, lootContext, lootRef, true )
 }
 
-
 void function UpdateDpadTooltipText( string ref, string emptySlotText, string equipmentSlot )
 {
 	entity player = GetLocalViewPlayer()
@@ -1826,14 +1784,14 @@ void function UpdateDpadTooltipText( string ref, string emptySlotText, string eq
 		LootActionStruct asMain
 		LootActionStruct asAlt
 		LootData lootData = SURVIVAL_Loot_GetLootDataByRef( ref )
-		LootRef lootRef   = SURVIVAL_CreateLootRef( lootData, null )
-		LootTypeData lt   = GetLootTypeData( lootData.lootType )
+		LootRef lootRef = SURVIVAL_CreateLootRef( lootData, null )
+		LootTypeData lt = GetLootTypeData( lootData.lootType )
 
-		string itemTitle         = ""
-		string backpackAction    = ""
+		string itemTitle = ""
+		string backpackAction = ""
 		string backpackAltAction = ""
-		string specialPrompt     = ""
-		string commsPrompt       = ""
+		string specialPrompt = ""
+		string commsPrompt = ""
 
 		if ( EquipmentSlot_IsValidEquipmentSlot( equipmentSlot ) )
 		{
@@ -1883,7 +1841,6 @@ void function UpdateDpadTooltipText( string ref, string emptySlotText, string eq
 	}
 }
 
-
 void function GroundItemUpdate( entity player, array<entity> loot )
 {
 	loot.sort()
@@ -1901,13 +1858,12 @@ void function GroundItemUpdate( entity player, array<entity> loot )
 	}
 	else
 	{
-		                                    
 		if ( file.lastLoot.len() == loot.len() )
 		{
 			int length = loot.len()
 			for ( int i = 0; i < length; i++ )
 			{
-				if ( file.lastLoot[i] != loot[i] )
+				if ( file.lastLoot[ i ] != loot[ i ] )
 				{
 					file.shouldUpdateGroundItems = true
 					break
@@ -1943,7 +1899,6 @@ void function GroundItemUpdate( entity player, array<entity> loot )
 	RunUIScript( "SurvivalGroundItem_EndUpdate" )
 }
 
-
 void function GroundItemsDiff( entity player, array<entity> loot )
 {
 	IntSet indicesInList
@@ -1952,7 +1907,7 @@ void function GroundItemsDiff( entity player, array<entity> loot )
 	{
 		gd.guids.clear()
 
-		bool found       = false
+		bool found = false
 		int currentCount = 0
 		foreach ( item in loot )
 		{
@@ -1968,7 +1923,7 @@ void function GroundItemsDiff( entity player, array<entity> loot )
 		}
 
 		gd.count = currentCount
-		indicesInList[gd.lootData.index] <- IN_SET
+		indicesInList[ gd.lootData.index ] <- IN_SET
 	}
 
 	table<string, GroundLootData> extras
@@ -1978,7 +1933,7 @@ void function GroundItemsDiff( entity player, array<entity> loot )
 		if ( item.GetNetworkedClassName() != "prop_survival" )
 			continue
 
-		if ( !(item.GetSurvivalInt() in indicesInList) )
+		if ( !( item.GetSurvivalInt() in indicesInList ) )
 		{
 			LootData data = SURVIVAL_Loot_GetLootDataByIndex( item.GetSurvivalInt() )
 			GroundLootData gd
@@ -2011,12 +1966,11 @@ void function GroundItemsDiff( entity player, array<entity> loot )
 		file.filteredGroundItems.append( gd )
 }
 
-
 void function GroundItemsInit( entity player, array<entity> loot )
 {
 	file.filteredGroundItems.clear()
 
-	//new filteredGroundItems
+	// new filteredGroundItems
 	array<GroundLootData> weapons
 	array<GroundLootData> ammo
 	array<GroundLootData> helmet
@@ -2029,7 +1983,7 @@ void function GroundItemsInit( entity player, array<entity> loot )
 
 	table<string, GroundLootData> allItems
 
-	//add empty ammos
+	// add empty ammos
 	GroundLootData light
 	allItems[ "bullet" ] <- light
 	light.lootData = SURVIVAL_Loot_GetLootDataByRef( "bullet" )
@@ -2069,10 +2023,10 @@ void function GroundItemsInit( entity player, array<entity> loot )
 	sniper.guids.append( 0 )
 	sniper.isRelevant = true
 	sniper.isUpgrade = false
-			
+
 	for ( int groundIndex = 0; groundIndex < loot.len(); groundIndex++ )
 	{
-		entity item = loot[groundIndex]
+		entity item = loot[ groundIndex ]
 
 		if ( item.GetNetworkedClassName() != "prop_survival" )
 			continue
@@ -2108,52 +2062,51 @@ void function GroundItemsInit( entity player, array<entity> loot )
 
 		LootData data = gd.lootData
 
-		switch( data.lootType )
+		switch ( data.lootType )
 		{
 			case eLootType.MAINWEAPON:
-			weapons.append( gd )
-			break
+				weapons.append( gd )
+				break
 
 			case eLootType.AMMO:
-			ammo.append( gd )
-			break
-			
+				ammo.append( gd )
+				break
+
 			case eLootType.HELMET:
-			helmet.append( gd )
-			break
-			
+				helmet.append( gd )
+				break
+
 			case eLootType.BACKPACK:
-			backpack.append( gd )
-			break
+				backpack.append( gd )
+				break
 
 			case eLootType.INCAPSHIELD:
-			knockdownshield.append( gd )
-			break
-			
+				knockdownshield.append( gd )
+				break
+
 			case eLootType.ARMOR:
-			armor.append( gd )
-			break
-			
+				armor.append( gd )
+				break
+
 			case eLootType.ORDNANCE:
-			grenades.append( gd )
-			break
-			
+				grenades.append( gd )
+				break
+
 			case eLootType.HEALTH:
-			healings.append( gd )
-			break
-			
+				healings.append( gd )
+				break
+
 			case eLootType.ATTACHMENT:
 			case eLootType.JUMPKIT:
 			case eLootType.CUSTOMPICKUP:
 			case eLootType.BLANK:
 			case eLootType.DATAKNIFE:
 			case eLootType.RESOURCE:
-			attachments.append( gd )
-			break
+				attachments.append( gd )
+				break
 		}
-
 	}
-	
+
 	weapons.sort( SortByTier )
 	helmet.sort( SortByTier )
 	backpack.sort( SortByTier )
@@ -2162,7 +2115,7 @@ void function GroundItemsInit( entity player, array<entity> loot )
 	grenades.sort( SortByTier )
 	healings.sort( SortByTier )
 	attachments.sort( SortByTier )
-	
+
 	file.filteredGroundItems.extend( weapons )
 	file.filteredGroundItems.extend( ammo )
 	file.filteredGroundItems.extend( helmet )
@@ -2183,7 +2136,7 @@ void function GroundItemsInit( entity player, array<entity> loot )
 
 			if ( i >= 0 )
 			{
-				gd = file.filteredGroundItems[i]
+				gd = file.filteredGroundItems[ i ]
 				cat = GetPriorityForLootType( gd.lootData )
 			}
 
@@ -2210,37 +2163,34 @@ GroundLootData function CreateHeaderData( string title, asset icon, int indexCat
 	data.lootType = eLootType.BLANK
 	data.index = indexCat
 	gd.lootData = data
-	
-	//printt( "created header " + title + " with index " + indexCat )
+
+	// printt( "created header " + title + " with index " + indexCat )
 	return gd
 }
 
 bool function IsGearItem( LootData data )
 {
-	switch( data.lootType )
+	switch ( data.lootType )
 	{
 		case eLootType.HELMET:
 		case eLootType.BACKPACK:
 		case eLootType.INCAPSHIELD:
 		case eLootType.ARMOR:
-		return true
+			return true
 	}
 
 	return false
 }
-
 
 bool function Survival_IsInventoryOpen()
 {
 	return file.backpackOpened
 }
 
-
 bool function Survival_IsGroundlistOpen()
 {
 	return file.groundlistOpened
 }
-
 
 void function ShowHealHint( float damage, vector damageOrigin, int damageType, int damageSourceId, entity attacker )
 {
@@ -2249,7 +2199,6 @@ void function ShowHealHint( float damage, vector damageOrigin, int damageType, i
 
 	UpdateHealHint( GetLocalClientPlayer() )
 }
-
 
 void function UpdateHealHint( entity player )
 {
@@ -2296,12 +2245,11 @@ void function UpdateHealHint( entity player )
 	}
 }
 
-
 bool function ShouldShowHealHint( entity player )
 {
-	if( Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival )
+	if ( Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival )
 		return false
-	
+
 	if ( !IsAlive( player ) )
 		return false
 
@@ -2312,8 +2260,8 @@ bool function ShouldShowHealHint( entity player )
 		return false
 
 	float shieldHealthFrac = GetShieldHealthFrac( player )
-	float healthFrac       = GetHealthFrac( player )
-	if ( (!player.GetShieldHealthMax() || shieldHealthFrac > 0.25) && healthFrac > 0.5 )
+	float healthFrac = GetHealthFrac( player )
+	if ( ( !player.GetShieldHealthMax() || shieldHealthFrac > 0.25 ) && healthFrac > 0.5 )
 		return false
 
 	if ( WeaponDrivenConsumablesEnabled() )
@@ -2326,7 +2274,7 @@ bool function ShouldShowHealHint( entity player )
 			return false
 
 		PotentialHealData healData = Consumable_CreatePotentialHealData( player, kitType )
-		if ( healData.totalAppliedHeal < 75 && (healData.totalAppliedHeal > 25 && healData.overHeal >= 100) )
+		if ( healData.totalAppliedHeal < 75 && ( healData.totalAppliedHeal > 25 && healData.overHeal >= 100 ) )
 			return false
 
 		if ( player.GetPlayerNetBool( "isHealing" ) )
@@ -2344,7 +2292,7 @@ bool function ShouldShowHealHint( entity player )
 			return false
 
 		KitHealData healData = SURVIVAL_CreateKitHealData( player, kitType )
-		if ( healData.totalAppliedHeal < 75 && (healData.totalAppliedHeal > 25 && healData.overHeal >= 100) )
+		if ( healData.totalAppliedHeal < 75 && ( healData.totalAppliedHeal > 25 && healData.overHeal >= 100 ) )
 			return false
 
 		if ( player.GetPlayerNetBool( "isHealing" ) )
@@ -2355,7 +2303,6 @@ bool function ShouldShowHealHint( entity player )
 
 	unreachable
 }
-
 
 void function UseHealthPickupRefFromInventory( entity player, string ref )
 {
@@ -2374,39 +2321,11 @@ void function UseHealthPickupRefFromInventory( entity player, string ref )
 	}
 }
 
-
 #if(false)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 //
 
-
-
-
 #endif
-
 
 void function EquipOrdnance( entity player, string ref )
 {
@@ -2426,7 +2345,6 @@ void function EquipOrdnance( entity player, string ref )
 
 	ServerCallback_ClearHints()
 }
-
 
 void function EquipAttachment( entity player, string item, string weaponName )
 {
@@ -2454,7 +2372,6 @@ void function EquipAttachment( entity player, string item, string weaponName )
 	ServerCallback_ClearHints()
 }
 
-
 entity function GetBaseWeaponEntForEquipmentSlot( string equipmentSlot )
 {
 	int slot = EquipmentSlot_GetWeaponSlotForEquipmentSlot( equipmentSlot )
@@ -2465,18 +2382,15 @@ entity function GetBaseWeaponEntForEquipmentSlot( string equipmentSlot )
 	return null
 }
 
-
 entity function Survival_GetDeathBox()
 {
 	return file.currentGroundListData.deathBox
 }
 
-
 int function Survival_GetGroundListBehavior()
 {
 	return file.currentGroundListData.behavior
 }
-
 
 array<entity> function Survival_GetDeathBoxItems()
 {
@@ -2486,30 +2400,27 @@ array<entity> function Survival_GetDeathBoxItems()
 	return file.currentGroundListData.deathBox.GetLinkEntArray()
 }
 
-
 void function TryCloseSurvivalInventoryFromDamage( float damage, vector damageOrigin, int damageType, int damageSourceId, entity attacker )
 {
 	if ( GetLocalClientPlayer() == GetLocalViewPlayer() )
 	{
 		if ( GetConVarBool( "player_setting_damage_closes_deathbox_menu" ) )
 		{
-			if ( IsValid( attacker ) && (attacker.IsNPC() || attacker.IsPlayer()) && damageSourceId != eDamageSourceId.deathField )
+			if ( IsValid( attacker ) && ( attacker.IsNPC() || attacker.IsPlayer() ) && damageSourceId != eDamageSourceId.deathField )
 				RunUIScript( "TryCloseSurvivalInventoryFromDamage", null )
 		}
 	}
 }
-
 
 entity function GetEntFromGroundLootData( GroundLootData groundLootData )
 {
 	entity ent
 	for ( int i = 0; i < groundLootData.guids.len() && !IsValid( ent ); i++ )
 	{
-		ent = GetEntityFromEncodedEHandle( groundLootData.guids[i] )
+		ent = GetEntityFromEncodedEHandle( groundLootData.guids[ i ] )
 	}
 	return ent
 }
-
 
 void function UICallback_GetLootDataFromButton( var button, int position )
 {
@@ -2528,7 +2439,7 @@ void function UICallback_GetLootDataFromButton( var button, int position )
 			return
 
 		ConsumableInventoryItem item = playerInventory[ position ]
-		LootData lootData            = SURVIVAL_Loot_GetLootDataByIndex( item.type )
+		LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( item.type )
 
 		ref = lootData.ref
 	}
@@ -2544,11 +2455,10 @@ void function UICallback_GetLootDataFromButton( var button, int position )
 	RunUIScript( "ClientCallback_SetTempButtonRef", ref )
 }
 
-
 void function UICallback_GetMouseDragAllowedFromButton( var button, int position )
 {
 	entity player = GetLocalClientPlayer()
-	bool allowed  = true
+	bool allowed = true
 
 	if ( position > -1 )
 	{
@@ -2642,7 +2552,7 @@ void function UICallback_OnInventoryMouseDrop( var dropButton, var sourcePanel, 
 		if ( EquipmentSlot_IsMainWeaponSlot( dropEquipmentSlot ) )
 		{
 			LootData dropSlotData = EquipmentSlot_GetEquippedLootDataForSlot( player, dropEquipmentSlot )
-			EquipmentSlot es      = Survival_GetEquipmentSlotDataByRef( dropEquipmentSlot )
+			EquipmentSlot es = Survival_GetEquipmentSlotDataByRef( dropEquipmentSlot )
 
 			if ( data.lootType == eLootType.ATTACHMENT )
 			{
@@ -2716,7 +2626,6 @@ void function UICallback_OnInventoryMouseDrop( var dropButton, var sourcePanel, 
 	}
 }
 
-
 void function UICallback_WeaponSwap()
 {
 	entity player = GetLocalViewPlayer()
@@ -2726,7 +2635,6 @@ void function UICallback_WeaponSwap()
 
 	thread WeaponSwap( player )
 }
-
 
 void function WeaponSwap( entity player )
 {
@@ -2756,12 +2664,10 @@ void function TryUpdateGroundList()
 		file.shouldUpdateGroundItems = true
 }
 
-
 void function GroundListResetNextFrame()
 {
 	file.shouldResetGroundItems = true
 }
-
 
 void function UICallback_UpdatePlayerInfo( var elem )
 {
@@ -2775,10 +2681,9 @@ void function UICallback_UpdatePlayerInfo( var elem )
 		thread TEMP_UpdatePlayerRui( rui, player )
 }
 
-
 void function UICallback_UpdateTeammateInfo( var elem )
 {
-	var rui           = Hud_GetRui( elem )
+	var rui = Hud_GetRui( elem )
 	int teammateIndex = int( Hud_GetScriptID( elem ) )
 
 	entity player = GetLocalClientPlayer()
@@ -2787,9 +2692,9 @@ void function UICallback_UpdateTeammateInfo( var elem )
 	team.fastremovebyvalue( player )
 
 	#if(true)
-		//
-		if ( IsFallLTM() )
-			team.clear()
+	//
+	if ( IsFallLTM() )
+		team.clear()
 	#endif
 
 	if ( teammateIndex < team.len() )
@@ -2804,14 +2709,13 @@ void function UICallback_UpdateTeammateInfo( var elem )
 		return
 	}
 
-	entity ent = team[teammateIndex]
+	entity ent = team[ teammateIndex ]
 
 	if ( GetBugReproNum() == 54268 )
 		thread SetUnitFrameDataFromOwner( rui, ent )
 	else
 		thread TEMP_UpdateTeammateRui( rui, ent )
 }
-
 
 void function UICallback_UpdateUltimateInfo( var elem )
 {
@@ -2821,7 +2725,6 @@ void function UICallback_UpdateUltimateInfo( var elem )
 
 	thread TEMP_UpdateUltimateInfo( rui, player )
 }
-
 
 void function TEMP_UpdateUltimateInfo( var rui, entity player )
 {
@@ -2856,11 +2759,10 @@ void function TEMP_UpdateUltimateInfo( var rui, entity player )
 	}
 }
 
-
 void function UpdateInventoryUltimateRui( var rui, entity player, entity weapon )
 {
 	//
-	Assert ( IsNewThread(), "Must be threaded off." )
+	Assert( IsNewThread(), "Must be threaded off." )
 
 	RuiSetGameTime( rui, "hintTime", Time() )
 
@@ -2888,7 +2790,7 @@ void function UpdateInventoryUltimateRui( var rui, entity player, entity weapon 
 
 	RuiSetInt( rui, "ammoMinToFire", weapon.GetWeaponSettingInt( eWeaponVar.ammo_min_to_fire ) )
 
-	ItemFlavor character                    = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
+	ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
 	CharacterHudUltimateColorData colorData = CharacterClass_GetHudUltimateColorData( character )
 
 	RuiSetColorAlpha( rui, "ultimateColor", SrgbToLinear( colorData.ultimateColor ), 1 )
@@ -2902,7 +2804,9 @@ void function UpdateInventoryUltimateRui( var rui, entity player, entity weapon 
 			RuiSetFloat( rui, "readyFrac", 0.0 )
 
 		case eWeaponCooldownType.ammo:
-			int maxAmmoReady = weapon.UsesClipsForAmmo() ? weapon.GetWeaponSettingInt( eWeaponVar.ammo_clip_size ) : weapon.GetWeaponPrimaryAmmoCountMax( weapon.GetActiveAmmoSource() )
+			int maxAmmoReady = weapon.UsesClipsForAmmo()
+				? weapon.GetWeaponSettingInt( eWeaponVar.ammo_clip_size )
+				: weapon.GetWeaponPrimaryAmmoCountMax( weapon.GetActiveAmmoSource() )
 			int ammoPerShot = weapon.GetWeaponSettingInt( eWeaponVar.ammo_per_shot )
 			int ammoMinToFire = weapon.GetWeaponSettingInt( eWeaponVar.ammo_min_to_fire )
 
@@ -2932,14 +2836,13 @@ void function UpdateInventoryUltimateRui( var rui, entity player, entity weapon 
 	}
 }
 
-
 void function TEMP_UpdatePlayerRui( var rui, entity player )
 {
 	player.EndSignal( "OnDestroy" )
 	clGlobal.levelEnt.EndSignal( "BackpackClosed" )
 
 	ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
-	asset classIcon      = CharacterClass_GetGalleryPortrait( character )
+	asset classIcon = CharacterClass_GetGalleryPortrait( character )
 	RuiSetImage( rui, "playerIcon", classIcon )
 
 	RuiSetInt( rui, "micStatus", player.HasMic() ? 3 : -1 ) //
@@ -2951,14 +2854,14 @@ void function TEMP_UpdatePlayerRui( var rui, entity player )
 			if ( es.trackingNetInt != "" )
 			{
 				LootData data = EquipmentSlot_GetEquippedLootDataForSlot( player, equipSlot )
-				int tier      = data.tier
+				int tier = data.tier
 				asset hudIcon = data.hudIcon
 
 				RuiSetInt( rui, es.unitFrameTierVar, tier )
-				
+
 				// if( tier > 5 )
-					// RuiSetInt( rui, es.unitFrameTierVar, 5 )
-				
+				// RuiSetInt( rui, es.unitFrameTierVar, 5 )
+
 				RuiSetImage( rui, es.unitFrameImageVar, hudIcon )
 			}
 		}
@@ -2968,9 +2871,11 @@ void function TEMP_UpdatePlayerRui( var rui, entity player )
 		RuiSetFloat( rui, "playerShieldFrac", GetShieldHealthFrac( player ) )
 		RuiSetInt( rui, "teamMemberIndex", player.GetTeamMemberIndex() )
 
-		vector shieldFrac = < SURVIVAL_GetArmorShieldCapacity( 0 ) / 100.0,
-				SURVIVAL_GetArmorShieldCapacity( 1 ) / 100.0,
-				SURVIVAL_GetArmorShieldCapacity( 2 ) / 100.0 >
+		vector shieldFrac = <
+			SURVIVAL_GetArmorShieldCapacity( 0 ) / 100.0,
+			SURVIVAL_GetArmorShieldCapacity( 1 ) / 100.0,
+			SURVIVAL_GetArmorShieldCapacity( 2 ) / 100.0
+		>
 
 		RuiSetColorAlpha( rui, "shieldFrac", shieldFrac, float( SURVIVAL_GetArmorShieldCapacity( 3 ) ) )
 
@@ -2985,14 +2890,13 @@ void function TEMP_UpdatePlayerRui( var rui, entity player )
 	}
 }
 
-
 void function TEMP_UpdateTeammateRui( var rui, entity ent )
 {
 	ent.EndSignal( "OnDestroy" )
 	clGlobal.levelEnt.EndSignal( "BackpackClosed" )
 
 	ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( ent ), Loadout_CharacterClass() )
-	asset classIcon      = CharacterClass_GetGalleryPortrait( character )
+	asset classIcon = CharacterClass_GetGalleryPortrait( character )
 	RuiSetImage( rui, "icon", classIcon )
 
 	RuiSetInt( rui, "micStatus", ent.HasMic() ? 3 : -1 ) //
@@ -3006,14 +2910,14 @@ void function TEMP_UpdateTeammateRui( var rui, entity ent )
 			if ( es.trackingNetInt != "" )
 			{
 				LootData data = EquipmentSlot_GetEquippedLootDataForSlot( ent, equipSlot )
-				int tier      = data.tier
+				int tier = data.tier
 				asset hudIcon = tier > 0 ? data.hudIcon : es.emptyImage
 
 				RuiSetInt( rui, es.unitFrameTierVar, tier )
-				
+
 				// if( tier > 5 )
-					// RuiSetInt( rui, es.unitFrameTierVar, 5 )
-				
+				// RuiSetInt( rui, es.unitFrameTierVar, 5 )
+
 				RuiSetImage( rui, es.unitFrameImageVar, hudIcon )
 			}
 		}
@@ -3027,28 +2931,27 @@ void function TEMP_UpdateTeammateRui( var rui, entity ent )
 		RuiSetInt( rui, "teamMemberIndex", ent.GetTeamMemberIndex() )
 		#if(false)
 
-#endif //
+		#endif //
 
 		asset hudIcon = $""
-		int kitType   = ent.GetPlayerNetInt( "healingKitTypeCurrentlyBeingUsed" )
+		int kitType = ent.GetPlayerNetInt( "healingKitTypeCurrentlyBeingUsed" )
 		if ( kitType != -1 )
 		{
 			if ( weaponDrivenConsumables )
 			{
 				ConsumableInfo info = Consumable_GetConsumableInfo( kitType )
-				LootData lootData   = info.lootData
+				LootData lootData = info.lootData
 				hudIcon = lootData.hudIcon
 			}
 			else
 			{
 				HealthPickup kitData = SURVIVAL_Loot_GetHealthKitDataFromStruct( kitType )
-				LootData lootData    = kitData.lootData
+				LootData lootData = kitData.lootData
 				hudIcon = lootData.hudIcon
 			}
 		}
 		RuiSetImage( rui, "healTypeIcon", hudIcon )
 		RuiSetBool( rui, "consumablePanelVisible", hudIcon != $"" )
-
 
 		RuiSetFloat( rui, "reviveEndTime", ent.GetPlayerNetTime( "reviveEndTime" ) )
 		RuiSetInt( rui, "reviveType", ent.GetPlayerNetInt( "reviveType" ) )
@@ -3060,7 +2963,6 @@ void function TEMP_UpdateTeammateRui( var rui, entity ent )
 		WaitFrame()
 	}
 }
-
 
 void function SetUnitFrameAmmoTypeIcons( var rui, entity player )
 {
@@ -3081,9 +2983,9 @@ void function SetUnitFrameAmmoTypeIcons( var rui, entity player )
 		}
 		else
 		{
-			string weaponRef    = weapon.GetWeaponClassName()
+			string weaponRef = weapon.GetWeaponClassName()
 			LootData weaponData = SURVIVAL_Loot_GetLootDataByRef( weaponRef )
-			string ammoType     = weaponData.ammoType
+			string ammoType = weaponData.ammoType
 			if ( ammoType != "" )
 			{
 				LootData ammoData = SURVIVAL_Loot_GetLootDataByRef( ammoType )
@@ -3098,22 +3000,18 @@ void function SetUnitFrameAmmoTypeIcons( var rui, entity player )
 	}
 }
 
-
 void function UICallback_BlockPingForDuration( float duration )
 {
 	AddPingBlockingFunction( "ping", PingBlocker_DoNothing, 0.5, "" )
 }
 
-
 void function PingBlocker_DoNothing( entity player )
 {
-
 }
-
 
 int function GetCountForLootType( int lootType )
 {
-	entity player                       = GetLocalViewPlayer()
+	entity player = GetLocalViewPlayer()
 	table<string, LootData> allLootData = SURVIVAL_Loot_GetLootDataTable()
 
 	int typeCount = 0

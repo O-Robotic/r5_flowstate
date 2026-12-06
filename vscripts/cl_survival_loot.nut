@@ -40,13 +40,13 @@ const float MAGIC_DEATHBOX_Z_OFFSET = 1.25
 
 const bool HAS_ITEM_PICKUP_FEEDACK_FX = false
 #if HAS_ITEM_PICKUP_FEEDACK_FX
-const asset PICKUP_FEEDBACK_FX = $"P_impact_amped_shield"
+	const asset PICKUP_FEEDBACK_FX = $"P_impact_amped_shield"
 #endif //
 
 struct VerticalLineStruct
 {
-	var    topo
-	var    rui
+	var topo
+	var rui
 	entity ent
 }
 
@@ -56,7 +56,8 @@ struct PlayerLookAtItem
 	float playerViewDot
 }
 
-struct {
+struct
+{
 	int useAltBind = BUTTON_Y
 
 	entity swapOnUseItem
@@ -65,8 +66,8 @@ struct {
 
 	var healthUseProgressRui
 
-	var[eLootPromptStyle._COUNT]                lootPromptRui
-	table<int, var[eLootPromptStyle._COUNT]>    lootTypePromptRui
+	var[ eLootPromptStyle._COUNT ] lootPromptRui
+	table<int, var[ eLootPromptStyle._COUNT ]> lootTypePromptRui
 
 	float nextHealthAllowTime = 0
 
@@ -114,8 +115,8 @@ void function Cl_Survival_LootInit()
 	#if LOOT_GROUND_VERTICAL_LINES
 		for ( int i = 0; i < VERTICAL_LINE_COUNT; i++ )
 		{
-			var topo = RuiTopology_CreatePlane( <0, 0, 0>, <VERTICAL_LINE_WIDTH, 0, 0>, <0, 0, VERTICAL_LINE_HEIGHT>, true )
-			var rui  = RuiCreate( $"ui/loot_pickup_line.rpak", topo, RUI_DRAW_WORLD, 0 )
+			var topo = RuiTopology_CreatePlane( < 0, 0, 0 >, < VERTICAL_LINE_WIDTH, 0, 0 >, < 0, 0, VERTICAL_LINE_HEIGHT >, true )
+			var rui = RuiCreate( $"ui/loot_pickup_line.rpak", topo, RUI_DRAW_WORLD, 0 )
 			VerticalLineStruct v
 			v.topo = topo
 			v.rui = rui
@@ -132,29 +133,27 @@ void function Cl_Survival_LootInit()
 	RegisterSignal( "TrackLootToPing" )
 	RegisterSignal( "CreateDeathBoxRui" )
 
-	var lootPromptRui   = CreateFullscreenRui( LOOT_PICKUP_HINT_DEFAULT_RUI, 1 )
+	var lootPromptRui = CreateFullscreenRui( LOOT_PICKUP_HINT_DEFAULT_RUI, 1 )
 	var weaponPromptRui = CreateFullscreenRui( WEAPON_PICKUP_HINT_DEFAULT_RUI, 1 )
 
-	var compactLootPromptRui   = CreateFullscreenRui( LOOT_PICKUP_HINT_COMPACT_RUI, 1 )
+	var compactLootPromptRui = CreateFullscreenRui( LOOT_PICKUP_HINT_COMPACT_RUI, 1 )
 	var compactWeaponPromptRui = CreateFullscreenRui( WEAPON_PICKUP_HINT_COMPACT_RUI, 1 )
 
-	file.lootPromptRui[eLootPromptStyle.DEFAULT] = lootPromptRui
-	file.lootPromptRui[eLootPromptStyle.COMPACT] = compactLootPromptRui
+	file.lootPromptRui[ eLootPromptStyle.DEFAULT ] = lootPromptRui
+	file.lootPromptRui[ eLootPromptStyle.COMPACT ] = compactLootPromptRui
 
-	file.lootTypePromptRui[eLootType.MAINWEAPON] <- _newPromptStyles()
-	file.lootTypePromptRui[eLootType.MAINWEAPON][eLootPromptStyle.DEFAULT] = weaponPromptRui
-	file.lootTypePromptRui[eLootType.MAINWEAPON][eLootPromptStyle.COMPACT] = compactWeaponPromptRui
+	file.lootTypePromptRui[ eLootType.MAINWEAPON ] <- _newPromptStyles()
+	file.lootTypePromptRui[ eLootType.MAINWEAPON ][ eLootPromptStyle.DEFAULT ] = weaponPromptRui
+	file.lootTypePromptRui[ eLootType.MAINWEAPON ][ eLootPromptStyle.COMPACT ] = compactWeaponPromptRui
 
 	AddCallback_OnRefreshCustomGamepadBinds( OnRefreshCustomGamepadBinds )
 }
 
-
-var[eLootPromptStyle._COUNT] function _newPromptStyles()
+var[ eLootPromptStyle._COUNT ] function _newPromptStyles()
 {
-	var[eLootPromptStyle._COUNT] newArray;
-	return newArray;
+	var[ eLootPromptStyle._COUNT ] newArray
+	return newArray
 }
-
 
 void function SurvivalLoot_EntitiesDidLoad()
 {
@@ -163,7 +162,6 @@ void function SurvivalLoot_EntitiesDidLoad()
 		thread ManageVerticalLines()
 	#endif // LOOT_GROUND_VERTICAL_LINES
 }
-
 
 void function PlayLootPickupFeedbackFX( entity ent )
 {
@@ -178,13 +176,13 @@ void function PlayLootPickupFeedbackFX( entity ent )
 	Chroma_PredictedLootPickup( ent )
 
 	#if HAS_ITEM_PICKUP_FEEDACK_FX
-		vector lootOrigin = ent.GetOrigin() + <0, 0, 0.5>
-		entity entParent  = ent.GetParent()
+		vector lootOrigin = ent.GetOrigin() + < 0, 0, 0.5 >
+		entity entParent = ent.GetParent()
 
 		if ( IsValid( entParent ) )
 		{
 			vector offset = lootOrigin - entParent.GetOrigin()
-			vector angles = <0, 0, 0>
+			vector angles = < 0, 0, 0 >
 
 			entity mover = CreateClientsideScriptMover( $"mdl/dev/empty_model.rmdl", lootOrigin, angles )
 			mover.SetParent( entParent )
@@ -195,11 +193,10 @@ void function PlayLootPickupFeedbackFX( entity ent )
 		}
 		else
 		{
-			StartParticleEffectInWorld( GetParticleSystemIndex( PICKUP_FEEDBACK_FX ), lootOrigin, <0, 0, 0> )
+			StartParticleEffectInWorld( GetParticleSystemIndex( PICKUP_FEEDBACK_FX ), lootOrigin, < 0, 0, 0 > )
 		}
 	#endif //
 }
-
 
 void function DelayDestroy( entity mover )
 {
@@ -217,13 +214,12 @@ bool function LootGoesInPack( entity player, LootRef lootRef )
 
 	PerfStart( PerfIndexClient.LootGoesInPack )
 
-	bool result = (lt.groundActionFunc( player, lootRef ).action == eLootAction.PICKUP || lt.groundAltActionFunc( player, lootRef ).action == eLootAction.PICKUP)
+	bool result = ( lt.groundActionFunc( player, lootRef ).action == eLootAction.PICKUP || lt.groundAltActionFunc( player, lootRef ).action == eLootAction.PICKUP )
 
 	PerfEnd( PerfIndexClient.LootGoesInPack )
 
 	return result
 }
-
 
 void function OnPlayerLifeStateChanged( entity player, int oldState, int newState )
 {
@@ -241,12 +237,10 @@ void function OnPlayerLifeStateChanged( entity player, int oldState, int newStat
 	}
 }
 
-
 void function Survival_Health_SetSelectedHealthPickupType( int pickup )
 {
 	GetLocalClientPlayer().ClientCommand( "SetSelectedHealthPickupType " + pickup )
 }
-
 
 int function Survival_Health_GetSelectedHealthPickupType()
 {
@@ -257,19 +251,18 @@ int function Survival_Health_GetSelectedHealthPickupType()
 	return eHealthPickupType.HEALTH_SMALL
 }
 
-
 void function UseSelectedHealthPickupType( entity player )
 {
-	if( Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival ) //Make a system aruond this for a third ability, hook UpdateDpadHud as well to show an icon and a cooldown one
+	if ( Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival ) // Make a system aruond this for a third ability, hook UpdateDpadHud as well to show an icon and a cooldown one
 	{
-		printt("Hooked to do something hehe find how to execute the weapon on the consumable slot, so we can add a third ability")
+		printt( "Hooked to do something hehe find how to execute the weapon on the consumable slot, so we can add a third ability" )
 		ActivateOffhandWeaponByIndex( OFFHAND_SLOT_FOR_CONSUMABLES )
 		return
 	}
 
 	if ( HealthkitWheelToggleEnabled() && IsCommsMenuActive() )
 		return
-	//printt("UseSelectedHealthPickupType ", WeaponDrivenConsumablesEnabled())
+	// printt("UseSelectedHealthPickupType ", WeaponDrivenConsumablesEnabled())
 
 	if ( WeaponDrivenConsumablesEnabled() )
 	{
@@ -300,32 +293,29 @@ void function UseSelectedHealthPickupType( entity player )
 	}
 }
 
-
 void function Survival_UseHealthPack( entity player, string ref )
 {
 	printt( "DEBUG THIS - Add missing function Sur_UseHealthPack" )
-	//if ( Time() < file.nextHealthAllowTime )
-	//	return
-
-	//file.nextHealthAllowTime = Time() + waitTime
+	// if ( Time() < file.nextHealthAllowTime )
+	// 	return
+	// file.nextHealthAllowTime = Time() + waitTime
 	// printt("!!! Sur_UseHealthPack", ref)
 	// player.ClientCommand( "Sur_UseHealthPack " + ref )
 }
 
-
 void function ServerToClient_OnStartedUsingHealthPack( int kitType )
 {
 	HealthPickup kitData = SURVIVAL_Loot_GetHealthKitDataFromStruct( kitType )
-	LootData lootData    = kitData.lootData
+	LootData lootData = kitData.lootData
 
 	float waitScale = 1.0
-	if ( PlayerHasPassive( GetLocalViewPlayer(), ePassives.PAS_FAST_HEAL ) && (kitData.healAmount > 0) )
+	if ( PlayerHasPassive( GetLocalViewPlayer(), ePassives.PAS_FAST_HEAL ) && ( kitData.healAmount > 0 ) )
 		waitScale = 0.5
-	else if ( PlayerHasPassive( GetLocalViewPlayer(), ePassives.PAS_MEDIC ) && (kitData.healAmount > 0) )
+	else if ( PlayerHasPassive( GetLocalViewPlayer(), ePassives.PAS_MEDIC ) && ( kitData.healAmount > 0 ) )
 		waitScale = 0.75
 	else
 		waitScale = 1.0
-	float waitTime  = (kitData.interactionTime * waitScale)
+	float waitTime = ( kitData.interactionTime * waitScale )
 
 	RuiSetBool( file.healthUseProgressRui, "isVisible", true )
 	RuiSetImage( file.healthUseProgressRui, "icon", lootData.hudIcon )
@@ -333,7 +323,6 @@ void function ServerToClient_OnStartedUsingHealthPack( int kitType )
 	RuiSetGameTime( file.healthUseProgressRui, "startTime", Time() )
 	RuiSetGameTime( file.healthUseProgressRui, "endTime", Time() + waitTime )
 }
-
 
 void function AttemptCancelHeal( entity player )
 {
@@ -351,24 +340,20 @@ void function AttemptCancelHeal( entity player )
 	}
 }
 
-
 void function HideHealthProgressRui()
 {
 	RuiSetBool( file.healthUseProgressRui, "isVisible", false )
 }
-
 
 void function OnPilotCockpitCreated( entity cockpit, entity player )
 {
 	HideHealthProgressRui()
 }
 
-
 void function OnTitanCockpitCreated( entity cockpit, entity player )
 {
 	HideHealthProgressRui()
 }
-
 
 void function Sur_OnBleedoutStarted( entity victim, float endTime )
 {
@@ -378,14 +363,13 @@ void function Sur_OnBleedoutStarted( entity victim, float endTime )
 	HideHealthProgressRui()
 }
 
-
 void function OnDeathBoxCreated( entity ent )
 {
 	if ( ent.GetTargetName() == DEATH_BOX_TARGETNAME )
 	{
 		AddEntityCallback_GetUseEntOverrideText( ent, DeathBoxTextOverride )
 		ent.SetDoDestroyCallback( true )
-		//thread AttachCoverToDeathBox( ent )
+		// thread AttachCoverToDeathBox( ent )
 
 		if ( ent.GetOwner() == GetLocalClientPlayer() )
 		{
@@ -394,12 +378,11 @@ void function OnDeathBoxCreated( entity ent )
 	}
 }
 
-
 void function AttachCoverToDeathBox( entity ent )
 {
 	ent.EndSignal( "OnDestroy" )
 
-	entity plane = CreateClientSidePropDynamic( ent.GetOrigin() + <0, 0, MAGIC_DEATHBOX_Z_OFFSET>, ent.GetAngles(), DEATH_BOX_FLAT_PLANE )
+	entity plane = CreateClientSidePropDynamic( ent.GetOrigin() + < 0, 0, MAGIC_DEATHBOX_Z_OFFSET >, ent.GetAngles(), DEATH_BOX_FLAT_PLANE )
 	plane.SetParent( ent )
 
 	OnThreadEnd(
@@ -413,7 +396,6 @@ void function AttachCoverToDeathBox( entity ent )
 	WaitForever()
 }
 
-
 void function CreateDeathBoxRui( entity deathBox )
 {
 	EHI ornull ehi = GetEHIForDeathBox( deathBox )
@@ -421,8 +403,8 @@ void function CreateDeathBoxRui( entity deathBox )
 		return
 
 	expect EHI( ehi )
-	
-	if( Gamemode() != eGamemodes.fs_aimtrainer )
+
+	if ( Gamemode() != eGamemodes.fs_aimtrainer )
 	{
 		clGlobal.levelEnt.Signal( "CreateDeathBoxRui" )
 		clGlobal.levelEnt.EndSignal( "CreateDeathBoxRui" )
@@ -430,36 +412,41 @@ void function CreateDeathBoxRui( entity deathBox )
 
 	deathBox.EndSignal( "OnDestroy" )
 
-	float scale      = 0.0820
-	float width      = 264 * scale
-	float height     = 720 * scale
-	vector ang       = deathBox.GetAngles()
-	vector rgt       = AnglesToRight( ang )
-	vector up        = AnglesToUp( ang )
-	entity player    = GetLocalViewPlayer()
+	float scale = 0.082
+	float width = 264 * scale
+	float height = 720 * scale
+	vector ang = deathBox.GetAngles()
+	vector rgt = AnglesToRight( ang )
+	vector up = AnglesToUp( ang )
+	entity player = GetLocalViewPlayer()
 	vector playerDir = player.GetOrigin() - deathBox.GetOrigin()
-	bool onBoxRight  = DotProduct2D( rgt, playerDir ) < 0.0
-	float direction  = onBoxRight ? 1.0 : -1.0
-	vector right     = <0, 1, 0> * height * 0.5 * direction
-	vector fwd       = <1, 0, 0> * width * 0.5 * direction * -1.0
+	bool onBoxRight = DotProduct2D( rgt, playerDir ) < 0.0
+	float direction = onBoxRight ? 1.0 : -1.0
+	vector right = < 0, 1, 0 > * height * 0.5 * direction
+	vector fwd = < 1, 0, 0 > * width * 0.5 * direction * -1.0
 
-	vector org = <0.5, 0, deathBox.GetBoundingMaxs().z + MAGIC_DEATHBOX_Z_OFFSET - 0.9>
+	vector org = < 0.5, 0, deathBox.GetBoundingMaxs().z + MAGIC_DEATHBOX_Z_OFFSET - 0.9 >
 
 	var topo = RuiTopology_CreatePlane( org - right * 0.5 - fwd * 0.5, fwd, right, true )
 	RuiTopology_SetParent( topo, deathBox )
 
 	var rui = RuiCreate( $"ui/gladiator_card_deathbox.rpak", topo, RUI_DRAW_WORLD, MINIMAP_Z_BASE + 10 )
 
-	NestedGladiatorCardHandle nestedGCHandle = CreateNestedGladiatorCard( rui, "card", eGladCardDisplaySituation.DEATH_BOX_STILL, eGladCardPresentation.FRONT_DETAILS )
+	NestedGladiatorCardHandle nestedGCHandle = CreateNestedGladiatorCard(
+		rui,
+		"card",
+		eGladCardDisplaySituation.DEATH_BOX_STILL,
+		eGladCardPresentation.FRONT_DETAILS
+	)
 	#if SERVER
-		if (  deathBox.GetNetBool( "overrideRUI"  ) )
+		if ( deathBox.GetNetBool( "overrideRUI" ) )
 		{
-			CreateDeathBoxRuiWithOverridenData( deathBox, nestedGCHandle  )
+			CreateDeathBoxRuiWithOverridenData( deathBox, nestedGCHandle )
 		}
 	#endif
 	ChangeNestedGladiatorCardOwner( nestedGCHandle, ehi, null, eGladCardLifestateOverride.ALIVE )
 
-	OnThreadEnd (
+	OnThreadEnd(
 		void function() : ( topo, rui, nestedGCHandle )
 		{
 			CleanupNestedGladiatorCard( nestedGCHandle )
@@ -468,7 +455,7 @@ void function CreateDeathBoxRui( entity deathBox )
 		}
 	)
 
-	entity plane = CreateClientSidePropDynamic( deathBox.GetOrigin() + <0, 0, MAGIC_DEATHBOX_Z_OFFSET>, deathBox.GetAngles(), DEATH_BOX_FLAT_PLANE )
+	entity plane = CreateClientSidePropDynamic( deathBox.GetOrigin() + < 0, 0, MAGIC_DEATHBOX_Z_OFFSET >, deathBox.GetAngles(), DEATH_BOX_FLAT_PLANE )
 	plane.SetParent( deathBox )
 
 	OnThreadEnd(
@@ -483,7 +470,6 @@ void function CreateDeathBoxRui( entity deathBox )
 
 	WaitForever()
 }
-
 
 string function DeathBoxTextOverride( entity ent )
 {
@@ -512,13 +498,13 @@ string function DeathBoxTextOverride( entity ent )
 	if ( !EHIHasValidScriptStruct( ehi ) )
 		return ""
 
-	int team          = EHI_GetTeam( ehi )
+	int team = EHI_GetTeam( ehi )
 	string playerName = GetPlayerName( ehi )
 
 	if ( ent.GetCustomOwnerName() != "" ) //
 		playerName = ent.GetCustomOwnerName()
 
-	string hint       = "#DEATHBOX_HINT_NAME"
+	string hint = "#DEATHBOX_HINT_NAME"
 
 	if ( IsEnemyTeam( team, GetLocalViewPlayer().GetTeam() ) )
 		hint = "#DEATHBOX_HINT_ENEMY"
@@ -526,12 +512,10 @@ string function DeathBoxTextOverride( entity ent )
 	return Localize( hint, playerName )
 }
 
-
 void function OnPropCreated( entity prop )
 {
 	AddEntityCallback_GetUseEntOverrideText( prop, Sur_LootTextOverride )
 }
-
 
 var function GetLootPrompt( entity lootEnt )
 {
@@ -539,11 +523,10 @@ var function GetLootPrompt( entity lootEnt )
 
 	LootData data = SURVIVAL_Loot_GetLootDataByIndex( lootEnt.GetSurvivalInt() )
 	if ( data.lootType in file.lootTypePromptRui )
-		return file.lootTypePromptRui[data.lootType][style]
+		return file.lootTypePromptRui[ data.lootType ][ style ]
 
-	return file.lootPromptRui[style]
+	return file.lootPromptRui[ style ]
 }
-
 
 int lastPromptStyle
 int function GetLootPromptStyle()
@@ -558,7 +541,6 @@ int function GetLootPromptStyle()
 
 	return style
 }
-
 
 void function HideLootPrompts()
 {
@@ -578,7 +560,6 @@ void function HideLootPrompts()
 	}
 }
 
-
 string function Sur_LootTextOverride( entity ent )
 {
 	var rui = GetLootPrompt( ent )
@@ -597,11 +578,10 @@ string function Sur_LootTextOverride( entity ent )
 	bool quickSwapActive = ent == file.swapOnUseItem
 	if ( quickSwapActive )
 	{
-		LootData lootData       = SURVIVAL_Loot_GetLootDataByIndex( ent.GetSurvivalInt() )
-		LootRef lootRef         = SURVIVAL_CreateLootRef( lootData, ent )
+		LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( ent.GetSurvivalInt() )
+		LootRef lootRef = SURVIVAL_CreateLootRef( lootData, ent )
 		LootActionStruct asMain = SURVIVAL_BuildStringForAction( GetLocalViewPlayer(), eLootContext.GROUND, lootRef, false, false )
-		LootActionStruct asAlt  = SURVIVAL_BuildStringForAction( GetLocalViewPlayer(), eLootContext.GROUND, lootRef, true, false )
-
+		LootActionStruct asAlt = SURVIVAL_BuildStringForAction( GetLocalViewPlayer(), eLootContext.GROUND, lootRef, true, false )
 
 		if ( asMain.action == eLootAction.PICKUP )
 		{
@@ -617,19 +597,17 @@ string function Sur_LootTextOverride( entity ent )
 			else
 				RuiSetString( rui, "altUsePromptText", Localize( "#HINT_SWAP_ON_USE_ALT" ) )
 		}
-
 	}
 
-	//return "BRUH MOMENT NUMERO DOS"
+	// return "BRUH MOMENT NUMERO DOS"
 	return ""
 }
-
 
 void function CheckSwapOnUse( entity ent )
 {
 	if ( ent.GetNetworkedClassName() == "prop_survival" && ent != file.swapOnUseItem )
 	{
-		LootData data   = SURVIVAL_Loot_GetLootDataByIndex( ent.GetSurvivalInt() )
+		LootData data = SURVIVAL_Loot_GetLootDataByIndex( ent.GetSurvivalInt() )
 		LootRef lootRef = SURVIVAL_CreateLootRef( data, null )
 		if ( ShouldOpenQuickswap( ent ) )
 		{
@@ -637,7 +615,6 @@ void function CheckSwapOnUse( entity ent )
 		}
 	}
 }
-
 
 void function Sur_OnUseEntGainFocus( entity ent )
 {
@@ -653,13 +630,12 @@ void function Sur_OnUseEntGainFocus( entity ent )
 	}
 	else if ( ent.GetTargetName() == DEATH_BOX_TARGETNAME )
 	{
-		if( Gamemode() != eGamemodes.fs_aimtrainer )
+		if ( Gamemode() != eGamemodes.fs_aimtrainer )
 		{
 			thread CreateDeathBoxRui( ent )
 		}
 	}
 }
-
 
 void function Sur_OnUseEntLoseFocus( entity ent )
 {
@@ -668,7 +644,7 @@ void function Sur_OnUseEntLoseFocus( entity ent )
 	HideLootPrompts()
 
 	clGlobal.levelEnt.Signal( "ClearSwapOnUseThread" )
-	//clGlobal.levelEnt.Signal( "CreateDeathBoxRui" )
+	// clGlobal.levelEnt.Signal( "CreateDeathBoxRui" )
 
 	if ( IsValid( ent ) && ent.GetNetworkedClassName() == "prop_survival" )
 		SURVIVAL_Loot_SetHighlightForLoot( ent, false )
@@ -705,11 +681,11 @@ void function UpdateUseHintForEntity( entity ent, var rui = null )
 	if ( rui == null )
 		rui = GetLootPrompt( ent )
 
-	entity player                 = GetLocalViewPlayer()
-	bool isPinged                 = Waypoint_LootItemIsBeingPingedByAnyone( ent )
-	entity focusedWp              = GetFocusedWaypointEnt()
-	bool isFocusedOnOtherWaypoint = (IsValid( focusedWp ) && (focusedWp != ent))
-	LootData data                 = SURVIVAL_Loot_GetLootDataByIndex( ent.GetSurvivalInt() )
+	entity player = GetLocalViewPlayer()
+	bool isPinged = Waypoint_LootItemIsBeingPingedByAnyone( ent )
+	entity focusedWp = GetFocusedWaypointEnt()
+	bool isFocusedOnOtherWaypoint = ( IsValid( focusedWp ) && ( focusedWp != ent ) )
+	LootData data = SURVIVAL_Loot_GetLootDataByIndex( ent.GetSurvivalInt() )
 
 	RuiSetBool( rui, "isTooltip", false )
 	RuiSetBool( rui, "isPinged", isPinged )
@@ -741,10 +717,10 @@ table<string, string> function BuildAttachmentMapForPickupPrompt( entity player,
 		array<string> mods = lootRef.lootEnt.GetWeaponMods()
 		foreach ( mod in mods )
 		{
-			if ( SURVIVAL_Loot_IsRefValid( mod ) && (SURVIVAL_Loot_GetLootDataByRef( mod ).lootType == eLootType.ATTACHMENT) )
+			if ( SURVIVAL_Loot_IsRefValid( mod ) && ( SURVIVAL_Loot_GetLootDataByRef( mod ).lootType == eLootType.ATTACHMENT ) )
 			{
-				string attachPoint = GetAttachPointForAttachmentOnWeapon(lootRef.lootData.ref, mod )
-				results[attachPoint] <- mod
+				string attachPoint = GetAttachPointForAttachmentOnWeapon( lootRef.lootData.ref, mod )
+				results[ attachPoint ] <- mod
 			}
 		}
 
@@ -753,11 +729,11 @@ table<string, string> function BuildAttachmentMapForPickupPrompt( entity player,
 
 	//
 	array<entity> weapons = SURVIVAL_GetPrimaryWeaponsSorted( player )
-	entity latestPrimary = (weapons.len() > 0) ? weapons[0] : null
-	if ( IsValid( latestPrimary ) && (asMain.action == eLootAction.SWAP) )
+	entity latestPrimary = ( weapons.len() > 0 ) ? weapons[ 0 ] : null
+	if ( IsValid( latestPrimary ) && ( asMain.action == eLootAction.SWAP ) )
 	{
 		LootData weapData = SURVIVAL_GetLootDataFromWeapon( latestPrimary )
-		if ( (weapData.lootType == eLootType.MAINWEAPON) && SURVIVAL_Loot_IsRefValid( weapData.ref ) && !SURVIVAL_Weapon_IsAttachmentLocked( weapData.ref )  )
+		if ( ( weapData.lootType == eLootType.MAINWEAPON ) && SURVIVAL_Loot_IsRefValid( weapData.ref ) && !SURVIVAL_Weapon_IsAttachmentLocked( weapData.ref ) )
 			return GetCompatibleAttachmentMap( player, latestPrimary, data.ref, true )
 	}
 
@@ -773,11 +749,11 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 
 	RuiSetImage( rui, "iconImage", data.hudIcon )
 	RuiSetInt( rui, "lootTier", data.tier )
-	
+
 	// if( data.tier > 5 )
-		// RuiSetInt( rui, "lootTier", 5 )
-		
-	vector iconScale = data.lootType == eLootType.MAINWEAPON ? <2.0, 1.0, 0.0> : <1.0, 1.0, 0.0>
+	// RuiSetInt( rui, "lootTier", 5 )
+
+	vector iconScale = data.lootType == eLootType.MAINWEAPON ? < 2.0, 1.0, 0.0 > : < 1.0, 1.0, 0.0 >
 	RuiSetFloat2( rui, "iconScale", iconScale )
 
 	RuiSetString( rui, "titleText", Localize( data.pickupString ).toupper() )
@@ -785,13 +761,13 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 
 	RuiSetBool( rui, "canPing", ShouldShowButtonHints() && !isInMenu && IsPingEnabledForPlayer( player ) )
 
-	string passiveName = data.passive != ePassives.INVALID ? PASSIVE_NAME_MAP[data.passive] : ""
-	string passiveDesc = data.passive != ePassives.INVALID ? PASSIVE_DESCRIPTION_SHORT_MAP[data.passive] : ""
+	string passiveName = data.passive != ePassives.INVALID ? PASSIVE_NAME_MAP[ data.passive ] : ""
+	string passiveDesc = data.passive != ePassives.INVALID ? PASSIVE_DESCRIPTION_SHORT_MAP[ data.passive ] : ""
 	RuiSetString( rui, "passiveText", passiveName )
 	RuiSetString( rui, "passiveDesc", passiveDesc )
 
 	LootActionStruct asMain = SURVIVAL_BuildStringForAction( player, lootContext, lootRef, false, isInMenu )
-	LootActionStruct asAlt  = SURVIVAL_BuildStringForAction( player, lootContext, lootRef, true, isInMenu )
+	LootActionStruct asAlt = SURVIVAL_BuildStringForAction( player, lootContext, lootRef, true, isInMenu )
 
 	RuiSetInt( rui, "lootTierReplace", 0 )
 	RuiSetImage( rui, "replaceImage", $"" )
@@ -800,7 +776,6 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 	RuiSetBool( rui, "hasReplace", false )
 	RuiSetInt( rui, "propertyValue", -1 )
 	RuiSetInt( rui, "replacePropertyValue", -1 )
-
 
 	RuiSetString( rui, "usePromptText", asMain.displayString )
 	if ( asMain.additionalData.ref != "" )
@@ -816,12 +791,16 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 
 		if ( asMain.additionalData.passive != ePassives.INVALID )
 		{
-			RuiSetString( rui, "replacePassive", PASSIVE_NAME_MAP[asMain.additionalData.passive] )
+			RuiSetString( rui, "replacePassive", PASSIVE_NAME_MAP[ asMain.additionalData.passive ] )
 		}
 
 		if ( asMain.additionalData.lootType == eLootType.ARMOR )
 		{
-			RuiSetInt( rui, "replacePropertyValue", int( SURVIVAL_GetPlayerShieldHealthFromArmor( player ) / float(SURVIVAL_GetArmorShieldCapacity( asMain.additionalData.tier )) * 100) )
+			RuiSetInt(
+				rui,
+				"replacePropertyValue",
+				int( SURVIVAL_GetPlayerShieldHealthFromArmor( player ) / float( SURVIVAL_GetArmorShieldCapacity( asMain.additionalData.tier ) ) * 100 )
+			)
 		}
 	}
 
@@ -841,7 +820,7 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 		}
 	}
 
-	if ( (data.lootType == eLootType.HEALTH || data.lootType == eLootType.AMMO) && lootRef.count > 1 )
+	if ( ( data.lootType == eLootType.HEALTH || data.lootType == eLootType.AMMO ) && lootRef.count > 1 )
 	{
 		RuiSetString( rui, "titleText", Localize( "#SURVIVAL_PICKUP_STACK_COUNT", Localize( data.pickupString ).toupper(), lootRef.count ) )
 	}
@@ -853,12 +832,12 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 			RuiSetString( rui, "titleText", Localize( "#SURVIVAL_PICKUP_ARMOR_STATUS", Localize( data.pickupString ).toupper(), lootRef.lootProperty, maxShield ) )
 		}
 
-		RuiSetInt( rui, "propertyValue", int(lootRef.lootProperty / float(maxShield) * 100) )
+		RuiSetInt( rui, "propertyValue", int( lootRef.lootProperty / float( maxShield ) * 100 ) )
 	}
 
 	if ( data.ammoType != "" )
 	{
-		string ammoType   = data.ammoType
+		string ammoType = data.ammoType
 		LootData ammoData = SURVIVAL_Loot_GetLootDataByRef( ammoType )
 		RuiSetImage( rui, "ammoImage", ammoData.hudIcon )
 	}
@@ -874,14 +853,14 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 	const int MAX_ATTACHMENT_TAGS = 4
 	for ( int index = 0; index < MAX_ATTACHMENT_TAGS; index++ )
 	{
-		RuiSetString( rui, "tagText" + (index + 1), "" )
+		RuiSetString( rui, "tagText" + ( index + 1 ), "" )
 	}
 	RuiSetInt( rui, "numTags", 0 )
 	RuiSetString( rui, "typeText", "" )
 	RuiSetString( rui, "typeTextTag", "" )
 
 	string generalType = SURVIVAL_Loot_GetGeneralTypeStringFromType( data.lootType )
-	string detailType  = SURVIVAL_Loot_GetDetailTypeStringFromRef( data.ref )
+	string detailType = SURVIVAL_Loot_GetDetailTypeStringFromRef( data.ref )
 	if ( data.lootType == eLootType.MAINWEAPON )
 	{
 		RuiSetString( rui, "skinName", "" )
@@ -901,26 +880,25 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 
 		for ( int index = 0; index < 5; index++ )
 		{
-			RuiSetImage( rui, "attachEmptyImage" + (index + 1), $"" )
-			RuiSetImage( rui, "attachImage" + (index + 1), $"" )
-			RuiSetInt( rui, "attachTier" + (index + 1), -1 )
+			RuiSetImage( rui, "attachEmptyImage" + ( index + 1 ), $"" )
+			RuiSetImage( rui, "attachImage" + ( index + 1 ), $"" )
+			RuiSetInt( rui, "attachTier" + ( index + 1 ), -1 )
 		}
 
 		RuiSetString( rui, "typeText", Localize( "#LOOT_TYPE_WEAPON", Localize( generalType ) ) )
 		RuiSetString( rui, "typeTextTag", detailType )
 
-
 		int attachmentCount = 0
-		int numSwaps        = 0
+		int numSwaps = 0
 		table<string, string> attachmentMap = BuildAttachmentMapForPickupPrompt( player, data, lootRef, asMain )
 		foreach ( string attachmentPoint in data.supportedAttachments )
 		{
 			attachmentCount++
 
 			string attachmentStyle = GetAttachmentPointStyle( attachmentPoint, data.ref )
-			if ( attachmentPoint in attachmentMap && attachmentMap[attachmentPoint] != "" )
+			if ( attachmentPoint in attachmentMap && attachmentMap[ attachmentPoint ] != "" )
 			{
-				LootData attachmentData = SURVIVAL_Loot_GetLootDataByRef( attachmentMap[attachmentPoint] )
+				LootData attachmentData = SURVIVAL_Loot_GetLootDataByRef( attachmentMap[ attachmentPoint ] )
 				RuiSetImage( rui, "attachImage" + attachmentCount, attachmentData.hudIcon )
 				RuiSetInt( rui, "attachTier" + attachmentCount, attachmentData.tier )
 
@@ -936,7 +914,7 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 				RuiSetInt( rui, "attachTier" + attachmentCount, 0 )
 			}
 
-			RuiSetImage( rui, "attachEmptyImage" + attachmentCount, emptyAttachmentSlotImages[attachmentStyle] )
+			RuiSetImage( rui, "attachEmptyImage" + attachmentCount, emptyAttachmentSlotImages[ attachmentStyle ] )
 		}
 
 		if ( numSwaps > 1 )
@@ -954,7 +932,6 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 	{
 		RuiSetString( rui, "typeText", Localize( generalType ) )
 	}
-
 
 	if ( data.lootType == eLootType.ATTACHMENT )
 	{
@@ -978,7 +955,7 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 
 		if ( slot != -1 && slot < weapons.len() )
 		{
-			entity weapon = weapons[slot]
+			entity weapon = weapons[ slot ]
 			if ( SURVIVAL_Loot_IsRefValid( weapon.GetWeaponClassName() ) )
 			{
 				LootData weaponData = SURVIVAL_Loot_GetLootDataByRef( weapon.GetWeaponClassName() )
@@ -994,7 +971,7 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 		{
 			LootData ammoData = SURVIVAL_Loot_GetLootDataByRef( attachmentTagData.ammoRef )
 
-			bool hasCompatibleWeapon = true//IsAmmoInUse( player, attachmentTagData.ammoRef )
+			bool hasCompatibleWeapon = true // IsAmmoInUse( player, attachmentTagData.ammoRef )
 			if ( hasCompatibleWeapon )
 				RuiSetString( rui, "tagText1", Localize( "#LOOT_FIT_AMMO", ammoData.hudIcon ) )
 			else
@@ -1007,11 +984,11 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 			{
 				if ( tagIndex < MAX_ATTACHMENT_TAGS && passiveDesc == "" )
 				{
-					bool hasWeaponForTag = true//HasWeaponForTag( player, tagId )
+					bool hasWeaponForTag = true // HasWeaponForTag( player, tagId )
 					if ( hasWeaponForTag )
-						RuiSetString( rui, "tagText" + (tagIndex + 1), GetStringForTagId( tagId ) )
+						RuiSetString( rui, "tagText" + ( tagIndex + 1 ), GetStringForTagId( tagId ) )
 					else
-						RuiSetString( rui, "tagText" + (tagIndex + 1), "`2" + GetStringForTagId( tagId ) + "`0" )
+						RuiSetString( rui, "tagText" + ( tagIndex + 1 ), "`2" + GetStringForTagId( tagId ) + "`0" )
 				}
 
 				tagIndex++
@@ -1025,11 +1002,11 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 					if ( index < attachmentTagData.weaponRefs.len() - 1 )
 						weaponName += ","
 
-					bool hasWeapon = true//HasWeapon( player, weaponRef, [], false )
+					bool hasWeapon = true // HasWeapon( player, weaponRef, [], false )
 					if ( hasWeapon )
-						RuiSetString( rui, "tagText" + (tagIndex + 1), weaponName )
+						RuiSetString( rui, "tagText" + ( tagIndex + 1 ), weaponName )
 					else
-						RuiSetString( rui, "tagText" + (tagIndex + 1), "`2" + weaponName + "`0" )
+						RuiSetString( rui, "tagText" + ( tagIndex + 1 ), "`2" + weaponName + "`0" )
 				}
 
 				tagIndex++
@@ -1057,7 +1034,6 @@ void function UpdateLootRuiWithData( entity player, var rui, LootData data, int 
 	}
 }
 
-
 bool function HasWeaponForTag( entity player, int tagId )
 {
 	array<entity> weapons = player.GetMainWeapons()
@@ -1074,7 +1050,7 @@ bool function HasWeaponForTag( entity player, int tagId )
 		switch ( tagId )
 		{
 			case eAttachmentTag.ALL:
-				return true;
+				return true
 
 			case eAttachmentTag.PISTOL:
 			case eAttachmentTag.ASSAULT:
@@ -1083,7 +1059,7 @@ bool function HasWeaponForTag( entity player, int tagId )
 			case eAttachmentTag.SNIPER:
 			case eAttachmentTag.SMG:
 			case eAttachmentTag.LAUNCHER:
-				if ( weaponClassToTag[weaponData.lootTags[0]] == tagId )
+				if ( weaponClassToTag[ weaponData.lootTags[ 0 ] ] == tagId )
 					return true
 				break
 
@@ -1099,7 +1075,6 @@ bool function HasWeaponForTag( entity player, int tagId )
 
 	return false
 }
-
 
 bool function ShouldLootHintBeVisible( entity prop )
 {
@@ -1172,7 +1147,6 @@ void function ManageDeathBoxLoot()
 	}
 }
 
-
 void function ManageVerticalLines()
 {
 	while ( 1 )
@@ -1196,7 +1170,7 @@ void function ManageVerticalLines()
 		int v
 
 		entity useEntity = GetPropSurvivalUseEntity( player )
-		float scalar     = GraphCapped( GetFovScalar( player ), 1.0, 2.0, 1.0, 3.0 )
+		float scalar = GraphCapped( GetFovScalar( player ), 1.0, 2.0, 1.0, 3.0 )
 
 		if ( !player.IsPhaseShifted() )
 		{
@@ -1214,7 +1188,7 @@ void function ManageVerticalLines()
 				{
 					vector fwd = AnglesToForward( player.CameraAngles() )
 					fwd = Normalize( < fwd.x, fwd.y, 0.0 > )
-					vector rgt  = CrossProduct( fwd, <0, 0, 1> )
+					vector rgt = CrossProduct( fwd, < 0, 0, 1 > )
 					float width = VERTICAL_LINE_WIDTH
 
 					if ( useEntity == player.GetUsePromptEntity() )
@@ -1224,11 +1198,11 @@ void function ManageVerticalLines()
 					if ( LOOT_PING_DISTANCE > VERTICAL_LINE_DIST_MAX )
 						width *= GraphCapped( dist, VERTICAL_LINE_DIST_MAX, LOOT_PING_DISTANCE, 1.0, 2.0 )
 
-					RuiTopology_UpdatePos( file.verticalLines[v].topo, useEntity.GetOrigin() - (0.5 * rgt * width), rgt * width, <0, 0, VERTICAL_LINE_HEIGHT> )
-					ShowVerticalLineStruct( file.verticalLines[v], useEntity )
-					RuiSetBool( file.verticalLines[v].rui, "isSelected", true )
+					RuiTopology_UpdatePos( file.verticalLines[ v ].topo, useEntity.GetOrigin() - ( 0.5 * rgt * width ), rgt * width, < 0, 0, VERTICAL_LINE_HEIGHT > )
+					ShowVerticalLineStruct( file.verticalLines[ v ], useEntity )
+					RuiSetBool( file.verticalLines[ v ].rui, "isSelected", true )
 
-					file.verticalLines[v].ent = useEntity
+					file.verticalLines[ v ].ent = useEntity
 
 					v++
 				}
@@ -1259,19 +1233,24 @@ void function ManageVerticalLines()
 
 				vector fwd = AnglesToForward( player.CameraAngles() )
 				fwd = Normalize( < fwd.x, fwd.y, 0.0 > )
-				vector rgt = CrossProduct( fwd, <0, 0, 1> )
+				vector rgt = CrossProduct( fwd, < 0, 0, 1 > )
 
-				RuiTopology_UpdatePos( file.verticalLines[v].topo, item.GetOrigin() - (0.5 * rgt * VERTICAL_LINE_WIDTH / scalar), rgt * VERTICAL_LINE_WIDTH / scalar, <0, 0, VERTICAL_LINE_HEIGHT> )
-				ShowVerticalLineStruct( file.verticalLines[v], item )
+				RuiTopology_UpdatePos(
+					file.verticalLines[ v ].topo,
+					item.GetOrigin() - ( 0.5 * rgt * VERTICAL_LINE_WIDTH / scalar ),
+					rgt * VERTICAL_LINE_WIDTH / scalar,
+					< 0, 0, VERTICAL_LINE_HEIGHT >
+				)
+				ShowVerticalLineStruct( file.verticalLines[ v ], item )
 
-				file.verticalLines[v].ent = item
+				file.verticalLines[ v ].ent = item
 
 				v++
 			}
 			else
 			{
-				file.verticalLines[v].ent = null
-				HideVerticalLineStruct( file.verticalLines[v] )
+				file.verticalLines[ v ].ent = null
+				HideVerticalLineStruct( file.verticalLines[ v ] )
 				v++
 			}
 		}
@@ -1280,7 +1259,7 @@ void function ManageVerticalLines()
 
 void function ShowVerticalLineStruct( VerticalLineStruct lineStruct, entity ent )
 {
-	if ( !IsValid( ent ) || (ent.GetNetworkedClassName() != "prop_survival") || (ent.GetSurvivalInt() < 0) || ent.HasPredictiveHideForPickup() )
+	if ( !IsValid( ent ) || ( ent.GetNetworkedClassName() != "prop_survival" ) || ( ent.GetSurvivalInt() < 0 ) || ent.HasPredictiveHideForPickup() )
 	{
 		HideVerticalLineStruct( lineStruct )
 		return
@@ -1296,9 +1275,9 @@ void function ShowVerticalLineStruct( VerticalLineStruct lineStruct, entity ent 
 	#if LINE_COLORS
 		LootData data = SURVIVAL_Loot_GetLootDataByIndex( ent.GetSurvivalInt() )
 		RuiSetInt( lineStruct.rui, "tier", data.tier )
-		
+
 		// if( data.tier > 5 )
-			// RuiSetInt( lineStruct.rui, "tier", 5 )
+		// RuiSetInt( lineStruct.rui, "tier", 5 )
 	#else
 		RuiSetInt( lineStruct.rui, "tier", 1 )
 	#endif
@@ -1345,7 +1324,6 @@ bool function TryOpenQuickSwap( entity overrideItem = null )
 	return false
 }
 
-
 void function SwapOnUseThread( entity item )
 {
 	clGlobal.levelEnt.Signal( "ClearSwapOnUseThread" )
@@ -1379,7 +1357,7 @@ bool function ShouldOpenQuickswap( entity ent )
 	Assert( lootIndex >= 0 )
 
 	LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( lootIndex )
-	LootRef lootRef   = SURVIVAL_CreateLootRef( lootData, ent )
+	LootRef lootRef = SURVIVAL_CreateLootRef( lootData, ent )
 	bool lootGoesInPack = LootGoesInPack( GetLocalViewPlayer(), lootRef )
 
 	if ( lootGoesInPack && SURVIVAL_AddToPlayerInventory( player, lootData.ref, ent.GetClipCount(), false ) == 0 )
@@ -1390,13 +1368,13 @@ bool function ShouldOpenQuickswap( entity ent )
 	return false
 }
 
-const int PF_IS_WEAPON					= 1 << 0
-const int PF_IS_AMMO					= 1 << 1
-const int PF_IS_KITTED					= 1 << 2
+const int PF_IS_WEAPON = 1 << 0
+const int PF_IS_AMMO = 1 << 1
+const int PF_IS_KITTED = 1 << 2
 
 void function TrackLootToPing( entity player )
 {
-	if( player == null )
+	if ( player == null )
 		return
 
 	player.Signal( "TrackLootToPing" )
@@ -1426,10 +1404,7 @@ void function TrackLootToPing( entity player )
 
 	while ( IsValid( player ) )
 	{
-		bool shouldLookForLoot = (GetAimAssistCurrentTarget() == null &&
-						player.GetTargetInCrosshairRange() == null &&
-				!player.IsPhaseShifted()
-				)
+		bool shouldLookForLoot = ( GetAimAssistCurrentTarget() == null && player.GetTargetInCrosshairRange() == null && !player.IsPhaseShifted() )
 
 		array<entity> loot
 		if ( shouldLookForLoot )
@@ -1458,7 +1433,7 @@ void function TrackLootToPing( entity player )
 
 					case eLootType.AMMO:
 						e.farRui = CreateFullscreenRui( $"ui/loot_pickup_hint_far.rpak", -1 )
-						//RuiSetInt( e.farRui, "promptFlags", PF_IS_AMMO )
+						// RuiSetInt( e.farRui, "promptFlags", PF_IS_AMMO )
 						break
 
 					default:
@@ -1536,11 +1511,10 @@ entity function GetEntityPlayerIsLookingAt( entity player, array<entity> ents, f
 		lootItem.ent = ent
 		lootItem.playerViewDot = dot
 		finalLootEnts.append( lootItem )
-
-#if DEVELOPER
-		//DebugDrawMark( ent.GetWorldSpaceCenter(), 10, [255, 128, 0], true, 10.0 )
-		//DebugDrawText( ent.GetWorldSpaceCenter() + <0,0,16>, format( "%f\n", dot ), false, 0.1 )
-#endif
+		#if DEVELOPER
+			// DebugDrawMark( ent.GetWorldSpaceCenter(), 10, [255, 128, 0], true, 10.0 )
+			// DebugDrawText( ent.GetWorldSpaceCenter() + <0,0,16>, format( "%f\n", dot ), false, 0.1 )
+		#endif
 	}
 
 	finalLootEnts.sort( PlayerLookSort )
@@ -1557,7 +1531,6 @@ entity function GetEntityPlayerIsLookingAt( entity player, array<entity> ents, f
 
 	return theEnt
 }
-
 
 entity function GetPropSurvivalUseEntity( entity player )
 {
@@ -1577,10 +1550,9 @@ entity function GetPropSurvivalUseEntity( entity player )
 	return useEnt
 }
 
-
 float function GetFovScalar( entity player )
 {
-	float fov     = DEFAULT_FOV
+	float fov = DEFAULT_FOV
 	float adsFrac = player.GetAdsFraction()
 	if ( adsFrac == 1.0 )
 	{
@@ -1592,18 +1564,16 @@ float function GetFovScalar( entity player )
 	return DEFAULT_FOV / fov
 }
 
-
 void function DumpAttachmentTags()
 {
 	var attachmentMatrix = GetDataTable( $"datatable/weapon_attachment_matrix.rpak" )
 	for ( int row = 0; row < GetDatatableRowCount( attachmentMatrix ); row++ )
 	{
-		string attachment      = GetDataTableString( attachmentMatrix, row, GetDataTableColumnByName( attachmentMatrix, "attachmentName" ) )
+		string attachment = GetDataTableString( attachmentMatrix, row, GetDataTableColumnByName( attachmentMatrix, "attachmentName" ) )
 		string attachmentPoint = GetDataTableString( attachmentMatrix, row, GetDataTableColumnByName( attachmentMatrix, "attachmentPoint" ) )
 		AttachmentTags( attachment )
 	}
 }
-
 
 AttachmentTagData function AttachmentTags( string attachment )
 {
@@ -1613,27 +1583,27 @@ AttachmentTagData function AttachmentTags( string attachment )
 
 void function SetupSurvivalLoot( var categories )
 {
-	string cats              = expect string( categories )
+	string cats = expect string( categories )
 	array<string> stringCats = split( cats, " " )
-	
-	if( GetCurrentPlaylistVarBool( "custom_loot", true ) )
+
+	if ( GetCurrentPlaylistVarBool( "custom_loot", true ) )
 	{
-		if (stringCats.contains("attachment_custom"))
+		if ( stringCats.contains( "attachment_custom" ) )
 		{
 			SetupCustomLoot( "attachment", true )
-			return	
+			return
 		}
 
-		if (stringCats.contains("weapon_custom"))
+		if ( stringCats.contains( "weapon_custom" ) )
 		{
 			SetupCustomLoot( "main_weapon", false )
-			return	
+			return
 		}
 	}
-	
+
 	// turn menu strings into real category enums
 	array<int> catTypes
-	foreach( string cat in stringCats )
+	foreach ( string cat in stringCats )
 		catTypes.append( SURVIVAL_Loot_GetLootTypeFromString( cat ) )
 
 	// // HACK
@@ -1648,23 +1618,25 @@ void function SetupSurvivalLoot( var categories )
 
 		if ( !catTypes.contains( data.lootType ) )
 			continue
-		
-		if (data.lootType == eLootType.ATTACHMENT && IsCustomAttachment(data)) continue
-		if (data.lootType == eLootType.MAINWEAPON && IsCustomWeapon(data)) continue
+
+		if ( data.lootType == eLootType.ATTACHMENT && IsCustomAttachment( data ) )
+			continue
+		if ( data.lootType == eLootType.MAINWEAPON && IsCustomWeapon( data ) )
+			continue
 
 		string displayString = CreateLootDisplayString( data )
 		RunUIScript( "SetupDevCommand", displayString, "script SpawnGenericLoot( \"" + data.ref + "\", gp()[0].GetOrigin(), <-1,-1,-1>, " + data.countPerDrop + " )" )
 	}
 }
 
-void function SetupCustomLoot( var categories, bool isAttachment = false)
+void function SetupCustomLoot( var categories, bool isAttachment = false )
 {
-	string cats              = expect string( categories )
+	string cats = expect string( categories )
 	array<string> stringCats = split( cats, " " )
 
 	// turn menu strings into real category enums
 	array<int> catTypes
-	foreach( string cat in stringCats )
+	foreach ( string cat in stringCats )
 		catTypes.append( SURVIVAL_Loot_GetLootTypeFromString( cat ) )
 
 	// flip thru all the loot and find the ones that match the cats we want to display
@@ -1675,22 +1647,28 @@ void function SetupCustomLoot( var categories, bool isAttachment = false)
 
 		if ( !catTypes.contains( data.lootType ) )
 			continue
-		
+
 		if ( IsFlowstateActive() )
 		{
-			if( ref == "mp_weapon_titan_sword" )
+			if ( ref == "mp_weapon_titan_sword" )
 				continue
 		}
-		
-		if (data.lootType == eLootType.ATTACHMENT && !IsCustomAttachment(data)) continue
-		if (data.lootType == eLootType.MAINWEAPON && !IsCustomWeapon(data)) continue
+
+		if ( data.lootType == eLootType.ATTACHMENT && !IsCustomAttachment( data ) )
+			continue
+		if ( data.lootType == eLootType.MAINWEAPON && !IsCustomWeapon( data ) )
+			continue
 
 		string displayString = CreateLootDisplayString( data )
-		
-		if(!isAttachment)
+
+		if ( !isAttachment )
 			RunUIScript( "SetupDevCommand", displayString, "give " + data.ref )
 		else
-			RunUIScript( "SetupDevCommand", displayString, "script SpawnGenericLoot( \"" + data.ref + "\", gp()[0].GetOrigin(), <-1,-1,-1>, " + data.countPerDrop + " )" )
+			RunUIScript(
+				"SetupDevCommand",
+				displayString,
+				"script SpawnGenericLoot( \"" + data.ref + "\", gp()[0].GetOrigin(), <-1,-1,-1>, " + data.countPerDrop + " )"
+			)
 	}
 }
 
@@ -1699,7 +1677,7 @@ string function CreateLootDisplayString( LootData data )
 	string displayString = Localize( data.pickupString )
 
 	if ( data.passive != ePassives.INVALID )
-		displayString += " - " + Localize( PASSIVE_NAME_MAP[data.passive] )
+		displayString += " - " + Localize( PASSIVE_NAME_MAP[ data.passive ] )
 
 	if ( ShouldAppendLootLevel( data ) )
 		displayString += " [Lv" + data.tier + "]"
@@ -1710,14 +1688,13 @@ string function CreateLootDisplayString( LootData data )
 	return displayString
 }
 
-
 bool function ShouldAppendLootLevel( LootData data )
 {
 	switch ( data.lootType )
 	{
 		case eLootType.MAINWEAPON:
 			return GetLockedSetFromName( data.ref ) != eWeaponLockedSet.INVALID
-		break
+			break
 
 		case eLootType.AMMO:
 			return false
@@ -1737,7 +1714,7 @@ bool function SURVIVAL_Loot_QuickSwap( entity pickup, entity player, int pickupF
 	if ( pickup.GetSurvivalInt() == -1 )
 		return false
 
-	LootData data   = SURVIVAL_Loot_GetLootDataByIndex( pickup.GetSurvivalInt() )
+	LootData data = SURVIVAL_Loot_GetLootDataByIndex( pickup.GetSurvivalInt() )
 	int numPickedUp = SURVIVAL_AddToPlayerInventory( player, data.ref, pickup.GetClipCount() )
 	if ( numPickedUp > 0 )
 		return false
@@ -1746,7 +1723,6 @@ bool function SURVIVAL_Loot_QuickSwap( entity pickup, entity player, int pickupF
 
 	return false
 }
-
 
 void function SURVIVAL_Loot_QuickSwap_Internal( entity pickup, entity player, int pickupFlags = 0, entity deathBox = null )
 {
@@ -1766,10 +1742,10 @@ void function SURVIVAL_Loot_QuickSwap_Internal( entity pickup, entity player, in
 	player.EndSignal( "OnDeath" )
 
 	LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( pickup.GetSurvivalInt() )
-	LootRef lootRef   = SURVIVAL_CreateLootRef( lootData, pickup )
+	LootRef lootRef = SURVIVAL_CreateLootRef( lootData, pickup )
 
 	LootActionStruct asMain = SURVIVAL_BuildStringForAction( GetLocalViewPlayer(), eLootContext.GROUND, lootRef, false, false )
-	LootActionStruct asAlt  = SURVIVAL_BuildStringForAction( GetLocalViewPlayer(), eLootContext.GROUND, lootRef, true, false )
+	LootActionStruct asAlt = SURVIVAL_BuildStringForAction( GetLocalViewPlayer(), eLootContext.GROUND, lootRef, true, false )
 
 	if ( asMain.action != eLootAction.PICKUP && asAlt.action == eLootAction.PICKUP )
 	{
@@ -1779,7 +1755,6 @@ void function SURVIVAL_Loot_QuickSwap_Internal( entity pickup, entity player, in
 
 	waitthread ExtendedUse( pickup, player, settings )
 }
-
 
 ExtendedUseSettings function DeathBoxGetExtendedUseSettings( entity ent, entity playerUser )
 {
@@ -1795,30 +1770,25 @@ ExtendedUseSettings function DeathBoxGetExtendedUseSettings( entity ent, entity 
 	return settings
 }
 
-
 void function ExtendedTryOpenQuickSwap( entity ent, entity player, ExtendedUseSettings settings )
 {
 	TryOpenQuickSwap()
 }
-
 
 void function ExtendedTryOpenGroundList( entity ent, entity player, ExtendedUseSettings settings )
 {
 	OpenSurvivalGroundList( player, ent )
 }
 
-
-
 EHI ornull function GetEHIForDeathBox( entity box )
 {
 	EHI eHandle = box.GetNetInt( "ownerEHI" )
-	
-	if ( eHandle == -1  )
+
+	if ( eHandle == -1 )
 		return null
 
 	return eHandle
 }
-
 
 void function TryHolsterWeapon( entity player )
 {
@@ -1839,7 +1809,7 @@ void function TryHolsterWeapon( entity player )
 		if ( useEnt.GetNetworkedClassName() == "prop_survival" )
 		{
 			LootData lootData = SURVIVAL_Loot_GetLootDataByIndex( useEnt.GetSurvivalInt() )
-			LootRef lootRef   = SURVIVAL_CreateLootRef( lootData, useEnt )
+			LootRef lootRef = SURVIVAL_CreateLootRef( lootData, useEnt )
 			if ( SURVIVAL_GetActionForItem( player, eLootContext.GROUND, lootRef, true ).action != eLootAction.NONE )
 			{
 				return
@@ -1854,45 +1824,42 @@ void function TryHolsterWeapon( entity player )
 		return
 	}
 
-	//ExtendedUseSettings settings
-	//settings.loopSound = ""
-	//settings.successSound = ""
-	//settings.displayRui = $"ui/extended_use_hint.rpak"
-	//settings.displayRuiFunc = DisplayRuiForDeathBox
-	//settings.icon = $""
-	//settings.hint = ""
-	//settings.duration = 0.5
-	//settings.successFunc = ExtendedTryHolster
-	//settings.holdHint = "%use_alt%"
-	//settings.useInputFlag = IN_USE_ALT
+	// ExtendedUseSettings settings
+	// settings.loopSound = ""
+	// settings.successSound = ""
+	// settings.displayRui = $"ui/extended_use_hint.rpak"
+	// settings.displayRuiFunc = DisplayRuiForDeathBox
+	// settings.icon = $""
+	// settings.hint = ""
+	// settings.duration = 0.5
+	// settings.successFunc = ExtendedTryHolster
+	// settings.holdHint = "%use_alt%"
+	// settings.useInputFlag = IN_USE_ALT
 	//
-	//thread ExtendedUse( player, player, settings )
+	// thread ExtendedUse( player, player, settings )
 
 	player.ClientCommand( "weaponSelectPrimary2" )
 }
-
 
 void function ExtendedTryHolster( entity ent, entity player, ExtendedUseSettings settings )
 {
 	player.ClientCommand( "weaponSelectPrimary2" )
 }
 
-
 void function OnPlayerSwitchesToWeapon00( entity player )
 {
-	//player.ClientCommand( CMDNAME_PLAYER_SWITCHED_WEAPONS + " " + "0" )
+	// player.ClientCommand( CMDNAME_PLAYER_SWITCHED_WEAPONS + " " + "0" )
 }
 
 void function OnPlayerSwitchesToWeapon01( entity player )
 {
-	//player.ClientCommand( CMDNAME_PLAYER_SWITCHED_WEAPONS + " " + "1" )
+	// player.ClientCommand( CMDNAME_PLAYER_SWITCHED_WEAPONS + " " + "1" )
 }
 
 void function OnPlayerSwitchesWeapons( entity player )
 {
-	//player.ClientCommand( CMDNAME_PLAYER_SWITCHED_WEAPONS + " " + "-1" )
+	// player.ClientCommand( CMDNAME_PLAYER_SWITCHED_WEAPONS + " " + "-1" )
 }
-
 
 void function OnRefreshCustomGamepadBinds( entity player )
 {
@@ -1910,31 +1877,30 @@ float function GetHighlightFillAlphaForLoot( entity lootEnt )
 	int survivalInt = lootEnt.GetSurvivalInt()
 
 	// uncomment for tuning
-	//if ( (survivalInt in s_highlightFillCache) )
-	//	delete s_highlightFillCache[survivalInt]
+	// if ( (survivalInt in s_highlightFillCache) )
+	// 	delete s_highlightFillCache[survivalInt]
 
-	if ( !(survivalInt in s_highlightFillCache) )
+	if ( !( survivalInt in s_highlightFillCache ) )
 	{
 		vector mins = lootEnt.GetBoundingMins()
 		vector maxs = lootEnt.GetBoundingMaxs()
 
-		float volume = (maxs.x - mins.x) * (maxs.y - mins.y) * (maxs.z - mins.z)
+		float volume = ( maxs.x - mins.x ) * ( maxs.y - mins.y ) * ( maxs.z - mins.z )
 
-		s_highlightFillCache[survivalInt] <- GraphCapped( volume, LOOT_FILL_VOLUME_MIN, LOOT_FILL_VOLUME_MAX, LOOT_FILL_ALPHA_MAX, LOOT_FILL_ALPHA_MIN )
+		s_highlightFillCache[ survivalInt ] <- GraphCapped( volume, LOOT_FILL_VOLUME_MIN, LOOT_FILL_VOLUME_MAX, LOOT_FILL_ALPHA_MAX, LOOT_FILL_ALPHA_MIN )
 	}
 
-	return s_highlightFillCache[survivalInt]
-
+	return s_highlightFillCache[ survivalInt ]
 }
-void function CreateDeathBoxRuiWithOverridenData( entity deathBox, NestedGladiatorCardHandle nestedGCHandle  )
+void function CreateDeathBoxRuiWithOverridenData( entity deathBox, NestedGladiatorCardHandle nestedGCHandle )
 {
 	#if DEVELOPER
-		printt( "Creating with overriden profile data"  )
-	#endif 
-	
+		printt( "Creating with overriden profile data" )
+	#endif
+
 	SetNestedGladiatorCardOverrideName( nestedGCHandle, deathBox.GetCustomOwnerName() )
 
-	int characterIndex = deathBox.GetNetInt(  "characterIndex" )
+	int characterIndex = deathBox.GetNetInt( "characterIndex" )
 	LoadoutEntry characterLoadoutEntry = Loadout_CharacterClass()
 	ItemFlavor character = ConvertLoadoutSlotContentsIndexToItemFlavor( characterLoadoutEntry, characterIndex )
 	SetNestedGladiatorCardOverrideCharacter( nestedGCHandle, character )
@@ -1947,23 +1913,37 @@ void function CreateDeathBoxRuiWithOverridenData( entity deathBox, NestedGladiat
 	LoadoutEntry frameLoadoutEntry = Loadout_GladiatorCardFrame( character )
 	SetNestedGladiatorCardOverrideFrame( nestedGCHandle, ConvertLoadoutSlotContentsIndexToItemFlavor( frameLoadoutEntry, frameIndex ) )
 
-	int stanceIndex = deathBox.GetNetInt( "stanceIndex"  )
+	int stanceIndex = deathBox.GetNetInt( "stanceIndex" )
 	LoadoutEntry stanceLoadoutEntry = Loadout_GladiatorCardStance( character )
 	SetNestedGladiatorCardOverrideStance( nestedGCHandle, ConvertLoadoutSlotContentsIndexToItemFlavor( stanceLoadoutEntry, stanceIndex ) )
 
 	int firstBadgeIndex = deathBox.GetNetInt( "firstBadgeIndex" )
 	LoadoutEntry firstBadgeLoadoutEntry = Loadout_GladiatorCardBadge( character, 0 )
-	int firstBadgeDataInt = deathBox.GetNetInt( "firstBadgeDataInt"  )
-	SetNestedGladiatorCardOverrideBadge( nestedGCHandle, 0, ConvertLoadoutSlotContentsIndexToItemFlavor( firstBadgeLoadoutEntry, firstBadgeIndex ), firstBadgeDataInt )
+	int firstBadgeDataInt = deathBox.GetNetInt( "firstBadgeDataInt" )
+	SetNestedGladiatorCardOverrideBadge(
+		nestedGCHandle,
+		0,
+		ConvertLoadoutSlotContentsIndexToItemFlavor( firstBadgeLoadoutEntry, firstBadgeIndex ),
+		firstBadgeDataInt
+	)
 
 	int secondBadgeIndex = deathBox.GetNetInt( "secondBadgeIndex" )
 	LoadoutEntry secondBadgeLoadoutEntry = Loadout_GladiatorCardBadge( character, 1 )
-	int secondBadgeDataInt = deathBox.GetNetInt( "secondBadgeDataInt"  )
-	SetNestedGladiatorCardOverrideBadge( nestedGCHandle, 1, ConvertLoadoutSlotContentsIndexToItemFlavor( secondBadgeLoadoutEntry, secondBadgeIndex ), secondBadgeDataInt )
+	int secondBadgeDataInt = deathBox.GetNetInt( "secondBadgeDataInt" )
+	SetNestedGladiatorCardOverrideBadge(
+		nestedGCHandle,
+		1,
+		ConvertLoadoutSlotContentsIndexToItemFlavor( secondBadgeLoadoutEntry, secondBadgeIndex ),
+		secondBadgeDataInt
+	)
 
 	int thirdBadgeIndex = deathBox.GetNetInt( "thirdBadgeIndex" )
 	LoadoutEntry thirdBadgeLoadoutEntry = Loadout_GladiatorCardBadge( character, 2 )
-	int thirdBadgeDataInt = deathBox.GetNetInt( "thirdBadgeDataInt"  )
-	SetNestedGladiatorCardOverrideBadge( nestedGCHandle, 2, ConvertLoadoutSlotContentsIndexToItemFlavor( thirdBadgeLoadoutEntry, thirdBadgeIndex ), thirdBadgeDataInt )
-
+	int thirdBadgeDataInt = deathBox.GetNetInt( "thirdBadgeDataInt" )
+	SetNestedGladiatorCardOverrideBadge(
+		nestedGCHandle,
+		2,
+		ConvertLoadoutSlotContentsIndexToItemFlavor( thirdBadgeLoadoutEntry, thirdBadgeIndex ),
+		thirdBadgeDataInt
+	)
 }

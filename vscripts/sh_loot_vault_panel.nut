@@ -13,8 +13,8 @@ global function IsVaultPanel
 global function GetVaultPanelFromDoor
 global function GetAllVaultPanelsData
 #if SERVER
-global function SetMinimapObjectVisibleToPlayer
-global function SetVaultPanelState
+	global function SetMinimapObjectVisibleToPlayer
+	global function SetVaultPanelState
 #endif
 global function VaultPanel_GetTeammateWithKey
 
@@ -44,7 +44,7 @@ struct LootVaultPanelData
 
 	array<entity> vaultDoors
 	#if SERVER
-	int openByTeamNumber = -1
+		int openByTeamNumber = -1
 	#endif // SERVER
 
 	entity minimapObj
@@ -53,34 +53,30 @@ struct LootVaultPanelData
 
 struct
 {
-	array< LootVaultPanelData > vaultControlPanels
+	array<LootVaultPanelData> vaultControlPanels
 	// array< void functionref( LootVaultPanelData, int ) > vaultPanelUnlockingStateCallbacks
 	// array< void functionref( LootVaultPanelData, int ) > vaultPanelUnlockedStateCallbacks
 
-	array< entity > vaultDoors
+	array<entity> vaultDoors
 	entity textPanel
 } file
 
 void function Sh_Loot_Vault_Panel_Init()
 {
-
 	#if SERVER
-	AddSpawnCallback( "prop_dynamic", VaultPanelSpawned )
-	AddSpawnCallback( "prop_door", VaultDoorSpawned)
-	AddCallback_EntitiesDidLoad( EntitiesDidLoad )
-	AddCallback_OnClientConnected( Vault_PlayerConnected )
+		AddSpawnCallback( "prop_dynamic", VaultPanelSpawned )
+		AddSpawnCallback( "prop_door", VaultDoorSpawned )
+		AddCallback_EntitiesDidLoad( EntitiesDidLoad )
+		AddCallback_OnClientConnected( Vault_PlayerConnected )
 	#endif // SERVER
 
 	#if CLIENT
-	AddCreateCallback( "prop_dynamic", VaultPanelSpawned )
-	AddCreateCallback( "prop_door", VaultDoorSpawned )
+		AddCreateCallback( "prop_dynamic", VaultPanelSpawned )
+		AddCreateCallback( "prop_door", VaultDoorSpawned )
 	#endif // CLIENT
-
-
 	// LootVaultPanels_AddCallback_OnVaultPanelStateChangedToUnlocking( VaultPanelUnlocking )
 	// LootVaultPanels_AddCallback_OnVaultPanelStateChangedToUnlocked( VaultPanelUnlocked )
 }
-
 
 void function VaultPanelSpawned( entity panel )
 {
@@ -91,11 +87,11 @@ void function VaultPanelSpawned( entity panel )
 	newPanel.panel = panel
 
 	file.vaultControlPanels.append( newPanel )
-	SetVaultPanelState(panel, ePanelState.LOCKED)
+	SetVaultPanelState( panel, ePanelState.LOCKED )
 
 	#if SERVER
-	AddVaultToMinimap_Locked(panel)
-	AddVaultToMinimap_Open(panel)
+		AddVaultToMinimap_Locked( panel )
+		AddVaultToMinimap_Open( panel )
 	#endif // SERVER
 
 	SetVaultPanelUsable( panel )
@@ -108,11 +104,11 @@ void function VaultDoorSpawned( entity door )
 
 	#if SERVER
 
-	door.SetSkin( 1 )
-	door.UnsetUsable()
+		door.SetSkin( 1 )
+		door.UnsetUsable()
 
 	#endif // SERVER
-	
+
 	SetObjectCanBeMeleed( door, false )
 	door.SetTakeDamageType( DAMAGE_NO )
 
@@ -125,9 +121,9 @@ void function VaultDoorSpawned( entity door )
 const float PANEL_TO_DOOR_RADIUS = 150.0
 void function EntitiesDidLoad()
 {
-	foreach( panelData in file.vaultControlPanels )
-	{	
-		if( panelData.panel.GetScriptName() == SHIP_VAULT_PANEL_SCRIPTNAME )
+	foreach ( panelData in file.vaultControlPanels )
+	{
+		if ( panelData.panel.GetScriptName() == SHIP_VAULT_PANEL_SCRIPTNAME )
 		{
 			panelData.vaultDoors.append( GetEntByScriptName( SHIP_VAULT_DOOR_SCRIPTNAME ) )
 			continue
@@ -157,26 +153,25 @@ void function SetVaultPanelState( entity panel, int panelState )
 	if ( panelState == panelData.panelState )
 		return
 
-	//printf( "LootVaultPanelDebug: Changing panel state from %i to %i.", panelData.panelState, panelState )
+	// printf( "LootVaultPanelDebug: Changing panel state from %i to %i.", panelData.panelState, panelState )
 
 	panelData.panelState = panelState
-
 	// switch ( panelState )
 	// {
-		// case ePanelState.LOCKED:
-			// return
-		// case ePanelState.UNLOCKING:
-		// {
-			// //printf( "LootVaultPanelDebug: Changing panel state to UNLOCKING" )
-			// // LootVaultPanelState_Unlocking( panelData, panelState )
-		// }
-		// case ePanelState.UNLOCKED:
-		// {
-			// //printf( "LootVaultPanelDebug: Changing panel state to UNLOCKED" )
-			// // LootVaultPanelState_Unlocked( panelData, panelState )
-		// }
-		// default:
-			// return
+	// case ePanelState.LOCKED:
+	// return
+	// case ePanelState.UNLOCKING:
+	// {
+	// //printf( "LootVaultPanelDebug: Changing panel state to UNLOCKING" )
+	// // LootVaultPanelState_Unlocking( panelData, panelState )
+	// }
+	// case ePanelState.UNLOCKED:
+	// {
+	// //printf( "LootVaultPanelDebug: Changing panel state to UNLOCKED" )
+	// // LootVaultPanelState_Unlocked( panelData, panelState )
+	// }
+	// default:
+	// return
 	// }
 }
 
@@ -204,14 +199,14 @@ bool function LootVaultPanel_CanUseFunction( entity playerUser, entity panel )
 
 const float VAULT_PANEL_USE_TIME = 3.0
 void function OnVaultPanelUse( entity panel, entity playerUser, int useInputFlags )
-{	
-	if ( !(useInputFlags & USE_INPUT_LONG) )
+{
+	if ( !( useInputFlags & USE_INPUT_LONG ) )
 		return
 
 	// TODO: Fix vault key
-	//	if ( !playerUser.GetPlayerNetBool( "hasDataKnife" ) )
-	if ( !VaultPanel_HasPlayerDataKnife(playerUser) )
-			return
+	// 	if ( !playerUser.GetPlayerNetBool( "hasDataKnife" ) )
+	if ( !VaultPanel_HasPlayerDataKnife( playerUser ) )
+		return
 
 	ExtendedUseSettings settings
 
@@ -221,11 +216,11 @@ void function OnVaultPanelUse( entity panel, entity playerUser, int useInputFlag
 	settings.successFunc = VaultPanelUseSuccess
 
 	#if CLIENT
-	settings.loopSound = LOOT_VAULT_AUDIO_STATUSBAR
-	settings.displayRuiFunc = DisplayRuiForLootVaultPanel
-	settings.displayRui = $"ui/health_use_progress.rpak"
-	settings.icon = $"rui/hud/gametype_icons/survival/data_knife"
-	settings.hint = "#HINT_VAULT_UNLOCKING"
+		settings.loopSound = LOOT_VAULT_AUDIO_STATUSBAR
+		settings.displayRuiFunc = DisplayRuiForLootVaultPanel
+		settings.displayRui = $"ui/health_use_progress.rpak"
+		settings.icon = $"rui/hud/gametype_icons/survival/data_knife"
+		settings.hint = "#HINT_VAULT_UNLOCKING"
 	#endif // CLIENT
 
 	#if SERVER
@@ -241,101 +236,102 @@ void function OnVaultPanelUse( entity panel, entity playerUser, int useInputFlag
 
 void function VaultPanelUseSuccess( entity panel, entity player, ExtendedUseSettings settings )
 {
-	if ( !VaultPanel_HasPlayerDataKnife(player) )
+	if ( !VaultPanel_HasPlayerDataKnife( player ) )
 	{
-		//printf( "LootVaultPanelDebug: Player likely dropped the vault key while opening" )
+		// printf( "LootVaultPanelDebug: Player likely dropped the vault key while opening" )
 		return
 	}
-	
+
 	LootVaultPanelData panelData = GetVaultPanelDataFromEntity( panel )
 
 	#if SERVER
 
-	panel.SetSkin(0)
-	panel.Dissolve( ENTITY_DISSOLVE_CORE, <0,0,0>, 1000 )
-	
-	thread function() : ( player, panel, panelData )
-	{
-		vector playerOrg = player.GetOrigin()
-		int playerTeam = player.GetTeam()
-		
-		while( IsValid( panel ) )
-			WaitFrame()
-		
-		SetVaultPanelState( panel, ePanelState.UNLOCKED )
-		panelData.openByTeamNumber = playerTeam
-		
-		bool mateHasAnotherKey = false
-		
-		foreach( mate in GetPlayerArrayOfTeam( playerTeam ) )
-		{
-			if( IsValid( player ) && mate == player ) continue
-			
-			if( VaultPanel_HasPlayerDataKnife( mate ) )
-				mateHasAnotherKey= true
-		}
-		
-		foreach( mate in GetPlayerArrayOfTeam( playerTeam ) )
-		{
-			foreach( minimapObj in VaultPanel_GetAllMinimapObjs() )
-				SetMinimapObjectVisibleToPlayer( mate, minimapObj, false )
-			
-			if( !mateHasAnotherKey )
-				SetMinimapObjectVisibleToPlayer( mate, GetVaultPanelOpenMinimapObj( panel ), true )
-			else
-			{
-				foreach( minimapObj in VaultPanel_GetBestMinimapObjs() )
-					SetMinimapObjectVisibleToPlayer( mate, minimapObj, false )
-			}
-		}
-		
-		foreach( sPlayer in GetPlayerArray() )
-		{
-			if( sPlayer.GetTeam() == playerTeam )
-				continue
-			
-			if( VaultPanel_HasPlayerDataKnife( sPlayer ) )
-			{
-				foreach( teammember in GetPlayerArrayOfTeam( sPlayer.GetTeam() ) )
-				{
-					foreach( minimapObj in VaultPanel_GetAllMinimapObjs() )
-						SetMinimapObjectVisibleToPlayer( teammember, minimapObj, false )
+		panel.SetSkin( 0 )
+		panel.Dissolve( ENTITY_DISSOLVE_CORE, < 0, 0, 0 >, 1000 )
 
-					foreach( minimapObj in VaultPanel_GetBestMinimapObjs() )
-						SetMinimapObjectVisibleToPlayer( teammember, minimapObj, true )
+		thread function() : ( player, panel, panelData )
+		{
+			vector playerOrg = player.GetOrigin()
+			int playerTeam = player.GetTeam()
+
+			while ( IsValid( panel ) )
+				WaitFrame()
+
+			SetVaultPanelState( panel, ePanelState.UNLOCKED )
+			panelData.openByTeamNumber = playerTeam
+
+			bool mateHasAnotherKey = false
+
+			foreach ( mate in GetPlayerArrayOfTeam( playerTeam ) )
+			{
+				if ( IsValid( player ) && mate == player )
+					continue
+
+				if ( VaultPanel_HasPlayerDataKnife( mate ) )
+					mateHasAnotherKey = true
+			}
+
+			foreach ( mate in GetPlayerArrayOfTeam( playerTeam ) )
+			{
+				foreach ( minimapObj in VaultPanel_GetAllMinimapObjs() )
+					SetMinimapObjectVisibleToPlayer( mate, minimapObj, false )
+
+				if ( !mateHasAnotherKey )
+					SetMinimapObjectVisibleToPlayer( mate, GetVaultPanelOpenMinimapObj( panel ), true )
+				else
+				{
+					foreach ( minimapObj in VaultPanel_GetBestMinimapObjs() )
+						SetMinimapObjectVisibleToPlayer( mate, minimapObj, false )
 				}
 			}
-		}
 
-		entity fakeUser = CreateEntity( "prop_dynamic" )
-		fakeUser.SetOrigin( playerOrg )
-		
-		foreach( entity door in GetVaultPanelDataFromEntity( panel ).vaultDoors)
-		{
-			if( door.GetScriptName() == SHIP_VAULT_DOOR_SCRIPTNAME )
+			foreach ( sPlayer in GetPlayerArray() )
 			{
-				PlayAnimNoWait( door, "open" )
-				door.e.isOpen = true
-				GradeFlagsSet( door, eGradeFlags.IS_OPEN )
-			} else
-				door.OpenDoor( fakeUser )
-		}
-		fakeUser.Destroy()
-	}()
-	
-	PlayBattleChatterLineToSpeakerAndTeam( player, "bc_vaultOpened" )
-	
-	SURVIVAL_RemoveFromPlayerInventory( player, "data_knife", 1 )
+				if ( sPlayer.GetTeam() == playerTeam )
+					continue
 
+				if ( VaultPanel_HasPlayerDataKnife( sPlayer ) )
+				{
+					foreach ( teammember in GetPlayerArrayOfTeam( sPlayer.GetTeam() ) )
+					{
+						foreach ( minimapObj in VaultPanel_GetAllMinimapObjs() )
+							SetMinimapObjectVisibleToPlayer( teammember, minimapObj, false )
+
+						foreach ( minimapObj in VaultPanel_GetBestMinimapObjs() )
+							SetMinimapObjectVisibleToPlayer( teammember, minimapObj, true )
+					}
+				}
+			}
+
+			entity fakeUser = CreateEntity( "prop_dynamic" )
+			fakeUser.SetOrigin( playerOrg )
+
+			foreach ( entity door in GetVaultPanelDataFromEntity( panel ).vaultDoors )
+			{
+				if ( door.GetScriptName() == SHIP_VAULT_DOOR_SCRIPTNAME )
+				{
+					PlayAnimNoWait( door, "open" )
+					door.e.isOpen = true
+					GradeFlagsSet( door, eGradeFlags.IS_OPEN )
+				}
+				else
+					door.OpenDoor( fakeUser )
+			}
+			fakeUser.Destroy()
+		}()
+
+		PlayBattleChatterLineToSpeakerAndTeam( player, "bc_vaultOpened" )
+
+		SURVIVAL_RemoveFromPlayerInventory( player, "data_knife", 1 )
 	#endif
 }
 
 #if CLIENT
-string function VaultPanel_TextOverride( entity panel )
-{
-	//	if ( !GetLocalViewPlayer().GetPlayerNetBool( "hasDataKnife" ) )
-	
-	/*if( MapName() == eMaps.mp_rr_olympus_mu1 )
+	string function VaultPanel_TextOverride( entity panel )
+	{
+		// 	if ( !GetLocalViewPlayer().GetPlayerNetBool( "hasDataKnife" ) )
+
+		/*if( MapName() == eMaps.mp_rr_olympus_mu1 )
 	{
 		if ( !VaultPanel_HasPlayerDataKnife(GetLocalViewPlayer()) )
 			return "#HINT_BRIDGE_NEED"
@@ -343,31 +339,31 @@ string function VaultPanel_TextOverride( entity panel )
 		return "#HINT_BRIDGE_USE"
 	}*/
 
-	if ( !VaultPanel_HasPlayerDataKnife(GetLocalViewPlayer()) )
-		return "#HINT_VAULT_NEED"
+		if ( !VaultPanel_HasPlayerDataKnife( GetLocalViewPlayer() ) )
+			return "#HINT_VAULT_NEED"
 
-	return "#HINT_VAULT_USE"
-}
+		return "#HINT_VAULT_USE"
+	}
 
-void function DisplayRuiForLootVaultPanel( entity ent, entity player, var rui, ExtendedUseSettings settings )
-{
-	DisplayRuiForLootVaultPanel_Internal( rui, settings.icon, Time(), Time() + settings.duration, settings.hint )
-}
+	void function DisplayRuiForLootVaultPanel( entity ent, entity player, var rui, ExtendedUseSettings settings )
+	{
+		DisplayRuiForLootVaultPanel_Internal( rui, settings.icon, Time(), Time() + settings.duration, settings.hint )
+	}
 
-void function DisplayRuiForLootVaultPanel_Internal( var rui, asset icon, float startTime, float endTime, string hint )
-{
-	RuiSetBool( rui, "isVisible", true )
-	RuiSetImage( rui, "icon", icon )
-	RuiSetGameTime( rui, "startTime", startTime )
-	RuiSetGameTime( rui, "endTime", endTime )
-	RuiSetString( rui, "hintKeyboardMouse", hint )
-	RuiSetString( rui, "hintController", hint )
-}
+	void function DisplayRuiForLootVaultPanel_Internal( var rui, asset icon, float startTime, float endTime, string hint )
+	{
+		RuiSetBool( rui, "isVisible", true )
+		RuiSetImage( rui, "icon", icon )
+		RuiSetGameTime( rui, "startTime", startTime )
+		RuiSetGameTime( rui, "endTime", endTime )
+		RuiSetString( rui, "hintKeyboardMouse", hint )
+		RuiSetString( rui, "hintController", hint )
+	}
 #endif // CLIENT
 
 LootVaultPanelData function GetVaultPanelDataFromEntity( entity panel )
 {
-	foreach( panelData in file.vaultControlPanels )
+	foreach ( panelData in file.vaultControlPanels )
 	{
 		if ( panelData.panel == panel )
 			return panelData
@@ -407,21 +403,21 @@ bool function IsValidLootVaultDoorEnt( entity ent )
 void function SetVaultPanelUsable( entity panel )
 {
 	#if SERVER
-	
-	panel.SetSkin(1) // red
-	
-	panel.SetUsable()
-	panel.SetUsableByGroup( "pilot" )
-	panel.AddUsableValue( VAULTPANEL_MAX_VIEW_ANGLE_TO_AXIS )
-	panel.SetUsableValue( USABLE_BY_ALL | USABLE_CUSTOM_HINTS )
-	
+
+		panel.SetSkin( 1 ) // red
+
+		panel.SetUsable()
+		panel.SetUsableByGroup( "pilot" )
+		panel.AddUsableValue( VAULTPANEL_MAX_VIEW_ANGLE_TO_AXIS )
+		panel.SetUsableValue( USABLE_BY_ALL | USABLE_CUSTOM_HINTS )
+
 	#endif // SERVER
 
 	SetCallback_CanUseEntityCallback( panel, LootVaultPanel_CanUseFunction )
 	AddCallback_OnUseEntity( panel, OnVaultPanelUse )
 
 	#if CLIENT
-	AddEntityCallback_GetUseEntOverrideText( panel, VaultPanel_TextOverride )
+		AddEntityCallback_GetUseEntOverrideText( panel, VaultPanel_TextOverride )
 	#endif // CLIENT
 }
 
@@ -457,44 +453,44 @@ entity function GetBestVaultPanelMinimapObj( entity panel )
 {
 	LootVaultPanelData panelData = GetVaultPanelDataFromEntity( panel )
 
-	if( panelData.panelState == ePanelState.UNLOCKED )
+	if ( panelData.panelState == ePanelState.UNLOCKED )
 		return panelData.openMinimapObj
 
 	return panelData.minimapObj
 }
 
 #if SERVER
-void function AddVaultToMinimap_Locked( entity panel )
-{
-	entity minimapObj = CreatePropScript( $"mdl/dev/empty_model.rmdl", panel.GetOrigin() )
-	minimapObj.Minimap_SetCustomState( eMinimapObject_prop_script.VAULT_PANEL )
-	SetTargetName( minimapObj, "vaultIconLocked" )
-	
-	SetVaultPanelMinimapObj( panel, minimapObj )
-}
+	void function AddVaultToMinimap_Locked( entity panel )
+	{
+		entity minimapObj = CreatePropScript( $"mdl/dev/empty_model.rmdl", panel.GetOrigin() )
+		minimapObj.Minimap_SetCustomState( eMinimapObject_prop_script.VAULT_PANEL )
+		SetTargetName( minimapObj, "vaultIconLocked" )
 
-void function AddVaultToMinimap_Open( entity panel )
-{
-	entity minimapObj = CreatePropScript( $"mdl/dev/empty_model.rmdl", panel.GetOrigin() )
-	minimapObj.Minimap_SetCustomState( eMinimapObject_prop_script.VAULT_PANEL_OPEN )
-	SetTargetName( minimapObj, "vaultIconOpen" )
-	
-	SetVaultPanelOpenMinimapObj( panel, minimapObj )
-}
+		SetVaultPanelMinimapObj( panel, minimapObj )
+	}
 
-void function SetMinimapObjectVisibleToPlayer( entity player, entity minimapObj, bool visible )
-{
-	if( visible )
-		minimapObj.Minimap_AlwaysShow( 0, player )
-	else
-		minimapObj.Minimap_Hide( 0, player )
-}
+	void function AddVaultToMinimap_Open( entity panel )
+	{
+		entity minimapObj = CreatePropScript( $"mdl/dev/empty_model.rmdl", panel.GetOrigin() )
+		minimapObj.Minimap_SetCustomState( eMinimapObject_prop_script.VAULT_PANEL_OPEN )
+		SetTargetName( minimapObj, "vaultIconOpen" )
 
-void function Vault_PlayerConnected( entity player ) 
-{
-	foreach( panel in VaultPanel_GetAllMinimapObjs() )
-		SetMinimapObjectVisibleToPlayer( player, panel, false )
-}
+		SetVaultPanelOpenMinimapObj( panel, minimapObj )
+	}
+
+	void function SetMinimapObjectVisibleToPlayer( entity player, entity minimapObj, bool visible )
+	{
+		if ( visible )
+			minimapObj.Minimap_AlwaysShow( 0, player )
+		else
+			minimapObj.Minimap_Hide( 0, player )
+	}
+
+	void function Vault_PlayerConnected( entity player )
+	{
+		foreach ( panel in VaultPanel_GetAllMinimapObjs() )
+			SetMinimapObjectVisibleToPlayer( player, panel, false )
+	}
 
 #endif
 
@@ -505,7 +501,7 @@ bool function HACK_IsVaultDoor( entity ent )
 
 	if ( !IsDoor( ent ) )
 		return false
-	
+
 	if ( ent.GetSkin() == 1 )
 		return true
 
@@ -521,18 +517,14 @@ entity function GetVaultPanelFromDoor( entity door )
 
 		#if SERVER
 
-
-
-
-
 		#endif
 
 		#if CLIENT
-		vector panelPos = panelData.panel.GetOrigin()
-		vector doorPos = door.GetOrigin()
+			vector panelPos = panelData.panel.GetOrigin()
+			vector doorPos = door.GetOrigin()
 
-		if ( Distance( panelPos, doorPos ) <= PANEL_TO_DOOR_RADIUS )
-			return panelData.panel
+			if ( Distance( panelPos, doorPos ) <= PANEL_TO_DOOR_RADIUS )
+				return panelData.panel
 		#endif
 	}
 
@@ -541,24 +533,24 @@ entity function GetVaultPanelFromDoor( entity door )
 
 entity function VaultPanel_GetTeammateWithKey( int teamIdx )
 {
-	array< entity > squad = GetPlayerArrayOfTeam( teamIdx )
+	array<entity> squad = GetPlayerArrayOfTeam( teamIdx )
 
-	foreach( player in squad )
+	foreach ( player in squad )
 	{
-	//	if ( player.GetPlayerNetBool( "hasDataKnife" ) )
-		if ( VaultPanel_HasPlayerDataKnife(player)  )
+		// 	if ( player.GetPlayerNetBool( "hasDataKnife" ) )
+		if ( VaultPanel_HasPlayerDataKnife( player ) )
 			return player
 	}
 
 	return null
 }
 
-array< LootVaultPanelData > function GetAllVaultPanelsData()
+array<LootVaultPanelData> function GetAllVaultPanelsData()
 {
 	return file.vaultControlPanels
 }
 
-array< entity > function VaultPanel_GetBestMinimapObjs()
+array<entity> function VaultPanel_GetBestMinimapObjs()
 {
 	array<entity> mapObjs
 	foreach ( data in file.vaultControlPanels )
@@ -576,7 +568,7 @@ array< entity > function VaultPanel_GetBestMinimapObjs()
 	return mapObjs
 }
 
-array< entity > function VaultPanel_GetAllMinimapObjs()
+array<entity> function VaultPanel_GetAllMinimapObjs()
 {
 	array<entity> mapObjs
 	foreach ( data in file.vaultControlPanels )
@@ -588,14 +580,14 @@ array< entity > function VaultPanel_GetAllMinimapObjs()
 	return mapObjs
 }
 
-bool function VaultPanel_HasPlayerDataKnife(entity player)
+bool function VaultPanel_HasPlayerDataKnife( entity player )
 {
 	array<ConsumableInventoryItem> playerInventory = SURVIVAL_GetPlayerInventory( player )
 
 	foreach ( invItem in playerInventory )
 	{
 		LootData data = SURVIVAL_Loot_GetLootDataByIndex( invItem.type )
-		if( data.ref == "data_knife" )
+		if ( data.ref == "data_knife" )
 			return true
 	}
 	return false

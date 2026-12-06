@@ -57,19 +57,16 @@ void function OnSurvivalQuickSwapMenu_Open()
 	RunClientScript( "UICallback_GroundlistOpened" )
 }
 
-
 void function OnSurvivalQuickSwapMenu_Show()
 {
 	SetBlurEnabled( false )
 	SetMenuReceivesCommands( file.menu, PROTO_Survival_DoInventoryMenusUseCommands() && !IsControllerModeActive() )
 }
 
-
 void function OnSurvivalQuickSwapMenu_InputModeChanged()
 {
 	SetMenuReceivesCommands( file.menu, PROTO_Survival_DoInventoryMenusUseCommands() && !IsControllerModeActive() )
 }
-
 
 void function UpdateQuickSwapMenu()
 {

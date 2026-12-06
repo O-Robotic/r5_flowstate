@@ -8,22 +8,21 @@ global function PlayAnyDeathSound
 struct PainOrDeathSound
 {
 	bool functionref( entity, entity, bool, int, int ) isSoundTypeFunc
-	string                                             alias_1p_victim_only
-	string                                             alias_3p_except_victim
-	string                                             alias_3p_attacker_only
-	string                                             alias_3p_except_attacker
-	bool                                               blocksPriority
-	int                                                priority
+	string alias_1p_victim_only
+	string alias_3p_except_victim
+	string alias_3p_attacker_only
+	string alias_3p_except_attacker
+	bool blocksPriority
+	int priority
 }
 
 struct
 {
-	array< array<PainOrDeathSound> > painSounds
-	array< array<PainOrDeathSound> > deathSounds
+	array<array<PainOrDeathSound> > painSounds
+	array<array<PainOrDeathSound> > deathSounds
 
 	bool painDeathDebug
 } file
-
 
 enum eBodyTypes
 {
@@ -99,39 +98,38 @@ int function GetBodyTypeIndexFromVictim( entity victim )
 	return -1
 }
 
-
 void function PainDeathSounds_Init()
 {
 	file.painSounds.resize( eBodyTypes.COUNT )
 	file.deathSounds.resize( eBodyTypes.COUNT )
 
 	var dataTable = GetDataTable( $"datatable/pain_death_sounds.rpak" )
-	int numRows   = GetDatatableRowCount( dataTable )
+	int numRows = GetDatatableRowCount( dataTable )
 
-	int featureFlagColumn               = GetDataTableColumnByName( dataTable, "featureFlag" )
-	int eventColumn                     = GetDataTableColumnByName( dataTable, "event" )
-	int blocksPriorityColumn            = GetDataTableColumnByName( dataTable, "blocksNextPriority" )
-	int methodColumn                    = GetDataTableColumnByName( dataTable, "method" )
-	int priorityColumn                  = GetDataTableColumnByName( dataTable, "priority" )
-	int bodyTypeColumn                  = GetDataTableColumnByName( dataTable, "bodyType" )
-	int alias_1p_victim_only_column     = GetDataTableColumnByName( dataTable, "alias_1p_victim_only" )
-	int alias_3p_except_victim_column   = GetDataTableColumnByName( dataTable, "alias_3p_except_victim" )
-	int alias_3p_attacker_only_column   = GetDataTableColumnByName( dataTable, "alias_3p_attacker_only" )
+	int featureFlagColumn = GetDataTableColumnByName( dataTable, "featureFlag" )
+	int eventColumn = GetDataTableColumnByName( dataTable, "event" )
+	int blocksPriorityColumn = GetDataTableColumnByName( dataTable, "blocksNextPriority" )
+	int methodColumn = GetDataTableColumnByName( dataTable, "method" )
+	int priorityColumn = GetDataTableColumnByName( dataTable, "priority" )
+	int bodyTypeColumn = GetDataTableColumnByName( dataTable, "bodyType" )
+	int alias_1p_victim_only_column = GetDataTableColumnByName( dataTable, "alias_1p_victim_only" )
+	int alias_3p_except_victim_column = GetDataTableColumnByName( dataTable, "alias_3p_except_victim" )
+	int alias_3p_attacker_only_column = GetDataTableColumnByName( dataTable, "alias_3p_attacker_only" )
 	int alias_3p_except_attacker_column = GetDataTableColumnByName( dataTable, "alias_3p_except_attacker" )
 
 	for ( int i = 0; i < numRows; i++ )
 	{
-		string event          = GetDataTableString( dataTable, i, eventColumn )
+		string event = GetDataTableString( dataTable, i, eventColumn )
 
-		int priority                    = GetDataTableInt( dataTable, i, priorityColumn )
-		bool blocksPriority             = GetDataTableBool( dataTable, i, blocksPriorityColumn )
-		string method                   = GetDataTableString( dataTable, i, methodColumn )
-		string bodyTypeName             = GetDataTableString( dataTable, i, bodyTypeColumn )
-		string alias_1p_victim_only     = GetDataTableString( dataTable, i, alias_1p_victim_only_column )
-		string alias_3p_except_victim   = GetDataTableString( dataTable, i, alias_3p_except_victim_column )
-		string alias_3p_attacker_only   = GetDataTableString( dataTable, i, alias_3p_attacker_only_column )
+		int priority = GetDataTableInt( dataTable, i, priorityColumn )
+		bool blocksPriority = GetDataTableBool( dataTable, i, blocksPriorityColumn )
+		string method = GetDataTableString( dataTable, i, methodColumn )
+		string bodyTypeName = GetDataTableString( dataTable, i, bodyTypeColumn )
+		string alias_1p_victim_only = GetDataTableString( dataTable, i, alias_1p_victim_only_column )
+		string alias_3p_except_victim = GetDataTableString( dataTable, i, alias_3p_except_victim_column )
+		string alias_3p_attacker_only = GetDataTableString( dataTable, i, alias_3p_attacker_only_column )
 		string alias_3p_except_attacker = GetDataTableString( dataTable, i, alias_3p_except_attacker_column )
-		int bodyType                    = eBodyTypes[ bodyTypeName ]
+		int bodyType = eBodyTypes[ bodyTypeName ]
 
 		PainOrDeathSound painOrDeathSound
 		painOrDeathSound.isSoundTypeFunc = GetSoundTypeFuncFromName( method )
@@ -170,7 +168,6 @@ void function PainDeathSounds_Init()
 	}
 }
 
-
 int function PainOrDeathSort( PainOrDeathSound a, PainOrDeathSound b )
 {
 	if ( a.priority < b.priority )
@@ -179,7 +176,6 @@ int function PainOrDeathSort( PainOrDeathSound a, PainOrDeathSound b )
 		return 1
 	return 0
 }
-
 
 bool functionref( entity, entity, bool, int, int ) function GetSoundTypeFuncFromName( string method )
 {
@@ -239,51 +235,44 @@ bool functionref( entity, entity, bool, int, int ) function GetSoundTypeFuncFrom
 
 bool function SE_ANY( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
-	if( Playlist() == ePlaylists.fs_lgduels_1v1 || Flowstate_IsHaloMode() )
+	if ( Playlist() == ePlaylists.fs_lgduels_1v1 || Flowstate_IsHaloMode() )
 		return false
 
 	if ( damageSourceID == eDamageSourceId.outOfBounds || damageSourceID == eDamageSourceId.deathField )
 		return false
-	
+
 	return true
 }
-
 
 bool function SE_GIB( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return bool( damageTypes & DF_GIB )
 }
 
-
 bool function SE_BULLET( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return bool( damageTypes & DF_BULLET )
 }
-
 
 bool function SE_DISSOLVE( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return bool( damageTypes & DF_DISSOLVE )
 }
 
-
 bool function SE_ELECTRICAL( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return bool( damageTypes & DF_ELECTRICAL )
 }
-
 
 bool function SE_EXPLOSION( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return bool( damageTypes & DF_EXPLOSION )
 }
 
-
 bool function SE_FALL( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return damageSourceID == eDamageSourceId.fall
 }
-
 
 bool function SE_HEADSHOT_BULLET( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
@@ -293,7 +282,6 @@ bool function SE_HEADSHOT_BULLET( entity victim, entity attacker, bool isValidHe
 	return bool( damageTypes & DF_BULLET )
 }
 
-
 bool function SE_HEADSHOT_SHOTGUN( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	if ( !isValidHeadshot )
@@ -301,7 +289,6 @@ bool function SE_HEADSHOT_SHOTGUN( entity victim, entity attacker, bool isValidH
 
 	return bool( damageTypes & DF_SHOTGUN )
 }
-
 
 bool function SE_HEADSHOT_TITAN( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
@@ -311,18 +298,15 @@ bool function SE_HEADSHOT_TITAN( entity victim, entity attacker, bool isValidHea
 	return isValidHeadshot
 }
 
-
 bool function SE_EXECUTION( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return damageSourceID == eDamageSourceId.human_execution
 }
 
-
 bool function SE_THERMITE_GRENADE( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return damageSourceID == eDamageSourceId.mp_weapon_thermite_grenade
 }
-
 
 bool function SE_PROWLER( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
@@ -332,24 +316,20 @@ bool function SE_PROWLER( entity victim, entity attacker, bool isValidHeadshot, 
 	return IsProwler( attacker )
 }
 
-
 bool function SE_SMOKE( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return damageSourceID == eDamageSourceId.mp_weapon_grenade_electric_smoke
 }
 
-
 bool function SE_CORROSIVE_GAS( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
-	return  (damageSourceID == eDamageSourceId.damagedef_grenade_gas) || (damageSourceID == eDamageSourceId.damagedef_gas_exposure)
+	return ( damageSourceID == eDamageSourceId.damagedef_grenade_gas ) || ( damageSourceID == eDamageSourceId.damagedef_gas_exposure )
 }
-
 
 bool function SE_TITAN_STEP( entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
 	return false
 }
-
 
 void function PlayPainSounds( entity victim, var damageInfo )
 {
@@ -358,7 +338,6 @@ void function PlayPainSounds( entity victim, var damageInfo )
 		PlayPainOrDeathSounds( file.painSounds[ bodyType ], victim, damageInfo )
 }
 
-
 void function PlayDeathSounds( entity victim, var damageInfo )
 {
 	int bodyType = GetBodyTypeIndexFromVictim( victim )
@@ -366,44 +345,39 @@ void function PlayDeathSounds( entity victim, var damageInfo )
 		PlayPainOrDeathSounds( file.deathSounds[ bodyType ], victim, damageInfo )
 }
 
-
 void function PlayAnyPainOrDeathSound( entity victim, bool isDeathSound )
 {
 	int bodyType = GetBodyTypeIndexFromVictim( victim )
 	if ( bodyType < 0 )
 		return
 
-	entity attacker                     = victim
-	bool isValidHeadshot                = false
-	int damageTypes                     = 0
-	int damageSourceID                  = eDamageSourceId.burn
-	array<PainOrDeathSound> soundEvents = (isDeathSound ? file.deathSounds[bodyType] : file.painSounds[bodyType])
+	entity attacker = victim
+	bool isValidHeadshot = false
+	int damageTypes = 0
+	int damageSourceID = eDamageSourceId.burn
+	array<PainOrDeathSound> soundEvents = ( isDeathSound ? file.deathSounds[ bodyType ] : file.painSounds[ bodyType ] )
 	PlayPainOrDeathSoundsInternal( soundEvents, victim, attacker, isValidHeadshot, damageTypes, damageSourceID )
 }
-
 
 void function PlayAnyPainSound( entity victim )
 {
 	PlayAnyPainOrDeathSound( victim, false )
 }
 
-
 void function PlayAnyDeathSound( entity victim )
 {
 	PlayAnyPainOrDeathSound( victim, true )
 }
 
-
 void function PlayPainOrDeathSounds( array<PainOrDeathSound> soundEvents, entity victim, var damageInfo )
 {
-	entity attacker      = DamageInfo_GetAttacker( damageInfo )
+	entity attacker = DamageInfo_GetAttacker( damageInfo )
 	bool isValidHeadshot = IsValidHeadShot( damageInfo, victim )
-	int damageTypes      = DamageInfo_GetCustomDamageType( damageInfo )
-	int damageSourceID   = DamageInfo_GetDamageSourceIdentifier( damageInfo )
+	int damageTypes = DamageInfo_GetCustomDamageType( damageInfo )
+	int damageSourceID = DamageInfo_GetDamageSourceIdentifier( damageInfo )
 
 	PlayPainOrDeathSoundsInternal( soundEvents, victim, attacker, isValidHeadshot, damageTypes, damageSourceID )
 }
-
 
 void function PlayPainOrDeathSoundsInternal( array<PainOrDeathSound> soundEvents, entity victim, entity attacker, bool isValidHeadshot, int damageTypes, int damageSourceID )
 {
@@ -516,7 +490,6 @@ void function PlayPainOrDeathSoundsInternal( array<PainOrDeathSound> soundEvents
 		}
 	#endif
 }
-
 
 void function TogglePainDeathDebug()
 {

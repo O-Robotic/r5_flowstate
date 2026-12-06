@@ -23,7 +23,6 @@ global function AddDialogButtonEx
 global function AddDialogFooter
 global function AddDialogPCBackButton
 
-
 void function InitDialogCommon( var menu )
 {
 	SetDialog( menu, true )
@@ -41,7 +40,6 @@ void function InitDialogCommon( var menu )
 	InitDialogFooterButtons( menu )
 }
 
-
 void function InitDialogMenu( var newMenuArg )
 {
 	var menu = GetMenu( "Dialog" )
@@ -50,7 +48,6 @@ void function InitDialogMenu( var newMenuArg )
 	uiGlobal.menuData[ menu ].isDynamicHeight = true
 }
 
-
 void function InitDataCenterDialogMenu( var newMenuArg )
 {
 	var menu = GetMenu( "DataCenterDialog" )
@@ -58,7 +55,6 @@ void function InitDataCenterDialogMenu( var newMenuArg )
 	InitDialogCommon( menu )
 	AddEventHandlerToButton( menu, "ListDataCenters", UIE_CLICK, OnDataCenterButton_Activate )
 }
-
 
 void function InitConnectingDialog( var newMenuArg )
 {
@@ -73,36 +69,32 @@ void function InitConnectingDialog( var newMenuArg )
 	uiGlobal.ConfirmMenuErrorCode = Hud_GetChild( menu, "LblErrorCode" )
 }
 
-
 void function OnConnectingDialog_NavigateBack()
 {
 	CancelConnect()
 	CloseActiveMenu()
 }
 
-
 void function InitDialogFooterButtons( var menu )
 {
-	var panel        = Hud_GetChild( menu, "DialogFooterButtons" )
+	var panel = Hud_GetChild( menu, "DialogFooterButtons" )
 	var PCBackButton = Hud_GetChild( panel, "MouseBackFooterButton" )
 	Hud_AddEventHandler( PCBackButton, UIE_CLICK, OnBtnBackPressed )
 }
-
 
 void function OnDialogButton_Focused( var button )
 {
 	int buttonID = int( Hud_GetScriptID( button ) )
 
-	if ( uiGlobal.dialogButtonData[buttonID].focusMessage != "" )
+	if ( uiGlobal.dialogButtonData[ buttonID ].focusMessage != "" )
 	{
 		var menu = Hud_GetParent( button )
 
 		var messageElem = GetSingleElementByClassname( menu, "DialogMessageClass" )
 		if ( messageElem )
-			Hud_SetText( messageElem, uiGlobal.dialogButtonData[buttonID].focusMessage )
+			Hud_SetText( messageElem, uiGlobal.dialogButtonData[ buttonID ].focusMessage )
 	}
 }
-
 
 void function OnDialogButton_Activate( var button )
 {
@@ -112,7 +104,7 @@ void function OnDialogButton_Activate( var button )
 	int buttonID = int( Hud_GetScriptID( button ) )
 
 	Assert( uiGlobal.dialogButtonData.len() > 0 )
-	DialogButtonData btn = uiGlobal.dialogButtonData[buttonID]
+	DialogButtonData btn = uiGlobal.dialogButtonData[ buttonID ]
 	if ( btn.isDisabled )
 		return
 
@@ -124,14 +116,12 @@ void function OnDialogButton_Activate( var button )
 		btn.activateFuncEx.call( this, btn.payload )
 }
 
-
 void function OnDataCenterButton_Activate( var button )
 {
 	printt( "Chose a data center" )
 	EmitUISound( "ui_menu_accept" )
 	CloseActiveMenu()
 }
-
 
 void function CancelConnect()
 {
@@ -141,7 +131,6 @@ void function CancelConnect()
 	if ( GetLobbyType() == "party" )
 		ClientCommand( "CancelPrivateMatchSearch" )
 }
-
 
 DialogButtonData function AddDialogButton( DialogData dialogData, string label, void functionref() activateFunc = null, string focusMessage = "", bool startFocused = false )
 {
@@ -154,7 +143,6 @@ DialogButtonData function AddDialogButton( DialogData dialogData, string label, 
 	dialogData.buttonData.append( newButtonData )
 	return newButtonData
 }
-
 
 DialogButtonData function AddDialogButtonEx( DialogData dialogData, string label, void functionref( table payload ) activateFuncEx = null, string focusMessage = "", bool startFocused = false, table payload = {} )
 {
@@ -169,7 +157,6 @@ DialogButtonData function AddDialogButtonEx( DialogData dialogData, string label
 	return newButtonData
 }
 
-
 void function AddDialogFooter( DialogData dialogData, string label )
 {
 	DialogFooterData newFooterData
@@ -178,12 +165,10 @@ void function AddDialogFooter( DialogData dialogData, string label )
 	dialogData.footerData.append( newFooterData )
 }
 
-
 void function AddDialogPCBackButton( DialogData dialogData )
 {
 	dialogData.showPCBackButton = true
 }
-
 
 void function DelayedSetFocusThread( var item, var thisMenu )
 {
@@ -193,7 +178,6 @@ void function DelayedSetFocusThread( var item, var thisMenu )
 
 	Hud_SetFocused( item )
 }
-
 
 void function OpenDialog( DialogData dialogData )
 {
@@ -212,19 +196,20 @@ void function OpenDialog( DialogData dialogData )
 
 		if ( dialogData.buttonData.len() > 0 )
 		{
-			confirmDialogData.yesText = [dialogData.buttonData[0].label, dialogData.buttonData[0].label]
+			confirmDialogData.yesText = [ dialogData.buttonData[ 0 ].label, dialogData.buttonData[ 0 ].label ]
 
-			confirmDialogData.resultCallback = void function ( int result ) : ( dialogData )
-			{
-				if ( dialogData.buttonData.len() != 1 )
+			confirmDialogData.resultCallback =
+				void function( int result ) : ( dialogData )
 				{
-					if ( result != eDialogResult.YES )
-						return
-				}
+					if ( dialogData.buttonData.len() != 1 )
+					{
+						if ( result != eDialogResult.YES )
+							return
+					}
 
-				if (dialogData.buttonData.len() > 0 && dialogData.buttonData[0].activateFunc != null )
-					dialogData.buttonData[0].activateFunc()
-			}
+					if ( dialogData.buttonData.len() > 0 && dialogData.buttonData[ 0 ].activateFunc != null )
+						dialogData.buttonData[ 0 ].activateFunc()
+				}
 
 			if ( dialogData.buttonData.len() < 2 )
 				OpenOKDialogFromData( confirmDialogData )
@@ -235,8 +220,8 @@ void function OpenDialog( DialogData dialogData )
 		{
 			if ( dialogData.noChoice )
 			{
-				confirmDialogData.yesText = ["", ""]
-				confirmDialogData.noText = ["", ""]
+				confirmDialogData.yesText = [ "", "" ]
+				confirmDialogData.noText = [ "", "" ]
 			}
 
 			OpenOKDialogFromData( confirmDialogData )
@@ -250,7 +235,7 @@ void function OpenDialog( DialogData dialogData )
 
 	var frameElem = Hud_GetChild( menu, "DialogFrame" )
 	RuiSetImage( Hud_GetRui( frameElem ), "basicImage", $"rui/menu/common/dialog_gradient" )
-	RuiSetFloat3( Hud_GetRui( frameElem ), "basicImageColor", <1, 1, 1> )
+	RuiSetFloat3( Hud_GetRui( frameElem ), "basicImageColor", < 1, 1, 1 > )
 
 	// TODO: Add support for string vars? Was 4 vars before.
 	if ( Hud_HasChild( menu, "DialogHeader" ) )
@@ -306,7 +291,7 @@ void function OpenDialog( DialogData dialogData )
 
 	array<DialogFooterData> footerData
 
-	bool forceNoButtonsOnTheBottom = (dialogData.noChoice || dialogData.noChoiceWithNavigateBack)
+	bool forceNoButtonsOnTheBottom = ( dialogData.noChoice || dialogData.noChoiceWithNavigateBack )
 	if ( !forceNoButtonsOnTheBottom )
 	{
 		DialogFooterData defaultFooter1
@@ -322,15 +307,15 @@ void function OpenDialog( DialogData dialogData )
 	}
 
 	array<DialogButtonData> buttonData = dialogData.buttonData
-	array<var> buttons                 = GetElementsByClassname( menu, "DialogButtonClass" )
-	int numChoices                     = buttonData.len()
-	int numButtons                     = buttons.len()
+	array<var> buttons = GetElementsByClassname( menu, "DialogButtonClass" )
+	int numChoices = buttonData.len()
+	int numButtons = buttons.len()
 	Assert( numButtons >= numChoices, "OpenDialog: can't have " + numChoices + " choices for only " + numButtons + " buttons." )
 
 	uiGlobal.dialogButtonData = buttonData
 
 	int defaultButtonHeight = int( ContentScaledY( 40 ) )
-	int buttonsHeight       = defaultButtonHeight * numChoices
+	int buttonsHeight = defaultButtonHeight * numChoices
 
 	// Setup each button: hide, or set text and show
 	foreach ( index, button in buttons )
@@ -341,9 +326,9 @@ void function OpenDialog( DialogData dialogData )
 		{
 			RuiSetString( ruiButton, "buttonText", uiGlobal.dialogButtonData[ index ].label )
 			if ( index in dialogData.coloredButton )
-				RuiSetFloat3( ruiButton, "textColorOverride", <1, 0.7, 0.4> )
+				RuiSetFloat3( ruiButton, "textColorOverride", < 1, 0.7, 0.4 > )
 			else
-				RuiSetFloat3( ruiButton, "textColorOverride", dialogData.buttonData[index].customColor )
+				RuiSetFloat3( ruiButton, "textColorOverride", dialogData.buttonData[ index ].customColor )
 
 			Hud_SetHeight( button, defaultButtonHeight )
 			Hud_Show( button )
@@ -404,9 +389,9 @@ void function OpenDialog( DialogData dialogData )
 
 	if ( uiGlobal.menuData[ menu ].isDynamicHeight )
 	{
-		var dialogFrame          = Hud_GetChild( menu, "DialogFrame" )
-		int baseDialogHeight     = int( ContentScaledY( 312 ) )
-		int bottomButtonAdjust   = forceNoButtonsOnTheBottom ? int( ContentScaledY( -(BOTTOM_BUTTON_AREA_HEIGHT - BOTTOM_BUTTON_AREA_HEIGHT_WHENDISABLED) ) ) : 0
+		var dialogFrame = Hud_GetChild( menu, "DialogFrame" )
+		int baseDialogHeight = int( ContentScaledY( 312 ) )
+		int bottomButtonAdjust = forceNoButtonsOnTheBottom ? int( ContentScaledY( -( BOTTOM_BUTTON_AREA_HEIGHT - BOTTOM_BUTTON_AREA_HEIGHT_WHENDISABLED ) ) ) : 0
 		int adjustedDialogHeight = baseDialogHeight + messageHeight + buttonsHeight + bottomButtonAdjust
 		Hud_SetHeight( dialogFrame, adjustedDialogHeight )
 	}
@@ -419,7 +404,6 @@ void function OpenDialog( DialogData dialogData )
 	if ( dialogData.timeoutDuration > 0 )
 		thread CloseDialogAfterTimeout( menu, dialogData.timeoutDuration )
 }
-
 
 void function CloseDialogAfterTimeout( var menu, float delay )
 {
@@ -435,13 +419,13 @@ void function UpdateDialogFooterVisibility( var menu, bool isControllerModeActiv
 {
 	if ( ShouldUpdateMenuForDialogFooterVisibility( menu ) )
 	{
-		int defaultHeight              = int( ContentScaledY( BOTTOM_BUTTON_AREA_HEIGHT ) )
-		string footerButtonElement     = "DialogFooterButtons"
-		var dialogFooter               = Hud_GetChild( menu, footerButtonElement )
-		var PCBackButton               = Hud_GetChild( dialogFooter, "MouseBackFooterButton" )
-		bool isVisible                 = isControllerModeActive || Hud_IsVisible( PCBackButton )
-		DialogData dialogData          = uiGlobal.menuData[ menu ].dialogData
-		bool forceNoButtonsOnTheBottom = (dialogData.noChoice || dialogData.noChoiceWithNavigateBack)
+		int defaultHeight = int( ContentScaledY( BOTTOM_BUTTON_AREA_HEIGHT ) )
+		string footerButtonElement = "DialogFooterButtons"
+		var dialogFooter = Hud_GetChild( menu, footerButtonElement )
+		var PCBackButton = Hud_GetChild( dialogFooter, "MouseBackFooterButton" )
+		bool isVisible = isControllerModeActive || Hud_IsVisible( PCBackButton )
+		DialogData dialogData = uiGlobal.menuData[ menu ].dialogData
+		bool forceNoButtonsOnTheBottom = ( dialogData.noChoice || dialogData.noChoiceWithNavigateBack )
 
 		int newHeight = defaultHeight
 		if ( !isVisible || forceNoButtonsOnTheBottom )
@@ -450,7 +434,6 @@ void function UpdateDialogFooterVisibility( var menu, bool isControllerModeActiv
 		Hud_SetHeight( dialogFooter, newHeight )
 	}
 }
-
 
 bool function ShouldUpdateMenuForDialogFooterVisibility( var menu )
 {
@@ -463,13 +446,11 @@ bool function ShouldUpdateMenuForDialogFooterVisibility( var menu )
 	return false
 }
 
-
 void function ServerCallback_OpenPilotLoadoutMenu()
 {
 	if ( GetActiveMenu() == null )
 		AdvanceMenu( GetMenu( "PilotLoadoutsMenu" ) )
 }
-
 
 void function SCBUI_PlayerConnectedOrDisconnected( bool joinSound )
 {
@@ -488,7 +469,6 @@ void function SCBUI_PlayerConnectedOrDisconnected( bool joinSound )
 	}
 }
 
-
 void function LeaveDialog()
 {
 	if ( !IsFullyConnected() )
@@ -502,7 +482,7 @@ void function LeaveDialog()
 	dialogData.darkenBackground = true
 
 	{
-		//int lobbyType = GetLobbyTypeScript()
+		// int lobbyType = GetLobbyTypeScript()
 		if ( IsLobby() ) // && (lobbyType != eLobbyType.MATCH) ) // SOLO, PARTY_LEADER, PARTY_MEMBER, PRIVATE_MATCH
 		{
 			AddDialogButton( dialogData, "#CANCEL_NO" )
@@ -531,7 +511,6 @@ void function LeaveDialog()
 	OpenDialog( dialogData )
 }
 
-
 void function LeavePartyDialog()
 {
 	if ( !IsFullyConnected() )
@@ -557,19 +536,16 @@ void function OnLeavePartyDialogResult( int result )
 	LeaveParty()
 }
 
-
 void function CancelRestartingMatchmaking()
 {
 	Signal( uiGlobal.signalDummy, "CancelRestartingMatchmaking" )
 }
-
 
 void function LeaveMatchWithDialog()
 {
 	LeaveMatch()
 	ShowLeavingDialog( "#FINDING_PARTY_SERVER" )
 }
-
 
 void function ShowLeavingDialog( string header )
 {
@@ -580,7 +556,6 @@ void function ShowLeavingDialog( string header )
 
 	OpenDialog( dialogData )
 }
-
 
 void function ShowMatchConnectDialog()
 {
@@ -596,13 +571,11 @@ void function ShowMatchConnectDialog()
 	OpenDialog( dialogData )
 }
 
-
 void function CancelMatchSearch()
 {
 	CancelMatchmaking()
 	ClientCommand( "CancelMatchSearch" )
 }
-
 
 void function Disconnect()
 {
@@ -610,7 +583,6 @@ void function Disconnect()
 	ClientCommand( "disconnect" )
 	ClientCommand( "party_leave" )
 }
-
 
 void function OpenDataCenterDialog( var button )
 {
@@ -627,7 +599,6 @@ void function OpenDataCenterDialog( var button )
 
 	OpenDialog( dialogData )
 }
-
 
 void function OnBtnBackPressed( var button )
 {

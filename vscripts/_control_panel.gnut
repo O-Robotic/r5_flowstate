@@ -43,11 +43,10 @@ const INCOMING_SPAWN_FX = $"P_ar_titan_droppoint"
 
 struct
 {
-	array<entity>                 controlPanels
+	array<entity> controlPanels
 	table<entity, HackPanelAnims> panelAnimOverrides
 	table<entity, array<string> > panelUsePrompts
 } file
-
 
 void function ControlPanel_Init()
 {
@@ -55,27 +54,29 @@ void function ControlPanel_Init()
 
 	AddSpawnCallback( "prop_control_panel", OnPanelSpawn )
 
-	RegisterSignal( "Interrupted" ) //from sh_silence
+	RegisterSignal( "Interrupted" ) // from sh_silence
 	RegisterSignal( "PanelReprogrammed" )
 	RegisterSignal( "PanelReprogramFinished" )
 	RegisterSignal( "PanelReprogram_Success" )
 }
 
-
 void function OnPanelSpawn( entity panel )
 {
-	Assert( ControlPanel_IsValidModel( panel ), "Unsupported model \"" + panel.GetModelName() + "\" being used on " + panel.GetClassName() + " at " + panel.GetOrigin() )
-	
+	Assert(
+		ControlPanel_IsValidModel( panel ),
+		"Unsupported model \"" + panel.GetModelName() + "\" being used on " + panel.GetClassName() + " at " + panel.GetOrigin()
+	)
+
 	// #if DEVELOPER
 	// printw( "PANEL CREATED", panel, "AT", panel.GetOrigin(), "WITH MODEL", panel.GetModelName() )
 	// #endif
-	
+
 	thread OnPanelSpawn_Internal( panel )
 }
 
 bool function ControlPanel_UseScriptDrivenSFX( entity panel )
 {
-	return ( GetCurrentPlaylistVarBool("control_panel_use_script_driven_SFX", false ) )
+	return ( GetCurrentPlaylistVarBool( "control_panel_use_script_driven_SFX", false ) )
 }
 
 void function OnPanelSpawn_Internal( entity panel )
@@ -100,7 +101,7 @@ void function OnPanelSpawn_Internal( entity panel )
 	panel.SetForceVisibleInPhaseShift( true )
 
 	panel.s.hackedOnce <- false
-	//Used in Frontier Mode for knowing if NPCs are hacking the panel.
+	// Used in Frontier Mode for knowing if NPCs are hacking the panel.
 	panel.s.hackingEntity <- null
 	panel.s.minimapObject <- null
 
@@ -108,8 +109,8 @@ void function OnPanelSpawn_Internal( entity panel )
 	{
 		Highlight_SetNeutralHighlight( panel, "sp_interact_object" )
 		Highlight_SetFriendlyHighlight( panel, "sp_interact_object" )
-		
-		if( Gamemode() == eGamemodes.fs_spieslegends )
+
+		if ( Gamemode() == eGamemodes.fs_spieslegends )
 			Highlight_SetEnemyHighlight( panel, "sp_interact_object" )
 	}
 
@@ -156,7 +157,7 @@ void function OnPanelSpawn_Internal( entity panel )
 			continue
 
 		// Panel might be disabled with a flag, so don't allow a hack. We don't disable usability though, because we want use prompts still, with custom hint text
-		if ( (requiredFlag != "") && !Flag( requiredFlag ) )
+		if ( ( requiredFlag != "" ) && !Flag( requiredFlag ) )
 			continue
 
 		// already a user?
@@ -171,7 +172,7 @@ void function OnPanelSpawn_Internal( entity panel )
 
 		waitthread PlayerUsesControlPanel( player, panel, flag, toggleFlag, hackFlag )
 
-		if ( singleUse && (panel.s.hackedOnce == true) )
+		if ( singleUse && ( panel.s.hackedOnce == true ) )
 			break
 	}
 
@@ -185,24 +186,20 @@ void function OnPanelSpawn_Internal( entity panel )
 	}
 }
 
-
 bool function DataKnife_IsPlayerPressingUse( entity player )
 {
 	return player.IsInputCommandHeld( IN_USE ) || player.IsInputCommandHeld( IN_USE_LONG )
 }
-
 
 void function SetPanelMinimapObject( entity panel, entity minimapObject )
 {
 	panel.s.minimapObject = minimapObject
 }
 
-
 entity function GetPanelMinimapObject( entity panel )
 {
 	return expect entity( panel.s.minimapObject )
 }
-
 
 void function PanelUpdateUsability( entity panel )
 {
@@ -210,9 +207,9 @@ void function PanelUpdateUsability( entity panel )
 
 	array<string> usePrompts = GetControlPanelUsePrompt( panel )
 
-	//Default, set it usable by everyone
+	// Default, set it usable by everyone
 	panel.SetUsableByGroup( "pilot" )
-	panel.SetUsePrompts( usePrompts[0], usePrompts[1] )
+	panel.SetUsePrompts( usePrompts[ 0 ], usePrompts[ 1 ] )
 
 	if ( !panel.HasKey( "scr_flagRequired" ) )
 		return
@@ -233,37 +230,34 @@ void function PanelUpdateUsability( entity panel )
 		panel.SetUsePrompts( disabledUsePrompt, disabledUsePrompt )
 		FlagWait( flag )
 		usePrompts = GetControlPanelUsePrompt( panel )
-		panel.SetUsePrompts( usePrompts[0], usePrompts[1] )
+		panel.SetUsePrompts( usePrompts[ 0 ], usePrompts[ 1 ] )
 		FlagWaitClear( flag )
 	}
 }
 
-
 void function SetControlPanelUsePrompts( entity panel, string holdPromt, string pressPromt )
 {
-	if ( !(panel in file.panelUsePrompts) )
-		file.panelUsePrompts[panel] <- []
-	file.panelUsePrompts[panel] = [ holdPromt, pressPromt ]
+	if ( !( panel in file.panelUsePrompts ) )
+		file.panelUsePrompts[ panel ] <- []
+	file.panelUsePrompts[ panel ] = [ holdPromt, pressPromt ]
 
 	panel.SetUsePrompts( holdPromt, pressPromt )
 }
 
-
 array<string> function GetControlPanelUsePrompt( entity panel )
 {
 	if ( panel in file.panelUsePrompts )
-		return    file.panelUsePrompts[panel]
+		return file.panelUsePrompts[ panel ]
 
 	return [ "#DEFAULT_HACK_HOLD_PROMPT", "#DEFAULT_HACK_PRESS_PROMPT" ]
 }
 
-
 void function PlayIncomingFX( vector origin, int teamNum )
 {
-	wait 1.50
+	wait 1.5
 
-	vector colorVec = <0, 255, 0>
-	entity cpoint   = CreateEntity( "info_placement_helper" )
+	vector colorVec = < 0, 255, 0 >
+	entity cpoint = CreateEntity( "info_placement_helper" )
 	SetTargetName( cpoint, UniqueString( "pickup_controlpoint" ) )
 	DispatchSpawn( cpoint )
 	cpoint.SetOrigin( colorVec )
@@ -283,7 +277,6 @@ void function PlayIncomingFX( vector origin, int teamNum )
 
 	wait 1.25
 }
-
 
 void function PlayerUsesControlPanel( entity player, entity panel, string flag, bool toggleFlag, string hackFlag )
 {
@@ -331,14 +324,13 @@ void function PlayerUsesControlPanel( entity player, entity panel, string flag, 
 	}
 	else
 	{
-		//play buzzer sound
-		//EmitSoundOnEntity( panel, "Operator.Ability_offline" )
-		WaitFrame()    // arbitrary delay so that you can't restart the leech instantly after failing
+		// play buzzer sound
+		// EmitSoundOnEntity( panel, "Operator.Ability_offline" )
+		WaitFrame() // arbitrary delay so that you can't restart the leech instantly after failing
 		if ( hackFlag != "" )
 			FlagClear( hackFlag )
 	}
 }
-
 
 void function RunPanelUseFunctions( entity panel, entity player )
 {
@@ -349,7 +341,6 @@ void function RunPanelUseFunctions( entity panel, entity player )
 		useFuncData.useFunc( panel, player, useFuncData.useEnt )
 }
 
-
 void function SetControlPanelUseFunc( entity panel, void functionref( entity, entity, entity ) func, entity ent = null )
 {
 	UseFuncData data
@@ -358,18 +349,17 @@ void function SetControlPanelUseFunc( entity panel, void functionref( entity, en
 	AddControlPanelUseFuncTable( panel, data )
 }
 
-
 void function ClearControlPanelUseFuncs( entity panel )
 {
 	panel.e.useFuncArray.clear()
 }
 
-void function ControlPanel_SetPlayerFinishesUsingFunc( entity panel, void functionref(entity, entity, bool) func )
+void function ControlPanel_SetPlayerFinishesUsingFunc( entity panel, void functionref( entity, entity, bool ) func )
 {
 	panel.e.onPlayerFinishesUsing_func = func
 }
 
-void function ControlPanel_SetPlayerStartUsingFunc( entity panel, void functionref(entity, entity) func )
+void function ControlPanel_SetPlayerStartUsingFunc( entity panel, void functionref( entity, entity ) func )
 {
 	panel.e.onPlayerStartUsing_func = func
 }
@@ -383,10 +373,10 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 
 	if ( !IsValid( player ) || !IsValid( panel ) )
 		return
-	
+
 	if ( SurveyBeacon_IsSurveyBeacon( panel ) )
 		thread SetPathfinder_HandUSB( player, true )
-	
+
 	if ( SurveyBeacon_IsSurveyBeacon( panel ) && !SurveyBeacon_CanActivate( player, panel ) )
 	{
 		panel.Signal( "PanelReprogrammed", { success = false, player = player } )
@@ -404,7 +394,7 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 
 	if ( panel.e.onPlayerStartUsing_func != null )
 		thread panel.e.onPlayerStartUsing_func( panel, player )
-	
+
 	if ( FS_ShouldPanelHaveHighlight( panel ) )
 	{
 		panel.Highlight_HideInside( 1.0 )
@@ -427,7 +417,7 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 	e.doRequireUseButtonHeld <- true
 
 	player.ForceStand()
-	HolsterAndDisableWeapons( player ) //Do here instead of after doRequireUseButtonHeld check since DisableOffhandWeapons() is counter based, i.e. a call to DisableOffhandWeapons() must be matched with a call to EnableOffhandWeapons()
+	HolsterAndDisableWeapons( player ) // Do here instead of after doRequireUseButtonHeld check since DisableOffhandWeapons() is counter based, i.e. a call to DisableOffhandWeapons() must be matched with a call to EnableOffhandWeapons()
 
 	HackPanelAnims animData = GetPanelHackingAnims( panel )
 
@@ -435,8 +425,7 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 	player.EndSignal( "ScriptAnimStop" )
 	player.EndSignal( "Interrupted" )
 
-	OnThreadEnd
-	(
+	OnThreadEnd(
 		function() : ( e, player, panel )
 		{
 			if ( e.setIntruder )
@@ -449,14 +438,14 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 
 				if ( IsValid( panel ) && SurveyBeacon_IsSurveyBeacon( panel ) )
 					thread SetPathfinder_HandUSB( player )
-				
+
 				// stop any running first person sequences
 				player.Anim_Stop()
 
 				// done with first person anims
 				ClearPlayerAnimViewEntity( player, expect float( e.animViewLerpoutTime ) )
 				DeployAndEnableWeapons( player )
-				
+
 				player.UnforceStand()
 
 				if ( player.ContextAction_IsLeeching() )
@@ -484,12 +473,12 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 					}
 
 					panel.Signal( "PanelReprogrammed", { success = e.success, player = player } )
-					entity turret// = GetMegaTurretLinkedToPanel( panel ) //CHIN: Control panels shouldn't need to know about turrets
+					entity turret // = GetMegaTurretLinkedToPanel( panel ) //CHIN: Control panels shouldn't need to know about turrets
 					if ( IsValid( turret ) && IsTurret( turret ) )
 					{
-						string usableValue// = MegaTurretUsabilityFunc( turret, panel )
+						string usableValue // = MegaTurretUsabilityFunc( turret, panel )
 						panel.SetUsableByGroup( usableValue )
-						//SetUsePromptForPanel( panel, turret )
+						// SetUsePromptForPanel( panel, turret )
 					}
 					else
 					{
@@ -523,7 +512,7 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 
 	entity viewmodel = player.GetFirstPersonProxy()
 
-	if( ControlPanel_UseScriptDrivenSFX( panel ) )
+	if ( ControlPanel_UseScriptDrivenSFX( panel ) )
 	{
 		if ( !HasAnimEvent( viewmodel, "PlaySound_DataKnife_Hack_Console_Pt1_3p" ) )
 			AddAnimEvent( viewmodel, "PlaySound_DataKnife_Hack_Console_Pt1_3p", PlaySound_DataKnife_Hack_Console_Pt1_3p )
@@ -542,7 +531,7 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 	}
 
 	if ( e.doRequireUseButtonHeld && !DataKnife_IsPlayerPressingUse( player ) )
-		return    // it's possible to get here and no longer be holding the use button. If that is the case lets not continue.
+		return // it's possible to get here and no longer be holding the use button. If that is the case lets not continue.
 
 	if ( player.ContextAction_IsActive() )
 		return
@@ -575,14 +564,14 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 		return
 
 	if ( e.doRequireUseButtonHeld && !DataKnife_IsPlayerPressingUse( player ) )
-		return    // we might have returned from the flip anim because we released the use button.
+		return // we might have returned from the flip anim because we released the use button.
 
 	if ( hackFlag != "" )
 		FlagSet( hackFlag )
 
 	e.finishedPanelOpen = true
 
-	if( ControlPanel_UseScriptDrivenSFX( panel ) )
+	if ( ControlPanel_UseScriptDrivenSFX( panel ) )
 	{
 		Remote_CallFunction_Replay( player, "ServerCallback_DataKnifeStartLeech", leechTime )
 	}
@@ -592,27 +581,27 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 	if ( !IsValid( player ) || !IsValid( panel ) )
 		return
 
-	if( !ControlPanel_UseScriptDrivenSFX( panel ) )
+	if ( !ControlPanel_UseScriptDrivenSFX( panel ) )
 	{
-		if( !e.success )
+		if ( !e.success )
 		{
-			if( SurveyBeacon_IsSurveyBeacon( panel ))
+			if ( SurveyBeacon_IsSurveyBeacon( panel ) )
 			{
 				// Remote_CallFunction_Replay( player, "StopEffects_SurveyBeacon_Laser", player, panel )
 			}
 		}
 	}
 
-	if( ControlPanel_UseScriptDrivenSFX( panel ) )
+	if ( ControlPanel_UseScriptDrivenSFX( panel ) )
 	{
 		if ( e.success )
 		{
-			if ( !SurveyBeacon_IsSurveyBeacon( panel ) ) //TODO: Update to not use string compare.
+			if ( !SurveyBeacon_IsSurveyBeacon( panel ) ) // TODO: Update to not use string compare.
 				DataKnifeSuccessSounds( player )
 		}
 		else
 		{
-			if ( !SurveyBeacon_IsSurveyBeacon( panel ) ) //TODO: Update to not use string compare.
+			if ( !SurveyBeacon_IsSurveyBeacon( panel ) ) // TODO: Update to not use string compare.
 				DataKnifeCanceledSounds( player )
 
 			Remote_CallFunction_Replay( player, "ServerCallback_DataKnifeCancelLeech" )
@@ -622,18 +611,15 @@ void function PlayerProgramsControlPanel( entity panel, entity player, string ha
 	waitthread ControlPanelFlipExitAnimation( player, panel, animData, e )
 }
 
-
 void function SurveyBeaconSuccessSounds( entity player )
 {
 	EmitDifferentSoundsOnEntityForPlayerAndWorld( "Pathfinder_SurveyBeacon_SuccessPulse", "Pathfinder_SurveyBeacon_SuccessPulse", player, player )
 }
 
-
 void function SurveyBeaconCanceledSounds( entity player )
 {
 	EmitDifferentSoundsOnEntityForPlayerAndWorld( "pathfinder_antenna_hack_interrupt", "pathfinder_antenna_hack_interrupt_3p", player, player )
 }
-
 
 void function WaitForEndLeechOrStoppedUse( entity player, float leechTime, table e, entity panel, HackPanelAnims animData )
 {
@@ -647,23 +633,26 @@ void function WaitForEndLeechOrStoppedUse( entity player, float leechTime, table
 	e.success = true
 	panel.Signal( "PanelReprogrammed", { success = e.success, player = player } )
 
-	OnThreadEnd( void function() : ( player ) {
-		#if SERVER
-			if ( !IsValid( player ) )
-				return
-			if ( player.e.Callback_PlayParentedAnim != null )
-			{
-				player.e.Callback_PlayParentedAnim = null
-				player.e.entAnim1p = ""
-				player.e.entAnim3p = ""
-			}
-		#endif
-	} )
+	OnThreadEnd(
+		void function() : ( player )
+		{
+			#if SERVER
+				if ( !IsValid( player ) )
+					return
+				if ( player.e.Callback_PlayParentedAnim != null )
+				{
+					player.e.Callback_PlayParentedAnim = null
+					player.e.entAnim1p = ""
+					player.e.entAnim3p = ""
+				}
+			#endif
+		}
+	)
 }
 
 void function ControlPanelFlipAnimation_IdleDoneCallback( entity ent )
 {
-	if( IsValid( ent.GetParent()) )
+	if ( IsValid( ent.GetParent() ) )
 	{
 		// Check added in relation to R5DEV-570757, preventative fix with log info added for further debugging.
 		if ( ent.LookupAttachment( "ref" ) == 0 || ent.GetParent().LookupAttachment( "ref" ) == 0 )
@@ -671,9 +660,9 @@ void function ControlPanelFlipAnimation_IdleDoneCallback( entity ent )
 			// Set a bunch of variables so Jira hopefully shows the info
 			int entAttachment = ent.LookupAttachment( "ref" )
 			int entParentAttachment = ent.GetParent().LookupAttachment( "ref" )
-			string entName = expect string ( ent.GetNetworkedClassName() )
+			string entName = expect string( ent.GetNetworkedClassName() )
 			entity parentEnt = ent.GetParent()
-			string entParentName = expect string ( parentEnt.GetNetworkedClassName() )
+			string entParentName = expect string( parentEnt.GetNetworkedClassName() )
 			string parentEntScript = parentEnt.GetScriptName()
 
 			// Added so it crashes in dev and we can get the log info, but it won't crash live
@@ -681,7 +670,7 @@ void function ControlPanelFlipAnimation_IdleDoneCallback( entity ent )
 			return
 		}
 
-		PlayParentedFirstAndThirdPersonAnimation( ent, ent.GetParent(), "ref", ent.e.entAnim1p, ent.e.entAnim3p ) //, false )
+		PlayParentedFirstAndThirdPersonAnimation( ent, ent.GetParent(), "ref", ent.e.entAnim1p, ent.e.entAnim3p ) // , false )
 	}
 }
 
@@ -691,36 +680,39 @@ void function ControlPanelFlipAnimation( entity panel, entity player, HackPanelA
 
 	FirstPersonSequenceStruct playerSequence
 	playerSequence.attachment = "ref"
-	playerSequence.thirdPersonAnim = animData.playerAnimation3pStart 
-	playerSequence.thirdPersonAnimIdle = animData.playerAnimation3pIdle 
-	playerSequence.firstPersonAnim = animData.playerAnimation1pStart 
-	playerSequence.firstPersonAnimIdle = animData.playerAnimation1pIdle 
+	playerSequence.thirdPersonAnim = animData.playerAnimation3pStart
+	playerSequence.thirdPersonAnimIdle = animData.playerAnimation3pIdle
+	playerSequence.firstPersonAnim = animData.playerAnimation1pStart
+	playerSequence.firstPersonAnimIdle = animData.playerAnimation1pIdle
 	if ( IntroPreviewOn() )
 		playerSequence.viewConeFunction = ControlPanelFlipViewCone
 
 	FirstPersonSequenceStruct panelSequence
-	panelSequence.thirdPersonAnim = animData.panelAnimation3pStart 
-	panelSequence.thirdPersonAnimIdle = animData.panelAnimation3pIdle 
+	panelSequence.thirdPersonAnim = animData.panelAnimation3pStart
+	panelSequence.thirdPersonAnimIdle = animData.panelAnimation3pIdle
 
 	player.e.Callback_PlayParentedAnim = ControlPanelFlipAnimation_IdleDoneCallback
 	player.e.entAnim1p = animData.playerAnimation1pIdle
 	player.e.entAnim3p = animData.playerAnimation3pIdle
 
-	OnThreadEnd( void function() : ( player ) {
-		#if SERVER
-			if ( !IsValid( player ) )
-				return
-			if ( player.e.Callback_PlayParentedAnim != null )
-			{
-				player.e.Callback_PlayParentedAnim = null
-				player.e.entAnim1p = ""
-				player.e.entAnim3p = ""
-			}
-		#endif
-	} )
+	OnThreadEnd(
+		void function() : ( player )
+		{
+			#if SERVER
+				if ( !IsValid( player ) )
+					return
+				if ( player.e.Callback_PlayParentedAnim != null )
+				{
+					player.e.Callback_PlayParentedAnim = null
+					player.e.entAnim1p = ""
+					player.e.entAnim3p = ""
+				}
+			#endif
+		}
+	)
 
 	panelSequence.setStartTime = player.Anim_GetStartTime()
-	
+
 	asset model = DATA_KNIFE_MODEL
 
 	entity knife = CreatePropDynamic( model )
@@ -732,7 +724,6 @@ void function ControlPanelFlipAnimation( entity panel, entity player, HackPanelA
 	waitthread FirstPersonSequence( playerSequence, player, panel )
 }
 
-
 void function ControlPanelFlipViewCone( entity player )
 {
 	player.PlayerCone_FromAnim()
@@ -742,7 +733,6 @@ void function ControlPanelFlipViewCone( entity player )
 	player.PlayerCone_SetMaxPitch( 10 )
 }
 
-
 void function PanelFirstPersonSequence( FirstPersonSequenceStruct panelSequence, entity panel, entity player )
 {
 	player.EndSignal( "OnDeath" )
@@ -751,7 +741,6 @@ void function PanelFirstPersonSequence( FirstPersonSequenceStruct panelSequence,
 	waitthread FirstPersonSequence( panelSequence, panel )
 }
 
-
 void function ControlPanelFlipExitAnimation( entity player, entity panel, HackPanelAnims animData, table e )
 {
 	FirstPersonSequenceStruct panelSequence
@@ -759,10 +748,9 @@ void function ControlPanelFlipExitAnimation( entity player, entity panel, HackPa
 	panelSequence.thirdPersonAnim = animData.panelAnimation3pEnd
 
 	thread FirstPersonSequence( panelSequence, panel )
-	PlayParentedFirstAndThirdPersonAnimation( player, panel, "ref", animData.playerAnimation1pEnd, animData.playerAnimation3pEnd ) //, false )
+	PlayParentedFirstAndThirdPersonAnimation( player, panel, "ref", animData.playerAnimation1pEnd, animData.playerAnimation3pEnd ) // , false )
 	WaittillAnimDone( player )
 }
-
 
 void function ControlPanel_TrackContinuousUse( entity player, float leechTime, bool doRequireUseButtonHeld )
 {
@@ -772,11 +760,10 @@ void function ControlPanel_TrackContinuousUse( entity player, float leechTime, b
 	table result
 	result.success <- false
 
-	OnThreadEnd
-	(
+	OnThreadEnd(
 		function() : ( player, result )
 		{
-			if ( IsValid(player ) && !result.success )
+			if ( IsValid( player ) && !result.success )
 			{
 				player.Signal( "OnContinousUseStopped" )
 			}
@@ -784,7 +771,7 @@ void function ControlPanel_TrackContinuousUse( entity player, float leechTime, b
 	)
 
 	float startTime = Time()
-	while ( Time() < startTime + leechTime && (!doRequireUseButtonHeld || DataKnife_IsPlayerPressingUse( player )) && !player.IsPhaseShifted() )
+	while ( Time() < startTime + leechTime && ( !doRequireUseButtonHeld || DataKnife_IsPlayerPressingUse( player ) ) && !player.IsPhaseShifted() )
 		WaitFrame()
 
 	if ( !IsValid( player ) )
@@ -794,21 +781,18 @@ void function ControlPanel_TrackContinuousUse( entity player, float leechTime, b
 		result.success = true
 }
 
-
 void function AddControlPanelUseFuncTable( entity panel, UseFuncData data )
 {
 	// a table that contains
-	//1. a function to be called when the control panel is used
-	//2. an entity that the function refers to, e.g. the turret to be created
+	// 1. a function to be called when the control panel is used
+	// 2. an entity that the function refers to, e.g. the turret to be created
 	panel.e.useFuncArray.append( data )
 }
-
 
 void function SetControlPanelPrompts( entity ent, func )
 {
 	ent.s.prompts <- func( ent )
 }
-
 
 void function SetPanelUsableToEnemies( entity panel )
 {
@@ -818,17 +802,15 @@ void function SetPanelUsableToEnemies( entity panel )
 		return
 	}
 
-	//Not on either player team, just set usable to everyone
+	// Not on either player team, just set usable to everyone
 	panel.SetUsableByGroup( "pilot" )
 }
-
 
 void function PanelFlipsToPlayerTeamAndUsableByEnemies( entity panel, entity player )
 {
 	SetTeam( panel, player.GetTeam() )
 	SetPanelUsableToEnemies( panel )
 }
-
 
 array<entity> function GetPanelUseEnts( entity panel )
 {
@@ -842,17 +824,15 @@ array<entity> function GetPanelUseEnts( entity panel )
 	return useEntsArray
 }
 
-
 array<entity> function GetAllControlPanels()
 {
-	//Defensively remove control panels that are invalid.
-	//This is because we can have control panels in levels for some game modes
-	//but not in others, e.g. refuel mode vs tdm
+	// Defensively remove control panels that are invalid.
+	// This is because we can have control panels in levels for some game modes
+	// but not in others, e.g. refuel mode vs tdm
 
 	ArrayRemoveInvalid( file.controlPanels )
 	return file.controlPanels
 }
-
 
 void function CaptureAllAvailableControlPanels( entity player )
 {
@@ -864,7 +844,6 @@ void function CaptureAllAvailableControlPanels( entity player )
 	}
 }
 
-
 void function PlaySound_DataKnife_Hack_Console_Pt1_3p( entity playerFirstPersonProxy )
 {
 	entity player = playerFirstPersonProxy.GetOwner()
@@ -873,7 +852,6 @@ void function PlaySound_DataKnife_Hack_Console_Pt1_3p( entity playerFirstPersonP
 
 	EmitSoundOnEntityOnlyToPlayer( player, player, "DataKnife_Hack_Console_Pt1_3p" )
 }
-
 
 void function PlaySound_DataKnife_Hack_Console_Pt2_3p( entity playerFirstPersonProxy )
 {
@@ -884,7 +862,6 @@ void function PlaySound_DataKnife_Hack_Console_Pt2_3p( entity playerFirstPersonP
 	EmitSoundOnEntityOnlyToPlayer( player, player, "DataKnife_Hack_Console_Pt2_3p" )
 }
 
-
 void function PlaySound_DataKnife_Hack_Console_Pt3_3p( entity playerFirstPersonProxy )
 {
 	entity player = playerFirstPersonProxy.GetOwner()
@@ -893,7 +870,6 @@ void function PlaySound_DataKnife_Hack_Console_Pt3_3p( entity playerFirstPersonP
 
 	EmitSoundOnEntityOnlyToPlayer( player, player, "DataKnife_Hack_Console_Pt3_3p" )
 }
-
 
 void function PlaySound_DataKnife_Hack_Console_Pt4_3p( entity playerFirstPersonProxy )
 {
@@ -904,7 +880,6 @@ void function PlaySound_DataKnife_Hack_Console_Pt4_3p( entity playerFirstPersonP
 	EmitSoundOnEntityOnlyToPlayer( player, player, "DataKnife_Hack_Console_Pt4_3p" )
 }
 
-
 void function PlaySound_DataKnife_Hack_Console_Pt5_3p( entity playerFirstPersonProxy )
 {
 	entity player = playerFirstPersonProxy.GetOwner()
@@ -913,7 +888,6 @@ void function PlaySound_DataKnife_Hack_Console_Pt5_3p( entity playerFirstPersonP
 
 	EmitSoundOnEntityOnlyToPlayer( player, player, "DataKnife_Hack_Console_Pt5_3p" )
 }
-
 
 HackPanelAnims function GetPanelHackingAnims( entity panel )
 {
@@ -925,7 +899,7 @@ HackPanelAnims function GetPanelHackingAnims( entity panel )
 
 	// Use defaults for model
 	HackPanelAnims anims
-	switch( string( panel.GetModelName() ) )
+	switch ( string( panel.GetModelName() ) )
 	{
 		case "mdl/communication/terminal_usable_imc_01.rmdl":
 		case "mdl/communication/terminal_usable_imc_02.rmdl":
@@ -996,7 +970,7 @@ void function UseCustomPanelHackingAnims( entity panel, HackPanelAnims anims )
 {
 	Assert( IsValid( panel ), "Called UseCustomPanelHackingAnims() with invalid control panel" )
 
-	//Make sure the table includes all the required anims
+	// Make sure the table includes all the required anims
 	string assertMessage = "Need to define all 9 custom hacking animations for UseCustomPanelHackingAnims()"
 
 	Assert( anims.playerAnimation1pStart != "", assertMessage )
@@ -1011,7 +985,7 @@ void function UseCustomPanelHackingAnims( entity panel, HackPanelAnims anims )
 	Assert( anims.panelAnimation3pIdle != "", assertMessage )
 	Assert( anims.panelAnimation3pEnd != "", assertMessage )
 
-	if ( !(panel in file.panelAnimOverrides) )
+	if ( !( panel in file.panelAnimOverrides ) )
 		file.panelAnimOverrides[ panel ] <- anims
 	else
 		file.panelAnimOverrides[ panel ] = anims
@@ -1020,7 +994,11 @@ void function UseCustomPanelHackingAnims( entity panel, HackPanelAnims anims )
 // Use from level script to reset back to default hacking
 void function ClearCustomPanelHackingAnims( entity panel )
 {
-	Assert( panel in file.panelAnimOverrides, "Called ClearCustomPanelHackingAnims on control panel" + panel + " at " + panel.GetOrigin() + " that wasn't using a custom anim set via UseCustomPanelHackingAnims()" )
+	Assert(
+		panel in file.panelAnimOverrides,
+		"Called ClearCustomPanelHackingAnims on control panel" + panel + " at " + panel.GetOrigin() +
+			" that wasn't using a custom anim set via UseCustomPanelHackingAnims()"
+	)
 	delete file.panelAnimOverrides[ panel ]
 }
 
@@ -1031,7 +1009,7 @@ bool function SurveyBeacon_IsSurveyBeacon( entity beacon )
 
 bool function SurveyBeacon_CanActivate( entity player, entity beacon )
 {
-	//stub
+	// stub
 	return true
 }
 
@@ -1042,10 +1020,10 @@ void function SetPathfinder_HandUSB( entity player, bool showUSB = false )
 	if ( showUSB )
 	{
 		wait 1
-		
-		if( !IsValid(player) ) 
+
+		if ( !IsValid( player ) )
 			return
-		
+
 		int usbIndex = firstPersonProxy.FindBodygroup( "l_hand_usb" )
 		// show the usb
 		if ( firstPersonProxy.GetBodygroupModelIndex( usbIndex ) == 0 )
@@ -1054,10 +1032,10 @@ void function SetPathfinder_HandUSB( entity player, bool showUSB = false )
 	else
 	{
 		wait 1
-		
-		if( !IsValid(player) ) 
+
+		if ( !IsValid( player ) )
 			return
-		
+
 		int usbIndex = firstPersonProxy.FindBodygroup( "l_hand_usb" )
 		// hide the usb
 		if ( firstPersonProxy.GetBodygroupModelIndex( usbIndex ) != 0 )

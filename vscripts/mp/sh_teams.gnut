@@ -29,7 +29,6 @@ array<entity> function GetPlayerTitansOnTeam( int team )
 	return teamTitans
 }
 
-
 array<entity> function GetPlayerTitansReadyOnTeam( int team )
 {
 	array<entity> teamTitansReady

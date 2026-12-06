@@ -5,18 +5,19 @@ global function OnWeaponTossReleaseAnimEvent_weapon_proximity_mine
 global function OnProjectileCollision_weapon_proximity_mine
 
 #if SERVER
-global function ShowProxMineTriggeredIcon
+	global function ShowProxMineTriggeredIcon
 #endif
 
-const MAX_PROXIMITY_MINES_IN_WORLD = 4  // if more than this are thrown, the oldest one gets cleaned up
+const MAX_PROXIMITY_MINES_IN_WORLD = 4 // if more than this are thrown, the oldest one gets cleaned up
 const PROXIMITY_MINE_THROW_POWER = 620
 const ATTACH_SFX = "Weapon_ProximityMine_Land"
 const WARNING_SFX = "Weapon_ProximityMine_ArmedBeep"
 
-struct {
+struct
+{
 	int iconCount = 0
 	int totalIcons = 10
-	var[10] icons
+	var[ 10 ] icons
 } file
 void function MpWeaponProximityMine_Init()
 {
@@ -26,14 +27,14 @@ void function MpWeaponProximityMine_Init()
 }
 
 #if SERVER
-void function ShowProxMineTriggeredIcon( entity triggeredEnt )
-{
-	triggeredEnt.Signal( "ProxMineTriggered")
-	triggeredEnt.EndSignal( "OnDeath" )
-	triggeredEnt.EndSignal( "ProxMineTriggered" )
+	void function ShowProxMineTriggeredIcon( entity triggeredEnt )
+	{
+		triggeredEnt.Signal( "ProxMineTriggered" )
+		triggeredEnt.EndSignal( "OnDeath" )
+		triggeredEnt.EndSignal( "ProxMineTriggered" )
 
-	wait PROX_MINE_MARKER_TIME
-}
+		wait PROX_MINE_MARKER_TIME
+	}
 #endif
 
 var function OnWeaponTossReleaseAnimEvent_weapon_proximity_mine( entity weapon, WeaponPrimaryAttackParams attackParams )
@@ -54,7 +55,7 @@ var function OnWeaponTossReleaseAnimEvent_weapon_proximity_mine( entity weapon, 
 	vector attackVec = attackParams.dir
 	vector angularVelocity = Vector( 600, RandomFloatRange( -300, 300 ), 0 )
 
-	float fuseTime = 0.0	// infinite
+	float fuseTime = 0.0 // infinite
 
 	int damageFlags = weapon.GetWeaponDamageFlags()
 	WeaponFireGrenadeParams fireGrenadeParams
@@ -86,7 +87,7 @@ var function OnWeaponTossReleaseAnimEvent_weapon_proximity_mine( entity weapon, 
 
 vector function GetProximityMineThrowStartPos( entity player, vector baseStartPos )
 {
-	vector attackPos = player.OffsetPositionFromView( baseStartPos, Vector( 15.0, 0.0, 0.0 ) )	// forward, right, up
+	vector attackPos = player.OffsetPositionFromView( baseStartPos, Vector( 15.0, 0.0, 0.0 ) ) // forward, right, up
 	return attackPos
 }
 
@@ -102,14 +103,8 @@ vector function GetProximityMineThrowVelocity( vector baseAngles )
 void function OnProjectileCollision_weapon_proximity_mine( entity projectile, vector pos, vector normal, entity hitEnt, int hitbox, bool isCritical )
 {
 	// Old version, but that rotation/position offset stuff is bunk and if this weapon comes back, we fix the asset.
-	//bool result = PlantStickyEntity( projectile, collisionParams, Vector( 90, 0, 0 ), false, Vector( 0, 0, -3.9 ) )
-	table collisionParams =
-	{
-		pos = pos,
-		normal = normal,
-		hitEnt = hitEnt,
-		hitbox = hitbox
-	}
+	// bool result = PlantStickyEntity( projectile, collisionParams, Vector( 90, 0, 0 ), false, Vector( 0, 0, -3.9 ) )
+	table collisionParams = { pos = pos, normal = normal, hitEnt = hitEnt, hitbox = hitbox }
 	bool result = PlantStickyEntity( projectile, collisionParams, Vector( 90, 0, 0 ) )
 
 	#if SERVER
@@ -132,7 +127,7 @@ void function OnProjectileCollision_weapon_proximity_mine( entity projectile, ve
 			if ( !IsValid( entAttachedTo ) )
 				return
 
-			if ( !player.IsPlayer() ) //If an NPC Titan has vortexed a prox mine  and fires it back out, then it won't be a player that is the owner of this satchel
+			if ( !player.IsPlayer() ) // If an NPC Titan has vortexed a prox mine  and fires it back out, then it won't be a player that is the owner of this satchel
 				return
 		}
 	#endif

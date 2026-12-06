@@ -9,7 +9,7 @@ global function OnWeaponTossReleaseAnimEvent_weapon_satchel
 global function OnProjectileCollision_weapon_satchel
 global function AddCallback_OnSatchelPlanted
 
-const MAX_SATCHELS_IN_WORLD = 3  // if more than this are thrown, the oldest one gets cleaned up
+const MAX_SATCHELS_IN_WORLD = 3 // if more than this are thrown, the oldest one gets cleaned up
 const SATCHEL_THROW_POWER = 620
 
 function MpWeaponSatchel_Init()
@@ -74,11 +74,10 @@ var function OnWeaponTossReleaseAnimEvent_weapon_satchel( entity weapon, WeaponP
 	else
 		attackPos = attackParams.pos
 
-
 	vector attackVec = attackParams.dir
 	vector angularVelocity = Vector( 600, RandomFloatRange( -300, 300 ), 0 )
 
-	float fuseTime = 0.0	// infinite
+	float fuseTime = 0.0 // infinite
 
 	int damageFlags = weapon.GetWeaponDamageFlags()
 	bool isPredicted = PROJECTILE_PREDICTED
@@ -88,7 +87,7 @@ var function OnWeaponTossReleaseAnimEvent_weapon_satchel( entity weapon, WeaponP
 	fireGrenadeParams.vel = attackParams.dir
 	fireGrenadeParams.angVel = angularVelocity
 	fireGrenadeParams.fuseTime = fuseTime
-	fireGrenadeParams.scriptTouchDamageType = (damageFlags & ~DF_EXPLOSION) // when a grenade "bonks" something, that shouldn't count as explosive.explosive
+	fireGrenadeParams.scriptTouchDamageType = ( damageFlags & ~DF_EXPLOSION ) // when a grenade "bonks" something, that shouldn't count as explosive.explosive
 	fireGrenadeParams.scriptExplosionDamageType = damageFlags
 	fireGrenadeParams.clientPredicted = isPredicted
 	fireGrenadeParams.lagCompensated = isLagCompensated
@@ -116,7 +115,7 @@ var function OnWeaponTossReleaseAnimEvent_weapon_satchel( entity weapon, WeaponP
 
 vector function GetSatchelThrowStartPos( entity player, vector baseStartPos )
 {
-	vector attackPos = player.OffsetPositionFromView( baseStartPos, Vector( 15.0, 0.0, 0.0 ) )	// forward, right, up
+	vector attackPos = player.OffsetPositionFromView( baseStartPos, Vector( 15.0, 0.0, 0.0 ) ) // forward, right, up
 	return attackPos
 }
 
@@ -131,13 +130,7 @@ vector function GetSatchelThrowVelocity( entity player, vector baseAngles )
 
 void function OnProjectileCollision_weapon_satchel( entity weapon, vector pos, vector normal, entity hitEnt, int hitbox, bool isCritical )
 {
-	table collisionParams =
-	{
-		pos = pos,
-		normal = normal,
-		hitEnt = hitEnt,
-		hitbox = hitbox
-	}
+	table collisionParams = { pos = pos, normal = normal, hitEnt = hitEnt, hitbox = hitbox }
 
 	bool result = PlantStickyEntity( weapon, collisionParams )
 
@@ -160,19 +153,16 @@ void function OnProjectileCollision_weapon_satchel( entity weapon, vector pos, v
 				callbackFunc( player, collisionParams )
 		}
 
-		//if player is rodeoing a Titan and we stickied the satchel onto the Titan, set lastAttackTime accordingly
+		// if player is rodeoing a Titan and we stickied the satchel onto the Titan, set lastAttackTime accordingly
 		if ( result )
 		{
 			entity entAttachedTo = weapon.GetParent()
 			if ( !IsValid( entAttachedTo ) )
 				return
 
-			if ( !player.IsPlayer() ) //If an NPC Titan has vortexed a satchel and fires it back out, then it won't be a player that is the owner of this satchel
+			if ( !player.IsPlayer() ) // If an NPC Titan has vortexed a satchel and fires it back out, then it won't be a player that is the owner of this satchel
 				return
 		}
-
-
-
 	#endif
 }
 

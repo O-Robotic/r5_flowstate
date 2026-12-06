@@ -3,10 +3,10 @@ global function ScoreShared_Init
 global function ScoreEvent_FromId
 global function ScoreEventForTitanEntityKilled
 #if SERVER
-global function ScoreEventForMethodOfDeath
-#if HAS_NPC_SCORE_EVENTS
-global function ScoreEventForNPCKilled
-#endif // #if HAS_NPC_SCORE_EVENTS
+	global function ScoreEventForMethodOfDeath
+	#if HAS_NPC_SCORE_EVENTS
+		global function ScoreEventForNPCKilled
+	#endif // #if HAS_NPC_SCORE_EVENTS
 #endif
 
 global function GetScoreEvent
@@ -45,43 +45,43 @@ global function SetScoreEventOverrideFunc
 
 global enum eEventDisplayType
 {
-	HIDDEN		= 1 << 0,
-	CENTER 		= 1 << 1,
-	MEDAL		= 1 << 2,
+	HIDDEN = 1 << 0,
+	CENTER = 1 << 1,
+	MEDAL = 1 << 2,
 	CALLINGCARD = 1 << 3,
-	ATTRITION	= 1 << 4,
-	BIG			= 1 << 5,
-	GAMEMODE	= 1 << 6,
-	CHALLENGE	= 1 << 7,
-	MEDAL_FORCED= 1 << 8,
-	SHOW_SCORE	= 1 << 9
+	ATTRITION = 1 << 4,
+	BIG = 1 << 5,
+	GAMEMODE = 1 << 6,
+	CHALLENGE = 1 << 7,
+	MEDAL_FORCED = 1 << 8,
+	SHOW_SCORE = 1 << 9
 }
 
 global struct ScoreEvent
 {
-	int		eventId = -1
+	int eventId = -1
 
-	bool	enabled = true
+	bool enabled = true
 
-	string	name = ""
-	string 	splashText = ""
-	string	medalText = ""
-	int		pointValue
-	int		pointType
-	int		displayType
-	asset	medalIcon = $""
+	string name = ""
+	string splashText = ""
+	string medalText = ""
+	int pointValue
+	int pointType
+	int displayType
+	asset medalIcon = $""
 
-	string	conversation = ""
-	int		conversationPriority
+	string conversation = ""
+	int conversationPriority
 
-	float	conversationDelay = 0.0
+	float conversationDelay = 0.0
 
-	int		burnPointValue = 0
+	int burnPointValue = 0
 
-	bool 	eventOverridden = false
-	float 	earnMeterOwnValue = 0.00
-	float 	earnMeterEarnValue = 0.00
-	float 	coreMeterScalar = 1.00 //Decouples the core meter earn rate from titan build rate.
+	bool eventOverridden = false
+	float earnMeterOwnValue = 0.0
+	float earnMeterEarnValue = 0.0
+	float coreMeterScalar = 1.0 // Decouples the core meter earn rate from titan build rate.
 }
 
 struct
@@ -101,23 +101,23 @@ void function ScoreShared_Init()
 
 void function EntitiesDidLoad()
 {
-#if SERVER
-	if ( svGlobal.scoreEventOverrideFunc != null )
-		svGlobal.scoreEventOverrideFunc()
-#elseif CLIENT
-	if ( clGlobal.scoreEventOverrideFunc != null )
-		clGlobal.scoreEventOverrideFunc()
-#endif
+	#if SERVER
+		if ( svGlobal.scoreEventOverrideFunc != null )
+			svGlobal.scoreEventOverrideFunc()
+	#elseif CLIENT
+		if ( clGlobal.scoreEventOverrideFunc != null )
+			clGlobal.scoreEventOverrideFunc()
+	#endif
 }
 
 // If you're modifying more than just the pointValue, this should be called on the client as well
 void function SetScoreEventOverrideFunc( void functionref() func )
 {
-#if SERVER
-	svGlobal.scoreEventOverrideFunc = func
-#elseif CLIENT
-	clGlobal.scoreEventOverrideFunc = func
-#endif
+	#if SERVER
+		svGlobal.scoreEventOverrideFunc = func
+	#elseif CLIENT
+		clGlobal.scoreEventOverrideFunc = func
+	#endif
 }
 
 void function InitScoreEvents()
@@ -138,8 +138,8 @@ void function InitScoreEvents()
 
 		event.medalText = GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "medalText" ) )
 
-		//event.pointValue = GetIntFromString( GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "pointValue" ) ) )
-		//event.burnPointValue = GetIntFromString( GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "burnPointValue" ) ) )
+		// event.pointValue = GetIntFromString( GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "pointValue" ) ) )
+		// event.burnPointValue = GetIntFromString( GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "burnPointValue" ) ) )
 
 		event.pointType = 0
 		string pointTypeStr = GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "pointType" ) )
@@ -173,7 +173,7 @@ void function InitScoreEvents()
 
 ScoreEvent function GetScoreEvent( string eventName )
 {
-	return file.scoreEvents[eventName]
+	return file.scoreEvents[ eventName ]
 }
 
 void function ScoreEvent_Enable( ScoreEvent scoreEvent )
@@ -320,13 +320,13 @@ void function ScoreEvent_SetBurnPointValue( ScoreEvent scoreEvent, int value )
 string function ScoreEvent_GetBurnMeterChallengeType( ScoreEvent scoreEvent )
 {
 	return ""
-//	return this.burnMeterChallengeType
+	// 	return this.burnMeterChallengeType
 }
 
 ScoreEvent function ScoreEvent_FromId( int id )
 {
-	string eventName = file.scoreEventIdToName[id]
-	return file.scoreEvents[eventName]
+	string eventName = file.scoreEventIdToName[ id ]
+	return file.scoreEvents[ eventName ]
 }
 
 string function ScoreEventForTitanEntityKilled( entity titan, entity inflictor, int damageSourceId )
@@ -369,7 +369,7 @@ string function ScoreEventForTitanEntityKilled( entity titan, entity inflictor, 
 	// if ( damageSourceId == eDamageSourceId.rodeo_forced_titan_eject )
 	// 	return "RodeoForceEject"
 
-	//Default case
+	// Default case
 	return "KillTitan"
 }
 
@@ -384,120 +384,122 @@ int function ScaleScoreForAutoTitan( int eventPoints )
 }
 
 #if SERVER
-string function ScoreEventForMethodOfDeath( entity player, var damageInfo )
-{
-	string scoreEvent
-	scoreEvent = "KillPilot"
-	// entity inflictor = DamageInfo_GetInflictor( damageInfo )
-	// inflictor = InflictorOwner( inflictor )
-
-	// if ( inflictor )
-	// {
-	// 	if ( IsTitanNPC( inflictor ) )
-	// 		return "Auto_Pilot_KillPilot"
-
-	// 	if ( IsPlayerControlledSpectre( inflictor ) )
-	// 		return "Flipped_Spectre_KillPilot"
-
-	// 	if ( IsPlayerControlledTurret( inflictor ) )
-	// 	{
-	// 		if ( IsAlive( inflictor.GetParent() ) )
-	// 			return "AerialEscort_KillPilot"
-	// 		else
-	// 			return "AutoTurret_KillPilot"
-	// 	}
-	// }
-
-	// int damageSourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo )
-	// if ( damageSourceId == eDamageSourceId.mp_titanability_smoke )
-	// {
-	// 	return "ElectrocutePilot"
-	// }
-
-	// if ( damageSourceId == eDamageSourceId.human_melee )
-	// {
-	// 	return  "MeleeHumanAttackVsPilot"
-	// }
-
-	// if ( damageSourceId == eDamageSourceId.human_execution )
-	// {
-	// 	return  "MeleeHumanExecutionVsPilot"
-	// }
-
-	// if ( damageSourceId == eDamageSourceId.eviscerate )
-	// {
-	// 	return "EviscerateVsPilot"
-	// }
-
-	// if ( damageSourceId == eDamageSourceId.titan_execution )
-	// {
-	// 	return  "TitanMeleeExecution"
-	// }
-
-	// if ( damageSourceId == eDamageSourceId.wall_smash)
-	// {
-	// 	scoreEvent =  "TitanWallSmashPilot"
-	// }
-
-	// if ( IsTitanCrushDamage( damageInfo ) )
-	// {
-	// 	return "TitanStepCrushPilot"
-	// }
-
-	return scoreEvent
-}
-
-#if HAS_NPC_SCORE_EVENTS
-string function ScoreEventForNPCKilled( entity npc, var damageInfo )
-{
-	string scoreEvent
-	entity inflictor = DamageInfo_GetInflictor( damageInfo )
-	inflictor = InflictorOwner( inflictor )
-
-	int damageSourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo )
-
-	string classname = npc.GetClassName()
-	switch ( classname )
+	string function ScoreEventForMethodOfDeath( entity player, var damageInfo )
 	{
-		case "npc_spider":
-			return "KillSpider"
-		case "npc_frag_drone":
-			return "KillTick"
-		case "npc_titan":
-			return "KillNPCTitan"
+		string scoreEvent
+		scoreEvent = "KillPilot"
+		// entity inflictor = DamageInfo_GetInflictor( damageInfo )
+		// inflictor = InflictorOwner( inflictor )
 
-		case "npc_super_spectre":
-			return "KillSuperSpectre"
+		// if ( inflictor )
+		// {
+		// 	if ( IsTitanNPC( inflictor ) )
+		// 		return "Auto_Pilot_KillPilot"
 
-		case "npc_prowler":
-			return "KillProwler"
+		// 	if ( IsPlayerControlledSpectre( inflictor ) )
+		// 		return "Flipped_Spectre_KillPilot"
 
-		case "npc_goliath":
-			return "KillGoliath"
+		// 	if ( IsPlayerControlledTurret( inflictor ) )
+		// 	{
+		// 		if ( IsAlive( inflictor.GetParent() ) )
+		// 			return "AerialEscort_KillPilot"
+		// 		else
+		// 			return "AutoTurret_KillPilot"
+		// 	}
+		// }
 
-		case "npc_drone":
-			if ( GetDroneType( npc ) == "drone_type_marvin" )
-				return ""
-			return "KillDrone"
+		// int damageSourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo )
+		// if ( damageSourceId == eDamageSourceId.mp_titanability_smoke )
+		// {
+		// 	return "ElectrocutePilot"
+		// }
 
-		case "npc_turret_mega":
-			return "KillHeavyTurret"
+		// if ( damageSourceId == eDamageSourceId.human_melee )
+		// {
+		// 	return  "MeleeHumanAttackVsPilot"
+		// }
 
-		case "npc_turret_sentry":
-			return "KillLightTurret"
+		// if ( damageSourceId == eDamageSourceId.human_execution )
+		// {
+		// 	return  "MeleeHumanExecutionVsPilot"
+		// }
 
-		case "npc_dropship":
-			return ""
+		// if ( damageSourceId == eDamageSourceId.eviscerate )
+		// {
+		// 	return "EviscerateVsPilot"
+		// }
 
-		case "npc_stalker":
-			return "KillStalker"
+		// if ( damageSourceId == eDamageSourceId.titan_execution )
+		// {
+		// 	return  "TitanMeleeExecution"
+		// }
 
-		case "npc_spectre":
-			scoreEvent = "KillSpectre"
+		// if ( damageSourceId == eDamageSourceId.wall_smash)
+		// {
+		// 	scoreEvent =  "TitanWallSmashPilot"
+		// }
 
-			if ( npc.GetBossPlayer() != null )
-				scoreEvent = "KillHackedSpectre"
-			/*
+		// if ( IsTitanCrushDamage( damageInfo ) )
+		// {
+		// 	return "TitanStepCrushPilot"
+		// }
+
+		return scoreEvent
+	}
+
+	#if HAS_NPC_SCORE_EVENTS
+		string function ScoreEventForNPCKilled( entity npc, var damageInfo )
+		{
+			string scoreEvent
+			entity inflictor = DamageInfo_GetInflictor( damageInfo )
+			inflictor = InflictorOwner( inflictor )
+
+			int damageSourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo )
+
+			string classname = npc.GetClassName()
+			switch ( classname )
+			{
+				case "npc_spider":
+					return "KillSpider"
+
+				case "npc_frag_drone":
+					return "KillTick"
+
+				case "npc_titan":
+					return "KillNPCTitan"
+
+				case "npc_super_spectre":
+					return "KillSuperSpectre"
+
+				case "npc_prowler":
+					return "KillProwler"
+
+				case "npc_goliath":
+					return "KillGoliath"
+
+				case "npc_drone":
+					if ( GetDroneType( npc ) == "drone_type_marvin" )
+						return ""
+					return "KillDrone"
+
+				case "npc_turret_mega":
+					return "KillHeavyTurret"
+
+				case "npc_turret_sentry":
+					return "KillLightTurret"
+
+				case "npc_dropship":
+					return ""
+
+				case "npc_stalker":
+					return "KillStalker"
+
+				case "npc_spectre":
+					scoreEvent = "KillSpectre"
+
+					if ( npc.GetBossPlayer() != null )
+						scoreEvent = "KillHackedSpectre"
+					/*
 			if ( inflictor )
 			{
 				if ( IsTitanCrushDamage( damageInfo ) )
@@ -540,21 +542,21 @@ string function ScoreEventForNPCKilled( entity npc, var damageInfo )
 					return  "EviscerateVsSpectre"
 				}
 			}
-			*/
+*/
 
-			return scoreEvent
-	}
+					return scoreEvent
+			}
 
-	if ( ( classname == "npc_soldier" ) && ( IsCreature( npc ) ) )   //TODO: get infected their own classname
-	{
-		scoreEvent = "KillInfected"
-		return scoreEvent
-	}
+			if ( ( classname == "npc_soldier" ) && ( IsCreature( npc ) ) ) // TODO: get infected their own classname
+			{
+				scoreEvent = "KillInfected"
+				return scoreEvent
+			}
 
-	if ( npc.GetAIClass() == AIC_HUMAN )
-	{
-		scoreEvent = "KillGrunt"
-		/*
+			if ( npc.GetAIClass() == AIC_HUMAN )
+			{
+				scoreEvent = "KillGrunt"
+				/*
 		if ( inflictor )
 		{
 			if ( IsTitanCrushDamage( damageInfo ) )
@@ -608,11 +610,11 @@ string function ScoreEventForNPCKilled( entity npc, var damageInfo )
 					scoreEvent = "EviscerateVs_IMC_Soldier"
 			}
 		}
-		*/
-		return scoreEvent
-	}
+*/
+				return scoreEvent
+			}
 
-	unreachable
-}
-#endif // #if HAS_NPC_SCORE_EVENTS
+			unreachable
+		}
+	#endif // #if HAS_NPC_SCORE_EVENTS
 #endif // SERVER

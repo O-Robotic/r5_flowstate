@@ -39,10 +39,10 @@ global function IsViewingDeathScreen
 global function DeathScreenSummaryShouldFadeIn
 
 #if DEVELOPER
-global function GetRecapPlayerEHIArray
-global function DEV_TestDeathScreenMenu
-global function GetKeyFromEnum
-global function DisplaySpectatorCardSidePane
+	global function GetRecapPlayerEHIArray
+	global function DEV_TestDeathScreenMenu
+	global function GetKeyFromEnum
+	global function DisplaySpectatorCardSidePane
 #endif
 
 global function AddCallback_ShouldShowDeathScreen
@@ -56,8 +56,8 @@ global function ServerCallback_DeathRecapDataUpdated
 
 const MAX_RECAP_GLAD_CARDS = 3
 const MIN_ACTIVATION_DELAY = 2.6
-const ACTIVATION_INTERVAL = 0.2    //
-const GLADCARD_SPLIT_DELAY = 2.3    //
+const ACTIVATION_INTERVAL = 0.2 //
+const GLADCARD_SPLIT_DELAY = 2.3 //
 
 const string SFX_DEATH_REACP_APPEAR = "UI_Survival_DeathRecap_Appear"
 const string SFX_DEATH_REACP_BANNER_MOVE = "UI_Survival_DeathRecap_BannerMove"
@@ -67,39 +67,39 @@ const string SFX_DEATH_REACP_DAMAGE_BLOCK_FINAL = "UI_Survival_DeathRecap_Knockd
 
 struct PlayerInfo
 {
-	EHI    ehi
+	EHI ehi
 	string uid
 	string hardware
 	entity player
-	int    team
+	int team
 }
 
 struct RecapAttackerGladCardData
 {
-	int                        cardSlotIndex
-	EncodedEHandle             encodedEHandle
+	int cardSlotIndex
+	EncodedEHandle encodedEHandle
 	NestedGladiatorCardHandle& cardHandle
-	float                      lastShownTime
-	bool                       currentCard
+	float lastShownTime
+	bool currentCard
 }
 
 struct
 {
 	table<EHI, PlayerInfo> players
 
-	bool   hasSpectated = false
-	bool   hasShownSquadSummary = false
-	bool   hasShownDeathRecap = false
-	bool   skipDeathRecapAnimation = false
-	bool   didGameOverAnimation = false
-	bool   didSquadEliminatedAnimation = false
-	bool   clearDeathRecapOnClose = true
-	int    currentTabIndex = eDeathScreenPanel.NONE
+	bool hasSpectated = false
+	bool hasShownSquadSummary = false
+	bool hasShownDeathRecap = false
+	bool skipDeathRecapAnimation = false
+	bool didGameOverAnimation = false
+	bool didSquadEliminatedAnimation = false
+	bool clearDeathRecapOnClose = true
+	int currentTabIndex = eDeathScreenPanel.NONE
 	entity deathScreenMenuCamera
 	entity deathScreenMenuBackgroundModel = null
 
-	var            sidePaneRui
-	bool           showGladCard = true
+	var sidePaneRui
+	bool showGladCard = true
 	EncodedEHandle lastObserverTargetEHandle = 0
 
 	var blackBarRui
@@ -115,18 +115,18 @@ struct
 	float playerDeathTime
 	float lastTabSwitchTime
 
-	array<var>                  damageBlockElementArray
+	array<var> damageBlockElementArray
 	array<DeathRecapDamageData> deathRecapDamageBlocks
-	bool                        deathRecapDataUpdated
-	int                         selectedRecapBlock = -1
-	float                       recapBlockReadyTime = 0
-	EncodedEHandle              currentAttackerEHandle = EncodedEHandle_null
-	int                         currentDamageSourceID = eDamageSourceId.invalid
+	bool deathRecapDataUpdated
+	int selectedRecapBlock = -1
+	float recapBlockReadyTime = 0
+	EncodedEHandle currentAttackerEHandle = EncodedEHandle_null
+	int currentDamageSourceID = eDamageSourceId.invalid
 
-	table< EncodedEHandle, RecapAttackerGladCardData > recapGladCardDataTable
-	EncodedEHandle                                     killerEHandle = 0
+	table<EncodedEHandle, RecapAttackerGladCardData> recapGladCardDataTable
+	EncodedEHandle killerEHandle = 0
 
-	bool functionref()            shouldShowDeathScreenCallback
+	bool functionref() shouldShowDeathScreenCallback
 	bool isOpen = false
 } file
 
@@ -151,12 +151,11 @@ void function Cl_DeathScreen_Init()
 	RegisterSignal( "DeathScreenMenuClosed" )
 }
 
-
 void function DeathScreen_OnPlayerCreated( entity player )
 {
 	EHI ehi = ToEHI( player )
 
-	if ( !(ehi in file.players) )
+	if ( !( ehi in file.players ) )
 	{
 		PlayerInfo info
 		info.player = player
@@ -194,11 +193,11 @@ void function ServerCallback_ShowDeathScreen()
 
 	if ( ShouldShowDeathScreen() )
 		ShowDeathScreen( eDeathScreenPanel.SPECTATE )
-	
+
 	RunUIScript( "UI_EnableDeathScreenTab", eDeathScreenPanel.SQUAD_SUMMARY, false )
-	
+
 	int deathDefaultTab = GetCurrentPlaylistVarInt( "death_screen_default_tab", eDeathScreenPanel.SPECTATE )
-	if( GetGameState() < eGameState.WinnerDetermined && deathDefaultTab != eDeathScreenPanel.SPECTATE )
+	if ( GetGameState() < eGameState.WinnerDetermined && deathDefaultTab != eDeathScreenPanel.SPECTATE )
 	{
 		HideScoreboard()
 		float deathCamDuration = GetDeathCamLength()
@@ -216,12 +215,12 @@ void function ServerCallback_ShowFlowstateDeathRecapNoSpectate()
 
 	ShowDeathScreen( eDeathScreenPanel.DEATH_RECAP )
 }
- 
+
 void function DeathScreenDelayedSwitchToTab( int tab, float delay )
 {
-	wait( delay )
+	wait ( delay )
 	HideScoreboard()
-	if(file.isOpen && file.deathRecapDataUpdated)
+	if ( file.isOpen && file.deathRecapDataUpdated )
 	{
 		RunUIScript( "UI_EnableDeathScreenTab", tab, true )
 		SwitchDeathScreenTab( tab )
@@ -239,10 +238,10 @@ bool function SquadSummaryTabIsPlaylistEnabled()
 
 void function ServerCallback_SquadEliminated( int eliminiatedTeam )
 {
-	#if DEVELOPER 
-		printt("cl_death_screen: SQUAD ELIMINATED")
+	#if DEVELOPER
+		printt( "cl_death_screen: SQUAD ELIMINATED" )
 	#endif
-	
+
 	entity clientPlayer = GetLocalClientPlayer()
 	mAssert( IsValid( clientPlayer ), "GetLocalClientPlayer() is invalid" )
 
@@ -254,16 +253,15 @@ void function ServerCallback_SquadEliminated( int eliminiatedTeam )
 		if ( ShouldShowDeathScreen() )
 			ShowDeathScreen( eDeathScreenPanel.SPECTATE )
 	}
-	
+
 	if ( SquadSummaryTabIsPlaylistEnabled() )
-	{	
+	{
 		if ( GetGameState() < eGameState.WinnerDetermined )
 			EnableDeathScreenTab( eDeathScreenPanel.SQUAD_SUMMARY, true )
 	}
-	
+
 	FlagSet( "SquadEliminated" )
 }
-
 
 void function DeathScreen_OnPlayerLifeStateChanged( entity player, int oldState, int newState )
 {
@@ -309,12 +307,10 @@ void function DeathScreen_OnPlayerLifeStateChanged( entity player, int oldState,
 	}
 }
 
-
 void function DeathScreen_OnPlaying()
 {
 	file.didGameOverAnimation = false
 
-	                                                                                             
 	file.deathRecapDataUpdated = false
 	file.deathRecapDamageBlocks.clear()
 	SetCurrentAttackerEHandle( EncodedEHandle_null )
@@ -325,13 +321,11 @@ void function DeathScreen_OnGamestateChanged()
 	thread UpdateMenuFooter()
 }
 
-
 void function UpdateMenuFooter()
 {
 	WaitFrame()
 	RunUIScript( "UpdateFooterOptions" )
 }
-
 
 void function DeathScreen_BleedoutEnded( entity player )
 {
@@ -344,10 +338,9 @@ void function DeathScreen_BleedoutEnded( entity player )
 	}
 }
 
-
 void function DeathScreen_SpectatorTargetChanged( entity player, entity previousTarget, entity currentTarget )
 {
-	//mAssert( player == GetLocalClientPlayer(), "player != GetLocalClientPlayer()" )
+	// mAssert( player == GetLocalClientPlayer(), "player != GetLocalClientPlayer()" )
 
 	RunUIScript( "UI_SetShouldShowSkip", false )
 
@@ -356,7 +349,6 @@ void function DeathScreen_SpectatorTargetChanged( entity player, entity previous
 
 	DeathScreenUpdate()
 }
-
 
 void function ServerCallback_DeathScreenSwitchTab()
 {
@@ -369,7 +361,6 @@ void function ServerCallback_DeathScreenSwitchTab()
 	UpdateGladCardVisibility()
 }
 
-
 bool function ShouldSwitchToSummary()
 {
 	bool tabSwitchedSinceDeath = file.lastTabSwitchTime > file.playerDeathTime
@@ -379,7 +370,6 @@ bool function ShouldSwitchToSummary()
 
 	return !tabSwitchedSinceDeath && Flag( "SquadEliminated" ) && !HasShownSquadSummary() && IsViewingSpectateTab() && GetGameState() < eGameState.WinnerDetermined
 }
-
 
 bool function ShouldSwitchToRecap()
 {
@@ -391,7 +381,6 @@ bool function ShouldSwitchToRecap()
 	return !tabSwitchedSinceDeath && !Flag( "SquadEliminated" ) && !HasShownDeathRecap() && IsViewingSpectateTab() && GetGameState() < eGameState.WinnerDetermined
 }
 
-
 void function DeathScreen_SpectatorTargetCountChanged( entity player, int oldValue, int newValue, bool actuallyChanged )
 {
 	if ( player != GetLocalClientPlayer() )
@@ -399,7 +388,6 @@ void function DeathScreen_SpectatorTargetCountChanged( entity player, int oldVal
 
 	RunUIScript( "UI_DeathScreenSetSpectateTargetCount", newValue )
 }
-
 
 void function DeathScreen_RespawnStatusChanged( entity player, int old, int new, bool actuallyChanged )
 {
@@ -410,9 +398,9 @@ void function DeathScreen_RespawnStatusChanged( entity player, int old, int new,
 
 	// if ( new == eRespawnStatus.WAITING_FOR_DROPPOD && IsViewingDeathScreen() )
 	// {
-		// RunUIScript( "UI_CloseDeathScreenMenu" )
-		// DeathScreenCreateNonMenuBlackBars()
-		// return
+	// RunUIScript( "UI_CloseDeathScreenMenu" )
+	// DeathScreenCreateNonMenuBlackBars()
+	// return
 	// }
 
 	if ( new == eRespawnStatus.SQUAD_ELIMINATED && IsViewingSpectateTab() )
@@ -431,12 +419,12 @@ void function ShowDeathScreen( int tabIndex )
 
 	if ( GetCurrentTabIndex() != eDeathScreenPanel.NONE )
 	{
-		#if DEVELOPER 
-			Warning("WARNING: GetCurrentTabIndex() != eDeathScreenPanel.NONE ; returning")
-		#endif 
+		#if DEVELOPER
+			Warning( "WARNING: GetCurrentTabIndex() != eDeathScreenPanel.NONE ; returning" )
+		#endif
 		return
 	}
-	
+
 	SetBigMapZoomScale( 1.0 )
 
 	file.playerDeathTime = Time()
@@ -444,17 +432,17 @@ void function ShowDeathScreen( int tabIndex )
 	UpdateMainHudVisibility( GetLocalViewPlayer() )
 	Hud_SetAboveBlur( HudElement( "IngameTextChat" ), true )
 	Signal( player, "Bleedout_StopBleedoutEffects" )
-	
+
 	RunUIScript( "UI_OpenDeathScreenMenu", tabIndex )
-	
+
 	UpdateMenuBackground()
 	UpdateEnabledTabs()
 }
 
-void function UpdateEnabledTabs() 
+void function UpdateEnabledTabs()
 {
 	entity clientPlayer = GetLocalClientPlayer()
-	
+
 	if ( file.deathRecapDataUpdated )
 	{
 		EnableDeathScreenTab( eDeathScreenPanel.DEATH_RECAP, true )
@@ -463,7 +451,6 @@ void function UpdateEnabledTabs()
 	if ( !IsAlive( clientPlayer ) && Playlist() != ePlaylists.fs_scenarios )
 		EnableDeathScreenTab( eDeathScreenPanel.SPECTATE, true )
 }
-
 
 void function SwitchDeathScreenTab( int tabIndex )
 {
@@ -476,29 +463,23 @@ void function SwitchDeathScreenTab( int tabIndex )
 	RunUIScript( "UI_SwitchToDeathScreenTab", tabIndex )
 }
 
-
 void function UpdateRespawnStatus( int respawnStatus )
 {
 	RunUIScript( "UI_UpdateRespawnStatus", respawnStatus )
 }
-
 
 void function EnableDeathScreenTab( int tabIndex, bool enable )
 {
 	RunUIScript( "UI_EnableDeathScreenTab", tabIndex, enable )
 }
 
-
 void function SetDeathScreenTabTitle( int tabIndex, string title )
 {
 	RunUIScript( "UI_SetDeathScreenTabTitle", tabIndex, title )
 }
 
-
 void function DeathScreenUpdate()
 {
-	                                   
-
 	if ( GetCurrentTabIndex() == eDeathScreenPanel.SPECTATE )
 		RunUIScript( "UI_DeathScreenUpdateHeader" )
 
@@ -512,7 +493,6 @@ void function DeathScreenUpdate()
 	UpdateGladCardVisibility()
 }
 
-
 void function DeathScreenUpdateHeader( var headerElem )
 {
 	entity clientPlayer = GetLocalClientPlayer()
@@ -520,17 +500,17 @@ void function DeathScreenUpdateHeader( var headerElem )
 	if ( !IsValid( clientPlayer ) )
 		return
 
-	int respawnStyle  = GetRespawnStyle()//!FIXME
-	int respawnStatus = GetRespawnStatus( clientPlayer )//!FIXME
-	//printt("CLIENT NET INT DEBUG RESPAWN STYLE STATUS: " + respawnStyle + " - " + respawnStatus)
-	
-	bool display      = true
-	int gameState     = GetGameState()
-	bool isWinner     = GetWinningTeam() == clientPlayer.GetTeam()
+	int respawnStyle = GetRespawnStyle() // !FIXME
+	int respawnStatus = GetRespawnStatus( clientPlayer ) // !FIXME
+	// printt("CLIENT NET INT DEBUG RESPAWN STYLE STATUS: " + respawnStyle + " - " + respawnStatus)
+
+	bool display = true
+	int gameState = GetGameState()
+	bool isWinner = GetWinningTeam() == clientPlayer.GetTeam()
 
 	if ( file.deathScreenBannerDisabled )
-		display = false                                                                         
-	bool animateBanner   = false
+		display = false
+	bool animateBanner = false
 	bool animateGameOver = false
 	switch ( GetCurrentTabIndex() )
 	{
@@ -580,14 +560,12 @@ void function DeathScreenUpdateHeader( var headerElem )
 	RuiSetBool( headerRui, "playerIsAlive", IsAlive( clientPlayer ) )
 	RuiSetBool( headerRui, "isWinner", isWinner )
 
-
 	if ( animateBanner )
 		RuiSetFloat( headerRui, "bannerAnimStartTime", Time() )
 	if ( animateGameOver )
 		RuiSetFloat( headerRui, "gameOverAnimStartTime", Time() )
 
 	RuiSetBool( headerRui, "animateBanner", animateBanner )
-
 
 	entity viewPlayer = GetLocalViewPlayer()
 	if ( IsAlive( viewPlayer ) && viewPlayer != clientPlayer )
@@ -617,7 +595,6 @@ void function DeathScreenUpdateHeader( var headerElem )
 		file.didGameOverAnimation = true
 }
 
-
 void function DeathScreenUpdateHeaderDR( var headerElem, var recapElem )
 {
 	entity clientPlayer = GetLocalClientPlayer()
@@ -626,17 +603,15 @@ void function DeathScreenUpdateHeaderDR( var headerElem, var recapElem )
 		return
 
 	int respawnStyle = GetRespawnStyle()
-	int respawnStatus  = GetRespawnStatus( clientPlayer )
+	int respawnStatus = GetRespawnStatus( clientPlayer )
 	bool displayBanner = true
-	int gameState      = GetGameState()
-	bool isWinner      = GetWinningTeam() == clientPlayer.GetTeam()
+	int gameState = GetGameState()
+	bool isWinner = GetWinningTeam() == clientPlayer.GetTeam()
 
 	if ( file.deathScreenBannerDisabled )
-		displayBanner = false                                                                         
+		displayBanner = false
 
-	                                                                 
-	                                                                                         
-	bool animateBanner   = false
+	bool animateBanner = false
 	bool animateGameOver = false
 	switch ( GetCurrentTabIndex() )
 	{
@@ -686,14 +661,12 @@ void function DeathScreenUpdateHeaderDR( var headerElem, var recapElem )
 	RuiSetBool( headerRui, "playerIsAlive", IsAlive( clientPlayer ) )
 	RuiSetBool( headerRui, "isWinner", isWinner )
 
-
 	if ( animateBanner )
 		RuiSetFloat( headerRui, "bannerAnimStartTime", Time() )
 	if ( animateGameOver )
 		RuiSetFloat( headerRui, "gameOverAnimStartTime", Time() )
 
 	RuiSetBool( headerRui, "animateBanner", animateBanner )
-
 
 	entity viewPlayer = GetLocalViewPlayer()
 	if ( IsAlive( viewPlayer ) && viewPlayer != clientPlayer )
@@ -721,13 +694,13 @@ void function DeathScreenUpdateHeaderDR( var headerElem, var recapElem )
 
 	if ( gameState >= eGameState.WinnerDetermined )
 		file.didGameOverAnimation = true
-	
+
 	var recapRui = Hud_GetRui( recapElem )
 	RuiSetBool( recapRui, "display", false )
-	
-	if(!file.hasShownDeathRecap)
+
+	if ( !file.hasShownDeathRecap )
 		wait 4
-	
+
 	DeathRecapShow( recapElem )
 }
 
@@ -744,7 +717,7 @@ void function UICallback_ShowSquadSummary( var headerElem, var headerDataElem )
 	int oldTabIndex = GetCurrentTabIndex()
 	SetCurrentTabIndex( eDeathScreenPanel.SQUAD_SUMMARY )
 
-	if( IsSquadDataPersistenceEmpty() )
+	if ( IsSquadDataPersistenceEmpty() )
 		thread UpdateSquadSummaryOnPersistenceUpdate( clientPlayer )
 
 	SetSquadDataToLocalTeam()
@@ -760,7 +733,7 @@ void function UICallback_ShowSquadSummary( var headerElem, var headerDataElem )
 		ClApexScreens_DisableAllScreens()
 
 	var headerDataRui = Hud_GetRui( headerDataElem )
-	var nestedRui     = file.deathScreenHeaderDataNestedRui
+	var nestedRui = file.deathScreenHeaderDataNestedRui
 
 	if ( file.deathScreenHeaderDataRui != headerDataRui )
 	{
@@ -773,10 +746,9 @@ void function UICallback_ShowSquadSummary( var headerElem, var headerDataElem )
 		file.deathScreenHeaderDataNestedRui = nestedRui
 	}
 
-
 	SquadSummaryData squadSummaryData = GetSquadSummaryData()
 	int squadKillCount
-	foreach( playerData in squadSummaryData.playerData )
+	foreach ( playerData in squadSummaryData.playerData )
 	{
 		squadKillCount += playerData.kills
 	}
@@ -805,7 +777,7 @@ void function UICallback_ShowSquadSummary( var headerElem, var headerDataElem )
 	else
 	{
 		string titleString = squadSummaryData.squadPlacement == 1 ? "#SQUAD_PLACEMENT_GCARDS_TITLE" : "#SQUAD_HEADER_DEFEAT"
-		string killsText   = "#DEATH_SCREEN_SUMMARY_KILLS_SQUAD"
+		string killsText = "#DEATH_SCREEN_SUMMARY_KILLS_SQUAD"
 
 		if ( IsEliteGame() )
 		{
@@ -824,13 +796,12 @@ void function UICallback_ShowSquadSummary( var headerElem, var headerDataElem )
 	Signal( clGlobal.levelEnt, "ShowRoundEndSquadResults" ) //
 }
 
-
 void function UpdateSquadSummaryOnPersistenceUpdate( entity clientPlayer )
 {
 	EndSignal( clientPlayer, "SwitchedTab" )
 	EndSignal( clientPlayer, "OnDestroy" )
 
-	while( IsSquadDataPersistenceEmpty() )
+	while ( IsSquadDataPersistenceEmpty() )
 	{
 		WaitFrame()
 	}
@@ -846,7 +817,6 @@ bool function DeathScreenSummaryShouldFadeIn()
 	return !file.hasShownSquadSummary
 }
 
-
 asset function GetDataRuiAssetForGamemode()
 {
 	if ( IsFallLTM() )
@@ -857,7 +827,6 @@ asset function GetDataRuiAssetForGamemode()
 
 	return $"ui/header_data_squad.rpak"
 }
-
 
 void function UICallback_SquadSummaryDisplayed()
 {
@@ -879,7 +848,6 @@ void function UICallback_HideSquadSummary()
 		clientPlayer.ClearMenuCameraEntity()
 }
 
-
 void function UICallback_ShowDeathRecap( var headerElem, var recapElem, var b0, var b1, var b2, var b3, var b4, var b5, var b6, var b7, var b8, var b9 )
 {
 	entity clientPlayer = GetLocalClientPlayer()
@@ -887,7 +855,7 @@ void function UICallback_ShowDeathRecap( var headerElem, var recapElem, var b0, 
 		return
 
 	Signal( clientPlayer, "SwitchedTab" )
-	
+
 	int oldTabIndex = GetCurrentTabIndex()
 	SetCurrentTabIndex( eDeathScreenPanel.DEATH_RECAP )
 
@@ -902,36 +870,35 @@ void function UICallback_ShowDeathRecap( var headerElem, var recapElem, var b0, 
 
 	file.selectedRecapBlock = -1
 
-	file.damageBlockElementArray = [b0, b1, b2, b3, b4, b5, b6, b7, b8, b9]
+	file.damageBlockElementArray = [ b0, b1, b2, b3, b4, b5, b6, b7, b8, b9 ]
 	thread DeathRecapShow( recapElem )
 
 	bool shouldFadeInBlur = !file.hasShownDeathRecap && oldTabIndex == eDeathScreenPanel.SPECTATE
 	RunUIScript( "UI_DeathScreenFadeInBlur", shouldFadeInBlur )
 
-	file.hasShownDeathRecap = true	
+	file.hasShownDeathRecap = true
 }
 
 void function UICallback_CloseDeathRecap()
 {
-	foreach( element in file.damageBlockElementArray )
+	foreach ( element in file.damageBlockElementArray )
 	{
 		var blockRui = Hud_GetRui( element )
 		RuiSetBool( blockRui, "display", false )
 	}
 
-	if( file.clearDeathRecapOnClose )
+	if ( file.clearDeathRecapOnClose )
 	{
 		SetCurrentAttackerEHandle( EncodedEHandle_null )
 		file.currentDamageSourceID = eDamageSourceId.invalid
 	}
 
-	foreach( cardData in file.recapGladCardDataTable )
+	foreach ( cardData in file.recapGladCardDataTable )
 	{
 		CleanupNestedGladiatorCard( cardData.cardHandle )
 	}
 	file.recapGladCardDataTable.clear()
 }
-
 
 void function UICallback_SelectRecapBlock( int blockIndex )
 {
@@ -994,29 +961,27 @@ void function UICallback_ShowSpectateTab( var headerElem )
 	file.hasSpectated = true
 }
 
-
 void function UICallback_CloseDeathScreenMenu( bool clearRecap = true )
 {
 	#if DEVELOPER
-	printt( "DS: UICallback_CloseDeathScreenMenu", clearRecap )
+		printt( "DS: UICallback_CloseDeathScreenMenu", clearRecap )
 	#endif
-	
+
 	entity clientPlayer = GetLocalClientPlayer()
-	if ( IsValid ( clientPlayer ) )
+	if ( IsValid( clientPlayer ) )
 		Signal( clientPlayer, "DeathScreenMenuClosed" )
 
 	SetCurrentTabIndex( eDeathScreenPanel.NONE )
-	file.hasSpectated                   = false
-	file.hasShownSquadSummary           = false
-	file.hasShownDeathRecap             = false
-	file.skipDeathRecapAnimation        = false
-	file.didSquadEliminatedAnimation    = false
-	file.deathScreenHeaderRui           = null
-	file.deathScreenHeaderDataRui       = null
+	file.hasSpectated = false
+	file.hasShownSquadSummary = false
+	file.hasShownDeathRecap = false
+	file.skipDeathRecapAnimation = false
+	file.didSquadEliminatedAnimation = false
+	file.deathScreenHeaderRui = null
+	file.deathScreenHeaderDataRui = null
 	file.deathScreenHeaderDataNestedRui = null
 
-	                         
-	if( file.clearDeathRecapOnClose && clearRecap )
+	if ( file.clearDeathRecapOnClose && clearRecap )
 	{
 		file.deathRecapDataUpdated = false
 		file.deathRecapDamageBlocks.clear()
@@ -1043,10 +1008,9 @@ void function UICallback_CloseDeathScreenMenu( bool clearRecap = true )
 
 	entity player = GetLocalClientPlayer()
 
-	if( Playlist() == ePlaylists.fs_scenarios )
+	if ( Playlist() == ePlaylists.fs_scenarios )
 		player.ClientCommand( "playerRequeue_CloseDeathRecap" )
 }
-
 
 void function UICallback_ReportPlayer()
 {
@@ -1066,7 +1030,7 @@ void function UICallback_ReportPlayer()
 		reportedPlayerEHI = file.currentAttackerEHandle
 	}
 
-	if ( !(reportedPlayerEHI in file.players) || reportedPlayerEHI == clientPlayerEHI )
+	if ( !( reportedPlayerEHI in file.players ) || reportedPlayerEHI == clientPlayerEHI )
 		return
 
 	PlayerInfo reportedPlayerInfo = file.players[ reportedPlayerEHI ]
@@ -1083,12 +1047,10 @@ void function UICallback_ReportPlayer()
 	RunUIScript( "ClientToUI_ShowReportPlayerDialog", playerName, reportedPlayerInfo.hardware, reportedPlayerInfo.uid, friendlyOrEnemy )
 }
 
-
 void function UICallback_UpdateHeader( var headerElem )
 {
 	DeathScreenUpdateHeader( headerElem )
 }
-
 
 void function UICallback_ToggleGladCard( bool show )
 {
@@ -1097,28 +1059,26 @@ void function UICallback_ToggleGladCard( bool show )
 	thread UpdateGladCardVisibility()
 }
 
-
 void function UICallback_TryPingRespawn()
 {
 	entity clientPlayer = GetLocalClientPlayer()
 	TryPingRespawnItem( clientPlayer )
 }
 
-
 void function UICallback_OnResolutionChange()
 {
-	thread function () : ()
+	thread function() : ()
 	{
 		WaitEndFrame()
 
 		entity player = GetLocalClientPlayer()
 
-		if( IsAlive(player) && file.isOpen )
+		if ( IsAlive( player ) && file.isOpen )
 		{
 			UICallback_CloseDeathScreenMenu( false )
 		}
 
-		if ( !IsValid( player ) || IsAlive(player) )
+		if ( !IsValid( player ) || IsAlive( player ) )
 			return
 
 		int tabIndex = GetCurrentTabIndex()
@@ -1129,7 +1089,7 @@ void function UICallback_OnResolutionChange()
 		SetCurrentAttackerEHandle( EncodedEHandle_null )
 		file.currentDamageSourceID = eDamageSourceId.invalid
 
-		foreach( cardData in file.recapGladCardDataTable )
+		foreach ( cardData in file.recapGladCardDataTable )
 		{
 			CleanupNestedGladiatorCard( cardData.cardHandle, true )
 		}
@@ -1157,7 +1117,6 @@ void function UICallback_OnResolutionChange()
 	}()
 }
 
-
 void function SetCurrentTabIndex( int tabIndex )
 {
 	if ( GetCurrentTabIndex() != tabIndex )
@@ -1167,20 +1126,18 @@ void function SetCurrentTabIndex( int tabIndex )
 	}
 }
 
-
 int function GetCurrentTabIndex()
 {
 	return file.currentTabIndex
 }
 
-
 void function SetCurrentAttackerEHandle( EncodedEHandle attackerEHandle )
 {
 	file.currentAttackerEHandle = attackerEHandle
 
-	entity clientPlayer          = GetLocalClientPlayer()
+	entity clientPlayer = GetLocalClientPlayer()
 	EncodedEHandle clientEHandle = clientPlayer.GetEncodedEHandle()
-	bool canReport               = false
+	bool canReport = false
 
 	RunUIScript( "UI_DeathScreenSetCanReportPlayer", canReport )
 }
@@ -1192,10 +1149,10 @@ void function SetClearDeathRecapOnClose( bool shouldClear )
 
 void function CreateMenuBackground()
 {
-	float camera_fov    = 25.0
-	bool hasMenuEnts    = GetEntArrayByScriptName( "target_victory_gcards_ref" ).len() > 0
-	vector cameraOrigin = <0, 0, 10000>
-	vector cameraAngles = <0, 0, 0>
+	float camera_fov = 25.0
+	bool hasMenuEnts = GetEntArrayByScriptName( "target_victory_gcards_ref" ).len() > 0
+	vector cameraOrigin = < 0, 0, 10000 >
+	vector cameraAngles = < 0, 0, 0 >
 	if ( !IsValid( file.deathScreenMenuCamera ) )
 	{
 		if ( hasMenuEnts )
@@ -1209,7 +1166,7 @@ void function CreateMenuBackground()
 
 	if ( !hasMenuEnts )
 	{
-		file.deathScreenMenuBackgroundModel = CreateClientSidePropDynamic( cameraOrigin - <0, 0, 80>, cameraAngles, SURVIVAL_SQUAD_SUMMARY_MODEL )
+		file.deathScreenMenuBackgroundModel = CreateClientSidePropDynamic( cameraOrigin - < 0, 0, 80 >, cameraAngles, SURVIVAL_SQUAD_SUMMARY_MODEL )
 		file.deathScreenMenuBackgroundModel.MakeSafeForUIScriptHack()
 		file.deathScreenMenuBackgroundModel.Hide()
 	}
@@ -1219,7 +1176,6 @@ void function CreateMenuBackground()
 	file.deathScreenMenuCamera.SetFogEnable( true )
 	file.deathScreenMenuCamera.SetTargetFOV( camera_fov, true, EASING_CUBIC_INOUT, 0.0 )
 }
-
 
 void function UpdateMenuBackground()
 {
@@ -1234,7 +1190,6 @@ void function UpdateMenuBackground()
 		}
 	}
 }
-
 
 void function ClearPlayerStatsRui( var gladCardRui )
 {
@@ -1255,21 +1210,20 @@ void function ClearPlayerStatsRui( var gladCardRui )
 	RuiSetString( gladCardRui, "value5", "" )
 }
 
-
 void function PopulatePlayerStatsRui( var gladCardRui, int index, bool connected = true )
 {
 	SquadSummaryData squadSummaryData = GetSquadSummaryData()
-	SquadSummaryPlayerData data       = squadSummaryData.playerData[ index ]
+	SquadSummaryPlayerData data = squadSummaryData.playerData[ index ]
 
 	RuiSetBool( gladCardRui, "isConnected", connected )
 
 	bool shouldFadeIn = !file.hasShownSquadSummary
 
-	float fadeInTime  = shouldFadeIn ? 1.5 : 0.0
+	float fadeInTime = shouldFadeIn ? 1.5 : 0.0
 	float fadeInDelay = shouldFadeIn ? 2.0 : 0.0
 
-	RuiSetFloat( gladCardRui, "fadeInTime", fadeInTime )    //
-	RuiSetFloat( gladCardRui, "fadeInDelay", fadeInDelay )    //
+	RuiSetFloat( gladCardRui, "fadeInTime", fadeInTime ) //
+	RuiSetFloat( gladCardRui, "fadeInDelay", fadeInDelay ) //
 
 	if ( EHIHasValidScriptStruct( data.eHandle ) )
 	{
@@ -1291,7 +1245,7 @@ void function PopulatePlayerStatsRui( var gladCardRui, int index, bool connected
 
 		RuiSetString( gladCardRui, "title3", "#DEATH_SCREEN_SUMMARY_SURVIVAL_TIME" )
 		string m = string( data.survivalTime / 60 )
-		string s = string ( data.survivalTime % 60 )
+		string s = string( data.survivalTime % 60 )
 		if ( s.len() == 1 )
 			s = "0" + s
 		RuiSetString( gladCardRui, "value3", Localize( "#DEATH_SCREEN_SUMMARY_SURVIVAL_TIME_FORMAT", m, s ) )
@@ -1312,7 +1266,7 @@ void function PopulatePlayerStatsRui( var gladCardRui, int index, bool connected
 
 		RuiSetString( gladCardRui, "title3", "#DEATH_SCREEN_SUMMARY_SURVIVAL_TIME" )
 		string m = string( data.survivalTime / 60 )
-		string s = string ( data.survivalTime % 60 )
+		string s = string( data.survivalTime % 60 )
 		if ( s.len() == 1 )
 			s = "0" + s
 		RuiSetString( gladCardRui, "value3", Localize( "#DEATH_SCREEN_SUMMARY_SURVIVAL_TIME_FORMAT", m, s ) )
@@ -1325,10 +1279,9 @@ void function PopulatePlayerStatsRui( var gladCardRui, int index, bool connected
 	}
 }
 
-
 void function UpdateGladCardVisibility()
 {
-	bool canShowGladCard    = CanShowGladCard()
+	bool canShowGladCard = CanShowGladCard()
 	bool shouldShowGladCard = canShowGladCard && file.showGladCard
 
 	RunUIScript( "UI_SetCanShowGladCard", canShowGladCard )
@@ -1350,10 +1303,8 @@ void function UpdateGladCardVisibility()
 
 	file.lastObserverTargetEHandle = playerEHI
 
-	thread DisplaySpectatorCardSidePane( eGladCardDisplaySituation.SPECTATE_ANIMATED,
-		playerEHI, $"", "#HUD_SPECTATE_SPECTATING" )
+	thread DisplaySpectatorCardSidePane( eGladCardDisplaySituation.SPECTATE_ANIMATED, playerEHI, $"", "#HUD_SPECTATE_SPECTATING" )
 }
-
 
 bool function CanShowGladCard()
 {
@@ -1375,7 +1326,7 @@ bool function CanShowGladCard()
 	if ( Fullmap_IsVisible() )
 		return false
 
-	entity clientPlayer          = GetLocalClientPlayer()
+	entity clientPlayer = GetLocalClientPlayer()
 	entity currentObserverTarget = clientPlayer.GetObserverTarget()
 
 	if ( !IsAlive( currentObserverTarget ) )
@@ -1390,12 +1341,10 @@ bool function CanShowGladCard()
 	return true
 }
 
-
 void function HideGladCard( bool instant = false )
 {
 	Signal( clGlobal.levelEnt, "DisplaySpectatorCardSidePane" )
 }
-
 
 void function DisplaySpectatorCardSidePane( int situation, int playerEHI, asset icon, string titleText )
 {
@@ -1412,15 +1361,17 @@ void function DisplaySpectatorCardSidePane( int situation, int playerEHI, asset 
 
 	SetNestedGladiatorCardIsKiller( nestedGCHandleFront, playerEHI == GetKillerEnum() )
 
-	OnThreadEnd( void function() : ( nestedGCHandleFront ) {
-		CleanupNestedGladiatorCard( nestedGCHandleFront )
-		RuiDestroyIfAlive( file.sidePaneRui )
-		file.sidePaneRui = null
-	} )
+	OnThreadEnd(
+		void function() : ( nestedGCHandleFront )
+		{
+			CleanupNestedGladiatorCard( nestedGCHandleFront )
+			RuiDestroyIfAlive( file.sidePaneRui )
+			file.sidePaneRui = null
+		}
+	)
 
 	WaitForever()
 }
-
 
 void function DeathScreenCreateNonMenuBlackBars()
 {
@@ -1431,7 +1382,7 @@ void function DeathScreenCreateNonMenuBlackBars()
 
 void function ForceDestroyBlackBarRui()
 {
-	if(file.blackBarRui != null)
+	if ( file.blackBarRui != null )
 	{
 		RuiDestroyIfAlive( file.blackBarRui )
 		file.blackBarRui = null
@@ -1442,11 +1393,11 @@ void function UpdateBlackBarRui()
 {
 	if ( file.blackBarRui == null )
 		return
-	
-	entity player               = GetLocalClientPlayer()
-	if ( ! IsValid ( player ) )
-		return	
-	
+
+	entity player = GetLocalClientPlayer()
+	if ( !IsValid( player ) )
+		return
+
 	if ( GetGameState() == eGameState.Epilogue )
 	{
 		RuiDestroyIfAlive( file.blackBarRui )
@@ -1462,59 +1413,52 @@ void function UpdateBlackBarRui()
 	array<entity> teamPlayers = GetPlayerArrayOfTeam( player.GetTeam() )
 	for ( int index = 0; index < 4; index++ )
 	{
-		if ( index < teamPlayers.len() && IsValid( teamPlayers[index] ) && !hideMicStatus )
+		if ( index < teamPlayers.len() && IsValid( teamPlayers[ index ] ) && !hideMicStatus )
 		{
 			//
-			RuiSetString( file.blackBarRui, "playerName" + (index + 1), teamPlayers[index].GetPlayerName() )
-			RuiTrackInt( file.blackBarRui, "playerMic" + (index + 1), teamPlayers[index], RUI_TRACK_MIC_STATUS )
-			RuiSetBool( file.blackBarRui, "playerAvailable" + (index + 1), true )
+			RuiSetString( file.blackBarRui, "playerName" + ( index + 1 ), teamPlayers[ index ].GetPlayerName() )
+			RuiTrackInt( file.blackBarRui, "playerMic" + ( index + 1 ), teamPlayers[ index ], RUI_TRACK_MIC_STATUS )
+			RuiSetBool( file.blackBarRui, "playerAvailable" + ( index + 1 ), true )
 		}
 		else
 		{
 			//
-			RuiSetString( file.blackBarRui, "playerName" + (index + 1), "" )
-			RuiSetInt( file.blackBarRui, "playerMic" + (index + 1), -1 )
-			RuiSetBool( file.blackBarRui, "playerAvailable" + (index + 1), false )
+			RuiSetString( file.blackBarRui, "playerName" + ( index + 1 ), "" )
+			RuiSetInt( file.blackBarRui, "playerMic" + ( index + 1 ), -1 )
+			RuiSetBool( file.blackBarRui, "playerAvailable" + ( index + 1 ), false )
 		}
 	}
 }
-
 
 bool function HasShownSquadSummary()
 {
 	return file.hasShownSquadSummary
 }
 
-
 bool function HasShownDeathRecap()
 {
 	return file.hasShownDeathRecap
 }
-
 
 void function DeathScreen_SetSkipDeathRecapAnimation( bool skip )
 {
 	file.skipDeathRecapAnimation = skip
 }
 
-
 bool function IsViewingSquadSummary()
 {
 	return GetCurrentTabIndex() == eDeathScreenPanel.SQUAD_SUMMARY
 }
-
 
 bool function IsViewingDeathRecap()
 {
 	return GetCurrentTabIndex() == eDeathScreenPanel.DEATH_RECAP
 }
 
-
 bool function IsViewingSpectateTab()
 {
 	return GetCurrentTabIndex() == eDeathScreenPanel.SPECTATE
 }
-
 
 bool function IsViewingDeathScreen()
 {
@@ -1524,7 +1468,7 @@ bool function IsViewingDeathScreen()
 void function DeathRecapShow( var recapElem )
 {
 	entity player = GetLocalClientPlayer()
-	if ( !IsValid( player ) )                                        
+	if ( !IsValid( player ) )
 		return
 
 	EndSignal( player, "OnDestroy" )
@@ -1542,22 +1486,20 @@ void function DeathRecapShow( var recapElem )
 	RuiSetBool( recapRui, "tempSwapUseImage", false )
 	RuiSetBool( recapRui, "display", false )
 
-	                                                                          
 	if ( !file.deathRecapDataUpdated )
 		WaitSignal( player, "DeathRecapDataUpdated" )
 
-	                                                                                                 
 	if ( file.currentTabIndex != eDeathScreenPanel.DEATH_RECAP )
 		return
-                                                             
+
 	mAssert( file.deathRecapDamageBlocks.len() > 0, "This shouldn't happen, figure out why" )
 
-	if( file.deathRecapDamageBlocks.len() == 0 )
-	{	
+	if ( file.deathRecapDamageBlocks.len() == 0 )
+	{
 		#if DEVELOPER
-			Warning("file.deathRecapDamageBlocks.len() == 0, RETURNING")
-		#endif 
-		
+			Warning( "file.deathRecapDamageBlocks.len() == 0, RETURNING" )
+		#endif
+
 		UICallback_CloseDeathScreenMenu( false )
 		return
 	}
@@ -1565,7 +1507,7 @@ void function DeathRecapShow( var recapElem )
 	RuiSetBool( recapRui, "display", true )
 
 	bool knockdown
-	if ( file.deathRecapDamageBlocks[0].damageType & DF_KNOCKDOWN )
+	if ( file.deathRecapDamageBlocks[ 0 ].damageType & DF_KNOCKDOWN )
 		knockdown = true
 
 	mAssert( file.recapGladCardDataTable.len() == 0, "recapGladCardDataTable wasn't empty " + file.recapGladCardDataTable.len() )
@@ -1576,8 +1518,13 @@ void function DeathRecapShow( var recapElem )
 	RuiDestroyNestedIfAlive( recapRui, "cardSlot3" )
 	RuiDestroyNestedIfAlive( recapRui, "cardSlot4" )
 
-	EncodedEHandle playerEHandle               = ToEHI( player )
-	NestedGladiatorCardHandle playerCardHandle = CreateNestedGladiatorCard( recapRui, "cardSlot0", eGladCardDisplaySituation.APEX_SCREEN_STILL, eGladCardPresentation.FULL_BOX )
+	EncodedEHandle playerEHandle = ToEHI( player )
+	NestedGladiatorCardHandle playerCardHandle = CreateNestedGladiatorCard(
+		recapRui,
+		"cardSlot0",
+		eGladCardDisplaySituation.APEX_SCREEN_STILL,
+		eGladCardPresentation.FULL_BOX
+	)
 	ChangeNestedGladiatorCardOwner( playerCardHandle, playerEHandle )
 	SetNestedGladiatorCardDisableBlur( playerCardHandle, true )
 
@@ -1589,7 +1536,7 @@ void function DeathRecapShow( var recapElem )
 	file.recapGladCardDataTable[ playerEHandle ] <- playerCardData
 
 	array<EncodedEHandle> attackerArray = GetRecapPlayerEHIArray( playerEHandle )
-	foreach( attackerEHandle in attackerArray )
+	foreach ( attackerEHandle in attackerArray )
 	{
 		int cardSlotIndex = file.recapGladCardDataTable.len()
 		if ( cardSlotIndex >= MAX_RECAP_GLAD_CARDS )
@@ -1597,7 +1544,12 @@ void function DeathRecapShow( var recapElem )
 
 		string cardArgName = "cardSlot" + cardSlotIndex
 
-		NestedGladiatorCardHandle cardHandle = CreateNestedGladiatorCard( recapRui, cardArgName, eGladCardDisplaySituation.APEX_SCREEN_STILL, eGladCardPresentation.FULL_BOX )
+		NestedGladiatorCardHandle cardHandle = CreateNestedGladiatorCard(
+			recapRui,
+			cardArgName,
+			eGladCardDisplaySituation.APEX_SCREEN_STILL,
+			eGladCardPresentation.FULL_BOX
+		)
 		ChangeNestedGladiatorCardOwner( cardHandle, attackerEHandle )
 		SetNestedGladiatorCardDisableBlur( cardHandle, true )
 
@@ -1608,7 +1560,7 @@ void function DeathRecapShow( var recapElem )
 		cardData.lastShownTime = Time()
 		file.recapGladCardDataTable[ attackerEHandle ] <- cardData
 	}
-	
+
 	if ( shouldDoRecapHeaderAnimation )
 	{
 		RuiSetFloat( recapRui, "animStartTime", Time() )
@@ -1619,19 +1571,16 @@ void function DeathRecapShow( var recapElem )
 		RuiSetBool( recapRui, "doAnim", false )
 	}
 
-
 	float additionalActivationDelay = file.deathRecapDamageBlocks.len() < 3 ? 0.5 : 0.0
 
-	int dataSize        = file.deathRecapDamageBlocks.len()
+	int dataSize = file.deathRecapDamageBlocks.len()
 	int activationIndex = 0
 
 	if ( shouldDoRecapHeaderAnimation )
-		file.recapBlockReadyTime = Time() + MIN_ACTIVATION_DELAY + additionalActivationDelay + (ACTIVATION_INTERVAL * file.deathRecapDamageBlocks.len())
+		file.recapBlockReadyTime = Time() + MIN_ACTIVATION_DELAY + additionalActivationDelay + ( ACTIVATION_INTERVAL * file.deathRecapDamageBlocks.len() )
 	else
 		file.recapBlockReadyTime = 0
 
-
-	                                                     
 	for ( int index = file.damageBlockElementArray.len() - 1; index >= 0; index-- )
 	{
 		var blockRui = Hud_GetRui( file.damageBlockElementArray[ index ] )
@@ -1646,11 +1595,8 @@ void function DeathRecapShow( var recapElem )
 
 		DeathRecapDamageData damageBlock = file.deathRecapDamageBlocks[ index ]
 
-		if ( ! EEHHasValidScriptStruct( damageBlock.victimEHandle ) )
+		if ( !EEHHasValidScriptStruct( damageBlock.victimEHandle ) )
 		{
-			                                                                                          
-			                                                                                        
-			                                                 
 			Warning( "Could not find victimEHandle key %d in eehScriptStructMap", damageBlock.victimEHandle )
 			RuiSetBool( blockRui, "display", false )
 			Hud_Hide( file.damageBlockElementArray[ index ] )
@@ -1660,12 +1606,12 @@ void function DeathRecapShow( var recapElem )
 		bool damageDealt = playerEHandle == damageBlock.attackerEHandle && playerEHandle != damageBlock.victimEHandle
 
 		string attackerNamer = GetNameOfAttackerOrBlank( damageBlock )
-		string victimName    = GetPlayerName( damageBlock.victimEHandle )
+		string victimName = GetPlayerName( damageBlock.victimEHandle )
 		if ( damageBlock.victimEHandle == GetKillerEnum() )
 			victimName = GetKillerName( damageBlock.victimEHandle )
 
 		bool isMainWeapon = ShouldUseWideImage( damageBlock.damageSourceID )
-		asset weaponIcon  = GetObitImageFromDamageSourceID( damageBlock.damageSourceID )
+		asset weaponIcon = GetObitImageFromDamageSourceID( damageBlock.damageSourceID )
 
 		RuiSetImage( blockRui, "weaponIcon", weaponIcon )
 		RuiSetBool( blockRui, "mainWeapon", isMainWeapon )
@@ -1688,7 +1634,6 @@ void function DeathRecapShow( var recapElem )
 			float activationDelay = MIN_ACTIVATION_DELAY + additionalActivationDelay + float( activationIndex++ ) * ACTIVATION_INTERVAL
 			RuiSetFloat( blockRui, "activationDelay", activationDelay )
 			RuiSetFloat( blockRui, "updateTime", Time() )
-
 		}
 		else
 		{
@@ -1707,7 +1652,6 @@ void function DeathRecapShow( var recapElem )
 	const int defaultSelectionIndex = 0
 	UpdateSelectedRecapBlock( defaultSelectionIndex )
 }
-
 
 void function PlayRecapAnimSounds( entity player )
 {
@@ -1742,7 +1686,7 @@ void function PlayRecapAnimSounds( entity player )
 
 	for ( int i = file.deathRecapDamageBlocks.len() - 1; i >= 0; i-- )
 	{
-		bool damageDealt = playerEHandle == file.deathRecapDamageBlocks[i].attackerEHandle && playerEHandle != file.deathRecapDamageBlocks[i].victimEHandle
+		bool damageDealt = playerEHandle == file.deathRecapDamageBlocks[ i ].attackerEHandle && playerEHandle != file.deathRecapDamageBlocks[ i ].victimEHandle
 
 		if ( i == 0 )
 			EmitSoundOnEntity( player, SFX_DEATH_REACP_DAMAGE_BLOCK_FINAL )
@@ -1753,10 +1697,9 @@ void function PlayRecapAnimSounds( entity player )
 
 		wait ACTIVATION_INTERVAL
 	}
-	if( file.deathRecapDamageBlocks.len() <= 3 )
-		wait 0.6                                                         
+	if ( file.deathRecapDamageBlocks.len() <= 3 )
+		wait 0.6
 }
-
 
 bool function ShouldUseWideImage( int damageSourceID )
 {
@@ -1782,12 +1725,11 @@ string function GetNameOfAttackerOrBlank( DeathRecapDamageData damageBlock )
 	return GetPlayerName( damageBlock.attackerEHandle )
 }
 
-
 array<int> function GetRecapPlayerEHIArray( EncodedEHandle playerEHandle )
 {
 	array<int> recapPlayerEHIarray
 
-	foreach( block in file.deathRecapDamageBlocks )
+	foreach ( block in file.deathRecapDamageBlocks )
 	{
 		if ( block.attackerEHandle == playerEHandle )
 		{
@@ -1803,19 +1745,18 @@ array<int> function GetRecapPlayerEHIArray( EncodedEHandle playerEHandle )
 	return recapPlayerEHIarray
 }
 
-
 void function UpdateSelectedRecapBlock( int blockIndex )
 {
-	//Todo(dw): Debug long damage blocks //done?
-	//mAssert( file.damageBlockElementArray.len() > blockIndex, "file.damageBlockElementArray.len IS LESS THAN blockIndex" )
-	
-	if( blockIndex > file.damageBlockElementArray.len() - 1 )
+	// Todo(dw): Debug long damage blocks //done?
+	// mAssert( file.damageBlockElementArray.len() > blockIndex, "file.damageBlockElementArray.len IS LESS THAN blockIndex" )
+
+	if ( blockIndex > file.damageBlockElementArray.len() - 1 )
 		return
 
 	int currentBlockIndex = file.selectedRecapBlock != -1 ? file.selectedRecapBlock : blockIndex
 
 	var currentBlockRui = Hud_GetRui( file.damageBlockElementArray[ currentBlockIndex ] )
-	var nextBlockRui    = Hud_GetRui( file.damageBlockElementArray[ blockIndex ] )
+	var nextBlockRui = Hud_GetRui( file.damageBlockElementArray[ blockIndex ] )
 
 	RuiSetBool( currentBlockRui, "selected", false )
 	RuiSetBool( nextBlockRui, "selected", true )
@@ -1825,15 +1766,14 @@ void function UpdateSelectedRecapBlock( int blockIndex )
 	file.selectedRecapBlock = blockIndex
 }
 
-
 void function SetAttackerCard( int nextBlockIndex, int currentBlockIndex )
 {
 	mAssert( file.deathScreenRecapRui, "file.deathScreenRecapRui was invalid" )
 
 	entity localClientPlayer = GetLocalClientPlayer()
 
-	int activeSlot         = -1
-	int swapSlot           = -1
+	int activeSlot = -1
+	int swapSlot = -1
 	int nextDamageSourceID = eDamageSourceId.invalid
 
 	EncodedEHandle newEHandle = file.deathRecapDamageBlocks[ nextBlockIndex ].attackerEHandle
@@ -1852,7 +1792,7 @@ void function SetAttackerCard( int nextBlockIndex, int currentBlockIndex )
 
 	if ( EHIHasValidScriptStruct( newEHandle ) )
 	{
-		if ( !(newEHandle in file.recapGladCardDataTable) )
+		if ( !( newEHandle in file.recapGladCardDataTable ) )
 		{
 			UpdateGladCardDataTable( newEHandle, oldEHandle )
 		}
@@ -1887,10 +1827,9 @@ void function SetAttackerCard( int nextBlockIndex, int currentBlockIndex )
 		RuiSetImage( file.deathScreenRecapRui, "tempSwapImage", image )
 		RuiSetBool( file.deathScreenRecapRui, "tempSwapUseImage", true )
 	}
-	
+
 	RuiSetInt( file.deathScreenRecapRui, "activeSlot", activeSlot )
 	RuiSetInt( file.deathScreenRecapRui, "swapSlot", swapSlot )
-
 
 	bool gladCardSwapped = activeSlot != swapSlot
 
@@ -1903,11 +1842,10 @@ void function SetAttackerCard( int nextBlockIndex, int currentBlockIndex )
 		RuiSetFloat( file.deathScreenRecapRui, "swapTime", Time() )
 }
 
-
 void function UpdateGladCardDataTable( EncodedEHandle newEHandle, EncodedEHandle oldEHandle )
 {
 	RecapAttackerGladCardData selectedCardData
-	foreach( eHandle, cardData in file.recapGladCardDataTable )
+	foreach ( eHandle, cardData in file.recapGladCardDataTable )
 	{
 		if ( cardData.cardSlotIndex == 0 )
 			continue
@@ -1927,7 +1865,7 @@ void function UpdateGladCardDataTable( EncodedEHandle newEHandle, EncodedEHandle
 		delete file.recapGladCardDataTable[ selectedCardData.encodedEHandle ]
 
 	string cardArgName = "cardSlot" + selectedCardData.cardSlotIndex
-	int situation      = eGladCardDisplaySituation.APEX_SCREEN_STILL
+	int situation = eGladCardDisplaySituation.APEX_SCREEN_STILL
 
 	NestedGladiatorCardHandle cardHandle = CreateNestedGladiatorCard( file.deathScreenRecapRui, cardArgName, situation, eGladCardPresentation.FULL_BOX )
 	ChangeNestedGladiatorCardOwner( cardHandle, newEHandle )
@@ -1939,7 +1877,6 @@ void function UpdateGladCardDataTable( EncodedEHandle newEHandle, EncodedEHandle
 	cardData.encodedEHandle = newEHandle
 	file.recapGladCardDataTable[ newEHandle ] <- cardData
 }
-
 
 asset function GetGladCardReplacementImageForDamageSourceID( int damageSourceID )
 {
@@ -1953,10 +1890,10 @@ asset function GetGladCardReplacementImageForDamageSourceID( int damageSourceID 
 
 		case eDamageSourceId.fall:
 			return $"rui/death_recap/icon_deathrecap_specialcase_fall"
-			
+
 		case eDamageSourceId.prowler_melee:
 			return $"rui/death_recap/icon_deathrecap_specialcase_prowler"
-			
+
 		case eDamageSourceId.spider_melee:
 			return $"rui/death_recap/icon_deathrecap_specialcase_spider_melee"
 
@@ -1968,9 +1905,7 @@ asset function GetGladCardReplacementImageForDamageSourceID( int damageSourceID 
 		case eDamageSourceId.burn:
 		case eDamageSourceId.damagedef_gas_exposure:
 			return $"rui/death_recap/icon_deathrecap_specialcase_burn"
-			
-		//
-
+			//
 	}
 
 	#if DEVELOPER
@@ -1987,11 +1922,11 @@ void function ServerCallback_SendDeathRecapData( int attackerEHandle, int victim
 		file.deathRecapDataUpdated = false
 		file.deathRecapDamageBlocks.clear()
 	}
-	
+
 	// foreach( damageBlockTest in file.deathRecapDamageBlocks )
 	// {
-		// if( Time() > damageBlockTest.blockTime + 60 )
-			// file.deathRecapDamageBlocks.fastremovebyvalue( damageBlockTest )
+	// if( Time() > damageBlockTest.blockTime + 60 )
+	// file.deathRecapDamageBlocks.fastremovebyvalue( damageBlockTest )
 	// }
 
 	DeathRecapDamageData damageBlock
@@ -2007,9 +1942,8 @@ void function ServerCallback_SendDeathRecapData( int attackerEHandle, int victim
 	damageBlock.blockTime = blockTime
 
 	file.deathRecapDamageBlocks.append( damageBlock )
-	
 	// #if DEVELOPER
-		// printt( "Got damage block on client from server", numSentBlock, "- DAMAGE", totalDamage, "- ATTACKER", attackerEHandle )
+	// printt( "Got damage block on client from server", numSentBlock, "- DAMAGE", totalDamage, "- ATTACKER", attackerEHandle )
 	// #endif
 }
 
@@ -2028,7 +1962,6 @@ void function ServerCallback_DeathRecapDataUpdated( bool gotKnockedDown, Encoded
 	if ( IsValid( clientPlayer ) )
 		Signal( clientPlayer, "DeathRecapDataUpdated" )
 
-	
 	EnableDeathScreenTab( eDeathScreenPanel.DEATH_RECAP, true )
 }
 
@@ -2070,290 +2003,288 @@ EncodedEHandle function GetKillerEnum()
 	return EncodedEHandle_null
 }
 
-
 #if DEVELOPER
-void function DEV_TestDeathScreenMenu()
-{
-	array<entity> playerArray = GetPlayerArray_Alive()
-	array<entity> enemyArray
-	foreach( player in playerArray )
+	void function DEV_TestDeathScreenMenu()
 	{
-		if ( player.GetTeam() == GP().GetTeam() )
-			continue
-		enemyArray.append( player )
+		array<entity> playerArray = GetPlayerArray_Alive()
+		array<entity> enemyArray
+		foreach ( player in playerArray )
+		{
+			if ( player.GetTeam() == GP().GetTeam() )
+				continue
+			enemyArray.append( player )
+		}
+
+		const ENEMY_COUNT = 1
+
+		if ( enemyArray.len() < ENEMY_COUNT )
+		{
+			Warning( "DR: Not enough enemies!!!", ENEMY_COUNT, "enemies needed" )
+			return
+		}
+
+		//
+		file.deathRecapDamageBlocks = CreateFakeRecapDataSpecialDamage( GP(), enemyArray )
+		file.killerEHandle = file.deathRecapDamageBlocks[ 0 ].attackerEHandle
+
+		ShowDeathScreen( eDeathScreenPanel.DEATH_RECAP )
+		EnableDeathScreenTab( eDeathScreenPanel.SPECTATE, true )
+		//
+		thread SignalUpdate()
 	}
 
-	const ENEMY_COUNT = 1
-
-	if ( enemyArray.len() < ENEMY_COUNT )
+	void function SignalUpdate()
 	{
-		Warning( "DR: Not enough enemies!!!", ENEMY_COUNT, "enemies needed" )
-		return
+		wait 0.1
+		file.deathRecapDataUpdated = true
+		Signal( GetLocalClientPlayer(), "DeathRecapDataUpdated" )
 	}
 
-	//
-	file.deathRecapDamageBlocks = CreateFakeRecapDataSpecialDamage( GP(), enemyArray )
-	file.killerEHandle = file.deathRecapDamageBlocks[0].attackerEHandle
-
-	ShowDeathScreen( eDeathScreenPanel.DEATH_RECAP )
-	EnableDeathScreenTab( eDeathScreenPanel.SPECTATE, true )
-	//
-	thread SignalUpdate()
-}
-
-void function SignalUpdate()
-{
-	wait 0.1
-	file.deathRecapDataUpdated = true
-	Signal( GetLocalClientPlayer(), "DeathRecapDataUpdated" )
-}
-
-array<DeathRecapDamageData> function CreateFakeRecapData( entity victim, array<entity> enemyArray )
-{
-	array<DeathRecapDamageData> fakeDamageHistory
-	int enemyCount = enemyArray.len()
-
-	int victimEhandle = victim.GetEncodedEHandle()
-
-	float startTime = Time() - 30.0 //
-
-	DeathRecapDamageData block0
-	block0.attackerEHandle = victimEhandle
-	block0.victimEHandle = victimEhandle
-	block0.damageSourceID = eDamageSourceId.mp_weapon_frag_grenade
-	block0.damageType = 67904
-	block0.totalDamage = 15
-	block0.hitCount = 1
-	block0.headShotBits = 0
-	block0.healthFrac = 1
-	block0.shieldFrac = 0
-	block0.blockTime = startTime
-	fakeDamageHistory.insert( 0, block0 )
-
-	DeathRecapDamageData block1
-	block1.attackerEHandle = enemyArray[ 0 % enemyCount ].GetEncodedEHandle()
-	block1.victimEHandle = victimEhandle
-	block1.damageSourceID = eDamageSourceId.mp_weapon_r97
-	block1.damageType = 66560
-	block1.totalDamage = 9
-	block1.hitCount = 1
-	block1.headShotBits = 0
-	block1.healthFrac = 0.85
-	block1.shieldFrac = 0
-	block1.blockTime = startTime + 0.5
-	fakeDamageHistory.insert( 0, block1 )
-
-	DeathRecapDamageData block2
-	block2.attackerEHandle = victimEhandle
-	block2.victimEHandle = enemyArray[ 0 % enemyCount ].GetEncodedEHandle()
-	block2.damageSourceID = eDamageSourceId.mp_weapon_doubletake
-	block2.damageType = 327681
-	block2.totalDamage = 50
-	block2.hitCount = 2
-	block2.headShotBits = 1
-	block2.healthFrac = 1
-	block2.shieldFrac = 0
-	block2.blockTime = startTime + 2.1
-	fakeDamageHistory.insert( 0, block2 )
-
-	DeathRecapDamageData block3
-	block3.attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
-	block3.victimEHandle = victimEhandle
-	block3.damageSourceID = eDamageSourceId.mp_weapon_hemlok
-	block3.damageType = 82944
-	block3.totalDamage = 32
-	block3.hitCount = 2
-	block3.headShotBits = 2
-	block3.healthFrac = 0.76
-	block3.shieldFrac = 0
-	block3.blockTime = startTime + 4.45
-	fakeDamageHistory.insert( 0, block3 )
-
-	DeathRecapDamageData block4
-	block4.attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
-	block4.victimEHandle = victimEhandle
-	block4.damageSourceID = eDamageSourceId.mp_weapon_hemlok
-	block4.damageType = 82944
-	block4.totalDamage = 16
-	block4.hitCount = 1
-	block4.headShotBits = 0
-	block4.healthFrac = 0.44
-	block4.shieldFrac = 0
-	block4.blockTime = startTime + 6.15
-	fakeDamageHistory.insert( 0, block4 )
-
-	DeathRecapDamageData block5
-	block5.attackerEHandle = victimEhandle
-	block5.victimEHandle = enemyArray[ 2 % enemyCount ].GetEncodedEHandle()
-	block5.damageSourceID = eDamageSourceId.mp_weapon_doubletake
-	block5.damageType = 0
-	block5.totalDamage = 25
-	block5.hitCount = 1
-	block5.headShotBits = 0
-	block5.healthFrac = 0.5
-	block5.shieldFrac = 0
-	block5.blockTime = startTime + 7.65
-	fakeDamageHistory.insert( 0, block5 )
-
-	DeathRecapDamageData block6
-	block6.attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
-	block6.victimEHandle = victimEhandle
-	block6.damageSourceID = eDamageSourceId.mp_weapon_hemlok
-	block6.damageType = 2180096
-	block6.totalDamage = 36
-	block6.hitCount = 9
-	block6.headShotBits = 256 + 64 + 16 + 4 + 2
-	block6.healthFrac = 0.3
-	block6.shieldFrac = 0
-	block6.blockTime = startTime + 9.1
-	fakeDamageHistory.insert( 0, block6 )
-
-	return fakeDamageHistory
-}
-
-array<DeathRecapDamageData> function CreateFakeRecapDataSpecialDamage( entity victim, array<entity> enemyArray )
-{
-	array<DeathRecapDamageData> fakeDamageHistory
-	int enemyCount = enemyArray.len()
-
-	int victimEhandle = victim.GetEncodedEHandle()
-
-	float startTime = Time() - 30.0 //
-
-	fakeDamageHistory.resize( 10 )
-
-	int index = 0
-	fakeDamageHistory[index].attackerEHandle = ge( 0 ).GetEncodedEHandle()    //
-	fakeDamageHistory[index].victimEHandle = victimEhandle
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.outOfBounds
-	fakeDamageHistory[index].damageType = DF_INSTANT    //
-	fakeDamageHistory[index].totalDamage = 25
-	fakeDamageHistory[index].hitCount = 1
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 1.0
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-
-	index++
-	fakeDamageHistory[index].attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
-	fakeDamageHistory[index].victimEHandle = victimEhandle
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.melee_pilot_emptyhanded
-	fakeDamageHistory[index].damageType = DF_KNOCKDOWN
-	fakeDamageHistory[index].totalDamage = 16
-	fakeDamageHistory[index].hitCount = 1
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 0.16
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-
-	index++
-	fakeDamageHistory[index].attackerEHandle = victimEhandle
-	fakeDamageHistory[index].victimEHandle = enemyArray[ 4 % enemyCount ].GetEncodedEHandle()
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.melee_pilot_emptyhanded
-	fakeDamageHistory[index].damageType = 0
-	fakeDamageHistory[index].totalDamage = 10
-	fakeDamageHistory[index].hitCount = 1
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 0.5
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-
-	index++
-	fakeDamageHistory[index].attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
-	fakeDamageHistory[index].victimEHandle = victimEhandle
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.melee_pilot_emptyhanded
-	fakeDamageHistory[index].damageType = DF_BYPASS_SHIELD | DF_DOOMED_HEALTH_LOSS
-	fakeDamageHistory[index].totalDamage = 10
-	fakeDamageHistory[index].hitCount = 1
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 0.25
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-
-	index++
-	fakeDamageHistory[index].attackerEHandle = victimEhandle
-	fakeDamageHistory[index].victimEHandle = enemyArray[ 3 % enemyCount ].GetEncodedEHandle()
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.mp_weapon_doubletake
-	fakeDamageHistory[index].damageType = 0
-	fakeDamageHistory[index].totalDamage = 150
-	fakeDamageHistory[index].hitCount = 1
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 0.5
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-
-	index++
-	fakeDamageHistory[index].attackerEHandle = enemyArray[ 2 % enemyCount ].GetEncodedEHandle()
-	fakeDamageHistory[index].victimEHandle = victimEhandle
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.mp_weapon_hemlok
-	fakeDamageHistory[index].damageType = 82944
-	fakeDamageHistory[index].totalDamage = 125
-	fakeDamageHistory[index].hitCount = 9
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 0.44
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-
-	index++
-	fakeDamageHistory[index].attackerEHandle = ge( 0 ).GetEncodedEHandle()    //
-	fakeDamageHistory[index].victimEHandle = victimEhandle
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.fall
-	fakeDamageHistory[index].damageType = 0
-	fakeDamageHistory[index].totalDamage = 25
-	fakeDamageHistory[index].hitCount = 1
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 0.5
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-
-	index++
-	fakeDamageHistory[index].attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
-	fakeDamageHistory[index].victimEHandle = victimEhandle
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.mp_weapon_frag_grenade
-	fakeDamageHistory[index].damageType = 82944
-	fakeDamageHistory[index].totalDamage = 16
-	fakeDamageHistory[index].hitCount = 1
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 0.44
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-
-	index++
-	fakeDamageHistory[index].attackerEHandle = ge( 0 ).GetEncodedEHandle()    //
-	fakeDamageHistory[index].victimEHandle = victimEhandle
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.damagedef_crush
-	fakeDamageHistory[index].damageType = DMG_CRUSH
-	fakeDamageHistory[index].totalDamage = 25
-	fakeDamageHistory[index].hitCount = 1
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 0.75
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-
-	index++
-	fakeDamageHistory[index].attackerEHandle = ge( 0 ).GetEncodedEHandle()    //
-	fakeDamageHistory[index].victimEHandle = victimEhandle
-	fakeDamageHistory[index].damageSourceID = eDamageSourceId.deathField
-	fakeDamageHistory[index].damageType = DF_BYPASS_SHIELD | DF_DOOMED_HEALTH_LOSS
-	fakeDamageHistory[index].totalDamage = 15
-	fakeDamageHistory[index].hitCount = 1
-	fakeDamageHistory[index].headShotBits = 0
-	fakeDamageHistory[index].healthFrac = 0.25
-	fakeDamageHistory[index].shieldFrac = 0
-	fakeDamageHistory[index].blockTime = 0
-	return fakeDamageHistory
-
-}
-
-string function GetKeyFromEnum( var matchingValue, table eNumConst )
-{
-	foreach( key, value in eNumConst )
+	array<DeathRecapDamageData> function CreateFakeRecapData( entity victim, array<entity> enemyArray )
 	{
-		if ( value == matchingValue )
-			return expect string( key )
+		array<DeathRecapDamageData> fakeDamageHistory
+		int enemyCount = enemyArray.len()
+
+		int victimEhandle = victim.GetEncodedEHandle()
+
+		float startTime = Time() - 30.0 //
+
+		DeathRecapDamageData block0
+		block0.attackerEHandle = victimEhandle
+		block0.victimEHandle = victimEhandle
+		block0.damageSourceID = eDamageSourceId.mp_weapon_frag_grenade
+		block0.damageType = 67904
+		block0.totalDamage = 15
+		block0.hitCount = 1
+		block0.headShotBits = 0
+		block0.healthFrac = 1
+		block0.shieldFrac = 0
+		block0.blockTime = startTime
+		fakeDamageHistory.insert( 0, block0 )
+
+		DeathRecapDamageData block1
+		block1.attackerEHandle = enemyArray[ 0 % enemyCount ].GetEncodedEHandle()
+		block1.victimEHandle = victimEhandle
+		block1.damageSourceID = eDamageSourceId.mp_weapon_r97
+		block1.damageType = 66560
+		block1.totalDamage = 9
+		block1.hitCount = 1
+		block1.headShotBits = 0
+		block1.healthFrac = 0.85
+		block1.shieldFrac = 0
+		block1.blockTime = startTime + 0.5
+		fakeDamageHistory.insert( 0, block1 )
+
+		DeathRecapDamageData block2
+		block2.attackerEHandle = victimEhandle
+		block2.victimEHandle = enemyArray[ 0 % enemyCount ].GetEncodedEHandle()
+		block2.damageSourceID = eDamageSourceId.mp_weapon_doubletake
+		block2.damageType = 327681
+		block2.totalDamage = 50
+		block2.hitCount = 2
+		block2.headShotBits = 1
+		block2.healthFrac = 1
+		block2.shieldFrac = 0
+		block2.blockTime = startTime + 2.1
+		fakeDamageHistory.insert( 0, block2 )
+
+		DeathRecapDamageData block3
+		block3.attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
+		block3.victimEHandle = victimEhandle
+		block3.damageSourceID = eDamageSourceId.mp_weapon_hemlok
+		block3.damageType = 82944
+		block3.totalDamage = 32
+		block3.hitCount = 2
+		block3.headShotBits = 2
+		block3.healthFrac = 0.76
+		block3.shieldFrac = 0
+		block3.blockTime = startTime + 4.45
+		fakeDamageHistory.insert( 0, block3 )
+
+		DeathRecapDamageData block4
+		block4.attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
+		block4.victimEHandle = victimEhandle
+		block4.damageSourceID = eDamageSourceId.mp_weapon_hemlok
+		block4.damageType = 82944
+		block4.totalDamage = 16
+		block4.hitCount = 1
+		block4.headShotBits = 0
+		block4.healthFrac = 0.44
+		block4.shieldFrac = 0
+		block4.blockTime = startTime + 6.15
+		fakeDamageHistory.insert( 0, block4 )
+
+		DeathRecapDamageData block5
+		block5.attackerEHandle = victimEhandle
+		block5.victimEHandle = enemyArray[ 2 % enemyCount ].GetEncodedEHandle()
+		block5.damageSourceID = eDamageSourceId.mp_weapon_doubletake
+		block5.damageType = 0
+		block5.totalDamage = 25
+		block5.hitCount = 1
+		block5.headShotBits = 0
+		block5.healthFrac = 0.5
+		block5.shieldFrac = 0
+		block5.blockTime = startTime + 7.65
+		fakeDamageHistory.insert( 0, block5 )
+
+		DeathRecapDamageData block6
+		block6.attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
+		block6.victimEHandle = victimEhandle
+		block6.damageSourceID = eDamageSourceId.mp_weapon_hemlok
+		block6.damageType = 2180096
+		block6.totalDamage = 36
+		block6.hitCount = 9
+		block6.headShotBits = 256 + 64 + 16 + 4 + 2
+		block6.healthFrac = 0.3
+		block6.shieldFrac = 0
+		block6.blockTime = startTime + 9.1
+		fakeDamageHistory.insert( 0, block6 )
+
+		return fakeDamageHistory
 	}
-	return "didn't find a key"
-}
+
+	array<DeathRecapDamageData> function CreateFakeRecapDataSpecialDamage( entity victim, array<entity> enemyArray )
+	{
+		array<DeathRecapDamageData> fakeDamageHistory
+		int enemyCount = enemyArray.len()
+
+		int victimEhandle = victim.GetEncodedEHandle()
+
+		float startTime = Time() - 30.0 //
+
+		fakeDamageHistory.resize( 10 )
+
+		int index = 0
+		fakeDamageHistory[ index ].attackerEHandle = ge( 0 ).GetEncodedEHandle() //
+		fakeDamageHistory[ index ].victimEHandle = victimEhandle
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.outOfBounds
+		fakeDamageHistory[ index ].damageType = DF_INSTANT //
+		fakeDamageHistory[ index ].totalDamage = 25
+		fakeDamageHistory[ index ].hitCount = 1
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 1.0
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+
+		index++
+		fakeDamageHistory[ index ].attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
+		fakeDamageHistory[ index ].victimEHandle = victimEhandle
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.melee_pilot_emptyhanded
+		fakeDamageHistory[ index ].damageType = DF_KNOCKDOWN
+		fakeDamageHistory[ index ].totalDamage = 16
+		fakeDamageHistory[ index ].hitCount = 1
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 0.16
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+
+		index++
+		fakeDamageHistory[ index ].attackerEHandle = victimEhandle
+		fakeDamageHistory[ index ].victimEHandle = enemyArray[ 4 % enemyCount ].GetEncodedEHandle()
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.melee_pilot_emptyhanded
+		fakeDamageHistory[ index ].damageType = 0
+		fakeDamageHistory[ index ].totalDamage = 10
+		fakeDamageHistory[ index ].hitCount = 1
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 0.5
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+
+		index++
+		fakeDamageHistory[ index ].attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
+		fakeDamageHistory[ index ].victimEHandle = victimEhandle
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.melee_pilot_emptyhanded
+		fakeDamageHistory[ index ].damageType = DF_BYPASS_SHIELD | DF_DOOMED_HEALTH_LOSS
+		fakeDamageHistory[ index ].totalDamage = 10
+		fakeDamageHistory[ index ].hitCount = 1
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 0.25
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+
+		index++
+		fakeDamageHistory[ index ].attackerEHandle = victimEhandle
+		fakeDamageHistory[ index ].victimEHandle = enemyArray[ 3 % enemyCount ].GetEncodedEHandle()
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.mp_weapon_doubletake
+		fakeDamageHistory[ index ].damageType = 0
+		fakeDamageHistory[ index ].totalDamage = 150
+		fakeDamageHistory[ index ].hitCount = 1
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 0.5
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+
+		index++
+		fakeDamageHistory[ index ].attackerEHandle = enemyArray[ 2 % enemyCount ].GetEncodedEHandle()
+		fakeDamageHistory[ index ].victimEHandle = victimEhandle
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.mp_weapon_hemlok
+		fakeDamageHistory[ index ].damageType = 82944
+		fakeDamageHistory[ index ].totalDamage = 125
+		fakeDamageHistory[ index ].hitCount = 9
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 0.44
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+
+		index++
+		fakeDamageHistory[ index ].attackerEHandle = ge( 0 ).GetEncodedEHandle() //
+		fakeDamageHistory[ index ].victimEHandle = victimEhandle
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.fall
+		fakeDamageHistory[ index ].damageType = 0
+		fakeDamageHistory[ index ].totalDamage = 25
+		fakeDamageHistory[ index ].hitCount = 1
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 0.5
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+
+		index++
+		fakeDamageHistory[ index ].attackerEHandle = enemyArray[ 1 % enemyCount ].GetEncodedEHandle()
+		fakeDamageHistory[ index ].victimEHandle = victimEhandle
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.mp_weapon_frag_grenade
+		fakeDamageHistory[ index ].damageType = 82944
+		fakeDamageHistory[ index ].totalDamage = 16
+		fakeDamageHistory[ index ].hitCount = 1
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 0.44
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+
+		index++
+		fakeDamageHistory[ index ].attackerEHandle = ge( 0 ).GetEncodedEHandle() //
+		fakeDamageHistory[ index ].victimEHandle = victimEhandle
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.damagedef_crush
+		fakeDamageHistory[ index ].damageType = DMG_CRUSH
+		fakeDamageHistory[ index ].totalDamage = 25
+		fakeDamageHistory[ index ].hitCount = 1
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 0.75
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+
+		index++
+		fakeDamageHistory[ index ].attackerEHandle = ge( 0 ).GetEncodedEHandle() //
+		fakeDamageHistory[ index ].victimEHandle = victimEhandle
+		fakeDamageHistory[ index ].damageSourceID = eDamageSourceId.deathField
+		fakeDamageHistory[ index ].damageType = DF_BYPASS_SHIELD | DF_DOOMED_HEALTH_LOSS
+		fakeDamageHistory[ index ].totalDamage = 15
+		fakeDamageHistory[ index ].hitCount = 1
+		fakeDamageHistory[ index ].headShotBits = 0
+		fakeDamageHistory[ index ].healthFrac = 0.25
+		fakeDamageHistory[ index ].shieldFrac = 0
+		fakeDamageHistory[ index ].blockTime = 0
+		return fakeDamageHistory
+	}
+
+	string function GetKeyFromEnum( var matchingValue, table eNumConst )
+	{
+		foreach ( key, value in eNumConst )
+		{
+			if ( value == matchingValue )
+				return expect string( key )
+		}
+		return "didn't find a key"
+	}
 #endif //
 
 void function AddCallback_ShouldShowDeathScreen( bool functionref() func )

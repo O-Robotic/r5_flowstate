@@ -1,16 +1,15 @@
 global function UserInfoPanels_LevelInit
-//global function UpdateUserInfoWithXP
-
+// global function UpdateUserInfoWithXP
 
 struct SingleCurrencyBalanceElement
 {
-	var         element
+	var element
 	ItemFlavor& currency
 }
 
 struct FileStruct_LifetimeLevel
 {
-	table<var, bool>                    activeUserInfoPanelSet
+	table<var, bool> activeUserInfoPanelSet
 	array<SingleCurrencyBalanceElement> singleCurrencyBalanceElementList
 }
 FileStruct_LifetimeLevel& fileLevel
@@ -24,11 +23,10 @@ void function UserInfoPanels_LevelInit()
 	AddCallbackOrMaybeCallNow_OnAllItemFlavorsRegistered( SetupUserInfoPanels )
 }
 
-//void function UserInfoPanels_LevelShutdown()
-//{
-//	//
-//}
-
+// void function UserInfoPanels_LevelShutdown()
+// {
+// 	//
+// }
 
 void function SetupUserInfoPanelToolTips()
 {
@@ -45,7 +43,6 @@ void function SetupUserInfoPanelToolTips()
 	}
 }
 
-
 void function SetupUserInfoPanels()
 {
 	foreach ( var menu in uiGlobal.allMenus )
@@ -57,22 +54,21 @@ void function SetupUserInfoPanels()
 			foreach ( var elem in userInfoElemList )
 			{
 				var rui = Hud_GetRui( elem )
-				RuiSetImage( rui, "symbol1", ItemFlavor_GetIcon( GRX_CURRENCIES[GRX_CURRENCY_PREMIUM] ) )
-				RuiSetImage( rui, "symbol2", ItemFlavor_GetIcon( GRX_CURRENCIES[GRX_CURRENCY_CREDITS] ) )
-				RuiSetImage( rui, "symbol3", ItemFlavor_GetIcon( GRX_CURRENCIES[GRX_CURRENCY_CRAFTING] ) )
+				RuiSetImage( rui, "symbol1", ItemFlavor_GetIcon( GRX_CURRENCIES[ GRX_CURRENCY_PREMIUM ] ) )
+				RuiSetImage( rui, "symbol2", ItemFlavor_GetIcon( GRX_CURRENCIES[ GRX_CURRENCY_CREDITS ] ) )
+				RuiSetImage( rui, "symbol3", ItemFlavor_GetIcon( GRX_CURRENCIES[ GRX_CURRENCY_CRAFTING ] ) )
 
-				fileLevel.activeUserInfoPanelSet[elem] <- true // todo(dw)
+				fileLevel.activeUserInfoPanelSet[ elem ] <- true // todo(dw)
 			}
-
-			//AddMenuEventHandler( menu, eUIEvent.MENU_OPEN, void function() : ( userInfoElemList ) {
-			//	foreach( var elem in userInfoElemList )
-			//		fileLevel.activeUserInfoPanelSet[elem] <- true
-			//} )
+			// AddMenuEventHandler( menu, eUIEvent.MENU_OPEN, void function() : ( userInfoElemList ) {
+			// 	foreach( var elem in userInfoElemList )
+			// 		fileLevel.activeUserInfoPanelSet[elem] <- true
+			// } )
 			//
-			//AddMenuEventHandler( menu, eUIEvent.MENU_CLOSE, void function() : ( userInfoElemList ) {
-			//	foreach( var elem in userInfoElemList )
-			//		delete fileLevel.activeUserInfoPanelSet[elem]
-			//} )
+			// AddMenuEventHandler( menu, eUIEvent.MENU_CLOSE, void function() : ( userInfoElemList ) {
+			// 	foreach( var elem in userInfoElemList )
+			// 		delete fileLevel.activeUserInfoPanelSet[elem]
+			// } )
 		}
 	}
 
@@ -81,9 +77,9 @@ void function SetupUserInfoPanels()
 		["CreditBalance"] = GRX_CURRENCY_CREDITS,
 		["CraftingBalance"] = GRX_CURRENCY_CRAFTING,
 	}
-	foreach( string classname, int currencyIndex in singleCurrencyElementTypesTable )
+	foreach ( string classname, int currencyIndex in singleCurrencyElementTypesTable )
 	{
-		ItemFlavor currency = GRX_CURRENCIES[currencyIndex]
+		ItemFlavor currency = GRX_CURRENCIES[ currencyIndex ]
 		foreach ( var elem in GetElementsByClassnameForMenus( classname, uiGlobal.allMenus ) )
 		{
 			var rui = Hud_GetRui( elem )
@@ -100,22 +96,21 @@ void function SetupUserInfoPanels()
 	AddCallbackAndCallNow_OnGRXOffersRefreshed( UpdateActiveUserInfoPanels )
 }
 
-
 void function UpdateActiveUserInfoPanels()
 {
-	bool isReady = true //GRX_IsInventoryReady() && GRX_AreOffersReady()
+	bool isReady = true // GRX_IsInventoryReady() && GRX_AreOffersReady()
 	int premiumBalance, creditsBalance, craftingBalance
 	if ( isReady )
 	{
-		premiumBalance = 0 //GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[GRX_CURRENCY_PREMIUM] )
-		creditsBalance = 0 //GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[GRX_CURRENCY_CREDITS] )
-		craftingBalance = 0 //GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[GRX_CURRENCY_CRAFTING] )
+		premiumBalance = 0 // GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[GRX_CURRENCY_PREMIUM] )
+		creditsBalance = 0 // GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[GRX_CURRENCY_CREDITS] )
+		craftingBalance = 0 // GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[GRX_CURRENCY_CRAFTING] )
 	}
 
-	foreach( var elem, bool unused in fileLevel.activeUserInfoPanelSet )
+	foreach ( var elem, bool unused in fileLevel.activeUserInfoPanelSet )
 	{
 		var rui = Hud_GetRui( elem )
-		//RuiSetString( rui, "userName", GetPlayerName() )
+		// RuiSetString( rui, "userName", GetPlayerName() )
 		RuiSetBool( rui, "isQuerying", !isReady )
 
 		if ( isReady )
@@ -129,7 +124,7 @@ void function UpdateActiveUserInfoPanels()
 		}
 	}
 
-	foreach( SingleCurrencyBalanceElement scbe in fileLevel.singleCurrencyBalanceElementList )
+	foreach ( SingleCurrencyBalanceElement scbe in fileLevel.singleCurrencyBalanceElementList )
 	{
 		var rui = Hud_GetRui( scbe.element )
 		RuiSetBool( rui, "isQuerying", !isReady )
@@ -138,7 +133,6 @@ void function UpdateActiveUserInfoPanels()
 			RuiSetInt( rui, "count", GRXCurrency_GetPlayerBalance( GetUIPlayer(), scbe.currency ) )
 	}
 }
-
 
 /*void function UpdateUserInfoWithXP()
 {

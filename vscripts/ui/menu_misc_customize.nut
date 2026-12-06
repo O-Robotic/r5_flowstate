@@ -1,16 +1,13 @@
 global function InitMiscCustomizeMenu
 
-
 struct
 {
-	var        menu
-	var        decorationRui
-	var        titleRui
+	var menu
+	var decorationRui
+	var titleRui
 	array<var> tabBodyPanelList
-
 	//
 } file
-
 
 void function InitMiscCustomizeMenu( var newMenuArg ) //
 {
@@ -23,11 +20,7 @@ void function InitMiscCustomizeMenu( var newMenuArg ) //
 	file.decorationRui = Hud_GetRui( Hud_GetChild( menu, "Decoration" ) )
 	file.titleRui = Hud_GetRui( Hud_GetChild( menu, "Title" ) )
 
-	file.tabBodyPanelList = [
-		Hud_GetChild( menu, "LoadscreenPanel" )
-		Hud_GetChild( menu, "MusicPackPanel" )
-		Hud_GetChild( menu, "SkydiveTrailPanel" )
-	]
+	file.tabBodyPanelList = [ Hud_GetChild( menu, "LoadscreenPanel" ), Hud_GetChild( menu, "MusicPackPanel" ), Hud_GetChild( menu, "SkydiveTrailPanel" ) ]
 
 	AddMenuEventHandler( menu, eUIEvent.MENU_OPEN, MiscCustomizeMenu_OnOpen )
 	AddMenuEventHandler( menu, eUIEvent.MENU_SHOW, MiscCustomizeMenu_OnShow )
@@ -39,7 +32,6 @@ void function InitMiscCustomizeMenu( var newMenuArg ) //
 	//
 	//
 }
-
 
 void function MiscCustomizeMenu_OnOpen()
 {
@@ -59,19 +51,20 @@ void function MiscCustomizeMenu_OnOpen()
 
 	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.LoadscreenButton, OnNewnessQueryChangedUpdatePanelTab, GetPanel( "LoadscreenPanel" ) )
 	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.MusicPackButton, OnNewnessQueryChangedUpdatePanelTab, GetPanel( "MusicPackPanel" ) )
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.SkydiveTrailButton, OnNewnessQueryChangedUpdatePanelTab, GetPanel( "SkydiveTrailPanel" ) )
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.SkydiveTrailButton,
+		OnNewnessQueryChangedUpdatePanelTab,
+		GetPanel( "SkydiveTrailPanel" )
+	)
 }
-
 
 void function MiscCustomizeMenu_OnShow()
 {
 	UI_SetPresentationType( ePresentationType.WEAPON_CATEGORY )
 }
 
-
 void function MiscCustomizeMenu_OnClose()
 {
-
 	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.LoadscreenButton, OnNewnessQueryChangedUpdatePanelTab, GetPanel( "LoadscreenPanel" ) )
 	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.MusicPackButton, OnNewnessQueryChangedUpdatePanelTab, GetPanel( "MusicPackPanel" ) )
 	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.SkydiveTrailButton, OnNewnessQueryChangedUpdatePanelTab, GetPanel( "SkydiveTrailPanel" ) )
@@ -79,7 +72,6 @@ void function MiscCustomizeMenu_OnClose()
 	RemoveCallback_OnTopLevelCustomizeContextChanged( file.menu, MiscCustomizeMenu_Update )
 	MiscCustomizeMenu_Update( file.menu )
 }
-
 
 void function MiscCustomizeMenu_Update( var menu )
 {
@@ -117,18 +109,17 @@ void function MiscCustomizeMenu_Update( var menu )
 */
 
 		float tabBarLeftOffsetFracIfVisible = 0.434
-		AddTab( menu, file.tabBodyPanelList[0], Localize( "#TAB_CUSTOMIZE_LOADSCREEN" ).toupper(), false, tabBarLeftOffsetFracIfVisible )
-		AddTab( menu, file.tabBodyPanelList[1], Localize( "#TAB_CUSTOMIZE_MUSIC_PACK" ).toupper(), false, tabBarLeftOffsetFracIfVisible )
-		AddTab( menu, file.tabBodyPanelList[2], Localize( "#TAB_CUSTOMIZE_SKYDIVE_TRAIL" ).toupper(), false, tabBarLeftOffsetFracIfVisible )
+		AddTab( menu, file.tabBodyPanelList[ 0 ], Localize( "#TAB_CUSTOMIZE_LOADSCREEN" ).toupper(), false, tabBarLeftOffsetFracIfVisible )
+		AddTab( menu, file.tabBodyPanelList[ 1 ], Localize( "#TAB_CUSTOMIZE_MUSIC_PACK" ).toupper(), false, tabBarLeftOffsetFracIfVisible )
+		AddTab( menu, file.tabBodyPanelList[ 2 ], Localize( "#TAB_CUSTOMIZE_SKYDIVE_TRAIL" ).toupper(), false, tabBarLeftOffsetFracIfVisible )
 	}
 
-	SetPanelTabNew( GetPanel( "LoadscreenPanel" ), (Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.LoadscreenButton ) > 0) )
-	SetPanelTabNew( GetPanel( "MusicPackPanel" ), (Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.MusicPackButton ) > 0) )
-	SetPanelTabNew( GetPanel( "SkydiveTrailPanel" ), (Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.SkydiveTrailButton ) > 0) )
+	SetPanelTabNew( GetPanel( "LoadscreenPanel" ), ( Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.LoadscreenButton ) > 0 ) )
+	SetPanelTabNew( GetPanel( "MusicPackPanel" ), ( Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.MusicPackButton ) > 0 ) )
+	SetPanelTabNew( GetPanel( "SkydiveTrailPanel" ), ( Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.SkydiveTrailButton ) > 0 ) )
 
 	UpdateMenuTabs()
 }
-
 
 void function MiscCustomizeMenu_OnNavigateBack()
 {

@@ -6,13 +6,13 @@ global function SCB_UpdatePlayerWeaponReactiveEffects
 global function WeaponReactiveKillEffects_ClearAllFX
 
 #if SERVER
-// TODO: Recover server function
+	// TODO: Recover server function
 #endif
 
 #if CLIENT
-global function MenuWeaponModel_ApplyReactiveSkinBodyGroup
-global function MenuWeaponModel_StartReactiveEffects
-global function MenuWeaponModel_ClearReactiveEffects
+	global function MenuWeaponModel_ApplyReactiveSkinBodyGroup
+	global function MenuWeaponModel_StartReactiveEffects
+	global function MenuWeaponModel_ClearReactiveEffects
 #endif //CLIENT
 const bool WEAPON_REACTIVE_EFFECTS_PRINTS = true
 
@@ -33,17 +33,14 @@ struct WeaponReactiveKillActiveFXGroup
 	asset fx3p
 }
 
-
 #if SERVER
 #endif
-
 
 struct
 {
 	array<WeaponReactiveKillActiveFXGroup> activeReactiveKillFX
 	table<entity, array<int> > activeMenuWeaponReactiveEffects
 } file
-
 
 void function WeaponReactiveEffects_Init()
 {
@@ -64,9 +61,6 @@ void function OnWeaponDeactivate_ReactiveKillEffects( entity weapon )
 
 #if SERVER
 
-
-
-
 #endif
 
 void function WeaponReactiveKillTracking_InitForWeapon( entity weapon )
@@ -81,10 +75,6 @@ void function WeaponReactiveKillTracking_InitForWeapon( entity weapon )
 	int numKills = WeaponReactiveKillTracking_GetKillsForPlayerWithWeapon( player, weapon )
 
 	#if SERVER
-
-
-
-
 
 	#endif
 
@@ -133,7 +123,7 @@ int function WeaponReactiveKillTracking_GetKillsForPlayerWithWeapon( entity play
 }
 
 #if SERVER
-// TODO: Recover server function
+	// TODO: Recover server function
 #endif // SERVER
 
 void function SCB_UpdatePlayerWeaponReactiveEffects( entity weapon, int updateType )
@@ -156,7 +146,7 @@ void function UpdatePlayerWeaponReactiveEffects( entity weapon, int updateType )
 	int reactiveKillLevel = WeaponSkin_GetReactToKillsLevelIndexForKillCount( weaponSkin, numKills )
 
 	WeaponReactiveKillEffects_ClearPersistentFX( weapon )
-	WeaponReactiveKillEffects_StopPersistentSounds( weapon, weaponSkin)
+	WeaponReactiveKillEffects_StopPersistentSounds( weapon, weaponSkin )
 
 	if ( reactiveKillLevel > -1 )
 	{
@@ -184,7 +174,6 @@ void function UpdatePlayerWeaponReactiveEffects( entity weapon, int updateType )
 		WeaponReactiveKillEffects_PlayOneShotFx( weapon, weaponSkin, oneShotEffectsLevel )
 		WeaponReactiveKillEffects_PlayOneShotSounds( weapon, weaponSkin, oneShotEffectsLevel )
 	}
-
 	#if SERVER
 	#endif
 }
@@ -262,8 +251,8 @@ void function WeaponReactiveKillEffects_PlayOneShotFx( entity weapon, ItemFlavor
 
 	foreach ( int killFXIdx, string attachmentName in rtked.killFXAttachmentList )
 	{
-		asset fx1p = rtked.killFX1PList[killFXIdx]
-		asset fx3p = rtked.killFX3PList[killFXIdx]
+		asset fx1p = rtked.killFX1PList[ killFXIdx ]
+		asset fx3p = rtked.killFX3PList[ killFXIdx ]
 
 		weapon.PlayWeaponEffect( fx1p, fx3p, attachmentName )
 
@@ -281,8 +270,8 @@ void function WeaponReactiveKillEffects_PlayPersistentFX( entity weapon, ItemFla
 
 	foreach ( int persistentFXIdx, string attachmentName in rtked.persistentFXAttachmentList )
 	{
-		asset fx1p = rtked.persistentFX1PList[persistentFXIdx]
-		asset fx3p = rtked.persistentFX3PList[persistentFXIdx]
+		asset fx1p = rtked.persistentFX1PList[ persistentFXIdx ]
+		asset fx3p = rtked.persistentFX3PList[ persistentFXIdx ]
 
 		weapon.PlayWeaponEffect( fx1p, fx3p, attachmentName )
 
@@ -296,10 +285,10 @@ void function WeaponReactiveKillEffects_PlayPersistentFX( entity weapon, ItemFla
 
 void function MenuWeaponModel_ApplyReactiveSkinBodyGroup( ItemFlavor weaponSkinFlavor, ItemFlavor weaponFlavor, entity weaponModel )
 {
-	var skinBlock           = ItemFlavor_GetSettingsBlock( weaponSkinFlavor )
+	var skinBlock = ItemFlavor_GetSettingsBlock( weaponSkinFlavor )
 	var reactsToKillsLevels = GetSettingsBlockArray( skinBlock, "featureReactsToKillsLevels" )
-	int numLevels           = GetSettingsArraySize( reactsToKillsLevels )
-	int highestIdx          = numLevels - 1
+	int numLevels = GetSettingsArraySize( reactsToKillsLevels )
+	int highestIdx = numLevels - 1
 
 	//
 	WeaponReactiveKillsData bodyGroupData
@@ -350,38 +339,45 @@ void function WeaponReactiveKillEffects_AddActiveFXGroup( ItemFlavor weaponSkin,
 }
 
 #if CLIENT
-void function MenuWeaponModel_StartReactiveEffects( entity weaponModel, ItemFlavor weaponSkin )
-{
-	int reactiveKillLevel = WeaponSkin_GetReactToKillsLevelCount( weaponSkin ) - 1 //
-	WeaponReactiveKillsData rtked = WeaponSkin_GetReactToKillsDataForLevel( weaponSkin, reactiveKillLevel )
-
-	foreach ( int persistentFXIdx, string attachmentName in rtked.persistentFXAttachmentList )
+	void function MenuWeaponModel_StartReactiveEffects( entity weaponModel, ItemFlavor weaponSkin )
 	{
-		asset fx = rtked.persistentFX3PList[persistentFXIdx] //
+		int reactiveKillLevel = WeaponSkin_GetReactToKillsLevelCount( weaponSkin ) - 1 //
+		WeaponReactiveKillsData rtked = WeaponSkin_GetReactToKillsDataForLevel( weaponSkin, reactiveKillLevel )
 
-		if ( fx != "" )
+		foreach ( int persistentFXIdx, string attachmentName in rtked.persistentFXAttachmentList )
 		{
-			int fxHandle = StartParticleEffectOnEntity( weaponModel, GetParticleSystemIndex( fx ), FX_PATTACH_POINT_FOLLOW, weaponModel.LookupAttachment( attachmentName ) )
-			if ( weaponModel in file.activeMenuWeaponReactiveEffects )
-				file.activeMenuWeaponReactiveEffects[weaponModel].append( fxHandle )
-			else
-				file.activeMenuWeaponReactiveEffects[weaponModel] <- [ fxHandle ]
+			asset fx = rtked.persistentFX3PList[
+				persistentFXIdx
+			] //
+
+			if ( fx != "" )
+			{
+				int fxHandle = StartParticleEffectOnEntity(
+					weaponModel,
+					GetParticleSystemIndex( fx ),
+					FX_PATTACH_POINT_FOLLOW,
+					weaponModel.LookupAttachment( attachmentName )
+				)
+				if ( weaponModel in file.activeMenuWeaponReactiveEffects )
+					file.activeMenuWeaponReactiveEffects[ weaponModel ].append( fxHandle )
+				else
+					file.activeMenuWeaponReactiveEffects[ weaponModel ] <- [ fxHandle ]
+			}
 		}
 	}
-}
 
-void function MenuWeaponModel_ClearReactiveEffects( entity weaponModel )
-{
-	if ( weaponModel in file.activeMenuWeaponReactiveEffects )
+	void function MenuWeaponModel_ClearReactiveEffects( entity weaponModel )
 	{
-		foreach ( fxHandle in file.activeMenuWeaponReactiveEffects[weaponModel] )
+		if ( weaponModel in file.activeMenuWeaponReactiveEffects )
 		{
-			EffectStop( fxHandle, false, true )
-		}
+			foreach ( fxHandle in file.activeMenuWeaponReactiveEffects[ weaponModel ] )
+			{
+				EffectStop( fxHandle, false, true )
+			}
 
-		delete file.activeMenuWeaponReactiveEffects[weaponModel]
+			delete file.activeMenuWeaponReactiveEffects[ weaponModel ]
+		}
 	}
-}
 #endif
 
 void function WeaponReactiveKillEffects_ClearPersistentFX( entity weapon )

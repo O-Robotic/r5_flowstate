@@ -1,11 +1,9 @@
 global function DoesPlaylistSupportNoFillTeams
 
-
 #if CLIENT || UI
-global function StartMatchmakingStandard
-global function StartMatchmakingWithNoFillTeams
+	global function StartMatchmakingStandard
+	global function StartMatchmakingWithNoFillTeams
 #endif // #if CLIENT || UI
-
 
 bool function DoesPlaylistSupportNoFillTeams( string playlist )
 {
@@ -13,44 +11,43 @@ bool function DoesPlaylistSupportNoFillTeams( string playlist )
 }
 
 #if CLIENT || UI
-void function StartMatchmaking_( string playlist, bool requestNoFillTeam )
-{
-	SetConVarInt( "match_teamNoFill", (requestNoFillTeam ? 1 : 0) )
-	StartMatchmaking( playlist )
-
-	#if UI
-	if ( Dev_CommandLineHasParm( "-auto_ezlaunch" ) )
+	void function StartMatchmaking_( string playlist, bool requestNoFillTeam )
 	{
-		thread function()
-		{
-			RegisterSignal( "StartMatchmaking_" )
-			Signal( uiGlobal.signalDummy, "StartMatchmaking_" )
-			EndSignal( uiGlobal.signalDummy, "StartMatchmaking_" )
+		SetConVarInt( "match_teamNoFill", ( requestNoFillTeam ? 1 : 0 ) )
+		StartMatchmaking( playlist )
 
-			wait( 1.0 )
-			if ( !IsConnected() )
-				return
-			if ( !AreWeMatchmaking() )
-				return
+		#if UI
+			if ( Dev_CommandLineHasParm( "-auto_ezlaunch" ) )
+			{
+				thread function()
+				{
+					RegisterSignal( "StartMatchmaking_" )
+					Signal( uiGlobal.signalDummy, "StartMatchmaking_" )
+					EndSignal( uiGlobal.signalDummy, "StartMatchmaking_" )
 
-			ClientCommand( "ezLaunch" )
-		}()
+					wait ( 1.0 )
+					if ( !IsConnected() )
+						return
+					if ( !AreWeMatchmaking() )
+						return
+
+					ClientCommand( "ezLaunch" )
+				}()
+			}
+		#endif //UI
+
+		Chroma_StartMatchmaking()
 	}
-	#endif //UI
 
-	Chroma_StartMatchmaking()
-}
+	void function StartMatchmakingStandard( string playlist )
+	{
+		StartMatchmaking_( playlist, false )
+	}
 
-void function StartMatchmakingStandard( string playlist )
-{
-	StartMatchmaking_( playlist, false )
-}
-
-void function StartMatchmakingWithNoFillTeams( string playlist )
-{
-	Assert( DoesPlaylistSupportNoFillTeams( playlist ) )
-	StartMatchmaking_( playlist, true )
-}
+	void function StartMatchmakingWithNoFillTeams( string playlist )
+	{
+		Assert( DoesPlaylistSupportNoFillTeams( playlist ) )
+		StartMatchmaking_( playlist, true )
+	}
 #endif // #if CLIENT || UI
-
 

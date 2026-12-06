@@ -22,8 +22,8 @@ global function OnWeaponZoomIn_ModdedPistol
 global function OnWeaponZoomOut_ModdedPistol
 
 #if CLIENT
-global function FS_ForceDestroyCustomAdsOverlay
-global function FS_ForceDestroyCustomAdsOverlay_Callback
+	global function FS_ForceDestroyCustomAdsOverlay
+	global function FS_ForceDestroyCustomAdsOverlay_Callback
 #endif
 
 void function OnWeaponActivate_Vinson( entity weapon )
@@ -33,64 +33,62 @@ void function OnWeaponActivate_Vinson( entity weapon )
 
 void function OnWeaponDeactivate_Vinson( entity weapon )
 {
-    
 }
 
 var function OnWeaponPrimaryAttack_Vinson( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
-
 	if ( weapon.HasMod( "altfire_highcal" ) )
 		thread PlayDelayedShellEject( weapon, RandomFloatRange( 0.03, 0.04 ) )
 
 	weapon.FireWeapon_Default( attackParams.pos, attackParams.dir, 1.0, 1.0, false )
 
 	// fire in both dimensions behavior. no need for this to happen on client cuz the player sees none of this lmao
-	if (SERVER && Flowstate_Is4DMode() && weapon.GetWeaponInfoFileKeyField("4d_fire_in_both_dimensions"))
+	if ( SERVER && Flowstate_Is4DMode() && weapon.GetWeaponInfoFileKeyField( "4d_fire_in_both_dimensions" ) )
 	{
 		entity owner = weapon.GetWeaponOwner()
 		vector prevOrigin = owner.GetOrigin()
-		vector offset = <0,0,0>
-		if (prevOrigin.x > 0)
+		vector offset = < 0, 0, 0 >
+		if ( prevOrigin.x > 0 )
 		{
-			offset -= <30000,0,0>
+			offset -= < 30000, 0, 0 >
 		}
 		else
 		{
-			offset += <30000,0,0>
+			offset += < 30000, 0, 0 >
 		}
 
-		owner.SetOrigin(prevOrigin + offset) // prevents los check from attack position
+		owner.SetOrigin( prevOrigin + offset ) // prevents los check from attack position
 
 		weapon.FireWeapon_Default( attackParams.pos + offset, attackParams.dir, 1.0, 1.0, false )
 
-		owner.SetOrigin(prevOrigin)
+		owner.SetOrigin( prevOrigin )
 	}
 
 	return weapon.GetWeaponSettingInt( eWeaponVar.ammo_per_shot )
 }
 
-//Halo ar
+// Halo ar
 void function OnWeaponActivate_HaloAR( entity weapon )
 {
 	OnWeaponActivate_weapon_basic_bolt( weapon )
-	
+
 	HaloAR_UpdateAmmoWeaponHUD( weapon, false, true )
 }
 
 void function OnWeaponDeactivate_HaloAR( entity weapon )
 {
 	#if CLIENT
- 	if( !Flowstate_IsHaloMode() )
-	{
-		Minimap_EnableDraw()
-	}
-	WeaponInspectHideHudElements( false )  
+		if ( !Flowstate_IsHaloMode() )
+		{
+			Minimap_EnableDraw()
+		}
+		WeaponInspectHideHudElements( false )
 	#endif
 }
 
 void function OnWeaponReload_HaloAR( entity weapon, int milestoneIndex )
 {
-    HaloAR_UpdateAmmoWeaponHUD( weapon, true )
+	HaloAR_UpdateAmmoWeaponHUD( weapon, true )
 }
 
 var function OnWeaponPrimaryAttack_HaloAR( entity weapon, WeaponPrimaryAttackParams attackParams )
@@ -104,53 +102,54 @@ var function OnWeaponPrimaryAttack_HaloAR( entity weapon, WeaponPrimaryAttackPar
 
 void function HaloAR_UpdateAmmoWeaponHUD( entity weapon, bool fromReload = false, bool fromActivate = false )
 {
-	if( !IsValid( weapon ) )
+	if ( !IsValid( weapon ) )
 		return
 
 	#if SERVER
-	int currentAmmo
-	
-	if( fromActivate )
-		currentAmmo = weapon.GetWeaponPrimaryClipCount()
-	else
-		currentAmmo = int( max( 0, weapon.GetWeaponPrimaryClipCount() - 1 ) )
-	
-	if( fromReload )
-		currentAmmo = weapon.GetWeaponPrimaryClipCountMax()
+		int currentAmmo
 
-	//printt( weapon, " current ammo: ", currentAmmo )
+		if ( fromActivate )
+			currentAmmo = weapon.GetWeaponPrimaryClipCount()
+		else
+			currentAmmo = int( max( 0, weapon.GetWeaponPrimaryClipCount() - 1 ) )
 
-	string ammoString = currentAmmo.tostring()
-	
-	string left = "0"
-	string right = "0"
-	
-	if( ammoString.len() > 1 && ammoString.len() < 3 )
-	{
-		left = ammoString.slice( 0, 1 )
-		right = ammoString.slice( 1, 2 )
-	} else 
-	{
-		right = ammoString
-	}
+		if ( fromReload )
+			currentAmmo = weapon.GetWeaponPrimaryClipCountMax()
 
-	//clean up
-	foreach( string mod in GetWeaponMods_Global( weapon.GetWeaponClassName() ) )
-	{
-		array<string> splitName = split( mod, "_" )
-		
-		if( splitName.len() < 2 )
-			continue
-		
-		if( splitName[0] == "ammoCounter" && weapon.HasMod( mod ) )
-			weapon.RemoveMod( mod )
-	}
+		// printt( weapon, " current ammo: ", currentAmmo )
 
-	//sets left mod
-	weapon.AddMod( "ammoCounter_izq" + left )
+		string ammoString = currentAmmo.tostring()
 
-	//sets right mod
-	weapon.AddMod( "ammoCounter_der" + right )
+		string left = "0"
+		string right = "0"
+
+		if ( ammoString.len() > 1 && ammoString.len() < 3 )
+		{
+			left = ammoString.slice( 0, 1 )
+			right = ammoString.slice( 1, 2 )
+		}
+		else
+		{
+			right = ammoString
+		}
+
+		// clean up
+		foreach ( string mod in GetWeaponMods_Global( weapon.GetWeaponClassName() ) )
+		{
+			array<string> splitName = split( mod, "_" )
+
+			if ( splitName.len() < 2 )
+				continue
+
+			if ( splitName[ 0 ] == "ammoCounter" && weapon.HasMod( mod ) )
+				weapon.RemoveMod( mod )
+		}
+
+		// sets left mod
+		weapon.AddMod( "ammoCounter_izq" + left )
+
+		// sets right mod
+		weapon.AddMod( "ammoCounter_der" + right )
 	#endif
 }
 
@@ -158,7 +157,6 @@ void function OnWeaponReload_HaloShotgun( entity weapon, int milestoneIndex )
 {
 	// entity weapon = gp()[0].GetActiveWeapon( eActiveInventorySlot.mainHand )
 	// entity vm = weapon.GetWeaponViewmodel()
-
 	// try{
 	// vm.Anim_Stop()
 	// //vm.Anim_NonScriptedPlay("animseq/weapons/w1128/ptpov_w1128/drawfirst.rseq")
@@ -171,11 +169,11 @@ void function OnWeaponReload_HaloShotgun( entity weapon, int milestoneIndex )
 
 var function OnWeaponPrimaryAttack_weapon_haloshotgun( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
-	if( weapon.GetNextAttackAllowedTime() - Time() > 0 )
+	if ( weapon.GetNextAttackAllowedTime() - Time() > 0 )
 		return
 
 	bool playerFired = true
-	
+
 	entity owner = weapon.GetWeaponOwner()
 
 	float patternScale = 1.0
@@ -190,72 +188,71 @@ var function OnWeaponPrimaryAttack_weapon_haloshotgun( entity weapon, WeaponPrim
 	// entity vm = weapon.GetWeaponViewmodel()
 
 	// try{
-		// weapon.StartCustomActivity("ACT_VM_DRAWFIRST", 0)
-		// weapon.OverrideNextAttackTime( Time() + (weapon.GetSequenceDuration("ACT_VM_DRAWFIRST") ) )
+	// weapon.StartCustomActivity("ACT_VM_DRAWFIRST", 0)
+	// weapon.OverrideNextAttackTime( Time() + (weapon.GetSequenceDuration("ACT_VM_DRAWFIRST") ) )
 	// }catch(e420){}
 
-    owner.HolsterWeapon()
-    owner.DeployWeapon()
-	
+	owner.HolsterWeapon()
+	owner.DeployWeapon()
+
 	#if SERVER
-	owner.ForceWeaponReload()
+		owner.ForceWeaponReload()
 	#endif
 	return weapon.GetWeaponSettingInt( eWeaponVar.ammo_per_shot )
-	
 }
 
 void function OnWeaponZoomIn_HaloModBattleRifle( entity weapon )
 {
-	if( weapon.w.isInAdsCustom )
+	if ( weapon.w.isInAdsCustom )
 		return
 
 	entity player = weapon.GetWeaponOwner()
 
 	#if CLIENT
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	RuiSetImage( Hud_GetRui( BRAds ), "basicImage", $"rui/flowstate_custom/battlerifle_ads" )
-	Hud_SetVisible( BRAds, true )
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		RuiSetImage( Hud_GetRui( BRAds ), "basicImage", $"rui/flowstate_custom/battlerifle_ads" )
+		Hud_SetVisible( BRAds, true )
 
-	weapon.HideWeapon()
-	
-	if( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
-	{
-		Minimap_DisableDraw()
-	}
-	
-	//Hide the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", true )
-	PlayerHudSetWeaponInspect( true )
-	WeaponStatusSetWeaponInspect( true )
+		weapon.HideWeapon()
+
+		if ( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
+		{
+			Minimap_DisableDraw()
+		}
+
+		// Hide the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", true )
+		PlayerHudSetWeaponInspect( true )
+		WeaponStatusSetWeaponInspect( true )
 	#endif
-	
+
 	weapon.w.isInAdsCustom = true
 }
 
 void function OnWeaponZoomOut_HaloModBattleRifle( entity weapon )
 {
-	if( !weapon.w.isInAdsCustom )
+	if ( !weapon.w.isInAdsCustom )
 		return
 
 	entity player = weapon.GetWeaponOwner()
 
 	#if CLIENT
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	Hud_SetVisible( BRAds, false )
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		Hud_SetVisible( BRAds, false )
 
-	weapon.ShowWeapon()
+		weapon.ShowWeapon()
 
-	if( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
-	{
-		Minimap_EnableDraw()
-	}
-	
-	//Hide the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", false )
-	PlayerHudSetWeaponInspect( false )
-	WeaponStatusSetWeaponInspect( false )
+		if ( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
+		{
+			Minimap_EnableDraw()
+		}
+
+		// Hide the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", false )
+		PlayerHudSetWeaponInspect( false )
+		WeaponStatusSetWeaponInspect( false )
 	#endif
 
 	weapon.w.isInAdsCustom = false
@@ -263,237 +260,237 @@ void function OnWeaponZoomOut_HaloModBattleRifle( entity weapon )
 
 void function OnWeaponZoomIn_HaloModMagnum( entity weapon )
 {
-	if( weapon.w.isInAdsCustom )
+	if ( weapon.w.isInAdsCustom )
 		return
 
 	entity player = weapon.GetWeaponOwner()
 
 	#if CLIENT
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	RuiSetImage( Hud_GetRui( BRAds ), "basicImage", $"rui/flowstate_custom/weapon/halo_magnum_pistol" )
-	Hud_SetVisible( BRAds, true )
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		RuiSetImage( Hud_GetRui( BRAds ), "basicImage", $"rui/flowstate_custom/weapon/halo_magnum_pistol" )
+		Hud_SetVisible( BRAds, true )
 
-	weapon.HideWeapon()
-	
-	if( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
-	{
-		Minimap_DisableDraw()
-	}
-	
-	//Hide the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", true )
-	PlayerHudSetWeaponInspect( true )
-	WeaponStatusSetWeaponInspect( true )
+		weapon.HideWeapon()
+
+		if ( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
+		{
+			Minimap_DisableDraw()
+		}
+
+		// Hide the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", true )
+		PlayerHudSetWeaponInspect( true )
+		WeaponStatusSetWeaponInspect( true )
 	#endif
-	
+
 	weapon.w.isInAdsCustom = true
 }
 
 void function OnWeaponZoomOut_HaloModMagnum( entity weapon )
 {
-	if( !weapon.w.isInAdsCustom )
+	if ( !weapon.w.isInAdsCustom )
 		return
 
 	entity player = weapon.GetWeaponOwner()
 
 	#if CLIENT
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	Hud_SetVisible( BRAds, false )
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		Hud_SetVisible( BRAds, false )
 
-	weapon.ShowWeapon()
+		weapon.ShowWeapon()
 
-	if( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
-	{
-		Minimap_EnableDraw()
-	}
-	
-	//Hide the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", false )
-	PlayerHudSetWeaponInspect( false )
-	WeaponStatusSetWeaponInspect( false )
-	#endif
-
-	weapon.w.isInAdsCustom = false
-}
-
-void function OnWeaponZoomIn_HaloModSniper(  entity weapon )
-{
-	if( weapon.w.isInAdsCustom )
-		return
-
-	entity player = weapon.GetWeaponOwner()
-
-	#if CLIENT
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	RuiSetImage( Hud_GetRui( BRAds ), "basicImage", $"rui/flowstate_custom/weapon/halo_sniper_ads" )
-	Hud_SetVisible( BRAds, true )
-
-	weapon.HideWeapon()
-	
-	if( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
-	{
-		Minimap_DisableDraw()
-	}
-	
-	//Hide the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", true )
-	PlayerHudSetWeaponInspect( true )
-	WeaponStatusSetWeaponInspect( true )
-	#endif
-	
-	weapon.w.isInAdsCustom = true
-}
-
-void function OnWeaponZoomOut_HaloModSniper(  entity weapon )
-{
-	if( !weapon.w.isInAdsCustom )
-		return
-
-	entity player = weapon.GetWeaponOwner()
-
-	#if CLIENT
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	Hud_SetVisible( BRAds, false )
-
-	weapon.ShowWeapon()
-
-	if( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
-	{
-		Minimap_EnableDraw()
-	}
-	
-	//Show the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", false )
-	PlayerHudSetWeaponInspect( false )
-	WeaponStatusSetWeaponInspect( false )
-	#endif
-
-	weapon.w.isInAdsCustom = false
-}
-
-void function OnWeaponZoomIn_ModdedPistol(  entity weapon )
-{
-	if( weapon.w.isInAdsCustom )
-		return
-
-	entity player = weapon.GetWeaponOwner()
-
-	#if CLIENT
-	asset overlayToShow = $"rui/flowstate_custom/modded_pistol_overlay"
-	
-	foreach( mod in weapon.GetMods() )
-	{
-		if( mod == "optic_cq_threat" )
+		if ( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
 		{
-			overlayToShow = $"rui/flowstate_custom/modded_pistol_overlay_threat"
-			continue
+			Minimap_EnableDraw()
 		}
-	}
 
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	RuiSetImage( Hud_GetRui( BRAds ), "basicImage", overlayToShow )
-	Hud_SetVisible( BRAds, true )
-
-	weapon.HideWeapon()
-	
-	// if( !Flowstate_IsHaloMode() && GetMapName() == "mp_rr_arena_empty" )
-	// {
-		Minimap_DisableDraw()
-	// }
-	
-	//Hide the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", true )
-	PlayerHudSetWeaponInspect( true )
-	WeaponStatusSetWeaponInspect( true )
+		// Hide the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", false )
+		PlayerHudSetWeaponInspect( false )
+		WeaponStatusSetWeaponInspect( false )
 	#endif
-	
-	weapon.w.isInAdsCustom = true
+
+	weapon.w.isInAdsCustom = false
 }
 
-void function OnWeaponZoomOut_ModdedPistol(  entity weapon )
+void function OnWeaponZoomIn_HaloModSniper( entity weapon )
 {
-	if( !weapon.w.isInAdsCustom )
+	if ( weapon.w.isInAdsCustom )
 		return
 
 	entity player = weapon.GetWeaponOwner()
 
 	#if CLIENT
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	Hud_SetVisible( BRAds, false )
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		RuiSetImage( Hud_GetRui( BRAds ), "basicImage", $"rui/flowstate_custom/weapon/halo_sniper_ads" )
+		Hud_SetVisible( BRAds, true )
 
-	weapon.ShowWeapon()
+		weapon.HideWeapon()
 
-	// if( !Flowstate_IsHaloMode() && GetMapName() == "mp_rr_arena_empty" )
-	// {
+		if ( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
+		{
+			Minimap_DisableDraw()
+		}
+
+		// Hide the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", true )
+		PlayerHudSetWeaponInspect( true )
+		WeaponStatusSetWeaponInspect( true )
+	#endif
+
+	weapon.w.isInAdsCustom = true
+}
+
+void function OnWeaponZoomOut_HaloModSniper( entity weapon )
+{
+	if ( !weapon.w.isInAdsCustom )
+		return
+
+	entity player = weapon.GetWeaponOwner()
+
+	#if CLIENT
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		Hud_SetVisible( BRAds, false )
+
+		weapon.ShowWeapon()
+
+		if ( !Flowstate_IsHaloMode() && MapName() == eMaps.mp_rr_arena_empty )
+		{
+			Minimap_EnableDraw()
+		}
+
+		// Show the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", false )
+		PlayerHudSetWeaponInspect( false )
+		WeaponStatusSetWeaponInspect( false )
+	#endif
+
+	weapon.w.isInAdsCustom = false
+}
+
+void function OnWeaponZoomIn_ModdedPistol( entity weapon )
+{
+	if ( weapon.w.isInAdsCustom )
+		return
+
+	entity player = weapon.GetWeaponOwner()
+
+	#if CLIENT
+		asset overlayToShow = $"rui/flowstate_custom/modded_pistol_overlay"
+
+		foreach ( mod in weapon.GetMods() )
+		{
+			if ( mod == "optic_cq_threat" )
+			{
+				overlayToShow = $"rui/flowstate_custom/modded_pistol_overlay_threat"
+				continue
+			}
+		}
+
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		RuiSetImage( Hud_GetRui( BRAds ), "basicImage", overlayToShow )
+		Hud_SetVisible( BRAds, true )
+
+		weapon.HideWeapon()
+
+		// if( !Flowstate_IsHaloMode() && GetMapName() == "mp_rr_arena_empty" )
+		// {
+		Minimap_DisableDraw()
+		// }
+
+		// Hide the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", true )
+		PlayerHudSetWeaponInspect( true )
+		WeaponStatusSetWeaponInspect( true )
+	#endif
+
+	weapon.w.isInAdsCustom = true
+}
+
+void function OnWeaponZoomOut_ModdedPistol( entity weapon )
+{
+	if ( !weapon.w.isInAdsCustom )
+		return
+
+	entity player = weapon.GetWeaponOwner()
+
+	#if CLIENT
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		Hud_SetVisible( BRAds, false )
+
+		weapon.ShowWeapon()
+
+		// if( !Flowstate_IsHaloMode() && GetMapName() == "mp_rr_arena_empty" )
+		// {
 		Minimap_EnableDraw()
-	// }
-	
-	//Show the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", false )
-	PlayerHudSetWeaponInspect( false )
-	WeaponStatusSetWeaponInspect( false )
+		// }
+
+		// Show the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", false )
+		PlayerHudSetWeaponInspect( false )
+		WeaponStatusSetWeaponInspect( false )
 	#endif
 
 	weapon.w.isInAdsCustom = false
 }
 
 #if CLIENT
-void function FS_ForceDestroyCustomAdsOverlay()
-{
-	#if DEVELOPER
-		printt( "You died! Removing custom overlay and restoring HUD visibility." )
-	#endif
-	
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	Hud_SetVisible( BRAds, false )
-
-	//Show the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", false )
-	PlayerHudSetWeaponInspect( false )
-	WeaponStatusSetWeaponInspect( false )
-	
-	entity player = GetLocalClientPlayer()
-	entity weapon = SURVIVAL_GetLastActiveWeapon( player )
-	
-	if( IsValid( weapon ) && weapon.w.isInAdsCustom )
+	void function FS_ForceDestroyCustomAdsOverlay()
 	{
-		weapon.ShowWeapon()
-		weapon.w.isInAdsCustom = false
+		#if DEVELOPER
+			printt( "You died! Removing custom overlay and restoring HUD visibility." )
+		#endif
+
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		Hud_SetVisible( BRAds, false )
+
+		// Show the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", false )
+		PlayerHudSetWeaponInspect( false )
+		WeaponStatusSetWeaponInspect( false )
+
+		entity player = GetLocalClientPlayer()
+		entity weapon = SURVIVAL_GetLastActiveWeapon( player )
+
+		if ( IsValid( weapon ) && weapon.w.isInAdsCustom )
+		{
+			weapon.ShowWeapon()
+			weapon.w.isInAdsCustom = false
+		}
 	}
-}
 
-void function FS_ForceDestroyCustomAdsOverlay_Callback( entity attacker, float healthFrac, int damageSourceId, float recentHealthDamage )
-{
-	if( Gamemode() == eGamemodes.fs_dm )
-		return
-
-	#if DEVELOPER
-		printt( "You died! Removing custom overlay and restoring HUD visibility. - From callback." )
-	#endif
-	
-	var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay")
-	Hud_SetVisible( BRAds, false )
-	
-	//Show the HUD.
-	var gamestateRui = ClGameState_GetRui()
-	RuiSetBool( gamestateRui, "weaponInspect", false )
-	PlayerHudSetWeaponInspect( false )
-	WeaponStatusSetWeaponInspect( false )
-
-	entity player = GetLocalClientPlayer()
-	entity weapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
-	
-	if( IsValid( weapon ) && weapon.w.isInAdsCustom )
+	void function FS_ForceDestroyCustomAdsOverlay_Callback( entity attacker, float healthFrac, int damageSourceId, float recentHealthDamage )
 	{
-		weapon.ShowWeapon()
-		weapon.w.isInAdsCustom = false
+		if ( Gamemode() == eGamemodes.fs_dm )
+			return
+
+		#if DEVELOPER
+			printt( "You died! Removing custom overlay and restoring HUD visibility. - From callback." )
+		#endif
+
+		var BRAds = HudElement( "FS_HaloMod_BattleRifleAdsOverlay" )
+		Hud_SetVisible( BRAds, false )
+
+		// Show the HUD.
+		var gamestateRui = ClGameState_GetRui()
+		RuiSetBool( gamestateRui, "weaponInspect", false )
+		PlayerHudSetWeaponInspect( false )
+		WeaponStatusSetWeaponInspect( false )
+
+		entity player = GetLocalClientPlayer()
+		entity weapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
+
+		if ( IsValid( weapon ) && weapon.w.isInAdsCustom )
+		{
+			weapon.ShowWeapon()
+			weapon.w.isInAdsCustom = false
+		}
 	}
-}
 #endif

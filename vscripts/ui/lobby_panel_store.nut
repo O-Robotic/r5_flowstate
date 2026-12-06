@@ -1,6 +1,6 @@
-//=========================================================
-//	lobby_panel_store.nut
-//=========================================================
+// =========================================================
+// 	lobby_panel_store.nut
+// =========================================================
 
 global function InitStorePanel
 global function InitStoreVCPanel
@@ -13,7 +13,7 @@ global function JumpToStoreSkin
 global function JumpToThemedShop
 
 #if DEVELOPER
-global function DEV_OffersPanel_DoFakeOffers
+	global function DEV_OffersPanel_DoFakeOffers
 #endif
 
 enum eStoreSection
@@ -24,36 +24,36 @@ enum eStoreSection
 	CURRECNY
 }
 
-///////////////////////
-///////////////////////
-//// Private Types ////
-///////////////////////
-///////////////////////
-const int MAX_FEATURED_OFFERS  = 2
+// /////////////////////
+// /////////////////////
+// // Private Types ////
+// /////////////////////
+// /////////////////////
+const int MAX_FEATURED_OFFERS = 2
 const int MAX_EXCLUSIVE_OFFERS = 2
-const int STORE_VC_NUM_PACKS   = 5
+const int STORE_VC_NUM_PACKS = 5
 
 struct
 {
-	var  storePanel
-	bool tabsInitialized            = false
-	bool storeCacheValid            = false
-	var  tabBar
+	var storePanel
+	bool tabsInitialized = false
+	bool storeCacheValid = false
+	var tabBar
 	bool openDLCStoreCallbackCalled = false
 
 	#if DEVELOPER
-		string DEV_fakeOffers_itemRef      = ""
-		string DEV_fakeOffers_seasonTag    = ""
-		int[5] DEV_fakeOffers_columnCounts = [1, 1, 1, 1, 1]
+		string DEV_fakeOffers_itemRef = ""
+		string DEV_fakeOffers_seasonTag = ""
+		int[ 5 ] DEV_fakeOffers_columnCounts = [ 1, 1, 1, 1, 1 ]
 	#endif
 } file
 
 struct
 {
-	var                    panel
-	var                    characterSelectInfoPanel
-	var                    characterSelectInfoRui
-	array<var>             buttons
+	var panel
+	var characterSelectInfoPanel
+	var characterSelectInfoRui
+	array<var> buttons
 	table<var, ItemFlavor> buttonToCharacter
 
 	var allLegendsPanel
@@ -62,33 +62,38 @@ struct
 
 	var characterDetailsPanel
 	var characterDetailsRui
-
 } s_characters
 
 struct VCPackDef
 {
-	int    entitlementId
+	int entitlementId
 	string priceString
 	string originalPriceString
-	int    price
-	int    base
-	int    bonus
-	int    total
-	asset  image = $""
+	int price
+	int base
+	int bonus
+	int total
+	asset image = $""
 
-	bool valid   = false
+	bool valid = false
 }
 
 struct
 {
 	bool packsInitialized = false
 
-	array<int>   vcPackEntitlements = [PREMIUM_CURRENCY_10, PREMIUM_CURRENCY_20, PREMIUM_CURRENCY_40, PREMIUM_CURRENCY_60, PREMIUM_CURRENCY_100]
-	array<int>   vcPackBase  = [1000, 2000, 4000, 6000, 10000]
-	array<int>   vcPackBonus = [0, 150, 350, 700, 1500]
-	array<asset> vcPackImage = [$"rui/menu/store/store_coins_t1", $"rui/menu/store/store_coins_t2", $"rui/menu/store/store_coins_t3", $"rui/menu/store/store_coins_t4", $"rui/menu/store/store_coins_t5"]
+	array<int> vcPackEntitlements = [ PREMIUM_CURRENCY_10, PREMIUM_CURRENCY_20, PREMIUM_CURRENCY_40, PREMIUM_CURRENCY_60, PREMIUM_CURRENCY_100 ]
+	array<int> vcPackBase = [ 1000, 2000, 4000, 6000, 10000 ]
+	array<int> vcPackBonus = [ 0, 150, 350, 700, 1500 ]
+	array<asset> vcPackImage = [
+		$"rui/menu/store/store_coins_t1",
+		$"rui/menu/store/store_coins_t2",
+		$"rui/menu/store/store_coins_t3",
+		$"rui/menu/store/store_coins_t4",
+		$"rui/menu/store/store_coins_t5"
+	]
 
-	VCPackDef[STORE_VC_NUM_PACKS] vcPacks
+	VCPackDef[ STORE_VC_NUM_PACKS ] vcPacks
 } s_vc
 
 struct
@@ -103,21 +108,21 @@ struct
 
 struct SeasonalStoreData
 {
-	string seasonTag               = ""
-	asset  tallImage               = $""
-	asset  squareImage             = $""
-	asset  topImage                = $""
-	asset  tallFrameOverlayImage   = $""
-	asset  squareFrameOverlayImage = $""
-	asset  specialPageHeaderImage  = $""
-	string specialPageHeaderTitle  = ""
+	string seasonTag = ""
+	asset tallImage = $""
+	asset squareImage = $""
+	asset topImage = $""
+	asset tallFrameOverlayImage = $""
+	asset squareFrameOverlayImage = $""
+	asset specialPageHeaderImage = $""
+	string specialPageHeaderTitle = ""
 }
 
 struct
 {
 	var offersPanel
 
-	var        buttonAnchor
+	var buttonAnchor
 	array<var> fullOfferButtons
 	array<var> topOfferButtons
 	array<var> bottomOfferButtons
@@ -129,17 +134,16 @@ struct
 	array<var> shopButtons
 
 	// meh.
-	table< var, GRXScriptOffer > buttonToOfferData
+	table<var, GRXScriptOffer> buttonToOfferData
 
-	table< string, SeasonalStoreData > seasonalDataMap
+	table<string, SeasonalStoreData> seasonalDataMap
 } s_offers
 
-
-/////////////////////////
-/////////////////////////
-//// Initialiszation ////
-/////////////////////////
-/////////////////////////
+// ///////////////////////
+// ///////////////////////
+// // Initialiszation ////
+// ///////////////////////
+// ///////////////////////
 void function InitStorePanel( var panel )
 {
 	file.storePanel = panel
@@ -155,16 +159,16 @@ void function InitStorePanel( var panel )
 
 	// Event
 	{
-		var tabBody                         = Hud_GetChild( panel, "CollectionEventPanel" )
-		bool wantDividerAfter               = true
+		var tabBody = Hud_GetChild( panel, "CollectionEventPanel" )
+		bool wantDividerAfter = true
 		float tabBarLeftOffsetFracIfVisible = 0.4
 		AddTab( panel, tabBody, "#MENU_STORE_PANEL_COLLECTION", wantDividerAfter, tabBarLeftOffsetFracIfVisible )
 	}
-	
+
 	// Shop
 	{
-		var tabBody                         = Hud_GetChild( panel, "ThemedShopPanel" )
-		bool wantDividerAfter               = true
+		var tabBody = Hud_GetChild( panel, "ThemedShopPanel" )
+		bool wantDividerAfter = true
 		float tabBarLeftOffsetFracIfVisible = 0.4
 		AddTab( panel, tabBody, "BUG THIS", wantDividerAfter, tabBarLeftOffsetFracIfVisible )
 	}
@@ -193,7 +197,6 @@ void function InitStorePanel( var panel )
 		AddTab( panel, tabBody, "#MENU_STORE_PANEL_CURRENCY" )
 	}
 }
-
 
 void function OnStorePanel_Show( var panel )
 {
@@ -225,22 +228,19 @@ void function OnStorePanel_Show( var panel )
 	InitDLCStore()
 }
 
-
 void function AnimateTabBar( TabData tabData )
 {
 	Hud_SetY( tabData.tabPanel, Hud_GetHeight( tabData.tabPanel ) )
 	Hud_ReturnToBasePosOverTime( tabData.tabPanel, 0.25, INTERPOLATOR_DEACCEL )
 }
 
-
 void function TabNavigateToLobby()
 {
 	TabData lobbyTabData = GetTabDataForPanel( GetMenu( "LobbyMenu" ) )
 
-	//TODO: assert we're the active tab
+	// TODO: assert we're the active tab
 	ActivateTabPrev( lobbyTabData )
 }
-
 
 void function OnStorePanel_Hide( var panel )
 {
@@ -253,7 +253,6 @@ void function OnStorePanel_Hide( var panel )
 	file.storeCacheValid = false
 }
 
-
 void function CallDLCStoreCallback_Safe()
 {
 	if ( !file.openDLCStoreCallbackCalled )
@@ -263,9 +262,9 @@ void function CallDLCStoreCallback_Safe()
 	}
 }
 
-
 void function OnGRXStoreUpdate()
-{/*
+{
+/*
 	TabData tabData = GetTabDataForPanel( file.storePanel )
 	int numTabs     = tabData.tabDefs.len()
 
@@ -368,7 +367,6 @@ void function OnGRXStoreUpdate()
 	}*/
 }
 
-
 void function UpdateLootTickTabNewness()
 {
 	if ( !GRX_IsInventoryReady() )
@@ -377,9 +375,7 @@ void function UpdateLootTickTabNewness()
 	int packCount = GRX_GetTotalPackCount()
 }
 
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 // ██╗   ██╗██╗██████╗ ████████╗██╗   ██╗ █████╗ ██╗          ██████╗██╗   ██╗██████╗ ██████╗ ███████╗███╗   ██╗ ██████╗██╗   ██╗
 // ██║   ██║██║██╔══██╗╚══██╔══╝██║   ██║██╔══██╗██║         ██╔════╝██║   ██║██╔══██╗██╔══██╗██╔════╝████╗  ██║██╔════╝╚██╗ ██╔╝
@@ -388,14 +384,14 @@ void function UpdateLootTickTabNewness()
 //  ╚████╔╝ ██║██║  ██║   ██║   ╚██████╔╝██║  ██║███████╗    ╚██████╗╚██████╔╝██║  ██║██║  ██║███████╗██║ ╚████║╚██████╗   ██║
 //   ╚═══╝  ╚═╝╚═╝  ╚═╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚══════╝     ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝ ╚═════╝   ╚═╝
 //
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void function InitStoreVCPanel( var panel )
 {
 	for ( int index = 0; index < STORE_VC_NUM_PACKS; index++ )
 	{
-		var vcButton = Hud_GetChild( panel, "VCButton" + (index + 1) )
-		var vcRui    = Hud_GetRui( vcButton )
+		var vcButton = Hud_GetChild( panel, "VCButton" + ( index + 1 ) )
+		var vcRui = Hud_GetRui( vcButton )
 
 		RuiSetString( vcRui, "vcOriginalPrice", GetVCPackOriginalPriceString( index ) )
 		RuiSetString( vcRui, "vcPrice", GetVCPackPriceString( index ) )
@@ -415,7 +411,6 @@ void function InitStoreVCPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 }
 
-
 void function VCPanel_OnShow( var panel )
 {
 	UI_SetPresentationType( ePresentationType.WEAPON_CATEGORY )
@@ -425,13 +420,11 @@ void function VCPanel_OnShow( var panel )
 	thread VCPanel_Think( panel )
 }
 
-
 void function VCPanel_OnHide( var panel )
 {
 	OnCloseDLCStore()
 	file.openDLCStoreCallbackCalled = false
 }
-
 
 void function VCPanel_Think( var panel )
 {
@@ -455,7 +448,6 @@ void function VCPanel_Think( var panel )
 	}
 }
 
-
 void function InitVCPacks( var panel )
 {
 	if ( s_vc.packsInitialized )
@@ -463,27 +455,27 @@ void function InitVCPacks( var panel )
 
 	s_vc.packsInitialized = true
 
-	array<int> vcPriceInts               = GetEntitlementPricesAsInt( s_vc.vcPackEntitlements )
-	array<string> vcPriceStrings         = GetEntitlementPricesAsStr( s_vc.vcPackEntitlements )
+	array<int> vcPriceInts = GetEntitlementPricesAsInt( s_vc.vcPackEntitlements )
+	array<string> vcPriceStrings = GetEntitlementPricesAsStr( s_vc.vcPackEntitlements )
 	array<string> vcOriginalPriceStrings = GetEntitlementOriginalPricesAsStr( s_vc.vcPackEntitlements )
 
 	for ( int vcPackIndex = 0; vcPackIndex < STORE_VC_NUM_PACKS; vcPackIndex++ )
 	{
-		VCPackDef vcPack = s_vc.vcPacks[vcPackIndex]
+		VCPackDef vcPack = s_vc.vcPacks[ vcPackIndex ]
 
-		vcPack.entitlementId = s_vc.vcPackEntitlements[vcPackIndex]
-		vcPack.price = vcPriceInts[vcPackIndex]
-		vcPack.priceString = vcPriceStrings[vcPackIndex]
-		vcPack.originalPriceString = vcOriginalPriceStrings[vcPackIndex]
-		vcPack.image = s_vc.vcPackImage[vcPackIndex]
-		vcPack.base = s_vc.vcPackBase[vcPackIndex]
-		vcPack.bonus = s_vc.vcPackBonus[vcPackIndex]
+		vcPack.entitlementId = s_vc.vcPackEntitlements[ vcPackIndex ]
+		vcPack.price = vcPriceInts[ vcPackIndex ]
+		vcPack.priceString = vcPriceStrings[ vcPackIndex ]
+		vcPack.originalPriceString = vcOriginalPriceStrings[ vcPackIndex ]
+		vcPack.image = s_vc.vcPackImage[ vcPackIndex ]
+		vcPack.base = s_vc.vcPackBase[ vcPackIndex ]
+		vcPack.bonus = s_vc.vcPackBonus[ vcPackIndex ]
 		vcPack.total = vcPack.base + vcPack.bonus
 
 		vcPack.valid = vcPack.priceString != ""
 
-		var vcButton = Hud_GetChild( panel, "VCButton" + (vcPackIndex + 1) )
-		var vcRui    = Hud_GetRui( vcButton )
+		var vcButton = Hud_GetChild( panel, "VCButton" + ( vcPackIndex + 1 ) )
+		var vcRui = Hud_GetRui( vcButton )
 
 		RuiSetString( vcRui, "vcOriginalPrice", GetVCPackOriginalPriceString( vcPackIndex ) )
 		RuiSetString( vcRui, "vcPrice", GetVCPackPriceString( vcPackIndex ) )
@@ -494,13 +486,12 @@ void function InitVCPacks( var panel )
 
 		RuiSetImage( vcRui, "vcImage", GetVCPackImage( vcPackIndex ) )
 
-		//Hud_SetEnabled( vcButton, vcPack.valid )
-		//Hud_SetLocked( vcButton, !vcPack.valid )
+		// Hud_SetEnabled( vcButton, vcPack.valid )
+		// Hud_SetLocked( vcButton, !vcPack.valid )
 		Hud_SetEnabled( vcButton, true )
 		Hud_SetLocked( vcButton, false )
 	}
 }
-
 
 void function OnVCButtonActivate( var button )
 {
@@ -536,90 +527,81 @@ void function OnVCButtonActivate( var button )
 		}
 	#endif
 
-	PurchaseEntitlement( s_vc.vcPacks[vcPackIndex].entitlementId )
+	PurchaseEntitlement( s_vc.vcPacks[ vcPackIndex ].entitlementId )
 }
-
 
 string function GetVCPackDesc( int vcPackIndex )
 {
-	if ( !s_vc.vcPacks[vcPackIndex].bonus )
-		return Localize( "#STORE_VC_DESC", ShortenNumber( string( s_vc.vcPacks[vcPackIndex].base ) ) )
+	if ( !s_vc.vcPacks[ vcPackIndex ].bonus )
+		return Localize( "#STORE_VC_DESC", ShortenNumber( string( s_vc.vcPacks[ vcPackIndex ].base ) ) )
 
-	return Localize( "#STORE_VC_DESC_BONUS", ShortenNumber( string( s_vc.vcPacks[vcPackIndex].base ) ), ShortenNumber( string( s_vc.vcPacks[vcPackIndex].bonus ) ) )
+	return Localize(
+		"#STORE_VC_DESC_BONUS",
+		ShortenNumber( string( s_vc.vcPacks[ vcPackIndex ].base ) ),
+		ShortenNumber( string( s_vc.vcPacks[ vcPackIndex ].bonus ) )
+	)
 }
-
 
 string function GetVCPackPriceString( int vcPackIndex )
 {
-	if ( s_vc.vcPacks[vcPackIndex].priceString == "" )
+	if ( s_vc.vcPacks[ vcPackIndex ].priceString == "" )
 		return Localize( "#UNAVAILABLE" )
 
-	return s_vc.vcPacks[vcPackIndex].priceString
+	return s_vc.vcPacks[ vcPackIndex ].priceString
 }
-
 
 string function GetVCPackOriginalPriceString( int vcPackIndex )
 {
-	return s_vc.vcPacks[vcPackIndex].originalPriceString
+	return s_vc.vcPacks[ vcPackIndex ].originalPriceString
 }
-
 
 string function GetVCPackTotalString( int vcPackIndex )
 {
-	return GetFormattedValueForCurrency( s_vc.vcPacks[vcPackIndex].base + s_vc.vcPacks[vcPackIndex].bonus, GRX_CURRENCY_PREMIUM )
+	return GetFormattedValueForCurrency( s_vc.vcPacks[ vcPackIndex ].base + s_vc.vcPacks[ vcPackIndex ].bonus, GRX_CURRENCY_PREMIUM )
 }
-
 
 string function GetVCPackBonusBaseString( int vcPackIndex )
 {
-	//if ( !s_vc.vcPacks[vcPackIndex].bonus )
-	//	return ""
+	// if ( !s_vc.vcPacks[vcPackIndex].bonus )
+	// 	return ""
 
-	return Localize( "#STORE_VC_BONUS_BASE", ShortenNumber( string( s_vc.vcPacks[vcPackIndex].base ) ) )
+	return Localize( "#STORE_VC_BONUS_BASE", ShortenNumber( string( s_vc.vcPacks[ vcPackIndex ].base ) ) )
 }
-
 
 string function GetVCPackBonusAddString( int vcPackIndex )
 {
-	if ( !s_vc.vcPacks[vcPackIndex].bonus )
+	if ( !s_vc.vcPacks[ vcPackIndex ].bonus )
 		return ""
 
-	return Localize( "#STORE_VC_BONUS_ADD", ShortenNumber( string( s_vc.vcPacks[vcPackIndex].bonus ) ) )
+	return Localize( "#STORE_VC_BONUS_ADD", ShortenNumber( string( s_vc.vcPacks[ vcPackIndex ].bonus ) ) )
 }
-
 
 int function GetVCPackBase( int vcPackIndex )
 {
-	return s_vc.vcPacks[vcPackIndex].base
+	return s_vc.vcPacks[ vcPackIndex ].base
 }
-
 
 int function GetVCPackTotal( int vcPackIndex )
 {
-	return s_vc.vcPacks[vcPackIndex].base + s_vc.vcPacks[vcPackIndex].bonus
+	return s_vc.vcPacks[ vcPackIndex ].base + s_vc.vcPacks[ vcPackIndex ].bonus
 }
-
 
 int function GetVCPackBonus( int vcPackIndex )
 {
-	return s_vc.vcPacks[vcPackIndex].bonus
+	return s_vc.vcPacks[ vcPackIndex ].bonus
 }
-
 
 int function GetVCPackPrice( int vcPackIndex )
 {
-	return s_vc.vcPacks[vcPackIndex].price
+	return s_vc.vcPacks[ vcPackIndex ].price
 }
-
 
 asset function GetVCPackImage( int vcPackIndex )
 {
-	return s_vc.vcPacks[vcPackIndex].image
+	return s_vc.vcPacks[ vcPackIndex ].image
 }
 
-
-
-////////////////////////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////////////////////////
 //
 //  ██████╗██╗  ██╗ █████╗ ██████╗  █████╗  ██████╗████████╗███████╗██████╗
 // ██╔════╝██║  ██║██╔══██╗██╔══██╗██╔══██╗██╔════╝╚══██╔══╝██╔════╝██╔══██╗
@@ -628,7 +610,7 @@ asset function GetVCPackImage( int vcPackIndex )
 // ╚██████╗██║  ██║██║  ██║██║  ██║██║  ██║╚██████╗   ██║   ███████╗██║  ██║
 //  ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝
 //
-////////////////////////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////////////////////////
 
 void function InitStoreCharactersPanel( var panel )
 {
@@ -650,18 +632,25 @@ void function InitStoreCharactersPanel( var panel )
 
 	AddPanelEventHandler_FocusChanged( panel, CharactersPanel_OnFocusChanged )
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
-	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_TOGGLE_LOADOUT", "#X_BUTTON_TOGGLE_LOADOUT", OpenFocusedCharacterSkillsDialog, AnyLegendsLocked )
+	AddPanelFooterOption(
+		panel,
+		LEFT,
+		BUTTON_X,
+		false,
+		"#X_BUTTON_TOGGLE_LOADOUT",
+		"#X_BUTTON_TOGGLE_LOADOUT",
+		OpenFocusedCharacterSkillsDialog,
+		AnyLegendsLocked
+	)
 }
-
 
 void function OpenFocusedCharacterSkillsDialog( var button )
 {
 	var focus = GetFocus()
 
 	if ( s_characters.buttons.contains( focus ) )
-		OpenCharacterSkillsDialog( s_characters.buttonToCharacter[focus] )
+		OpenCharacterSkillsDialog( s_characters.buttonToCharacter[ focus ] )
 }
-
 
 void function CharactersPanel_OnShow( var panel )
 {
@@ -674,7 +663,6 @@ void function CharactersPanel_OnShow( var panel )
 	AddCallbackAndCallNow_OnGRXOffersRefreshed( UpdateCharacterButtons )
 }
 
-
 void function CharactersPanel_OnHide( var panel )
 {
 	SetTopLevelCustomizeContext( null )
@@ -685,7 +673,6 @@ void function CharactersPanel_OnHide( var panel )
 
 	s_characters.buttonWithFocus = null
 }
-
 
 void function UpdateCharacterButtons()
 {
@@ -711,8 +698,8 @@ void function UpdateCharacterButtons()
 	{
 		if ( index < unownedCharacters.len() )
 		{
-			ItemFlavor character = unownedCharacters[index]
-			s_characters.buttonToCharacter[button] <- character
+			ItemFlavor character = unownedCharacters[ index ]
+			s_characters.buttonToCharacter[ button ] <- character
 
 			Hud_SetVisible( button, true )
 			Hud_SetSelected( button, false )
@@ -758,7 +745,6 @@ void function UpdateCharacterButtons()
 	}
 }
 
-
 bool function AnyLegendsLocked()
 {
 	if ( !GRX_IsInventoryReady() )
@@ -767,11 +753,10 @@ bool function AnyLegendsLocked()
 	var focus = GetFocus()
 
 	if ( focus in s_characters.buttonToCharacter )
-		return s_characters.buttonToCharacter[focus] != LoadoutSlot_GetItemFlavor( LocalClientEHI(), Loadout_CharacterClass() )
+		return s_characters.buttonToCharacter[ focus ] != LoadoutSlot_GetItemFlavor( LocalClientEHI(), Loadout_CharacterClass() )
 
 	return false
 }
-
 
 void function CharacterButton_OnActivate( var button )
 {
@@ -781,7 +766,7 @@ void function CharacterButton_OnActivate( var button )
 		return
 	}
 
-	ItemFlavor character = s_characters.buttonToCharacter[button]
+	ItemFlavor character = s_characters.buttonToCharacter[ button ]
 
 	PurchaseDialogConfig pdc
 	pdc.flav = character
@@ -789,16 +774,14 @@ void function CharacterButton_OnActivate( var button )
 	PurchaseDialog( pdc )
 }
 
-
 void function CharacterButton_OnRightClick( var button )
 {
-	OpenCharacterSkillsDialog( s_characters.buttonToCharacter[button] )
+	OpenCharacterSkillsDialog( s_characters.buttonToCharacter[ button ] )
 }
-
 
 void function CharacterButton_OnGetFocus( var button )
 {
-	if ( !(button in s_characters.buttonToCharacter) )
+	if ( !( button in s_characters.buttonToCharacter ) )
 		return
 
 	UI_SetPresentationType( ePresentationType.CHARACTER_SELECT )
@@ -806,20 +789,20 @@ void function CharacterButton_OnGetFocus( var button )
 	foreach ( characterButton in s_characters.buttons )
 		Hud_SetSelected( characterButton, false )
 
-	//Hud_SetSelected( button, true )
+	// Hud_SetSelected( button, true )
 
 	bool grxReady = GRX_IsInventoryReady() && GRX_AreOffersReady()
 
-	ItemFlavor character     = s_characters.buttonToCharacter[button]
+	ItemFlavor character = s_characters.buttonToCharacter[ button ]
 	ItemFlavor characterSkin = LoadoutSlot_GetItemFlavor( LocalClientEHI(), Loadout_CharacterSkin( character ) )
 
-	//RuiSetBool( s_characters.characterSelectInfoRui, "showInfo", true )
+	// RuiSetBool( s_characters.characterSelectInfoRui, "showInfo", true )
 	RuiSetString( s_characters.characterSelectInfoRui, "nameText", Localize( ItemFlavor_GetLongName( character ) ).toupper() )
 	RuiSetString( s_characters.characterSelectInfoRui, "subtitleText", Localize( CharacterClass_GetCharacterSelectSubtitle( character ) ) )
-	//RuiSetString( s_characters.characterSelectInfoRui, "descText", Localize( ItemFlavor_GetShortDescription( character ) ) )
+	// RuiSetString( s_characters.characterSelectInfoRui, "descText", Localize( ItemFlavor_GetShortDescription( character ) ) )
 	if ( s_characters.buttonWithFocus != button )
 		RuiSetGameTime( s_characters.characterSelectInfoRui, "initTime", Time() )
-	//RuiSetImage( s_characters.characterSelectInfoRui, "roleImage", CharacterClass_GetCharacterRoleImage( character ) )
+	// RuiSetImage( s_characters.characterSelectInfoRui, "roleImage", CharacterClass_GetCharacterRoleImage( character ) )
 
 	s_characters.buttonWithFocus = button
 
@@ -832,14 +815,14 @@ void function CharacterButton_OnGetFocus( var button )
 	{
 		array<GRXScriptOffer> offers = GRX_GetItemDedicatedStoreOffers( character, "character" )
 
-		bool isOwned                    = GRX_IsItemOwnedByPlayer( character )
-		bool isPurchasableAtAll         = (offers.len() > 0)
+		bool isOwned = GRX_IsItemOwnedByPlayer( character )
+		bool isPurchasableAtAll = ( offers.len() > 0 )
 		bool isPurchasableByLocalPlayer = !isOwned && isPurchasableAtAll
 
 		if ( isPurchasableByLocalPlayer )
 		{
 			Assert( offers.len() == 1 )
-			GRXScriptOffer offer = offers[0]
+			GRXScriptOffer offer = offers[ 0 ]
 
 			array<string> formattedPrices
 			foreach ( ItemFlavorBag price in offer.prices )
@@ -850,9 +833,9 @@ void function CharacterButton_OnGetFocus( var button )
 			if ( formattedPrices.len() == 0 )
 				priceText = "#STORE_CHARACTER_UNAVAILALBE"
 			else if ( formattedPrices.len() == 1 )
-				priceText = Localize( "#STORE_PRICE_N", formattedPrices[0] )
+				priceText = Localize( "#STORE_PRICE_N", formattedPrices[ 0 ] )
 			else if ( formattedPrices.len() == 2 )
-				priceText = Localize( "#STORE_PRICE_N_N", formattedPrices[0], formattedPrices[1] )
+				priceText = Localize( "#STORE_PRICE_N_N", formattedPrices[ 0 ], formattedPrices[ 1 ] )
 		}
 		else if ( isOwned )
 		{
@@ -869,9 +852,7 @@ void function CharacterButton_OnGetFocus( var button )
 	RunClientScript( "UIToClient_PreviewCharacterSkin", ItemFlavor_GetGUID( characterSkin ), ItemFlavor_GetGUID( character ) )
 }
 
-
-
-//////////////////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////////////////
 //
 // ██╗      ██████╗  ██████╗ ████████╗    ████████╗██╗ ██████╗██╗  ██╗
 // ██║     ██╔═══██╗██╔═══██╗╚══██╔══╝    ╚══██╔══╝██║██╔════╝██║ ██╔╝
@@ -880,14 +861,14 @@ void function CharacterButton_OnGetFocus( var button )
 // ███████╗╚██████╔╝╚██████╔╝   ██║          ██║   ██║╚██████╗██║  ██╗
 // ╚══════╝ ╚═════╝  ╚═════╝    ╚═╝          ╚═╝   ╚═╝ ╚═════╝╚═╝  ╚═╝
 //
-//////////////////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////////////////
 
 void function InitLootPanel( var panel )
 {
 	var lootPanelA = Hud_GetChild( panel, "LootPanelA" )
-	//	var rui = Hud_GetRui( Hud_GetChild( lootPanelA, "LootFrame" ) )
-	//	RuiSetImage( rui, "basicImage", $"rui/menu/store/loot_tick_temp" )
-	//HudElem_SetRuiArg( Hud_GetChild( lootPanelA, "LootFrame" ), "lootImage", $"rui/menu/store/loot_tick_temp" )
+	// 	var rui = Hud_GetRui( Hud_GetChild( lootPanelA, "LootFrame" ) )
+	// 	RuiSetImage( rui, "basicImage", $"rui/menu/store/loot_tick_temp" )
+	// HudElem_SetRuiArg( Hud_GetChild( lootPanelA, "LootFrame" ), "lootImage", $"rui/menu/store/loot_tick_temp" )
 
 	s_loot.lootPanel = Hud_GetChild( lootPanelA, "PanelContent" )
 	HudElem_SetRuiArg( s_loot.lootPanel, "titleText", Localize( "#RARE_LOOT_TICK" ) )
@@ -937,7 +918,6 @@ void function InitLootPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 }
 
-
 void function LootPanel_OnShow( var panel )
 {
 	AddCallbackAndCallNow_OnGRXInventoryStateChanged( UpdateLootTickButtons )
@@ -945,12 +925,10 @@ void function LootPanel_OnShow( var panel )
 	UI_SetPresentationType( ePresentationType.WEAPON_CATEGORY )
 }
 
-
 void function LootPanel_OnHide( var panel )
 {
 	RemoveCallback_OnGRXInventoryStateChanged( UpdateLootTickButtons )
 }
-
 
 void function OpenLootBoxButton_OnActivate( var button )
 {
@@ -960,14 +938,12 @@ void function OpenLootBoxButton_OnActivate( var button )
 	AdvanceMenu( GetMenu( "LootBoxOpen" ) )
 }
 
-
 GRXScriptOffer ornull function GetLootTickPurchaseOffer()
 {
-	ItemFlavor lootTick          = GetItemFlavorByAsset( $"settings/itemflav/pack/cosmetic_rare.rpak" )
+	ItemFlavor lootTick = GetItemFlavorByAsset( $"settings/itemflav/pack/cosmetic_rare.rpak" )
 	array<GRXScriptOffer> offers = GRX_GetItemDedicatedStoreOffers( lootTick, "loot" )
-	return offers.len() > 0 ? offers[0] : null
+	return offers.len() > 0 ? offers[ 0 ] : null
 }
-
 
 void function UpdateLootTickButtons()
 {
@@ -977,12 +953,11 @@ void function UpdateLootTickButtons()
 	UpdateLootBoxButton( s_loot.lootButtonOpen )
 }
 
-
 void function UpdateLootTickButton( var button, int quantity )
 {
 	HudElem_SetRuiArg( button, "buttonText", "#PURCHASE" )
 
-	bool purchaseLock   = false
+	bool purchaseLock = false
 	string purchaseDesc = ""
 	if ( GRX_IsInventoryReady() && GRX_AreOffersReady() )
 	{
@@ -990,10 +965,12 @@ void function UpdateLootTickButton( var button, int quantity )
 		if ( offer != null )
 		{
 			expect GRXScriptOffer( offer )
-			purchaseDesc = Localize( "#STORE_PURCHASE_N_FOR_N", quantity, GRX_GetFormattedPrice( offer.prices[0], quantity ) )
-			ItemFlavor lootTickFlavor = offer.output.flavors[0] //
+			purchaseDesc = Localize( "#STORE_PURCHASE_N_FOR_N", quantity, GRX_GetFormattedPrice( offer.prices[ 0 ], quantity ) )
+			ItemFlavor lootTickFlavor = offer.output.flavors[
+				0
+			] //
 
-			purchaseLock = false//
+			purchaseLock = false //
 		}
 		else
 		{
@@ -1009,7 +986,6 @@ void function UpdateLootTickButton( var button, int quantity )
 	HudElem_SetRuiArg( button, "descText", purchaseDesc )
 }
 
-
 void function LootTickPurchaseButton_Activate( var button )
 {
 	if ( Hud_IsLocked( button ) )
@@ -1021,7 +997,7 @@ void function LootTickPurchaseButton_Activate( var button )
 		EmitUISound( "menu_deny" )
 		return
 	}
-	expect GRXScriptOffer(offer)
+	expect GRXScriptOffer( offer )
 
 	int quantity = 1
 	if ( int( Hud_GetScriptID( button ) ) != 0 )
@@ -1035,7 +1011,6 @@ void function LootTickPurchaseButton_Activate( var button )
 	PurchaseDialog( pdc )
 }
 
-
 void function OnLootTickPurchaseResult( bool wasSuccessful )
 {
 	if ( wasSuccessful )
@@ -1044,9 +1019,7 @@ void function OnLootTickPurchaseResult( bool wasSuccessful )
 	}
 }
 
-
-
-////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////
 //
 // ███████╗ ██████╗    ███████╗██╗  ██╗ ██████╗ ██████╗
 // ██╔════╝██╔════╝    ██╔════╝██║  ██║██╔═══██╗██╔══██╗
@@ -1055,7 +1028,7 @@ void function OnLootTickPurchaseResult( bool wasSuccessful )
 // ███████╗╚██████╗    ███████║██║  ██║╚██████╔╝██║
 // ╚══════╝ ╚═════╝    ╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚═╝
 //
-////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////
 
 void function InitOffersPanel( var panel )
 {
@@ -1077,8 +1050,8 @@ void function InitOffersPanel( var panel )
 
 	for ( int index = 0; index < s_offers.shopButtons.len(); index++ )
 	{
-		Hud_AddEventHandler( s_offers.shopButtons[index], UIE_CLICK, OfferButton_Activate )
-		Hud_SetEnabled( s_offers.shopButtons[index], false )
+		Hud_AddEventHandler( s_offers.shopButtons[ index ], UIE_CLICK, OfferButton_Activate )
+		Hud_SetEnabled( s_offers.shopButtons[ index ], false )
 	}
 
 	RuiSetString( Hud_GetRui( Hud_GetChild( panel, "LeftHeader" ) ), "titleText", "#MENU_STORE_FEATURED" )
@@ -1090,7 +1063,6 @@ void function InitOffersPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 }
 
-
 void function OffersPanel_OnShow( var panel )
 {
 	UI_SetPresentationType( ePresentationType.WEAPON_CATEGORY )
@@ -1101,13 +1073,11 @@ void function OffersPanel_OnShow( var panel )
 	thread OffersPanel_Think( panel )
 }
 
-
 void function OffersPanel_OnHide( var panel )
 {
 	RemoveCallback_OnGRXInventoryStateChanged( UpdateOffersPanel )
 	RemoveCallback_OnGRXOffersRefreshed( UpdateOffersPanel )
 }
-
 
 void function UpdateOffersPanel()
 {
@@ -1128,7 +1098,6 @@ void function UpdateOffersPanel()
 	}
 }
 
-
 void function OffersPanel_Think( var panel )
 {
 	Signal( uiGlobal.signalDummy, "OffersPanel_Think" )
@@ -1143,25 +1112,24 @@ void function OffersPanel_Think( var panel )
 	}
 }
 
-
 void function InitOffers()
 {
-	int totalWidth    = 0
+	int totalWidth = 0
 	int featuredWidth = 0
 
 	int exclusiveWidth = 0
-	int exclusiveX     = 0
+	int exclusiveX = 0
 
 	var dataTable = GetDataTable( $"datatable/seasonal_store_data.rpak" )
 	for ( int i = 0; i < GetDatatableRowCount( dataTable ); i++ )
 	{
-		string seasonTag              = GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "seasonTag" ) ).tolower()
-		asset tallImage               = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "tallImage" ) )
-		asset squareImage             = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "squareImage" ) )
-		asset tallFrameOverlayImage   = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "tallFrameOverlay" ) )
+		string seasonTag = GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "seasonTag" ) ).tolower()
+		asset tallImage = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "tallImage" ) )
+		asset squareImage = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "squareImage" ) )
+		asset tallFrameOverlayImage = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "tallFrameOverlay" ) )
 		asset squareFrameOverlayImage = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "squareFrameOverlay" ) )
-		asset topImage                = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "topImage" ) )
-		asset specialPageHeaderImage  = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "specialPageHeaderImage" ) )
+		asset topImage = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "topImage" ) )
+		asset specialPageHeaderImage = GetDataTableAsset( dataTable, i, GetDataTableColumnByName( dataTable, "specialPageHeaderImage" ) )
 		string specialPageHeaderTitle = GetDataTableString( dataTable, i, GetDataTableColumnByName( dataTable, "specialPageHeaderTitle" ) )
 
 		SeasonalStoreData seasonalStoreData
@@ -1174,15 +1142,15 @@ void function InitOffers()
 		seasonalStoreData.specialPageHeaderImage = specialPageHeaderImage
 		seasonalStoreData.specialPageHeaderTitle = specialPageHeaderTitle
 
-		s_offers.seasonalDataMap[seasonTag] <- seasonalStoreData
+		s_offers.seasonalDataMap[ seasonTag ] <- seasonalStoreData
 	}
 
-	int featuredColumns  = 0
+	int featuredColumns = 0
 	int exclusiveColumns = 0
 
 	bool isSpecialPageHeaderDataValid = false
-	asset specialPageHeaderImage      = $""
-	string specialPageHeaderTitle     = ""
+	asset specialPageHeaderImage = $""
+	string specialPageHeaderTitle = ""
 
 	for ( int col = 0; col < 5; col++ )
 	{
@@ -1192,19 +1160,19 @@ void function InitOffers()
 			if ( file.DEV_fakeOffers_itemRef != "" )
 			{
 				array<GRXScriptOffer> fakeOffers
-				for ( int fakeOfferIdx = 0; fakeOfferIdx < file.DEV_fakeOffers_columnCounts[col]; fakeOfferIdx++ )
+				for ( int fakeOfferIdx = 0; fakeOfferIdx < file.DEV_fakeOffers_columnCounts[ col ]; fakeOfferIdx++ )
 				{
 					ItemFlavor flav = GetItemFlavorByHumanReadableRef( file.DEV_fakeOffers_itemRef )
 					GRXScriptOffer fakeOffer
-					fakeOffer.output.flavors = [flav]
-					fakeOffer.output.quantities = [1]
+					fakeOffer.output.flavors = [ flav ]
+					fakeOffer.output.quantities = [ 1 ]
 					fakeOffer.prices = [ MakeItemFlavorBag( { [GetItemFlavorByHumanReadableRef( "grx_currency_premium" )] = 550, } ) ]
 					fakeOffer.titleText = ItemFlavor_GetLongName( flav )
 					fakeOffer.descText = ItemFlavor_GetTypeName( flav )
 					fakeOffer.image = ItemFlavor_GetIcon( flav )
 					fakeOffer.imageRef = ""
 					fakeOffer.tagText = "banana"
-					fakeOffer.seasonTag = file.DEV_fakeOffers_seasonTag//
+					fakeOffer.seasonTag = file.DEV_fakeOffers_seasonTag //
 					fakeOffer.originalPrice = MakeItemFlavorBag( { [GetItemFlavorByHumanReadableRef( "grx_currency_premium" )] = 700, } )
 					fakeOffer.expireTime = int( ceil( GetUnixTimestamp() / 1000.0 ) * 1000.0 )
 					fakeOffers.append( fakeOffer )
@@ -1219,52 +1187,60 @@ void function InitOffers()
 
 			if ( isSpecialPageHeaderDataValid )
 			{
-				if ( s_offers.seasonalDataMap[seasonTag].specialPageHeaderImage != specialPageHeaderImage )
+				if ( s_offers.seasonalDataMap[ seasonTag ].specialPageHeaderImage != specialPageHeaderImage )
 				{
-					Warning( "Mismatched store special page header images: \"%s\", \"%s\"", string(specialPageHeaderImage), string(s_offers.seasonalDataMap[seasonTag].specialPageHeaderImage) )
+					Warning(
+						"Mismatched store special page header images: \"%s\", \"%s\"",
+						string( specialPageHeaderImage ),
+						string( s_offers.seasonalDataMap[ seasonTag ].specialPageHeaderImage )
+					)
 					specialPageHeaderImage = $""
 				}
-				if ( s_offers.seasonalDataMap[seasonTag].specialPageHeaderTitle != specialPageHeaderTitle )
+				if ( s_offers.seasonalDataMap[ seasonTag ].specialPageHeaderTitle != specialPageHeaderTitle )
 				{
-					Warning( "Mismatched store special page header titles: \"%s\", \"%s\"", specialPageHeaderTitle, s_offers.seasonalDataMap[seasonTag].specialPageHeaderTitle )
+					Warning(
+						"Mismatched store special page header titles: \"%s\", \"%s\"",
+						specialPageHeaderTitle,
+						s_offers.seasonalDataMap[ seasonTag ].specialPageHeaderTitle
+					)
 					specialPageHeaderTitle = ""
 				}
 			}
 			else
 			{
 				isSpecialPageHeaderDataValid = true
-				specialPageHeaderImage = s_offers.seasonalDataMap[seasonTag].specialPageHeaderImage
-				specialPageHeaderTitle = s_offers.seasonalDataMap[seasonTag].specialPageHeaderTitle
+				specialPageHeaderImage = s_offers.seasonalDataMap[ seasonTag ].specialPageHeaderImage
+				specialPageHeaderTitle = s_offers.seasonalDataMap[ seasonTag ].specialPageHeaderTitle
 			}
 		}
 
-		HudElem_SetRuiArg( s_offers.fullOfferButtons[col], "isSpacer", false )
-		HudElem_SetRuiArg( s_offers.topOfferButtons[col], "isSpacer", false )
-		HudElem_SetRuiArg( s_offers.bottomOfferButtons[col], "isSpacer", false )
-		Hud_SetVisible( s_offers.fullOfferButtons[col], false )
-		Hud_SetVisible( s_offers.topOfferButtons[col], false )
-		Hud_SetVisible( s_offers.bottomOfferButtons[col], false )
-		Hud_SetLocked( s_offers.fullOfferButtons[col], false )
-		Hud_SetLocked( s_offers.topOfferButtons[col], false )
-		Hud_SetLocked( s_offers.bottomOfferButtons[col], false )
+		HudElem_SetRuiArg( s_offers.fullOfferButtons[ col ], "isSpacer", false )
+		HudElem_SetRuiArg( s_offers.topOfferButtons[ col ], "isSpacer", false )
+		HudElem_SetRuiArg( s_offers.bottomOfferButtons[ col ], "isSpacer", false )
+		Hud_SetVisible( s_offers.fullOfferButtons[ col ], false )
+		Hud_SetVisible( s_offers.topOfferButtons[ col ], false )
+		Hud_SetVisible( s_offers.bottomOfferButtons[ col ], false )
+		Hud_SetLocked( s_offers.fullOfferButtons[ col ], false )
+		Hud_SetLocked( s_offers.topOfferButtons[ col ], false )
+		Hud_SetLocked( s_offers.bottomOfferButtons[ col ], false )
 
 		if ( columnOffers.len() == 0 )
 		{
 			if ( featuredWidth != 0 )
-				exclusiveWidth = (totalWidth - exclusiveX)
+				exclusiveWidth = ( totalWidth - exclusiveX )
 
 			if ( featuredWidth == 0 )
 				featuredWidth = totalWidth
 
-			Hud_SetWidth( s_offers.fullOfferButtons[col], Hud_GetBaseWidth( s_offers.fullOfferButtons[col] ) / 2 )
-			Hud_SetWidth( s_offers.topOfferButtons[col], Hud_GetBaseWidth( s_offers.topOfferButtons[col] ) / 2 )
-			Hud_SetWidth( s_offers.bottomOfferButtons[col], Hud_GetBaseWidth( s_offers.bottomOfferButtons[col] ) / 2 )
+			Hud_SetWidth( s_offers.fullOfferButtons[ col ], Hud_GetBaseWidth( s_offers.fullOfferButtons[ col ] ) / 2 )
+			Hud_SetWidth( s_offers.topOfferButtons[ col ], Hud_GetBaseWidth( s_offers.topOfferButtons[ col ] ) / 2 )
+			Hud_SetWidth( s_offers.bottomOfferButtons[ col ], Hud_GetBaseWidth( s_offers.bottomOfferButtons[ col ] ) / 2 )
 		}
 		else if ( columnOffers.len() == 1 )
 		{
 			if ( featuredWidth != 0 && exclusiveX == 0 )
 			{
-				exclusiveX = totalWidth + Hud_GetX( s_offers.fullOfferButtons[col] )
+				exclusiveX = totalWidth + Hud_GetX( s_offers.fullOfferButtons[ col ] )
 				exclusiveColumns++
 			}
 			else
@@ -1272,24 +1248,24 @@ void function InitOffers()
 				featuredColumns++
 			}
 
-			Hud_ReturnToBaseSize( s_offers.fullOfferButtons[col] )
-			Hud_ReturnToBaseSize( s_offers.topOfferButtons[col] )
-			Hud_ReturnToBaseSize( s_offers.bottomOfferButtons[col] )
+			Hud_ReturnToBaseSize( s_offers.fullOfferButtons[ col ] )
+			Hud_ReturnToBaseSize( s_offers.topOfferButtons[ col ] )
+			Hud_ReturnToBaseSize( s_offers.bottomOfferButtons[ col ] )
 
-			Hud_SetVisible( s_offers.fullOfferButtons[col], true )
-			Hud_SetVisible( s_offers.topOfferButtons[col], false )
-			Hud_SetVisible( s_offers.bottomOfferButtons[col], false )
+			Hud_SetVisible( s_offers.fullOfferButtons[ col ], true )
+			Hud_SetVisible( s_offers.topOfferButtons[ col ], false )
+			Hud_SetVisible( s_offers.bottomOfferButtons[ col ], false )
 
-			InitOfferButton( s_offers.fullOfferButtons[col], columnOffers[0], true )
+			InitOfferButton( s_offers.fullOfferButtons[ col ], columnOffers[ 0 ], true )
 
-			if ( columnOffers[0].prereq != null && col > 0 )
-				InitSpacerButton( s_offers.fullOfferButtons[col - 1], columnOffers[0] )
+			if ( columnOffers[ 0 ].prereq != null && col > 0 )
+				InitSpacerButton( s_offers.fullOfferButtons[ col - 1 ], columnOffers[ 0 ] )
 		}
 		else if ( columnOffers.len() == 2 )
 		{
 			if ( featuredWidth != 0 && exclusiveX == 0 )
 			{
-				exclusiveX = totalWidth + Hud_GetX( s_offers.fullOfferButtons[col] )
+				exclusiveX = totalWidth + Hud_GetX( s_offers.fullOfferButtons[ col ] )
 				exclusiveColumns++
 			}
 			else
@@ -1297,24 +1273,24 @@ void function InitOffers()
 				featuredColumns++
 			}
 
-			Hud_ReturnToBaseSize( s_offers.fullOfferButtons[col] )
-			Hud_ReturnToBaseSize( s_offers.topOfferButtons[col] )
-			Hud_ReturnToBaseSize( s_offers.bottomOfferButtons[col] )
+			Hud_ReturnToBaseSize( s_offers.fullOfferButtons[ col ] )
+			Hud_ReturnToBaseSize( s_offers.topOfferButtons[ col ] )
+			Hud_ReturnToBaseSize( s_offers.bottomOfferButtons[ col ] )
 
-			Hud_SetVisible( s_offers.fullOfferButtons[col], false )
-			Hud_SetVisible( s_offers.topOfferButtons[col], true )
-			Hud_SetVisible( s_offers.bottomOfferButtons[col], true )
+			Hud_SetVisible( s_offers.fullOfferButtons[ col ], false )
+			Hud_SetVisible( s_offers.topOfferButtons[ col ], true )
+			Hud_SetVisible( s_offers.bottomOfferButtons[ col ], true )
 
-			InitOfferButton( s_offers.topOfferButtons[col], columnOffers[0], false )
-			InitOfferButton( s_offers.bottomOfferButtons[col], columnOffers[1], false )
+			InitOfferButton( s_offers.topOfferButtons[ col ], columnOffers[ 0 ], false )
+			InitOfferButton( s_offers.bottomOfferButtons[ col ], columnOffers[ 1 ], false )
 
-			if ( columnOffers[0].prereq != null && col > 0 )
-				InitSpacerButton( s_offers.topOfferButtons[col - 1], columnOffers[0] )
-			if ( columnOffers[1].prereq != null && col > 0 )
-				InitSpacerButton( s_offers.bottomOfferButtons[col - 1], columnOffers[1] )
+			if ( columnOffers[ 0 ].prereq != null && col > 0 )
+				InitSpacerButton( s_offers.topOfferButtons[ col - 1 ], columnOffers[ 0 ] )
+			if ( columnOffers[ 1 ].prereq != null && col > 0 )
+				InitSpacerButton( s_offers.bottomOfferButtons[ col - 1 ], columnOffers[ 1 ] )
 		}
 
-		totalWidth += Hud_GetX( s_offers.fullOfferButtons[col] ) + Hud_GetWidth( s_offers.fullOfferButtons[col] )
+		totalWidth += Hud_GetX( s_offers.fullOfferButtons[ col ] ) + Hud_GetWidth( s_offers.fullOfferButtons[ col ] )
 	}
 
 	if ( specialPageHeaderImage != $"" || specialPageHeaderTitle != "" )
@@ -1341,7 +1317,6 @@ void function InitOffers()
 	Hud_SetWidth( s_offers.exclusiveHeader, exclusiveWidth > 0 ? exclusiveWidth : totalWidth - exclusiveX )
 }
 
-
 void function InitSpacerButton( var button, GRXScriptOffer offerData )
 {
 	ItemFlavor prereqFlav = expect ItemFlavor( offerData.prereq )
@@ -1351,13 +1326,12 @@ void function InitSpacerButton( var button, GRXScriptOffer offerData )
 	HudElem_SetRuiArg( button, "isSpacer", true )
 
 	if ( button in s_offers.buttonToOfferData )
-		delete s_offers.buttonToOfferData[button]
+		delete s_offers.buttonToOfferData[ button ]
 }
-
 
 void function ClearOffers()
 {
-	foreach( button in s_offers.shopButtons )
+	foreach ( button in s_offers.shopButtons )
 	{
 		var rui = Hud_GetRui( button )
 
@@ -1375,32 +1349,30 @@ void function ClearOffers()
 	}
 }
 
-
 #if DEVELOPER
-void function DEV_OffersPanel_DoFakeOffers( bool doIt = false, string itemRef = "character_skin_caustic_legendary_04", string seasonTag = "", int col0 = 2, int col1 = 1, int col2 = 1, int col3 = 1, int col4 = 1 )
-{
-	if ( !doIt )
-		itemRef = ""
+	void function DEV_OffersPanel_DoFakeOffers( bool doIt = false, string itemRef = "character_skin_caustic_legendary_04", string seasonTag = "", int col0 = 2, int col1 = 1, int col2 = 1, int col3 = 1, int col4 = 1 )
+	{
+		if ( !doIt )
+			itemRef = ""
 
-	file.DEV_fakeOffers_itemRef = itemRef
-	file.DEV_fakeOffers_seasonTag = seasonTag
-	file.DEV_fakeOffers_columnCounts[0] = col0
-	file.DEV_fakeOffers_columnCounts[1] = col1
-	file.DEV_fakeOffers_columnCounts[2] = col2
-	file.DEV_fakeOffers_columnCounts[3] = col3
-	file.DEV_fakeOffers_columnCounts[4] = col4
-}
+		file.DEV_fakeOffers_itemRef = itemRef
+		file.DEV_fakeOffers_seasonTag = seasonTag
+		file.DEV_fakeOffers_columnCounts[ 0 ] = col0
+		file.DEV_fakeOffers_columnCounts[ 1 ] = col1
+		file.DEV_fakeOffers_columnCounts[ 2 ] = col2
+		file.DEV_fakeOffers_columnCounts[ 3 ] = col3
+		file.DEV_fakeOffers_columnCounts[ 4 ] = col4
+	}
 #endif
-
 
 void function OfferButton_Activate( var button )
 {
-	if ( !(button in s_offers.buttonToOfferData) )
+	if ( !( button in s_offers.buttonToOfferData ) )
 		return
 
-	GRXScriptOffer offer = s_offers.buttonToOfferData[button]
+	GRXScriptOffer offer = s_offers.buttonToOfferData[ button ]
 	Assert( offer.output.flavors.len() == 1 )
-	ItemFlavor flav = s_offers.buttonToOfferData[button].output.flavors[0]
+	ItemFlavor flav = s_offers.buttonToOfferData[ button ].output.flavors[ 0 ]
 
 	if ( InspectItemTypePresentationSupported( flav ) )
 	{
@@ -1415,76 +1387,60 @@ void function OfferButton_Activate( var button )
 	}
 }
 
-
 void function InitOfferButton( var button, GRXScriptOffer offerData, bool isTall )
 {
 	// var rui = Hud_GetRui( button )
-
 	// if ( GetConVarBool( "assetdownloads_enabled" ) )
 	// {
 	// 	offerData.image = GetDownloadedImageAsset( offerData.imageRef, offerData.imageRef, ePakType.DL_STORE, button )
 	// }
 	// RuiSetImage( rui, "ecImage", offerData.image )
-
 	// RuiSetString( rui, "ecTitle", offerData.titleText )
 	// RuiSetString( rui, "ecDesc", ""/**/ )
 	// RuiSetString( rui, "tagText", offerData.tagText )
-
 	// string originalPriceText = ""
 	// if ( offerData.originalPrice != null )
 	// 	originalPriceText = GRX_GetFormattedPrice( expect ItemFlavorBag(offerData.originalPrice) )
 	// RuiSetString( rui, "ecOriginalPrice", originalPriceText )
-
 	// asset topImage
 	// asset backgroundImage
 	// asset frameOverlayImage
 	// string seasonTag = offerData.seasonTag in s_offers.seasonalDataMap ? offerData.seasonTag : "default"
-
 	// topImage = s_offers.seasonalDataMap[seasonTag].topImage
 	// backgroundImage = isTall ? s_offers.seasonalDataMap[seasonTag].tallImage : s_offers.seasonalDataMap[seasonTag].squareImage
 	// frameOverlayImage = isTall ? s_offers.seasonalDataMap[seasonTag].tallFrameOverlayImage : s_offers.seasonalDataMap[seasonTag].squareFrameOverlayImage
-
 	// RuiSetImage( rui, "topSlotImg", topImage )
 	// RuiSetImage( rui, "backgroundImg", backgroundImage )
 	// RuiSetImage( rui, "frameOverlayImg", frameOverlayImage )
-
 	// if ( offerData.tooltipDesc != "" )
 	// {
 	// 	ToolTipData tooltipData
 	// 	tooltipData.titleText = offerData.tooltipTitle
 	// 	tooltipData.descText = offerData.tooltipDesc
-
 	// 	Hud_SetToolTipData( button, tooltipData )
 	// }
 	// else
 	// {
 	// 	Hud_ClearToolTipData( button )
 	// }
-
 	// bool isPurchasableByLocalPlayer = false
 	// string priceText                = ""
-
 	// Assert( offerData.output.flavors.len() == 1 )
-
 	// ItemFlavor itemFlav               = offerData.output.flavors[0]
 	// ItemFlavorPurchasabilityInfo ifpi = GRX_GetItemPurchasabilityInfo( itemFlav )
-
 	// float vertAlign = 0.0
 	// switch ( ItemFlavor_GetType( itemFlav ) )
 	// {
 	// 	case eItemType.weapon_skin:
 	// 		vertAlign = -0.6
 	// 		break
-
 	// 	default:
 	// 		vertAlign = -0.1
 	// 		break
 	// }
 	// RuiSetFloat( rui, "vertAlign", vertAlign )
 	// //
-
 	// bool isOfferFullyClaimed = GRXOffer_IsFullyClaimed( offerData )
-
 	// asset containerImage = $""
 	// if ( !offerData.isAvailable )
 	// {
@@ -1505,7 +1461,6 @@ void function InitOfferButton( var button, GRXScriptOffer offerData, bool isTall
 	// 		{
 	// 			if ( price == 0 )
 	// 				continue
-
 	// 			containerImage = GRX_CURRENCY_CONTAINERS[currencyIndex]
 	// 			break
 	// 		}
@@ -1516,21 +1471,17 @@ void function InitOfferButton( var button, GRXScriptOffer offerData, bool isTall
 	// 	Warning( "Offer has no price: %s", ItemFlavor_GetHumanReadableRef( itemFlav ) )
 	// 	priceText = "#UNAVAILABLE"
 	// }
-
 	// RuiSetImage( rui, "ecContainerImage", containerImage )
 	// RuiSetString( rui, "ecPrice", priceText )
 	// RuiSetInt( rui, "rarity", ItemFlavor_GetQuality( itemFlav ) )
 	// RuiSetString( rui, "rarityName", ItemFlavor_GetQualityName( itemFlav ) )
-
 	// int remainingTime = offerData.expireTime - GetUnixTimestamp()
 	// if ( remainingTime > 0 )
 	// 	RuiSetGameTime( rui, "expireTime", Time() + remainingTime )
 	// else
 	// 	RuiSetGameTime( rui, "expireTime", RUI_BADGAMETIME )
-
 	// //
 	// Hud_SetEnabled( button, true )
-
 	// if ( offerData.prereq != null )
 	// {
 	// 	ItemFlavor prereqFlav = expect ItemFlavor( offerData.prereq )
@@ -1543,10 +1494,8 @@ void function InitOfferButton( var button, GRXScriptOffer offerData, bool isTall
 	// {
 	// 	RuiSetString( rui, "ecReqs", "" )
 	// }
-
 	// s_offers.buttonToOfferData[button] <- offerData
 }
-
 
 void function JumpToStoreCharacter( ItemFlavor character )
 {
@@ -1562,14 +1511,13 @@ void function JumpToStoreCharacter( ItemFlavor character )
 
 	foreach ( button in s_characters.buttons )
 	{
-		if ( s_characters.buttonToCharacter[button] == character )
+		if ( s_characters.buttonToCharacter[ button ] == character )
 		{
 			Hud_SetFocused( button )
 			return
 		}
 	}
 }
-
 
 void function JumpToStoreSkin( ItemFlavor skin )
 {
@@ -1592,7 +1540,6 @@ void function JumpToStoreSkin( ItemFlavor skin )
 	}
 }
 
-
 void function JumpToThemedShop()
 {
 	while ( GetActiveMenu() != GetMenu( "LobbyMenu" ) )
@@ -1604,7 +1551,6 @@ void function JumpToThemedShop()
 	TabData legendsTabData = GetTabDataForPanel( file.storePanel )
 	ActivateTab( legendsTabData, Tab_GetTabIndexByBodyName( legendsTabData, "ThemedShopPanel" ) )
 }
-
 
 void function CharactersPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {

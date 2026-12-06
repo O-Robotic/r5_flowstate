@@ -1,16 +1,15 @@
-
 global function InitADSControlsMenuConsole
 global function InitADSControlsPanelConsole
 global function RestoreADSDefaultsGamePad
 
 struct
 {
-	var                menu
-	var                panel
+	var menu
+	var panel
 	table<var, string> buttonTitles
 	table<var, string> buttonDescriptions
-	var                detailsPanel
-	var                contentPanel
+	var detailsPanel
+	var contentPanel
 
 	array<ConVarData> conVarDataList
 
@@ -18,13 +17,11 @@ struct
 	array<var> defaultItems
 } file
 
-
 void function InitADSControlsMenuConsole( var menu ) //
 {
 	file.menu = menu
 	AddMenuEventHandler( menu, eUIEvent.MENU_OPEN, OnOpenControlsADSMenuConsole )
 }
-
 
 void function InitADSControlsPanelConsole( var panel )
 {
@@ -36,13 +33,25 @@ void function InitADSControlsPanelConsole( var panel )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, OnADSControlsPanel_Show )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, OnADSControlsPanel_Hide )
 
-	SetupSettingsButton( Hud_GetChild( contentPanel, "SwchLookSensitivity" ), "#LOOK_SENSITIVITY", "#GAMEPAD_MENU_SENSITIVITY_DESC", $"rui/menu/settings/settings_gamepad" )
+	SetupSettingsButton(
+		Hud_GetChild( contentPanel, "SwchLookSensitivity" ),
+		"#LOOK_SENSITIVITY",
+		"#GAMEPAD_MENU_SENSITIVITY_DESC",
+		$"rui/menu/settings/settings_gamepad"
+	)
 
 	var button = Hud_GetChild( contentPanel, "SwchCustomADSEnabled" )
 	SetupSettingsButton( button, "#PEROPTICADS_ENABLED", "#PEROPTICADS_ENABLED_DESC", $"" )
 	AddButtonEventHandler( button, UIE_CHANGE, Button_Toggle_ADSEnabled )
 
-	file.defaultItems.append( SetupSettingsButton( Hud_GetChild( contentPanel, "SwchLookSensitivityADS" ), "#LOOK_SENSITIVITY_ADS", "#GAMEPAD_MENU_SENSITIVITY_ADS_DESC", $"rui/menu/settings/settings_gamepad" ) )
+	file.defaultItems.append(
+		SetupSettingsButton(
+			Hud_GetChild( contentPanel, "SwchLookSensitivityADS" ),
+			"#LOOK_SENSITIVITY_ADS",
+			"#GAMEPAD_MENU_SENSITIVITY_ADS_DESC",
+			$"rui/menu/settings/settings_gamepad"
+		)
+	)
 
 	file.customItems.append( SetupSettingsButton( Hud_GetChild( contentPanel, "SwchLookSensitivityADS0" ), "#PEROPTICADS_0", "", $"" ) )
 	file.customItems.append( SetupSettingsButton( Hud_GetChild( contentPanel, "SwchLookSensitivityADS1" ), "#PEROPTICADS_1", "", $"" ) )
@@ -60,13 +69,11 @@ void function InitADSControlsPanelConsole( var panel )
 	AddPanelFooterOption( panel, LEFT, -1, false, "#FOOTER_CHOICE_HINT", "" )
 }
 
-
 void function OnADSControlsPanel_Show( var panel )
 {
 	ScrollPanel_SetActive( panel, true )
 	ScrollPanel_Refresh( panel )
 }
-
 
 void function OnADSControlsPanel_Hide( var panel )
 {
@@ -74,14 +81,13 @@ void function OnADSControlsPanel_Hide( var panel )
 	SavePlayerSettings()
 }
 
-
 void function OnOpenControlsADSMenuConsole()
 {
 	if ( IsLobby() )
 		UI_SetPresentationType( ePresentationType.WEAPON_CATEGORY )
 	SetBlurEnabled( true )
 
-	ShowPanel( Hud_GetChild( file.menu, "ADSControlsPanel" ) )//
+	ShowPanel( Hud_GetChild( file.menu, "ADSControlsPanel" ) ) //
 	Button_Toggle_ADSEnabled( null )
 }
 
@@ -96,23 +102,22 @@ void function Button_Toggle_ADSEnabled( var button )
 		Hud_SetEnabled( item, !isEnabled )
 }
 
-
 void function OpenConfirmRestoreLookControlsDefaultsDialog( var button )
 {
 	ConfirmDialogData data
 	data.headerText = "#RESTORE_LOOK_DEFAULTS"
 	data.messageText = "#RESTORE_LOOK_DEFAULTS_DESC"
-	data.resultCallback = void function ( int result ) : ()
-	{
-		if ( result != eDialogResult.YES )
-			return
+	data.resultCallback =
+		void function( int result ) : ()
+		{
+			if ( result != eDialogResult.YES )
+				return
 
-		RestoreADSDefaultsGamePad()
-		Button_Toggle_ADSEnabled( null )
-	}
+			RestoreADSDefaultsGamePad()
+			Button_Toggle_ADSEnabled( null )
+		}
 	OpenConfirmDialogFromData( data )
 }
-
 
 void function RestoreADSDefaultsGamePad()
 {

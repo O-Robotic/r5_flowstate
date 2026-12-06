@@ -8,19 +8,19 @@ global function CodeCallback_PreBuildAINFile
 global function GetNextMoverPathNodes
 global function MoverThink
 
-const FX_BARREL_EXPLOSION 						= $"P_spectre_suicide"
-const FX_GENERATOR_EXPLOSION 					= $"xo_exp_death"
-const FX_CONSOLE_EXPLOSION 						= $"xo_exp_death"
-const FX_PANEL_EXPLOSION 						= $"P_drone_exp_md"
-const FX_BARREL_FIRE_SMOKE						= $"P_fire_small_FULL"
-const FX_GENERATOR_FIRE_SMOKE					= $"P_fire_med_FULL"
-const FX_CONSOLE_FIRE_SMOKE						= $"P_fire_med_FULL"
-const FX_PANEL_FIRE_SMOKE						= $"P_fire_small_FULL"
+const FX_BARREL_EXPLOSION = $"P_spectre_suicide"
+const FX_GENERATOR_EXPLOSION = $"xo_exp_death"
+const FX_CONSOLE_EXPLOSION = $"xo_exp_death"
+const FX_PANEL_EXPLOSION = $"P_drone_exp_md"
+const FX_BARREL_FIRE_SMOKE = $"P_fire_small_FULL"
+const FX_GENERATOR_FIRE_SMOKE = $"P_fire_med_FULL"
+const FX_CONSOLE_FIRE_SMOKE = $"P_fire_med_FULL"
+const FX_PANEL_FIRE_SMOKE = $"P_fire_small_FULL"
 
-const SOUND_BARREL_EXPLODE 						= "corporate_spectre_death_explode"
-const SOUND_GENERATOR_EXPLODE 					= "Goblin_Dropship_Explode"
-const SOUND_PANEL_EXPLODE 						= "AngelCity_Scr_DroneExplodes"
-const SOUND_CONSOLE_EXPLODE 					= "corporate_spectre_death_explode"
+const SOUND_BARREL_EXPLODE = "corporate_spectre_death_explode"
+const SOUND_GENERATOR_EXPLODE = "Goblin_Dropship_Explode"
+const SOUND_PANEL_EXPLODE = "AngelCity_Scr_DroneExplodes"
+const SOUND_CONSOLE_EXPLODE = "corporate_spectre_death_explode"
 
 const FAN_PUSH_RAMP_TIME = 0.8
 const FAN_DEFAULT_PUSH_ACCEL = 25000 // units/sec^2
@@ -28,8 +28,8 @@ const FAN_PUSH_ANTI_GRAVITY = 1000 // units/sec^2
 const bool FAN_PUSH_DECAY_SIDE_VELOCITY = false
 const bool FAN_DEBUG = false
 
-const GRAPPLE_SWITCH_LEVER_MODEL_DEV			= $"mdl/test/roger_test/grapple_swtich_lever_dev.rmdl"
-const GRAPPLE_SWITCH_LARGE_LEVER_MODEL_DEV		= $"mdl/test/roger_test/grapple_swtich_large_lever_dev.rmdl"
+const GRAPPLE_SWITCH_LEVER_MODEL_DEV = $"mdl/test/roger_test/grapple_swtich_lever_dev.rmdl"
+const GRAPPLE_SWITCH_LARGE_LEVER_MODEL_DEV = $"mdl/test/roger_test/grapple_swtich_large_lever_dev.rmdl"
 
 struct
 {
@@ -54,10 +54,10 @@ struct ScriptMoverData
 
 void function ScriptMovers_Init()
 {
-	AddSpawnCallbackEditorClass( "prop_dynamic", 				"script_door", 				ScriptedDoorInit )
-	AddSpawnCallbackEditorClass( "prop_dynamic", 				"script_switch", 			ScriptedSwitchInit )
-	AddSpawnCallbackEditorClass( "script_mover_lightweight", 	"script_rotator", 			ScriptedRotatorThink )
-	AddSpawnCallbackEditorClass( "script_mover_lightweight", 	"script_seesaw", 			SeeSawThink )
+	AddSpawnCallbackEditorClass( "prop_dynamic", "script_door", ScriptedDoorInit )
+	AddSpawnCallbackEditorClass( "prop_dynamic", "script_switch", ScriptedSwitchInit )
+	AddSpawnCallbackEditorClass( "script_mover_lightweight", "script_rotator", ScriptedRotatorThink )
+	AddSpawnCallbackEditorClass( "script_mover_lightweight", "script_seesaw", SeeSawThink )
 
 	AddSpawnCallback_ScriptName( "FanPusher", FanPusherThink )
 	AddSpawnCallbackEditorClass( "info_target", "script_fan_pusher", FanPusherThink )
@@ -162,29 +162,29 @@ void function CodeCallback_PreBuildAINFile()
 
 void function ScriptedDoorInit( entity door )
 {
-	//if ( GameModeRemove( door ) )
-		//return
+	// if ( GameModeRemove( door ) )
+	// return
 
-	//file.scriptDoors
-	//array<entity> scriptSwitches
+	// file.scriptDoors
+	// array<entity> scriptSwitches
 
 	#if DEVELOPER
-	array validModels = [
-		"mdl/door/door_416x288x32_rollupstyle01_animated.rmdl",
-		"mdl/door/door_208x144x16_rollupstyle01_animated.rmdl",
-		"mdl/door/door_imc_interior_03_128_animated.rmdl",
-		"mdl/door/door_imc_interior_03_128_left_animated.rmdl",
-		"mdl/door/pod_door_Hangar_IMC_01_animated.rmdl",
-        "mdl/door/door_512x512x16_elevatorstyle01_animated.rmdl",
-		"mdl/door/door_256x256x8_elevatorstyle01_animated.rmdl",
-        "mdl/door/door_128x104x8_rolldownstyle01_animated.rmdl",
-        "mdl/door/door_256x256x8_rolldownstyle01_animated.rmdl",
-        "mdl/door/door_256_02_beacon_metal_door_animated.rmdl",
-		"mdl/door/door_beacon_core_animated.rmdl",
-        "mdl/door/door_128x104x8_elevatorstyle01_animated.rmdl"
-        "mdl/door/door_marvin_animated.rmdl"
-	]
-	Assert( validModels.contains( string( door.GetModelName() ) ) , "Door model at " + door.GetOrigin() + " is invalid: " + door.GetModelName() )
+		array validModels = [
+			"mdl/door/door_416x288x32_rollupstyle01_animated.rmdl",
+			"mdl/door/door_208x144x16_rollupstyle01_animated.rmdl",
+			"mdl/door/door_imc_interior_03_128_animated.rmdl",
+			"mdl/door/door_imc_interior_03_128_left_animated.rmdl",
+			"mdl/door/pod_door_Hangar_IMC_01_animated.rmdl",
+			"mdl/door/door_512x512x16_elevatorstyle01_animated.rmdl",
+			"mdl/door/door_256x256x8_elevatorstyle01_animated.rmdl",
+			"mdl/door/door_128x104x8_rolldownstyle01_animated.rmdl",
+			"mdl/door/door_256x256x8_rolldownstyle01_animated.rmdl",
+			"mdl/door/door_256_02_beacon_metal_door_animated.rmdl",
+			"mdl/door/door_beacon_core_animated.rmdl",
+			"mdl/door/door_128x104x8_elevatorstyle01_animated.rmdl",
+			"mdl/door/door_marvin_animated.rmdl"
+		]
+		Assert( validModels.contains( string( door.GetModelName() ) ), "Door model at " + door.GetOrigin() + " is invalid: " + door.GetModelName() )
 	#endif
 
 	EndSignal( door, "OnDestroy" )
@@ -286,30 +286,27 @@ void function ScriptedDoorInit( entity door )
 	}
 }
 
-
 void function ScriptedSwitchInit( entity button )
 {
 	#if DEVELOPER
-	array<string> validModels = [
-		"mdl/IMC_base/door_lock_large_imc_01.rmdl",
-		"mdl/domestic/light_switch_touchscreen.rmdl",
-		"mdl/props/pressure_plates/pressure_plate_titan_industrial_01.rmdl",
-		"mdl/domestic/elevator_switch_01.rmdl",
-		"mdl/beacon/crane_room_monitor_console.rmdl",
-		"mdl/props/global_access_panel_button/global_access_panel_button_wall.rmdl",
-		"mdl/props/global_access_panel_button/global_access_panel_button_console.rmdl"
-		"mdl/props/grapple_switch/grapple_switch_small_animated.rmdl"
-		"mdl/props/grapple_switch/grapple_switch_medium_animated.rmdl"
-		"mdl/props/grapple_switch/grapple_switch_large_animated.rmdl"
+		array<string> validModels = [
+			"mdl/IMC_base/door_lock_large_imc_01.rmdl",
+			"mdl/domestic/light_switch_touchscreen.rmdl",
+			"mdl/props/pressure_plates/pressure_plate_titan_industrial_01.rmdl",
+			"mdl/domestic/elevator_switch_01.rmdl",
+			"mdl/beacon/crane_room_monitor_console.rmdl",
+			"mdl/props/global_access_panel_button/global_access_panel_button_wall.rmdl",
+			"mdl/props/global_access_panel_button/global_access_panel_button_console.rmdl",
+			"mdl/props/grapple_switch/grapple_switch_small_animated.rmdl",
+			"mdl/props/grapple_switch/grapple_switch_medium_animated.rmdl",
+			"mdl/props/grapple_switch/grapple_switch_large_animated.rmdl",
 
-		// TEMP
-		"mdl/test/roger_test/grapple_switch_dev.rmdl"
-                 
-                                                     
-      
-	]
+			// TEMP
+			"mdl/test/roger_test/grapple_switch_dev.rmdl"
 
-	Assert( validModels.contains( string( button.GetModelName() ) ), "Scripted switch model " + string( button.GetModelName() ) + " invalid" )
+		]
+
+		Assert( validModels.contains( string( button.GetModelName() ) ), "Scripted switch model " + string( button.GetModelName() ) + " invalid" )
 	#endif
 
 	bool usesSkins
@@ -326,12 +323,14 @@ void function ScriptedSwitchInit( entity button )
 			activeSkinID = 0
 			inactiveSkinID = 1
 			break
+
 		case "mdl/beacon/crane_room_monitor_console.rmdl":
 		case "mdl/beacon/crane_room_monitor_console.rmdl":
 			usesSkins = true
 			activeSkinID = 1
 			inactiveSkinID = 2
 			break
+
 		default:
 			usesSkins = false
 			break
@@ -348,16 +347,16 @@ void function ScriptedSwitchInit( entity button )
 	EndSignal( button, "OnDeactivate" )
 
 	OnThreadEnd(
-	function() : ( button )
+		function() : ( button )
 		{
 			// If we haven't destroyed the button, it must be inactive
 			if ( IsValid( button ) )
 			{
-				//ScriptToyChangeStatusLights( button, $"runway_light_red" )
+				// ScriptToyChangeStatusLights( button, $"runway_light_red" )
 				Entity_StopFXArray( button )
 				button.UnsetUsable()
-				//button.Highlight_HideInside( 1.0 )
-				//button.Highlight_HideOutline( 1.0 )
+				// button.Highlight_HideInside( 1.0 )
+				// button.Highlight_HideOutline( 1.0 )
 			}
 		}
 	)
@@ -370,7 +369,6 @@ void function ScriptedSwitchInit( entity button )
 	bool buttonIsShootable = false
 	float multiUseDelay = 0.2
 
-
 	if ( button.HasKey( "shootable" ) )
 		buttonIsShootable = ( button.kv.shootable == "1" )
 
@@ -380,13 +378,13 @@ void function ScriptedSwitchInit( entity button )
 	bool isPressurePlate = string( button.GetModelName() ) == "mdl/props/pressure_plates/pressure_plate_titan_industrial_01.rmdl"
 
 	if ( isPressurePlate )
-		button.kv.solid = 0 //hack until we can figure out why collision on this model kills titans when embarked
+		button.kv.solid = 0 // hack until we can figure out why collision on this model kills titans when embarked
 
 	if ( button.HasKey( "singleUse" ) )
 		buttonIsSingleUse = ( button.kv.singleUse == "1" )
 
-	 if ( buttonIsShootable )
-		 buttonIsSingleUse = true
+	if ( buttonIsShootable )
+		buttonIsSingleUse = true
 
 	if ( button.HasKey( "toggleSwitch" ) )
 	{
@@ -396,7 +394,6 @@ void function ScriptedSwitchInit( entity button )
 
 	if ( buttonIsShootable )
 		buttonIsToggleSwitch = false
-
 
 	if ( button.HasKey( "usable" ) )
 		buttonIsUsable = ( button.kv.usable == "1" )
@@ -439,18 +436,18 @@ void function ScriptedSwitchInit( entity button )
 		linkedSwitches.extend( GetParentLinkedEntsByEditorClass( door, "script_switch" ) )
 	linkedSwitches.fastremovebyvalue( button )
 
-	//need a trigger for pressure plate unless it's just for show
+	// need a trigger for pressure plate unless it's just for show
 	entity trigger
 	array<entity> linkedTriggers = GetLinkedEntsByClassName( button, "trigger_multiple" )
 	if ( linkedTriggers.len() > 0 )
-		trigger = linkedTriggers[0]
+		trigger = linkedTriggers[ 0 ]
 	if ( ( isPressurePlate ) && ( buttonIsUsable ) )
 		Assert( IsValid( trigger ), "script_switch pressure plate at " + button.GetOrigin() + " needs to link to a trigger_multiple" )
 
 	if ( isPressurePlate && buttonIsUsable )
 	{
 		Assert( IsValid( trigger ), "pressure plate switch at " + button.GetOrigin() + " requires a triggerTarget to activate" )
-		Assert( trigger.GetClassName() == "trigger_multiple", "pressure plate switch at "  + button.GetOrigin() + " requires a trigger_multiple to activate" )
+		Assert( trigger.GetClassName() == "trigger_multiple", "pressure plate switch at " + button.GetOrigin() + " requires a trigger_multiple to activate" )
 		Assert( trigger.kv.spawnflags == "3", "Trigger for pressure plate at " + button.GetOrigin() + " needs spawnflags set to 3" )
 	}
 
@@ -459,12 +456,12 @@ void function ScriptedSwitchInit( entity button )
 		button.SetUsable()
 		button.SetUsableByGroup( "pilot" )
 		button.SetUsePrompts( hintString_hold, hintString_press )
-		//button.Highlight_ShowInside( 1.0 )
-		//button.Highlight_ShowOutline( 1.0 )
+		// button.Highlight_ShowInside( 1.0 )
+		// button.Highlight_ShowOutline( 1.0 )
 	}
 	if ( buttonIsShootable )
 	{
-		//prompts exist to tell you to shoot
+		// prompts exist to tell you to shoot
 		button.SetUsePrompts( "#BUTTON_HINT_SHOOT_LOCK", "#BUTTON_HINT_SHOOT_LOCK" )
 	}
 
@@ -484,13 +481,13 @@ void function ScriptedSwitchInit( entity button )
 
 	while ( IsValid( button ) )
 	{
-		//-------------------------
+		// -------------------------
 		// UPDATE EFFECTS
-		//-------------------------
+		// -------------------------
 
 		if ( buttonActivated )
 		{
-			//ScriptToyChangeStatusLights( button, $"runway_light_red" )
+			// ScriptToyChangeStatusLights( button, $"runway_light_red" )
 			Entity_StopFXArray( button )
 			if ( usesSkins )
 				button.SetSkin( inactiveSkinID )
@@ -507,16 +504,16 @@ void function ScriptedSwitchInit( entity button )
 		}
 
 		if ( !buttonIsUsable )
-			break 		//exit loop if we just want the pretty lights, but no player usability
+			break // exit loop if we just want the pretty lights, but no player usability
 
 		if ( buttonIsSingleUse && buttonUsedOnce )
-			break 		//exit loop if this is a single use button
+			break // exit loop if this is a single use button
 
 		if ( isPressurePlate )
 		{
-			//-------------------------
+			// -------------------------
 			// WAIT FOR STATE CHANGE (PRESSURE PLATE)
-			//-------------------------
+			// -------------------------
 
 			if ( buttonActivated )
 				waitthread PressurePlateWaitSignal( trigger, "OnEndTouchAll" )
@@ -535,7 +532,7 @@ void function ScriptedSwitchInit( entity button )
 						button.UnsetUsable()
 				}
 
-				//ScriptToyChangeStatusLights( button, $"runway_light_red" )
+				// ScriptToyChangeStatusLights( button, $"runway_light_red" )
 				Entity_StopFXArray( button )
 				if ( usesSkins )
 					button.SetSkin( inactiveSkinID )
@@ -547,9 +544,9 @@ void function ScriptedSwitchInit( entity button )
 				button.SetUsable()
 			}
 
-			//-------------------------
+			// -------------------------
 			// WAIT FOR STATE CHANGE (SIMPLE PUSH BUTTON)
-			//-------------------------
+			// -------------------------
 
 			if ( buttonActivated )
 			{
@@ -563,9 +560,9 @@ void function ScriptedSwitchInit( entity button )
 			}
 		}
 
-		//--------------------------------------
+		// --------------------------------------
 		// Player activated, switch button state
-		//--------------------------------------
+		// --------------------------------------
 
 		buttonUsedOnce = true
 		buttonActivated = !buttonActivated
@@ -576,14 +573,14 @@ void function ScriptedSwitchInit( entity button )
 
 		if ( !isPressurePlate && buttonActivated && !buttonIsToggleSwitch )
 		{
-			button.UnsetUsable() //make the button unusable right after clicking so player doesn't double hit it
-			//button.Highlight_HideInside( 1.0 )
-			//button.Highlight_HideOutline( 1.0 )
+			button.UnsetUsable() // make the button unusable right after clicking so player doesn't double hit it
+			// button.Highlight_HideInside( 1.0 )
+			// button.Highlight_HideOutline( 1.0 )
 		}
 
-		//------------
+		// ------------
 		// SET FLAGS
-		//------------
+		// ------------
 
 		// Button activated (green)
 		if ( flagToggle != "" && buttonActivated )
@@ -594,16 +591,16 @@ void function ScriptedSwitchInit( entity button )
 		if ( buttonActivated )
 			SpawnSpawnersLinkedToButton( button, button.e.usePlayer )
 
-		//else if ( buttonActivated && isPressurePlate )
-		//	wait 1.5	//wait a bit before re-enabling the usability
+		// else if ( buttonActivated && isPressurePlate )
+		// 	wait 1.5	//wait a bit before re-enabling the usability
 
 		// Button deactivated (red)
 		if ( flagToggle != "" && !buttonActivated )
 			FlagClear( flagToggle )
 
-		//-------------------------------------------------------
+		// -------------------------------------------------------
 		// Open Linked Doors (alternate method instead of flags)
-		//-------------------------------------------------------
+		// -------------------------------------------------------
 
 		foreach ( entity door in linkedDoors )
 		{
@@ -613,9 +610,9 @@ void function ScriptedSwitchInit( entity button )
 				Signal( door, "CloseDoor" )
 		}
 
-		//-----------------------------------------------------------------
+		// -----------------------------------------------------------------
 		// Make other linked switches toggle to the same state as this one
-		//-----------------------------------------------------------------
+		// -----------------------------------------------------------------
 
 		foreach ( entity linkedSwitch in linkedSwitches )
 		{
@@ -625,20 +622,20 @@ void function ScriptedSwitchInit( entity button )
 				Signal( linkedSwitch, "SwitchReset" )
 		}
 
-		//---------------------
+		// ---------------------
 		// Change Usable State
-		//---------------------
+		// ---------------------
 
 		if ( !buttonActivated )
 		{
 			button.SetUsable()
-			//button.Highlight_ShowInside( 1.0 )
-			//button.Highlight_ShowOutline( 1.0 )
+			// button.Highlight_ShowInside( 1.0 )
+			// button.Highlight_ShowOutline( 1.0 )
 		}
 
-		//-------------------------------------------------------
+		// -------------------------------------------------------
 		// Animate Grapple Switches)
-		//-------------------------------------------------------
+		// -------------------------------------------------------
 		if ( allowGrapple )
 			GrappleSwitchToggleLever( button, buttonActivated )
 
@@ -652,8 +649,8 @@ void function ScriptedSwitchInit( entity button )
 	else
 	{
 		button.UnsetUsable()
-		//button.Highlight_HideInside( 1.0 )
-		//button.Highlight_HideOutline( 1.0 )
+		// button.Highlight_HideInside( 1.0 )
+		// button.Highlight_HideOutline( 1.0 )
 	}
 }
 
@@ -673,7 +670,6 @@ void function ScriptSwitchWaitForActivation( entity button, string flagToggle, b
 
 	if ( buttonIsShootable )
 		thread ScriptSwitchWaitForActivationByDamage( button, flagToggle, buttonIsShootable )
-
 
 	while ( true )
 	{
@@ -700,7 +696,7 @@ void function ScriptSwitchWaitForActivationByDamage( entity button, string flagT
 
 	button.EndSignal( "SwitchActivate" )
 
-	//float currentHealth = 20
+	// float currentHealth = 20
 	while ( true )
 	{
 		table result = WaitSignal( button, "OnDamaged" )
@@ -713,18 +709,17 @@ void function ScriptSwitchWaitForActivationByDamage( entity button, string flagT
 		if ( !activator.IsPlayer() )
 			continue
 
-		//currentHealth -= damage
+		// currentHealth -= damage
 
-		//if ( currentHealth <= 0 )
-			//break
+		// if ( currentHealth <= 0 )
+		// break
 
-		break //as long as it's player damage, one bullet will do
+		break // as long as it's player damage, one bullet will do
 	}
 
 	EmitSoundOnEntity( button, "weapon_sentryfragdrone_explo" )
 	StartParticleEffectOnEntity( button, GetParticleSystemIndex( FX_PANEL_EXPLOSION ), FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
 	PlayFX( FX_BARREL_FIRE_SMOKE, button.GetOrigin(), button.GetAngles() )
-
 }
 
 void function ScriptSwitchWaitForReset( entity button, bool buttonIsToggleSwitch, float multiUseDelay, string flagToggle )
@@ -739,7 +734,7 @@ void function ScriptSwitchWaitForReset( entity button, bool buttonIsToggleSwitch
 
 void function ScriptSwitchWaitForReset_Timeout( entity button, float multiUseDelay )
 {
-	//EndSignal( button, "SwitchActivate" )
+	// EndSignal( button, "SwitchActivate" )
 	EndSignal( button, "SwitchReset" )
 	EndSignal( button, "OnDeath" )
 	EndSignal( button, "OnDestroy" )
@@ -751,7 +746,7 @@ void function ScriptSwitchWaitForReset_Timeout( entity button, float multiUseDel
 
 void function ScriptSwitchWaitForReset_PlayerUse( entity button )
 {
-	//EndSignal( button, "SwitchActivate" )
+	// EndSignal( button, "SwitchActivate" )
 	EndSignal( button, "SwitchReset" )
 	EndSignal( button, "OnDeath" )
 	EndSignal( button, "OnDestroy" )
@@ -768,7 +763,7 @@ void function ScriptSwitchWaitForReset_PlayerUse( entity button )
 
 void function ScriptSwitchWaitForReset_FlagCleared( entity button, string flagToggle )
 {
-	//EndSignal( button, "SwitchActivate" )
+	// EndSignal( button, "SwitchActivate" )
 	EndSignal( button, "SwitchReset" )
 	EndSignal( button, "OnDeath" )
 	EndSignal( button, "OnDestroy" )
@@ -806,14 +801,14 @@ void function ScriptedSwitchDeactivate( entity button )
 
 void function ScriptToyChangeStatusLights( entity button, asset fxName )
 {
-	//--------------------------
+	// --------------------------
 	// Kill any previous effects
-	//--------------------------
+	// --------------------------
 	Entity_StopFXArray( button )
 
-	//--------------------------
+	// --------------------------
 	// Start new effects at tags
-	//--------------------------
+	// --------------------------
 	array<entity> newFxLights
 	array<string> fxTags
 	entity newFx
@@ -838,10 +833,10 @@ void function ScriptToyChangeStatusLights( entity button, asset fxName )
 
 void function PressurePlateWaitSignal( entity trigger, string waitSignal )
 {
-	//waitSignal is either "OnTrigger" or "OnEndTouchAll"
+	// waitSignal is either "OnTrigger" or "OnEndTouchAll"
 
 	trigger.EndSignal( "OnDestroy" )
-	table result //hack. Result info from triggers
+	table result // hack. Result info from triggers
 
 	while ( IsValid( trigger ) )
 	{
@@ -868,12 +863,12 @@ void function GrappleSwitchActivate( entity player, entity hitent, vector hitpos
 
 	bool buttonIsSingleUse = true
 	if ( hitent.HasKey( "singleUse" ) )
-		buttonIsSingleUse = (hitent.kv.singleUse == "1" )
+		buttonIsSingleUse = ( hitent.kv.singleUse == "1" )
 
 	float multiUseDelay = 0.02
 	if ( hitent.HasKey( "multiUseDelay" ) )
 	{
-		multiUseDelay = float(hitent.kv.multiUseDelay)
+		multiUseDelay = float( hitent.kv.multiUseDelay )
 		if ( multiUseDelay > 0.0 )
 			Assert( !buttonIsSingleUse, "script_switch at " + hitent.GetOrigin() + "has multiUseDelay set and is single use" )
 	}
@@ -910,11 +905,6 @@ void function GrappleSwitchToggleLever( entity button, bool buttonActivated )
 void function HACK_GrappleSwitchLever( entity button, float multiUseDelay, bool buttonIsSingleUse, bool buttonIsToggleSwitch, string flagToggle )
 {
 	asset levelModel = GRAPPLE_SWITCH_LEVER_MODEL_DEV
-	
-                 
-                                                                                     
-                                                   
-      
 
 	entity lever = CreateScriptMoverModel( levelModel )
 	lever.SetParent( button, "Lever", false, 0 )
@@ -927,12 +917,12 @@ void function HACK_GrappleSwitchLever( entity button, float multiUseDelay, bool 
 		if ( buttonActivated )
 		{
 			printt( "animating switch" )
-			lever.NonPhysicsRotateTo( <0,0,150>, 0.5, 0.5, 0.0 )
+			lever.NonPhysicsRotateTo( < 0, 0, 150 >, 0.5, 0.5, 0.0 )
 		}
 		else
 		{
 			printt( "reseting switch" )
-			lever.NonPhysicsRotateTo( <0,0,0>, 1, 0.50, 0.0 )
+			lever.NonPhysicsRotateTo( < 0, 0, 0 >, 1, 0.5, 0.0 )
 		}
 
 		if ( buttonIsSingleUse )
@@ -974,7 +964,8 @@ void function ScriptedRotatorThink( entity rotator )
 		waitthread WaitForTriggerActivate( rotator )
 	}
 
-	// If there is a script_switch linked to this rotator we wait for switch activation. This isn't the normal setup, we usually use flags, but this works in prefabs being copied around the map
+	// If there is a script_switch linked to this rotator we wait for switch activation. This isn't
+	// the normal setup, we usually use flags, but this works in prefabs being copied around the map
 	waitthread WaitForLinkedScriptSwitch( rotator )
 
 	if ( rotator.HasKey( "script_flag" ) )
@@ -1060,10 +1051,10 @@ void function ScriptedRotatorRotate( vector baseAngles, entity rotator )
 	EndSignal( rotator, "StopRotating" )
 
 	OnThreadEnd(
-	function() : ( rotator )
+		function() : ( rotator )
 		{
 			if ( IsValid( rotator ) )
-				rotator.NonPhysicsRotate( <0,0,0>, 0 )
+				rotator.NonPhysicsRotate( < 0, 0, 0 >, 0 )
 		}
 	)
 
@@ -1099,7 +1090,7 @@ void function ScriptedRotatorRotate( vector baseAngles, entity rotator )
 		{
 			if ( rotator.HasKey( "use_local_rotation" ) && ( rotator.kv.use_local_rotation == "1" ) )
 			{
-				baseAngles = <0,0,0>
+				baseAngles = < 0, 0, 0 >
 			}
 
 			string axis
@@ -1110,16 +1101,16 @@ void function ScriptedRotatorRotate( vector baseAngles, entity rotator )
 			switch ( axis )
 			{
 				case "pitch":
-					rotateAngles = AnglesCompose( baseAngles, <float( rotator.kv.rotate_to_degrees ), 0, 0> )
+					rotateAngles = AnglesCompose( baseAngles, < float( rotator.kv.rotate_to_degrees ), 0, 0 > )
 					break
 
 				case "yaw":
-					rotateAngles = AnglesCompose( baseAngles, <0, float( rotator.kv.rotate_to_degrees ), 0> )
+					rotateAngles = AnglesCompose( baseAngles, < 0, float( rotator.kv.rotate_to_degrees ), 0 > )
 					break
 
 				case "roll":
 				default:
-					rotateAngles = AnglesCompose( baseAngles, <0, 0, float( rotator.kv.rotate_to_degrees )> )
+					rotateAngles = AnglesCompose( baseAngles, < 0, 0, float( rotator.kv.rotate_to_degrees ) > )
 					break
 			}
 
@@ -1166,7 +1157,11 @@ void function MoverInit( entity mover )
 		array<entity> linkedEnts = mover.GetLinkEntArray()
 		foreach ( entity ent in linkedEnts )
 		{
-			if ( ((GetEditorClass( ent ) != "script_mover_path") && (ent.GetClassName() != "script_mover_waypoint") && (ent.GetClassName() != "script_mover_train_node")) || (mover.HasKey( "zero_g_movement" ) && (mover.kv.zero_g_movement == "1")) )
+			if (
+				(
+				( GetEditorClass( ent ) != "script_mover_path" ) && ( ent.GetClassName() != "script_mover_waypoint" ) && ( ent.GetClassName() != "script_mover_train_node" )
+				) || ( mover.HasKey( "zero_g_movement" ) && ( mover.kv.zero_g_movement == "1" ) )
+			)
 			{
 				ent.SetParent( mover, "", true )
 			}
@@ -1329,10 +1324,10 @@ void function MoverThink( entity mover, array<entity> pathNodes, string startFla
 		entity namedNode
 		foreach ( n in pathNodes )
 		{
-			if ( n.HasKey("script_noteworthy") && n.GetValueForKey( "script_noteworthy" ) == mover.GetTargetName() )
+			if ( n.HasKey( "script_noteworthy" ) && n.GetValueForKey( "script_noteworthy" ) == mover.GetTargetName() )
 				namedNode = n
 		}
-		if (IsValid(namedNode))
+		if ( IsValid( namedNode ) )
 			moverData.pathNode = namedNode
 		else
 			moverData.pathNode = pathNodes.getrandom()
@@ -1347,7 +1342,7 @@ void function MoverThink_LinearAndCircularMovement( entity mover, ScriptMoverDat
 	moverData.doEaseIn = moverData.pathNode.HasKey( "ease_to_node" ) && moverData.pathNode.GetValueForKey( "ease_to_node" ) == "1"
 
 	float angleChange = IsValid( moverData.lastNode ) ? MoverPath_GetAngleChange( moverData.lastNode, moverData.pathNode ) : 0.0
-	bool doPerfectRotation = perfectRotation && (angleChange != 0)
+	bool doPerfectRotation = perfectRotation && ( angleChange != 0 )
 
 	float currDuration = 0.0
 	float targetMoveTime = 0.0
@@ -1368,10 +1363,10 @@ void function MoverThink_LinearAndCircularMovement( entity mover, ScriptMoverDat
 		mover.SetParent( curveMover, "", true )
 
 		// Find the circumference of the turn so we can calculate the rotation time based on the distance traveled around the bend
-		float c = 2.0 * PI * Length(turnAnchorPos - moverData.lastNode.GetOrigin())
-		float frac = fabs(angleChange) / 360.0
+		float c = 2.0 * PI * Length( turnAnchorPos - moverData.lastNode.GetOrigin() )
+		float frac = fabs( angleChange ) / 360.0
 
-		currDuration = (c * frac) / moverData.pathSpeed
+		currDuration = ( c * frac ) / moverData.pathSpeed
 	}
 	else
 	{
@@ -1411,7 +1406,14 @@ void function MoverThink_LinearAndCircularMovement( entity mover, ScriptMoverDat
 			float easeArriving = moverData.doEaseIn ? currDuration * 0.5 : 0.0
 
 			if ( mover.HasKey( "dangerous_area_radius" ) )
-				thread CreateMoverDangrousAreas( mover, mover.GetOrigin(), moverData.pathNode.GetOrigin(), float( mover.GetValueForKey( "dangerous_area_radius" ) ), currDuration, moverData.startFlag )
+				thread CreateMoverDangrousAreas(
+					mover,
+					mover.GetOrigin(),
+					moverData.pathNode.GetOrigin(),
+					float( mover.GetValueForKey( "dangerous_area_radius" ) ),
+					currDuration,
+					moverData.startFlag
+				)
 
 			mover.NonPhysicsMoveTo( moverData.pathNode.GetOrigin(), currDuration, easeLeaving, easeArriving )
 			mover.NonPhysicsRotateTo( moverData.pathNode.GetAngles(), currDuration, easeLeaving, easeArriving )
@@ -1446,7 +1448,8 @@ void function MoverThink_LinearAndCircularMovement( entity mover, ScriptMoverDat
 		{
 			wait currDuration
 		}
-	} while ( Time() <= targetMoveTime )
+	}
+	while ( Time() <= targetMoveTime )
 
 	if ( doPerfectRotation )
 	{
@@ -1501,7 +1504,8 @@ void function MoverThink_RotateInPlace( entity mover, ScriptMoverData moverData,
 		{
 			wait rotationDuration
 		}
-	} while ( Time() <= targetRotationTime )
+	}
+	while ( Time() <= targetRotationTime )
 
 	if ( rotationSoundEvent != "" )
 		StopSoundOnEntity( mover, rotationSoundEvent )
@@ -1550,7 +1554,6 @@ void function MoverThink_ProcessPathNodeOnArrival( entity mover, ScriptMoverData
 			moverData.isMoveSoundPlaying = !MoverPath_AttemptStopMoveSound( mover )
 			MoverPath_PlayStopSound( mover, moverData.pathNode )
 			wait time
-
 		}
 	}
 
@@ -1679,12 +1682,12 @@ vector function MoverPath_GetAngleAnchor( entity node1, entity node2 )
 	float d = Distance( node1Origin, node2Origin )
 	vector intersect = GetClosestPointToLineSegments( node1Origin, node1Origin + node1SideVec * d, node2Origin, node2Origin + node2SideVec * d )
 
-	//DebugDrawLine( intersect, node1Origin, COLOR_YELLOW, true, 5.0 )
-	//DebugDrawLine( intersect, node2Origin, COLOR_CYAN, true, 5.0 )
-	//DebugDrawLine( node1Origin, node1Origin + node1SideVec * 250, <100, 100, 100>, true, 5.0 )
-	//DebugDrawLine( node2Origin, node2Origin + node2SideVec * 250, <100, 100, 100>, true, 5.0 )
-	//DebugDrawLine( intersect, intersect - <0,0,128>, <100, 0, 0>, true, 5.0 )
-	//DebugDrawText( intersect, angleChange.tostring(), true, 5.0 )
+	// DebugDrawLine( intersect, node1Origin, COLOR_YELLOW, true, 5.0 )
+	// DebugDrawLine( intersect, node2Origin, COLOR_CYAN, true, 5.0 )
+	// DebugDrawLine( node1Origin, node1Origin + node1SideVec * 250, <100, 100, 100>, true, 5.0 )
+	// DebugDrawLine( node2Origin, node2Origin + node2SideVec * 250, <100, 100, 100>, true, 5.0 )
+	// DebugDrawLine( intersect, intersect - <0,0,128>, <100, 0, 0>, true, 5.0 )
+	// DebugDrawText( intersect, angleChange.tostring(), true, 5.0 )
 
 	return intersect
 }
@@ -1692,7 +1695,7 @@ vector function MoverPath_GetAngleAnchor( entity node1, entity node2 )
 array<entity> function GetNextMoverPathNodes( entity node, bool errorChecking = false )
 {
 	array<entity> nodes
-	if ( !node.HasKey( "zero_g_movement" ) || (node.kv.zero_g_movement == "0") )
+	if ( !node.HasKey( "zero_g_movement" ) || ( node.kv.zero_g_movement == "0" ) )
 	{
 		array<entity> linkedEnts = node.GetLinkEntArray()
 		foreach ( entity ent in linkedEnts )
@@ -1758,7 +1761,7 @@ void function SeeSawThink( entity seeSaw )
 	seeSaw.Hide()
 
 	seeSaw.EndSignal( "OnDestroy" )
-//	seeSaw.NonPhysicsSetRotateModeLocal( true )
+	// 	seeSaw.NonPhysicsSetRotateModeLocal( true )
 	seeSaw.SetPusher( true )
 
 	array<entity> parents = seeSaw.GetLinkParentArray()
@@ -1811,7 +1814,7 @@ void function SeeSawThink( entity seeSaw )
 
 void function SeeSawTriggerThink( entity seeSaw, entity trigger, float height, SeeSawThinkStruct e )
 {
-	for ( ;; )
+	for ( ; ; )
 	{
 		e.touching = false
 		table results = trigger.WaitSignal( "OnTrigger" )
@@ -1829,7 +1832,7 @@ void function SeeSawTriggerThink( entity seeSaw, entity trigger, float height, S
 
 float ornull function SeeSawPitchLimitOverride()
 {
-//	return 60.0
+	// 	return 60.0
 	return null
 }
 
@@ -1845,7 +1848,7 @@ void function SeeSawSpeedThink( entity seeSaw, SeeSawThinkStruct e )
 	vector forward = AnglesToRight( angles ) * -1
 	vector rotateDir = forward // <-1,0,0>
 
-	for ( ;; )
+	for ( ; ; )
 	{
 		WaitFrame()
 		SeeSawSpeedThink_internal( seeSaw, e, rotateDir, pitchLimit )
@@ -1867,17 +1870,16 @@ void function SeeSawSpeedThink_internal( entity seeSaw, SeeSawThinkStruct e, vec
 		vector startUp = AnglesToUp( e.startAngles )
 		vector seeSawForward = AnglesToForward( seeSaw.GetAngles() )
 
-//		if ( ge(106)==seeSaw)
-//		{
-//			printt( "dot is " + DotProduct( startForward, seeSawForward ) + " speed " + e.speed )
-//		}
-		//printt( "Dot " + DotProduct( startForward, seeSawForward ) )
-		//printt( "Dot " +
-		//printt( DotProduct( startUp, seeSawForward ) )
-
+		// 		if ( ge(106)==seeSaw)
+		// 		{
+		// 			printt( "dot is " + DotProduct( startForward, seeSawForward ) + " speed " + e.speed )
+		// 		}
+		// printt( "Dot " + DotProduct( startForward, seeSawForward ) )
+		// printt( "Dot " +
+		// printt( DotProduct( startUp, seeSawForward ) )
 
 		// return to normal
-		//printt( "start angles " + e.startAngles + " current angles " + seeSaw.GetAngles() )
+		// printt( "start angles " + e.startAngles + " current angles " + seeSaw.GetAngles() )
 
 		if ( fabs( DotProduct( startForward, seeSawForward ) ) < 0.75 )
 		{
@@ -1892,13 +1894,12 @@ void function SeeSawSpeedThink_internal( entity seeSaw, SeeSawThinkStruct e, vec
 					e.speed -= e.acceleration
 			}
 		}
-
-		//DebugDrawText( seeSaw.GetOrigin(), "" + e.speed, true, 1 )
-		//DebugDrawLine( seeSaw.GetOrigin(), GetPlayerArray()[0].GetOrigin(), COLOR_RED, true, 0.2 )
+		// DebugDrawText( seeSaw.GetOrigin(), "" + e.speed, true, 1 )
+		// DebugDrawLine( seeSaw.GetOrigin(), GetPlayerArray()[0].GetOrigin(), COLOR_RED, true, 0.2 )
 	}
 
-//	if ( ge(117) == seeSaw )
-//		return
+	// 	if ( ge(117) == seeSaw )
+	// 		return
 	if ( e.speed < 0 )
 	{
 		if ( localAngles.x < -pitchLimit )
@@ -1929,7 +1930,7 @@ void function PlayerNearSeeSaw( entity player, entity seeSaw, float height, SeeS
 {
 	vector playerOrigin = player.GetOrigin()
 	vector seeSawOrigin = seeSaw.GetOrigin()
-	//DebugDrawLine( playerOrigin, seeSawOrigin, COLOR_RED, true, 0.2 )
+	// DebugDrawLine( playerOrigin, seeSawOrigin, COLOR_RED, true, 0.2 )
 	vector originDif = playerOrigin - seeSawOrigin
 	vector difNormal = Normalize( originDif )
 	vector seeSawAngles = seeSaw.GetAngles()
@@ -1947,18 +1948,16 @@ void function PlayerNearSeeSaw( entity player, entity seeSaw, float height, SeeS
 	amountAbove -= height
 	amountAbove += 2.5 // player is in the ground?
 
-//	if ( ge(117) == seeSaw )
-//	{
-//		printt( "amountAbove " + amountAbove )
-//	}
+	// 	if ( ge(117) == seeSaw )
+	// 	{
+	// 		printt( "amountAbove " + amountAbove )
+	// 	}
 
 	if ( amountAbove < 0 || amountAbove > 15 )
 	{
 		e.touching = false
 		return
 	}
-
-
 
 	vector seeSawForward = AnglesToForward( seeSawAngles )
 	float amountForward = DotProduct( originDif, seeSawForward )
@@ -1975,8 +1974,8 @@ float fanPushDist = 256
 
 void function FanPusherThink( entity fanPusher )
 {
-	EndSignal(fanPusher, "OnDestroy")
-	
+	EndSignal( fanPusher, "OnDestroy" )
+
 	if ( fanPusher.HasKey( "height" ) )
 		fanPushDist = float( fanPusher.kv.height )
 
@@ -2002,16 +2001,17 @@ void function FanPusherThink( entity fanPusher )
 		FlagInit( flag )
 	}
 
-	bool lifterFan = DotProduct( forward, <0,0,1> ) >= 0.98
+	bool lifterFan = DotProduct( forward, < 0, 0, 1 > ) >= 0.98
 	float pushAccel = FAN_DEFAULT_PUSH_ACCEL
 	if ( fanPusher.HasKey( "strength" ) )
 		pushAccel = float( fanPusher.kv.strength )
 
 	array<entity> fanPushables
-	table<entity,float> startTimes
-	table<entity,float> startHeights
+	table<entity, float> startTimes
+	table<entity, float> startHeights
 
-	// Play fan sound on entity instead of at position because some occluder bug with miles. Easiest fix for late in game. Next project fan pusher shoudln't be info_target that you can't play sounds on
+	// Play fan sound on entity instead of at position because some occluder bug with miles. Easiest fix
+	// for late in game. Next project fan pusher shoudln't be info_target that you can't play sounds on
 	entity fanSoundEntity = CreateScriptMover( fanPusher.GetOrigin() )
 	fanSoundEntity.DisableHibernation()
 
@@ -2020,19 +2020,19 @@ void function FanPusherThink( entity fanPusher )
 
 	FanOnSoundEffects( fanPusher, radius, fanSoundEntity )
 
-	while( IsValid(fanPusher) )
+	while ( IsValid( fanPusher ) )
 	{
-		//make this update each frame so fan can be moved
+		// make this update each frame so fan can be moved
 		forward = AnglesToForward( fanPusher.GetAngles() )
 		cylinderBottom = fanPusher.GetOrigin()
 		cylinderTop = cylinderBottom + ( forward * fanPushDist )
-		
+
 		if ( FAN_DEBUG )
 			DebugDrawCylinder( fanPusher.GetOrigin(), fanPusher.GetAngles(), radius, fanPushDist, 100, 0, 0, true, 0.1 )
-		
+
 		if ( flag != "" && !Flag( flag ) )
 		{
-			foreach( entity ent, float time in startTimes )
+			foreach ( entity ent, float time in startTimes )
 				ent.e.inWindTunnel = false
 
 			startTimes.clear()
@@ -2046,17 +2046,17 @@ void function FanPusherThink( entity fanPusher )
 		fanPushables.clear()
 		fanPushables.extend( GetPlayerArray() )
 		fanPushables.extend( GetNPCArray() )
-		//fanPushables.extend( GetProjectileArrayEx( "any", TEAM_ANY, TEAM_ANY, cylinderBottom, fanPushDist ) )
+		// fanPushables.extend( GetProjectileArrayEx( "any", TEAM_ANY, TEAM_ANY, cylinderBottom, fanPushDist ) )
 		fanPushables.extend( GetEntArrayByClass_Expensive( "prop_physics" ) )
 
-		foreach( entity ent in fanPushables )
+		foreach ( entity ent in fanPushables )
 		{
-			array<vector> testPosArray = [ ent.GetWorldSpaceCenter(), ent.EyePosition() + <0,0,16>, ent.GetOrigin() - <0,0,16> ]
+			array<vector> testPosArray = [ ent.GetWorldSpaceCenter(), ent.EyePosition() + < 0, 0, 16 >, ent.GetOrigin() - < 0, 0, 16 > ]
 			bool isInFanCylinder = false
 			vector testPos = ent.GetWorldSpaceCenter()
 			if ( ent.e.windPushEnabled )
 			{
-				foreach( vector pos in testPosArray )
+				foreach ( vector pos in testPosArray )
 				{
 					if ( !PointInCylinder( cylinderBottom, cylinderTop, radius, pos ) )
 						continue
@@ -2077,7 +2077,7 @@ void function FanPusherThink( entity fanPusher )
 					if ( ent.IsPlayer() )
 						thread PlayerInWindTunnel( ent )
 					else
-						ent.SetOrigin( ent.GetOrigin() + <0,0,48> )
+						ent.SetOrigin( ent.GetOrigin() + < 0, 0, 48 > )
 					startTimes[ ent ] <- Time()
 				}
 				float startTime = startTimes[ ent ]
@@ -2097,7 +2097,7 @@ void function FanPusherThink( entity fanPusher )
 
 				float fanStrength = GetFanStrengthWithGeoBlockage( ent, testPos, cylinderBottom, cylinderTop, forward )
 				// if ( ent.IsPlayer() )
-					// ent.SetPlayerNetFloatOverTime( "FanRumbleStrength", fanStrength, 0.0 )
+				// ent.SetPlayerNetFloatOverTime( "FanRumbleStrength", fanStrength, 0.0 )
 
 				if ( lifterFan )
 					fanStrength = GraphCapped( distanceFromFanAlongTunnel, 0.0, fanPushDist, 1.0, 0.0 )
@@ -2122,7 +2122,7 @@ void function FanPusherThink( entity fanPusher )
 				{
 					vector velInOtherDirs = velocity - forward * DotProduct( velocity, forward )
 					float decayFrac = pow( ramp * fanStrength, dt )
-					vector loseVelInOtherDirs = velInOtherDirs * (1 - decayFrac)
+					vector loseVelInOtherDirs = velInOtherDirs * ( 1 - decayFrac )
 					velocity -= loseVelInOtherDirs
 				}
 
@@ -2152,9 +2152,8 @@ void function FanPusherThink( entity fanPusher )
 				{
 					delete startHeights[ ent ]
 				}
-
 				// if ( ent.IsPlayer() )
-					// ent.SetPlayerNetFloatOverTime( "FanRumbleStrength", 0.0, 1.0 )
+				// ent.SetPlayerNetFloatOverTime( "FanRumbleStrength", 0.0, 1.0 )
 			}
 		}
 		WaitFrame()
@@ -2163,7 +2162,7 @@ void function FanPusherThink( entity fanPusher )
 
 void function PlayerInWindTunnel( entity player )
 {
-	//int poseIndex = player.LookupPoseParameterIndex( "windfrac" )
+	// int poseIndex = player.LookupPoseParameterIndex( "windfrac" )
 
 	EndSignal( player, "OnDestroy" )
 	OnThreadEnd(
@@ -2173,7 +2172,7 @@ void function PlayerInWindTunnel( entity player )
 				printt( "OUT!" )
 			if ( IsValid( player ) )
 			{
-				//player.MovementEnable()
+				// player.MovementEnable()
 				player.SetOneHandedWeaponUsageOff()
 				FadeOutSoundOnEntity( player, "Beacon_WindBuffet_Player", 1.0 )
 
@@ -2191,10 +2190,10 @@ void function PlayerInWindTunnel( entity player )
 	player.kv.airSpeed = 80
 	player.kv.airAcceleration = 800
 
-	while( player.e.inWindTunnel )
+	while ( player.e.inWindTunnel )
 	{
-		//player.GetViewModelEntity().SetPoseParameter( poseIndex, player.e.windTunnelStrength )
-		//player.MovementDisable()
+		// player.GetViewModelEntity().SetPoseParameter( poseIndex, player.e.windTunnelStrength )
+		// player.MovementDisable()
 		if ( player.e.windTunnelStrength > 0 )
 		{
 			player.SetOneHandedWeaponUsageOn()
@@ -2229,7 +2228,7 @@ float function GetFanStrengthWithGeoBlockage( entity ent, vector testPos, vector
 	{
 		DebugDrawLine( testPos, result.endPos, 255, 255, 0, true, 0.1 )
 		DebugDrawLine( result.endPos, traceEnd, 255, 255, 255, true, 0.1 )
-		//DebugDrawLine( <0,0,0>, result.endPos, 255, 0, 0, true, 0.1 )
+		// DebugDrawLine( <0,0,0>, result.endPos, 255, 0, 0, true, 0.1 )
 	}
 
 	float distFromCover = Distance( testPos, result.endPos )
@@ -2237,13 +2236,13 @@ float function GetFanStrengthWithGeoBlockage( entity ent, vector testPos, vector
 	if ( result.fraction == 1.0 )
 		strength = 1.0
 
-	//if ( FAN_DEBUG )
-	//{
-	//	printt( "strength:", strength )
-	//	printt( "fraction:", result.fraction )
-	//	printt( "dist from fan:", Distance( testPos, cylinderBottom ) )
-	//	printt( "distFromCover:", distFromCover )
-	//}
+	// if ( FAN_DEBUG )
+	// {
+	// 	printt( "strength:", strength )
+	// 	printt( "fraction:", result.fraction )
+	// 	printt( "dist from fan:", Distance( testPos, cylinderBottom ) )
+	// 	printt( "distFromCover:", distFromCover )
+	// }
 
 	Assert( strength >= 0.0 && strength <= 1.0 )
 	return strength
@@ -2257,14 +2256,13 @@ void function FanOnSoundEffects( entity fanPusher, float radius, entity fanSound
 		EmitSoundOnEntity( fanSoundEntity, "Beacon_VerticalFanControl_On" )
 		if ( fanPusher.HasKey( "fan_loop_sound" ) )
 			EmitSoundOnEntity( fanSoundEntity, string( fanPusher.kv.fan_loop_sound ) )
-
 	}
 	else
 	{
 		EmitSoundOnEntity( fanSoundEntity, "Beacon_MediumBlueFan_On" )
 		string loopAlias = fanPusher.HasKey( "fan_loop_sound" ) ? string( fanPusher.kv.fan_loop_sound ) : "Beacon_MediumBlueFan_Loop_01"
 		EmitSoundOnEntity( fanSoundEntity, loopAlias )
-		//DebugDrawText( fanPusher.GetOrigin(), loopAlias, true, 90.0 )
+		// DebugDrawText( fanPusher.GetOrigin(), loopAlias, true, 90.0 )
 	}
 }
 

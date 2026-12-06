@@ -5,17 +5,16 @@ global function CloseEOGMenu
 struct EOGMenuData
 {
 	var panel
-	table<var,bool> cardsInitialized
+	table<var, bool> cardsInitialized
 	array<var> gCards
 }
 
 struct
 {
 	var menu
-	table<var,EOGMenuData> menuData
+	table<var, EOGMenuData> menuData
 	array<var> buttons
 } file
-
 
 void function InitEOGMenu( var newMenuArg ) //
 {
@@ -41,7 +40,7 @@ void function InitEOGMenu( var newMenuArg ) //
 		if ( i > 0 )
 		{
 			{
-				button = Hud_GetChild( menu, "TeammateMute"+i )
+				button = Hud_GetChild( menu, "TeammateMute" + i )
 				AddButtonEventHandler( button, UIE_CLICK, OnMuteButtonClick )
 				RuiSetImage( Hud_GetRui( button ), "unmuteIcon", $"rui/menu/lobby/icon_voicechat" )
 				RuiSetImage( Hud_GetRui( button ), "muteIcon", $"rui/menu/lobby/icon_voicechat_muted" )
@@ -69,7 +68,7 @@ void function InitEOGMenu( var newMenuArg ) //
 			//
 
 			{
-				button = Hud_GetChild( menu, "TeammateMuteChat"+i )
+				button = Hud_GetChild( menu, "TeammateMuteChat" + i )
 				AddButtonEventHandler( button, UIE_CLICK, OnMuteChatButtonClick )
 				RuiSetImage( Hud_GetRui( button ), "unmuteIcon", $"rui/menu/lobby/icon_textchat" )
 				RuiSetImage( Hud_GetRui( button ), "muteIcon", $"rui/menu/lobby/icon_textchat_muted" )
@@ -83,7 +82,7 @@ void function InitEOGMenu( var newMenuArg ) //
 			}
 
 			{
-				button = Hud_GetChild( menu, "TeammateInvite"+i )
+				button = Hud_GetChild( menu, "TeammateInvite" + i )
 				AddButtonEventHandler( button, UIE_CLICK, OnInviteButtonClick )
 				ToolTipData d4
 				d4.tooltipFlags = d4.tooltipFlags | eToolTipFlag.CLIENT_UPDATE
@@ -95,7 +94,7 @@ void function InitEOGMenu( var newMenuArg ) //
 			}
 
 			{
-				button = Hud_GetChild( menu, "TeammateReport"+i )
+				button = Hud_GetChild( menu, "TeammateReport" + i )
 				AddButtonEventHandler( button, UIE_CLICK, OnReportButtonClick )
 				RuiSetImage( Hud_GetRui( button ), "unmuteIcon", $"rui/menu/lobby/icon_report" )
 				RuiSetImage( Hud_GetRui( button ), "muteIcon", $"rui/menu/lobby/icon_report" )
@@ -109,7 +108,7 @@ void function InitEOGMenu( var newMenuArg ) //
 			}
 
 			{
-				button = Hud_GetChild( menu, "GCardOverlay"+i )
+				button = Hud_GetChild( menu, "GCardOverlay" + i )
 				AddButtonEventHandler( button, UIE_GET_FOCUS, OnButtonFocus )
 				AddButtonEventHandler( button, UIE_LOSE_FOCUS, OnButtonFocus )
 				file.buttons.append( button )
@@ -236,22 +235,48 @@ void function OnOpen()
 
 		if ( i > 0 )
 		{
-			muteButton = Hud_GetChild( menu, "TeammateMute"+i )
+			muteButton = Hud_GetChild( menu, "TeammateMute" + i )
 			//
-			muteChatButton = Hud_GetChild( menu, "TeammateMuteChat"+i )
-			inviteButton = Hud_GetChild( menu, "TeammateInvite"+i )
-			reportButton = Hud_GetChild( menu, "TeammateReport"+i )
-			overlayButton = Hud_GetChild( menu, "GCardOverlay"+i )
+			muteChatButton = Hud_GetChild( menu, "TeammateMuteChat" + i )
+			inviteButton = Hud_GetChild( menu, "TeammateInvite" + i )
+			reportButton = Hud_GetChild( menu, "TeammateReport" + i )
+			overlayButton = Hud_GetChild( menu, "GCardOverlay" + i )
 			//
 
 			Hud_ClearToolTipData( overlayButton )
 		}
 
-		RunClientScript( "UICallback_PopulateClientGladCard", menu, elem, muteButton, mutePingButton, muteChatButton, reportButton, null, overlayButton, disconnectedElem, i, Time(), eGladCardPresentation.FRONT_CLEAN )
+		RunClientScript(
+			"UICallback_PopulateClientGladCard",
+			menu,
+			elem,
+			muteButton,
+			mutePingButton,
+			muteChatButton,
+			reportButton,
+			null,
+			overlayButton,
+			disconnectedElem,
+			i,
+			Time(),
+			eGladCardPresentation.FRONT_CLEAN
+		)
 		RunClientScript( "UICallback_UpdateGladCardVisibility", menu, elem, i )
-		RunClientScript( "UICallback_PlayerStatusUpdateThread", menu, statsPanel, muteButton, mutePingButton, muteChatButton, reportButton, inviteButton, null, disconnectedElem, i )
+		RunClientScript(
+			"UICallback_PlayerStatusUpdateThread",
+			menu,
+			statsPanel,
+			muteButton,
+			mutePingButton,
+			muteChatButton,
+			reportButton,
+			inviteButton,
+			null,
+			disconnectedElem,
+			i
+		)
 
-		file.menuData[menu].cardsInitialized[elem] = true
+		file.menuData[ menu ].cardsInitialized[ elem ] = true
 
 		i++
 	}
@@ -272,10 +297,10 @@ void function OnClose()
 	var menu = file.menu
 	foreach ( elem in file.menuData[ menu ].gCards )
 	{
-		if ( file.menuData[menu].cardsInitialized[elem] )
+		if ( file.menuData[ menu ].cardsInitialized[ elem ] )
 		{
 			RunClientScript( "UICallback_DestroyClientGladCardData", elem )
-			file.menuData[menu].cardsInitialized[elem] = false
+			file.menuData[ menu ].cardsInitialized[ elem ] = false
 		}
 	}
 }

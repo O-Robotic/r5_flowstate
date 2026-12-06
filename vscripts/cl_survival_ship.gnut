@@ -28,16 +28,16 @@ void function ClSurvivalShip_Init()
 
 bool function IsPlayerInPlane( entity player )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return false
-	
+
 	return player.GetPlayerNetBool( "playerInPlane" )
 }
 
 int function GetPlayersInPlaneCount()
 {
 	int count = 0
-	foreach( entity player in GetPlayerArray() )
+	foreach ( entity player in GetPlayerArray() )
 	{
 		if ( player.GetPlayerNetBool( "playerInPlane" ) )
 			count++
@@ -63,9 +63,6 @@ void function JumpmasterStatusChanged( entity statusChangePlayer, bool oldValue,
 
 void function PlayerPlaneStatusChanged( entity statusChangePlayer, bool oldValue, bool newValue, bool actuallyChanged )
 {
-
-
-
 	{
 		__PlayerPlaneStatusChanged( statusChangePlayer )
 	}
@@ -106,7 +103,7 @@ void function __PlayerPlaneStatusChanged( entity statusChangePlayer )
 		#if DEVELOPER
 			printt( "PLAYER PLANE STATUS CHANGED", playerInPlane )
 		#endif
-			
+
 		Signal( player, "PlayerPlaneStatusChanged" )
 	}
 
@@ -135,7 +132,7 @@ void function __PlayerPlaneStatusChanged( entity statusChangePlayer )
 	{
 		// Player not in plane
 		DestroySquadLeaderBox( player )
-		//RevertSkydiveStartingConvars()
+		// RevertSkydiveStartingConvars()
 
 		if ( isLocalPlayer && file.registeredConCommandCallbacks )
 		{
@@ -157,25 +154,25 @@ void function PlayDoorsOpenTimerSounds( entity player )
 	float doorsOpenTime = GetGlobalNetTime( "PlaneDoorsOpenTime" )
 	float threeSecondWarningTime = doorsOpenTime - 3.0
 
-	while( GetGlobalNetTime( "PlaneDoorsOpenTime" ) < 0 )
+	while ( GetGlobalNetTime( "PlaneDoorsOpenTime" ) < 0 )
 		WaitFrame()
 
 	if ( Time() > GetGlobalNetTime( "PlaneDoorsOpenTime" ) )
 		return
 
-	while( Time() < ( GetGlobalNetTime( "PlaneDoorsOpenTime" ) - 3.0 ) )
+	while ( Time() < ( GetGlobalNetTime( "PlaneDoorsOpenTime" ) - 3.0 ) )
 	{
 		EmitSoundOnEntity( player, "UI_Survival_Intro_LaunchCountDown_10Seconds" )
 		wait 1.0
 	}
 
-	while( Time() < GetGlobalNetTime( "PlaneDoorsOpenTime" ) - 0.5 )
+	while ( Time() < GetGlobalNetTime( "PlaneDoorsOpenTime" ) - 0.5 )
 	{
 		EmitSoundOnEntity( player, "UI_Survival_Intro_LaunchCountDown_3Seconds" )
 		wait 1.0
 	}
 
-	while( Time() < GetGlobalNetTime( "PlaneDoorsOpenTime" ) )
+	while ( Time() < GetGlobalNetTime( "PlaneDoorsOpenTime" ) )
 		WaitFrame()
 
 	EmitSoundOnEntity( player, "UI_Survival_Intro_LaunchCountDown_Finish" )
@@ -185,7 +182,7 @@ void function CreateSquadLeaderBox( entity player )
 {
 	if ( file.sqadLeaderBoxRui == null )
 	{
-		file.sqadLeaderBoxRui = CreatePermanentCockpitPostFXRui(  $"ui/squad_leader_box.rpak", 0 )
+		file.sqadLeaderBoxRui = CreatePermanentCockpitPostFXRui( $"ui/squad_leader_box.rpak", 0 )
 		RuiSetGameTime( file.sqadLeaderBoxRui, "squadLeaderStartShowTime", Time() + 1.25 )
 	}
 
@@ -223,7 +220,7 @@ void function CreateSquadLeaderBox( entity player )
 		RuiSetFloat3( file.sqadLeaderBoxRui, "squadLeaderColor", SrgbToLinear( squadLeaderColor / 255.0 ) )
 	}
 
-	if ( MAX_TEAM_PLAYERS == 1 ) //if ( GetTeamPlayerCount( player.GetTeam() ) == 1 )
+	if ( MAX_TEAM_PLAYERS == 1 ) // if ( GetTeamPlayerCount( player.GetTeam() ) == 1 )
 		RuiSetBool( file.sqadLeaderBoxRui, "isSoloJump", true )
 
 	RuiSetBool( file.sqadLeaderBoxRui, "hasHoldButtonAction", HasHoldButtonAction() )
@@ -258,7 +255,7 @@ void function UpdateDOFForPlayerView()
 
 	float traceDist = 100000.0
 
-	while( PlayerMatchState_GetFor( player ) < ePlayerMatchState.NORMAL )
+	while ( PlayerMatchState_GetFor( player ) < ePlayerMatchState.NORMAL )
 	{
 		vector start = player.CameraPosition()
 		vector end = start + ( AnglesToForward( player.CameraAngles() ) * traceDist )
@@ -266,7 +263,6 @@ void function UpdateDOFForPlayerView()
 		float dist = traceDist * results.fraction
 
 		DoF_SetFarDepth( dist + 3000, 900000 )
-		
 
 		WaitFrame()
 	}
@@ -302,7 +298,7 @@ void function ADSZoomWhileInPlane()
 	EndSignal( player, "OnDeath" )
 	EndSignal( player, "OnDestroy" )
 
-	while( PlayerMatchState_GetFor( player ) < ePlayerMatchState.SKYDIVE_FALLING )
+	while ( PlayerMatchState_GetFor( player ) < ePlayerMatchState.SKYDIVE_FALLING )
 	{
 		player.SetFOVScale( file.adsPressed ? 0.5 : 1.0, file.adsPressed ? 0.25 : 0.5 )
 		WaitFrame()
@@ -332,12 +328,12 @@ void function PlayerTryRelinquishSquadLeaderOrBreakFromSquad( entity player )
 	else if ( player.GetPlayerNetBool( "isJumpingWithSquad" ) )
 	{
 		// Player is not jumpmaster - solo jump
-		thread HoldTryRelinquishSquadLeaderOrBreakFromSquadTimer( player, 1.0, "#SURVIVAL_INTRO_PROMPT_LEAVE","Sur_RemoveFromSquad" )
+		thread HoldTryRelinquishSquadLeaderOrBreakFromSquadTimer( player, 1.0, "#SURVIVAL_INTRO_PROMPT_LEAVE", "Sur_RemoveFromSquad" )
 	}
 	else if ( IsValid( GetJumpmasterForTeam( player.GetTeam() ) ) )
 	{
 		// Player is in solo jump mode, and squad leader for team is still in the plane - rejoin the jumpmaster
-		thread HoldTryRelinquishSquadLeaderOrBreakFromSquadTimer( player, 0.5, "#SURVIVAL_INTRO_PROMPT_JOIN","Sur_ReturnToSquad" )
+		thread HoldTryRelinquishSquadLeaderOrBreakFromSquadTimer( player, 0.5, "#SURVIVAL_INTRO_PROMPT_JOIN", "Sur_ReturnToSquad" )
 	}
 }
 
@@ -409,7 +405,10 @@ void function SURVIVAL_DroppingSolo( entity ent, var eventVal )
 void function SURVIVAL_RelinquishedJumpmaster( entity ent, var eventVal )
 {
 	entity otherPlayer = GetEntityFromEncodedEHandle( expect int( eventVal ) )
-	Obituary_Print_Localized( Localize( "#SURVIVAL_HUD_RELINQUISHED_LEADERSHIP", ent.GetPlayerName(), otherPlayer.GetPlayerName() ), GetChatTitleColorForPlayer( ent ) )
+	Obituary_Print_Localized(
+		Localize( "#SURVIVAL_HUD_RELINQUISHED_LEADERSHIP", ent.GetPlayerName(), otherPlayer.GetPlayerName() ),
+		GetChatTitleColorForPlayer( ent )
+	)
 }
 
 void function SURVIVAL_NewJumpmaster( entity ent, var eventVal )

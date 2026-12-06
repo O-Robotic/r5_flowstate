@@ -3,8 +3,8 @@ global function OpenCharacterSkillsDialog
 
 struct
 {
-	var         menu
-	var         contentRui
+	var menu
+	var contentRui
 	ItemFlavor& character
 } file
 
@@ -27,17 +27,15 @@ void function InitCharacterSkillsDialog( var newMenuArg )
 	HudElem_SetChildRuiArg( menu, "BG", "basicImage", $"rui/menu/character_skills/background", eRuiArgType.IMAGE )
 }
 
-
 void function OpenCharacterSkillsDialog( ItemFlavor character )
 {
 	file.character = character
 	AdvanceMenu( file.menu )
 }
 
-
 void function CharacterSkillsDialog_OnOpen()
 {
-	//printt( Time() )
+	// printt( Time() )
 	EmitUISound( "UI_Menu_Legend_Details" )
 
 	if ( LoadoutSlot_IsReady( ToEHI( GetUIPlayer() ), Loadout_CharacterClass() ) )
@@ -52,14 +50,14 @@ void function CharacterSkillsDialog_OnOpen()
 
 	if ( damageScale < 1.0 )
 	{
-		int percent = int( ((1.0 - damageScale)*100) + 0.5 )
+		int percent = int( ( ( 1.0 - damageScale ) * 100 ) + 0.5 )
 		string finalString = Localize( "#SPECIAL_PERK_N_N", Localize( "#PAS_FORTIFIED" ), Localize( "#PAS_FORTIFIED_DESC", percent ) )
 		RuiSetImage( file.contentRui, "specialPerkIcon", $"rui/hud/passive_icons/juggernaut" )
 		RuiSetString( file.contentRui, "specialPerkDesc", finalString )
 	}
 	else if ( damageScale > 1.0 )
 	{
-		int percent = int( (fabs( 1.0 - damageScale ) * 100) + 0.5 )
+		int percent = int( ( fabs( 1.0 - damageScale ) * 100 ) + 0.5 )
 		string finalString = Localize( "#SPECIAL_PERK_N_N", Localize( "#PAS_LOW_PROFILE" ), Localize( "#PAS_LOW_PROFILE_DESC", percent ) )
 		RuiSetImage( file.contentRui, "specialPerkIcon", $"rui/hud/passive_icons/low_profile" )
 		RuiSetString( file.contentRui, "specialPerkDesc", finalString )
@@ -88,11 +86,9 @@ void function CharacterSkillsDialog_OnOpen()
 	RuiSetGameTime( file.contentRui, "initTime", Time() )
 }
 
-
 void function CharacterSkillsDialog_OnClose()
 {
 }
-
 
 void function CharacterSkillsDialog_OnNavigateBack()
 {

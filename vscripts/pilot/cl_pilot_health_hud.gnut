@@ -14,26 +14,26 @@ global function EvoShield_PlayFX
 global function Init_EvoShields_Flowstate_HUD
 global function Flowstate_HUD_UpdateShieldHealthForPlayer
 
-const HEALTHDMGSTATE1_MP         = 0.75
-const HEALTHDMGSTATE2_MP         = 0.50
-const HEALTHDMGSTATE3_MP         = 0.375
+const HEALTHDMGSTATE1_MP = 0.75
+const HEALTHDMGSTATE2_MP = 0.5
+const HEALTHDMGSTATE3_MP = 0.375
 
-const SHOW_HEALTH_THRESHOLD_MP   = 90
-const SHOW_HEALTH_MAXDIST_MP     = 2048
-const SHOW_HEALTH_VIEWDOT_MP     = 0.5
+const SHOW_HEALTH_THRESHOLD_MP = 90
+const SHOW_HEALTH_MAXDIST_MP = 2048
+const SHOW_HEALTH_VIEWDOT_MP = 0.5
 const SHOW_HEALTH_SPRITESCALE_MP = 0.125
 
-const SHOW_HEALTH_REFRESHWAIT    = 1.0
+const SHOW_HEALTH_REFRESHWAIT = 1.0
 
-const FX_HEALTH                  = $"P_health_hex_fast"
-const FX_SHIELD_HIT              = $"P_armor_FP_hit"
-const FX_SHIELD_BREAK            = $"P_armor_FP_break"
-const FX_SHIELD_CHARGING         = $"P_armor_FP_charging_CP"
-const FX_SHIELD_FULL             = $"P_armor_FP_charged_full_CP"
+const FX_HEALTH = $"P_health_hex_fast"
+const FX_SHIELD_HIT = $"P_armor_FP_hit"
+const FX_SHIELD_BREAK = $"P_armor_FP_break"
+const FX_SHIELD_CHARGING = $"P_armor_FP_charging_CP"
+const FX_SHIELD_FULL = $"P_armor_FP_charged_full_CP"
 
 struct
 {
-	//var colorCorrection
+	// var colorCorrection
 	int healthFX
 	int shieldFX
 	int shieldBreakFX
@@ -50,16 +50,14 @@ struct
 	UIPos& originalFlowstateShieldsPos
 	UISize& originalRes
 	bool changedViewPlayer = false
-	
-	bool flowstate_evo_shields
-	
-} file
 
+	bool flowstate_evo_shields
+} file
 
 void function ClHealthHud_Init()
 {
-	//file.colorCorrection = ColorCorrection_Register_WRAPPER( "materials/correction/bw_super_constrast.raw" )
-	//ColorCorrection_SetExclusive( file.colorCorrection, false )
+	// file.colorCorrection = ColorCorrection_Register_WRAPPER( "materials/correction/bw_super_constrast.raw" )
+	// ColorCorrection_SetExclusive( file.colorCorrection, false )
 
 	PrecacheParticleSystem( FX_HEALTH )
 	file.healthFX = GetParticleSystemIndex( FX_HEALTH )
@@ -88,22 +86,22 @@ void function ClHealthHud_Init()
 	// file.healthOverlay = RuiCreate( $"ui/hurt_overlay.rpak", clGlobal.topoFullscreenHudPermanent, RUI_DRAW_HUD, 0 )
 	RuiSetResolutionToScreenSize( file.healthOverlay )
 	UISize screenSize = GetVirtualScreenSize( GetScreenSize().width, GetScreenSize().height )
-	RuiSetFloat2( file.healthOverlay, "actualRes", <float( screenSize.width ), float( screenSize.height ), 0> )
+	RuiSetFloat2( file.healthOverlay, "actualRes", < float( screenSize.width ), float( screenSize.height ), 0 > )
 
 	AddClientCallback_OnResolutionChanged( HealthOverlaySetSize )
 
-	//AddLocalPlayerFunc( HealthHUD_AddPlayer )
+	// AddLocalPlayerFunc( HealthHUD_AddPlayer )
 	AddCallback_OnViewPlayerChanged( HealthHUD_ViewPlayerChanged )
 	AddCallback_EntitiesDidLoad( HealthHUD_EntitiesDidLoad )
 	AddCallback_GameStateEnter( eGameState.WinnerDetermined, HealthHUD_OnGamestateChanged )
 	AddOnSpectatorTargetChangedCallback( HealthHUD_OnSpectateTargetChanged )
-	
+
 	file.flowstate_evo_shields = GetCurrentPlaylistVarBool( "flowstate_evo_shields", false )
 }
 
 void function HealthHUD_OnSpectateTargetChanged( entity player, entity oldTarget, entity newTarget )
 {
-	if( !IsValid( newTarget ) || !newTarget.IsPlayer() )
+	if ( !IsValid( newTarget ) || !newTarget.IsPlayer() )
 	{
 		Init_EvoShields_Flowstate_HUD( false )
 	}
@@ -124,8 +122,8 @@ void function HealthOverlaySetSize()
 {
 	RuiSetResolutionToScreenSize( file.healthOverlay )
 	UISize screenSize = GetVirtualScreenSize( GetScreenSize().width, GetScreenSize().height )
-	RuiSetFloat2( file.healthOverlay, "actualRes", <float( screenSize.width ), float( screenSize.height ), 0> )
-	
+	RuiSetFloat2( file.healthOverlay, "actualRes", < float( screenSize.width ), float( screenSize.height ), 0 > )
+
 	file.originalFlowstateShieldsPos = REPLACEHud_GetPos( HudElement( "FS_EvoShields_Frame" ) )
 }
 
@@ -170,19 +168,16 @@ void function InitHealthDisplayRange( entity player )
 	SetHealthDisplayRange( minValue, maxValue )
 }
 
-
 void function InitTitanHealthDisplayRange( entity player )
 {
 	SetHealthDisplayRange( 0.32, 1.0 )
 }
-
 
 void function SetHealthDisplayRange( float minValue, float maxValue )
 {
 	file.healthDisplayMin = minValue
 	file.healthDisplayMax = maxValue
 }
-
 
 void function HealthHUD_ViewPlayerChanged( entity player )
 {
@@ -198,15 +193,14 @@ void function HealthHUD_ViewPlayerChanged( entity player )
 	player.s.healthFX <- []
 	player.s.shieldFX <- []
 	player.EnableHealthChangedCallback()
-	
+
 	thread SettingsChange_Update( player )
-	if( IsValid( GetLocalViewPlayer() ) && GetLocalViewPlayer().GetShieldHealth() > 0 )
+	if ( IsValid( GetLocalViewPlayer() ) && GetLocalViewPlayer().GetShieldHealth() > 0 )
 	{
 		Signal( GetLocalClientPlayer(), "ShieldChanged" )
 		Init_EvoShields_Flowstate_HUD( true, true )
 	}
 }
-
 
 void function SettingsChange_Update( entity player )
 {
@@ -250,10 +244,9 @@ void function HealthHUD_StopUpdate( entity player )
 	HealthHUD_ClearFX( player )
 }
 
-
 void function HealthHUD_Update( entity player )
 {
-	if ( (GetGameState() <= eGameState.PickLoadout) && !IsAlive( player ) )
+	if ( ( GetGameState() <= eGameState.PickLoadout ) && !IsAlive( player ) )
 		return
 
 	player.EndSignal( "OnDestroy" )
@@ -261,15 +254,15 @@ void function HealthHUD_Update( entity player )
 	EndSignal( clGlobal.signalDummy, "End_HealthHUD_Update" )
 
 	OnThreadEnd(
-		function() : (  )
+		function() : ()
 		{
 			RuiSetFloat( file.healthOverlay, "healthFrac", 1.0 )
-			RuiSetFloat2( file.healthOverlay, "overlayRange", <file.healthDisplayMax * 0.25, file.healthDisplayMax, 0.0> )
+			RuiSetFloat2( file.healthOverlay, "overlayRange", < file.healthDisplayMax * 0.25, file.healthDisplayMax, 0.0 > )
 		}
 	)
 
 	RuiTrackFloat( file.healthOverlay, "healthFrac", player, RUI_TRACK_HEALTH )
-	RuiSetFloat2( file.healthOverlay, "overlayRange", <file.healthDisplayMax * 0.25, file.healthDisplayMax, 0.0> )
+	RuiSetFloat2( file.healthOverlay, "overlayRange", < file.healthDisplayMax * 0.25, file.healthDisplayMax, 0.0 > )
 
 	float healthFrac = GetHealthFrac( player )
 	float shieldFrac = GetShieldHealthFrac( player )
@@ -293,7 +286,7 @@ void function HealthHUD_Update( entity player )
 
 		if ( !IsAlive( player ) )
 		{
-			//KillReplayHealthUpdate()
+			// KillReplayHealthUpdate()
 		}
 		else
 		{
@@ -315,31 +308,35 @@ void function HealthHUD_Update( entity player )
 
 void function Init_EvoShields_Flowstate_HUD( bool toggle = true, bool viewPlayerChanged = false )
 {
-	if( !file.flowstate_evo_shields || toggle && GetGameState() != eGameState.Playing || Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival )
+	if ( !file.flowstate_evo_shields || toggle && GetGameState() != eGameState.Playing || Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival )
 		return
 
-	if( viewPlayerChanged && GetLocalClientPlayer() != GetLocalViewPlayer() && !file.changedViewPlayer )
+	if ( viewPlayerChanged && GetLocalClientPlayer() != GetLocalViewPlayer() && !file.changedViewPlayer )
 	{
 		file.changedViewPlayer = true
-		Hud_SetPos( HudElement( "FS_EvoShields_Frame" ), file.originalFlowstateShieldsPos.x, file.originalFlowstateShieldsPos.y - (65  * GetScreenSize().height / 1080 ) )
-		
+		Hud_SetPos(
+			HudElement( "FS_EvoShields_Frame" ),
+			file.originalFlowstateShieldsPos.x,
+			file.originalFlowstateShieldsPos.y - ( 65 * GetScreenSize().height / 1080 )
+		)
+
 		Flowstate_HUD_UpdateShieldHealthForPlayer()
 		return
-	} 
-	else if( viewPlayerChanged && GetLocalClientPlayer() == GetLocalViewPlayer() )
+	}
+	else if ( viewPlayerChanged && GetLocalClientPlayer() == GetLocalViewPlayer() )
 	{
-		Hud_SetPos( HudElement( "FS_EvoShields_Frame" ), file.originalFlowstateShieldsPos.x, file.originalFlowstateShieldsPos.y)
+		Hud_SetPos( HudElement( "FS_EvoShields_Frame" ), file.originalFlowstateShieldsPos.x, file.originalFlowstateShieldsPos.y )
 		file.changedViewPlayer = false
 	}
-	
+
 	Hud_SetVisible( HudElement( "FS_EvoShields_Frame" ), toggle )
 	Hud_SetVisible( HudElement( "FS_EvoShields_FrameShieldIcon" ), toggle )
 	Hud_SetVisible( HudElement( "FS_EvoShields_Text" ), toggle )
-	//Hud_SetVisible( HudElement( "FS_EvoShields_TextMax" ), toggle )
+	// Hud_SetVisible( HudElement( "FS_EvoShields_TextMax" ), toggle )
 	Hud_SetVisible( HudElement( "FS_EvoShields_Text_ShieldsMax" ), toggle )
 	Hud_SetVisible( HudElement( "FS_EvoShields_Text_Shields" ), toggle )
-	
-	if( !toggle )
+
+	if ( !toggle )
 		return
 
 	RuiSetImage( Hud_GetRui( HudElement( "FS_EvoShields_Frame" ) ), "basicImage", $"rui/flowstatecustom/evoshields_hiswattson" )
@@ -348,60 +345,70 @@ void function Init_EvoShields_Flowstate_HUD( bool toggle = true, bool viewPlayer
 
 void function Flowstate_HUD_UpdateShieldHealthForPlayer()
 {
-	if( !file.flowstate_evo_shields || GetGameState() != eGameState.Playing )
+	if ( !file.flowstate_evo_shields || GetGameState() != eGameState.Playing )
 		return
-	
+
 	entity player = GetLocalViewPlayer()
 
-	if( player.GetShieldHealthMax() == 0 )
+	if ( player.GetShieldHealthMax() == 0 )
 	{
 		Init_EvoShields_Flowstate_HUD( false )
 		return
 	}
-	
+
 	Init_EvoShields_Flowstate_HUD( true, player == GetLocalClientPlayer() )
 
 	Hud_SetText( HudElement( "FS_EvoShields_Text_ShieldsMax" ), player.GetShieldHealthMax().tostring() )
 	Hud_SetText( HudElement( "FS_EvoShields_Text_Shields" ), player.GetShieldHealth().tostring() )
-	
-	RuiSetImage( Hud_GetRui( HudElement( "FS_EvoShields_FrameShieldIcon" ) ), "basicImage", Flowstate_HUD_ReturnShieldIconFromShieldTier( EquipmentSlot_GetEquipmentTier( GetLocalViewPlayer(), "armor" ) ) )
+
+	RuiSetImage(
+		Hud_GetRui( HudElement( "FS_EvoShields_FrameShieldIcon" ) ),
+		"basicImage",
+		Flowstate_HUD_ReturnShieldIconFromShieldTier( EquipmentSlot_GetEquipmentTier( GetLocalViewPlayer(), "armor" ) )
+	)
 }
 
 asset function Flowstate_HUD_ReturnShieldIconFromShieldTier( int tier )
 {
 	asset shieldIcon = $"rui/flowstatecustom/evoshields_white"
 
-	switch( tier )
+	switch ( tier )
 	{
 		case 0:
 			shieldIcon = $"rui/flowstatecustom/evoshields_white"
-		break
+			break
+
 		case 1:
 			shieldIcon = $"rui/flowstatecustom/evoshields_white"
-		break
+			break
+
 		case 2:
 			shieldIcon = $"rui/flowstatecustom/evoshields_blue"
-		break
+			break
+
 		case 3:
 			shieldIcon = $"rui/flowstatecustom/evoshields_purple"
-		break
+			break
+
 		case 4:
 			shieldIcon = $"rui/flowstatecustom/evoshields_white"
-		break
+			break
+
 		case 5:
 			shieldIcon = $"rui/flowstatecustom/evoshields_red"
-		break
+			break
+
 		case 6:
 			shieldIcon = $"rui/flowstatecustom/evoshields_green"
-		break
+			break
+
 		case 7:
 			shieldIcon = $"rui/flowstatecustom/evoshields_pink"
-		break
+			break
 	}
-	
+
 	return shieldIcon
 }
-
 
 void function PlayerWaittillHealthChanged( entity player )
 {
@@ -418,15 +425,14 @@ void function KillReplayHealthUpdate()
 	HealthHUD_ClearFX( player, true )
 }
 
-
 void function HealthHUD_ClearFX( entity player, bool destroyEffect = false )
 {
-	if ( !("healthFX" in player.s) )
+	if ( !( "healthFX" in player.s ) )
 		return
 
 	for ( int index = expect int( player.s.healthFX.len() ); index > 0; index-- )
 	{
-		int fxHandle = expect int( player.s.healthFX[index - 1] )
+		int fxHandle = expect int( player.s.healthFX[ index - 1 ] )
 
 		if ( EffectDoesExist( fxHandle ) )
 			EffectStop( fxHandle, destroyEffect, true )
@@ -435,7 +441,6 @@ void function HealthHUD_ClearFX( entity player, bool destroyEffect = false )
 		file.healthFXCount--
 	}
 }
-
 
 void function DamageOverlayUpdate( entity player, float healthFrac, float lastHealthFrac )
 {
@@ -456,7 +461,7 @@ void function DamageOverlayUpdate( entity player, float healthFrac, float lastHe
 
 	for ( int index = expect int( player.s.healthFX.len() ); index > 0; index-- )
 	{
-		if ( !EffectDoesExist( player.s.healthFX[index - 1] ) )
+		if ( !EffectDoesExist( player.s.healthFX[ index - 1 ] ) )
 		{
 			file.healthFXCount--
 			player.s.healthFX.remove( index - 1 )
@@ -482,116 +487,115 @@ void function DamageOverlayUpdate( entity player, float healthFrac, float lastHe
 }
 
 #if MP
-void function ShieldOverlayUpdate( entity player, float shieldFrac, float lastShieldFrac, int shieldDisplayMax )
-{
-	if ( GetCurrentPlaylistVarInt( "health_overlay_enabled", 1 ) == 0 )
-		return
-
-	int particleSystemIdx
-
-	if ( shieldFrac <= 0.0 )
+	void function ShieldOverlayUpdate( entity player, float shieldFrac, float lastShieldFrac, int shieldDisplayMax )
 	{
-		particleSystemIdx = file.shieldBreakFX
-	}
-	else if ( shieldFrac >= 1.0 )
-	{
-		particleSystemIdx = file.shieldFullFX
-	}
-	else if ( shieldFrac < 1.0 && (lastShieldFrac < shieldFrac) )
-	{
-		particleSystemIdx = file.shieldChargingFX
-	}
-	else if ( shieldFrac < lastShieldFrac)
-	{
-		particleSystemIdx = file.shieldFX
-	}
-	else
-	{
-		return
-	}
+		if ( GetCurrentPlaylistVarInt( "health_overlay_enabled", 1 ) == 0 )
+			return
 
-	PlayShieldOverlayFX( player, particleSystemIdx )
-}
+		int particleSystemIdx
 
-void function PlayShieldOverlayFX( entity player, int particleSystemIdx )
-{
-	entity cockpit = player.GetCockpit()
-	if ( !cockpit )
-		return
-
-	int armorTier = EquipmentSlot_GetEquipmentTier( GetLocalViewPlayer(), "armor" )
-	
-	if( armorTier >= 5 && PlayerHasPassive( player, ePassives.PAS_BATTERY_POWERED ) && GetCurrentPlaylistVarBool( "flowstate_evo_shields", false ) ) //Don't spam overlay hud if player has auto shields regen passive
-		return
-	
-	int fxHandle = StartParticleEffectOnEntity( cockpit, particleSystemIdx, FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
-
-	vector shieldColor = GetFXRarityColorForTier( armorTier )
-
-	EffectSetControlPointVector( fxHandle, 1, shieldColor )
-
-	if( armorTier == 7 )
-	{
-		thread function () : (fxHandle) 
+		if ( shieldFrac <= 0.0 )
 		{
-			while( EffectDoesExist( fxHandle ) )
-			{
-				EffectSetControlPointVector( fxHandle, 1, Vector(RandomInt(255), RandomInt(255), RandomInt(255)) )
-				wait 0.11
-			}
-		}()
-	}
-}
-
-void function EvoShield_PlayFX( int tier )
-{
-	entity player = GetLocalViewPlayer()
-	
-	if( player != GetLocalClientPlayer() )
-		return
-	
-	entity cockpit = player.GetCockpit()
-	if ( !cockpit )
-		return
-
-	EmitSoundOnEntity( player, "UI_InGame_FD_WaveIncoming" )
-	int fxHandle = StartParticleEffectOnEntity( cockpit, file.shieldFullFX, FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
-	
-	vector shieldColor = GetFXRarityColorForTier( tier )
-
-	string hint = "+" + FLOWSTATE_HWLTM_SHIELD_AMOUNT + " Max Shield Health"
-
-	CreateEvoShieldsHint( hint, 4, shieldColor )
-	EffectSetControlPointVector( fxHandle, 1, shieldColor )
-	Signal( player, "ShieldChanged" )
-
-	if( tier == 7 )
-	{
-		thread function () : (fxHandle) 
+			particleSystemIdx = file.shieldBreakFX
+		}
+		else if ( shieldFrac >= 1.0 )
 		{
-			while( EffectDoesExist( fxHandle ) )
-			{
-				EffectSetControlPointVector( fxHandle, 1, Vector(RandomInt(255), RandomInt(255), RandomInt(255)) )
-				wait 0.11
-			}
-		}()
+			particleSystemIdx = file.shieldFullFX
+		}
+		else if ( shieldFrac < 1.0 && ( lastShieldFrac < shieldFrac ) )
+		{
+			particleSystemIdx = file.shieldChargingFX
+		}
+		else if ( shieldFrac < lastShieldFrac )
+		{
+			particleSystemIdx = file.shieldFX
+		}
+		else
+		{
+			return
+		}
+
+		PlayShieldOverlayFX( player, particleSystemIdx )
 	}
-}
 
-
-void function CreateEvoShieldsHint( string msg, float duration , vector shieldColor )
-{
-	if ( file.warnRui != null )
+	void function PlayShieldOverlayFX( entity player, int particleSystemIdx )
 	{
-		RuiDestroyIfAlive( file.warnRui )
-		file.warnRui = null
+		entity cockpit = player.GetCockpit()
+		if ( !cockpit )
+			return
+
+		int armorTier = EquipmentSlot_GetEquipmentTier( GetLocalViewPlayer(), "armor" )
+
+		if ( armorTier >= 5 && PlayerHasPassive( player, ePassives.PAS_BATTERY_POWERED ) && GetCurrentPlaylistVarBool( "flowstate_evo_shields", false ) ) // Don't spam overlay hud if player has auto shields regen passive
+			return
+
+		int fxHandle = StartParticleEffectOnEntity( cockpit, particleSystemIdx, FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
+
+		vector shieldColor = GetFXRarityColorForTier( armorTier )
+
+		EffectSetControlPointVector( fxHandle, 1, shieldColor )
+
+		if ( armorTier == 7 )
+		{
+			thread function() : ( fxHandle )
+			{
+				while ( EffectDoesExist( fxHandle ) )
+				{
+					EffectSetControlPointVector( fxHandle, 1, Vector( RandomInt( 255 ), RandomInt( 255 ), RandomInt( 255 ) ) )
+					wait 0.11
+				}
+			}()
+		}
 	}
 
-	file.warnRui = CreateFullscreenRui( $"ui/announcement_quick_right.rpak" )
-	
-	RuiSetGameTime( file.warnRui, "startTime", Time() )
-	RuiSetString( file.warnRui, "messageText", msg )
-	RuiSetFloat( file.warnRui, "duration", duration )
-	RuiSetFloat3( file.warnRui, "eventColor", SrgbToLinear( shieldColor / 255.0 ) )
-}
+	void function EvoShield_PlayFX( int tier )
+	{
+		entity player = GetLocalViewPlayer()
+
+		if ( player != GetLocalClientPlayer() )
+			return
+
+		entity cockpit = player.GetCockpit()
+		if ( !cockpit )
+			return
+
+		EmitSoundOnEntity( player, "UI_InGame_FD_WaveIncoming" )
+		int fxHandle = StartParticleEffectOnEntity( cockpit, file.shieldFullFX, FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
+
+		vector shieldColor = GetFXRarityColorForTier( tier )
+
+		string hint = "+" + FLOWSTATE_HWLTM_SHIELD_AMOUNT + " Max Shield Health"
+
+		CreateEvoShieldsHint( hint, 4, shieldColor )
+		EffectSetControlPointVector( fxHandle, 1, shieldColor )
+		Signal( player, "ShieldChanged" )
+
+		if ( tier == 7 )
+		{
+			thread function() : ( fxHandle )
+			{
+				while ( EffectDoesExist( fxHandle ) )
+				{
+					EffectSetControlPointVector( fxHandle, 1, Vector( RandomInt( 255 ), RandomInt( 255 ), RandomInt( 255 ) ) )
+					wait 0.11
+				}
+			}()
+		}
+	}
+
+	void function CreateEvoShieldsHint( string msg, float duration, vector shieldColor )
+	{
+		if ( file.warnRui != null )
+		{
+			RuiDestroyIfAlive( file.warnRui )
+			file.warnRui = null
+		}
+
+		file.warnRui = CreateFullscreenRui( $"ui/announcement_quick_right.rpak" )
+
+		RuiSetGameTime( file.warnRui, "startTime", Time() )
+		RuiSetString( file.warnRui, "messageText", msg )
+		RuiSetFloat( file.warnRui, "duration", duration )
+		RuiSetFloat3( file.warnRui, "eventColor", SrgbToLinear( shieldColor / 255.0 ) )
+	}
 #endif

@@ -26,11 +26,10 @@ global function AddBossAIEvent
 
 global function AddNeutralTeamConversations
 
-global const CONVFLAG_STARTPOINT 	= 0x0001 // players can enter a scene at this point and still understand the context
-global const CONVFLAG_UNORDERED 	= 0x0002 // this dialog can happen at any time during the scene, it's only context is the scene itself
-global const CONVFLAG_ENDPOINT 		= 0x0004 // this ends the scene
-global const CONVFLAG_GROUP 		= 0x0008 // this groups the conversation with the previous conversation
-
+global const CONVFLAG_STARTPOINT = 0x1 // players can enter a scene at this point and still understand the context
+global const CONVFLAG_UNORDERED = 0x2 // this dialog can happen at any time during the scene, it's only context is the scene itself
+global const CONVFLAG_ENDPOINT = 0x4 // this ends the scene
+global const CONVFLAG_GROUP = 0x8 // this groups the conversation with the previous conversation
 
 void function DialogueScheduleClient_Init()
 {
@@ -51,102 +50,104 @@ void function AddConversations( int team, array<int> actors )
 	array Array
 
 	Array =
-	[
-		{ dialogType = "speech", speakerIndex = 0,
-			choices =
-			[
-				Voices( team, "bc_fleePlayerTitanCall_01", actors )
-				Voices( team, "bc_fleePlayerTitanCall_02", actors )
-				Voices( team, "bc_fleePlayerTitanCall_03", actors )
-				Voices( team, "bc_fleePlayerTitanCall_04", actors )
-				Voices( team, "bc_fleePlayerTitanCall_05", actors )
-				Voices( team, "bc_fleePlayerTitanCall_06", actors )
-				Voices( team, "bc_fleePlayerTitanCall_07", actors )
-			]
-		}
+		[
+			{
+				dialogType = "speech",
+				speakerIndex = 0,
+				choices = [
+					Voices( team, "bc_fleePlayerTitanCall_01", actors ),
+					Voices( team, "bc_fleePlayerTitanCall_02", actors ),
+					Voices( team, "bc_fleePlayerTitanCall_03", actors ),
+					Voices( team, "bc_fleePlayerTitanCall_04", actors ),
+					Voices( team, "bc_fleePlayerTitanCall_05", actors ),
+					Voices( team, "bc_fleePlayerTitanCall_06", actors ),
+					Voices( team, "bc_fleePlayerTitanCall_07", actors )
+				]
+			},
 
-		{ dialogType = "speech", speakerIndex = 1,
-			choices =
-			[
-				Voices( team, "bc_fleePlayerTitanResponse_01", actors )
-				Voices( team, "bc_fleePlayerTitanResponse_02", actors )
-				Voices( team, "bc_fleePlayerTitanResponse_03", actors )
-				Voices( team, "bc_fleePlayerTitanResponse_04", actors )
-				Voices( team, "bc_fleePlayerTitanResponse_05", actors )
-				Voices( team, "bc_fleePlayerTitanResponse_06", actors )
-				Voices( team, "bc_fleePlayerTitanResponse_07", actors )
-			]
-		}
-	]
+			{
+				dialogType = "speech",
+				speakerIndex = 1,
+				choices = [
+					Voices( team, "bc_fleePlayerTitanResponse_01", actors ),
+					Voices( team, "bc_fleePlayerTitanResponse_02", actors ),
+					Voices( team, "bc_fleePlayerTitanResponse_03", actors ),
+					Voices( team, "bc_fleePlayerTitanResponse_04", actors ),
+					Voices( team, "bc_fleePlayerTitanResponse_05", actors ),
+					Voices( team, "bc_fleePlayerTitanResponse_06", actors ),
+					Voices( team, "bc_fleePlayerTitanResponse_07", actors )
+				]
+			}
+		]
 	AddConversation( "grunt_flees_titan", team, Array )
 
-
 	Array =
-	[
-		{ dialogType = "speech", speakerIndex = 0,
-			choices =
-			[
-				Voices( team, "bc_fleePlayerTitan_01", actors )
-				Voices( team, "bc_fleePlayerTitan_02", actors )
-				Voices( team, "bc_fleePlayerTitan_03", actors )
-				Voices( team, "bc_fleePlayerTitan_04", actors )
-			]
-		}
-	]
+		[
+			{
+				dialogType = "speech",
+				speakerIndex = 0,
+				choices = [
+					Voices( team, "bc_fleePlayerTitan_01", actors ),
+					Voices( team, "bc_fleePlayerTitan_02", actors ),
+					Voices( team, "bc_fleePlayerTitan_03", actors ),
+					Voices( team, "bc_fleePlayerTitan_04", actors )
+				]
+			}
+		]
 	AddConversation( "grunt_flees_titan", team, Array )
 
-
 	Array =
-	[
-		{ dialogType = "speech", speakerIndex = 0,
-			choices =
-			[
-				Voices( team, "bc_fleePlayerTitanBuildingCall_01", actors )
-				Voices( team, "bc_fleePlayerTitanBuildingCall_02", actors )
-				Voices( team, "bc_fleePlayerTitanBuildingCall_03", actors )
-				Voices( team, "bc_fleePlayerTitanBuildingCall_04", actors )
-			]
-		}
+		[
+			{
+				dialogType = "speech",
+				speakerIndex = 0,
+				choices = [
+					Voices( team, "bc_fleePlayerTitanBuildingCall_01", actors ),
+					Voices( team, "bc_fleePlayerTitanBuildingCall_02", actors ),
+					Voices( team, "bc_fleePlayerTitanBuildingCall_03", actors ),
+					Voices( team, "bc_fleePlayerTitanBuildingCall_04", actors )
+				]
+			},
 
-		{ dialogType = "speech", speakerIndex = 1,
-			choices =
-			[
-				Voices( team, "bc_fleePlayerTitanBuildingResponse_01", actors )
-				Voices( team, "bc_fleePlayerTitanBuildingResponse_02", actors )
-				Voices( team, "bc_fleePlayerTitanBuildingResponse_03", actors )
-				Voices( team, "bc_fleePlayerTitanBuildingResponse_04", actors )
-			]
-		}
-	]
+			{
+				dialogType = "speech",
+				speakerIndex = 1,
+				choices = [
+					Voices( team, "bc_fleePlayerTitanBuildingResponse_01", actors ),
+					Voices( team, "bc_fleePlayerTitanBuildingResponse_02", actors ),
+					Voices( team, "bc_fleePlayerTitanBuildingResponse_03", actors ),
+					Voices( team, "bc_fleePlayerTitanBuildingResponse_04", actors )
+				]
+			}
+		]
 	AddConversation( "grunt_flees_titan_building", team, Array )
 
-
 	Array =
-	[
-		{ dialogType = "speech", speakerIndex = 0,
-			choices =
-			[
-				Voices( team, "bc_fleePlayerTitanGroupCall_01", actors )
-				Voices( team, "bc_fleePlayerTitanGroupCall_02", actors )
-				Voices( team, "bc_fleePlayerTitanGroupCall_03", actors )
-				Voices( team, "bc_fleePlayerTitanGroupCall_04", actors )
-			]
-		}
+		[
+			{
+				dialogType = "speech",
+				speakerIndex = 0,
+				choices = [
+					Voices( team, "bc_fleePlayerTitanGroupCall_01", actors ),
+					Voices( team, "bc_fleePlayerTitanGroupCall_02", actors ),
+					Voices( team, "bc_fleePlayerTitanGroupCall_03", actors ),
+					Voices( team, "bc_fleePlayerTitanGroupCall_04", actors )
+				]
+			},
 
-		{ dialogType = "speech", speakerIndex = 1,
-			choices =
-			[
-				Voices( team, "bc_fleePlayerTitanGroupResponse_01", actors )
-				Voices( team, "bc_fleePlayerTitanGroupResponse_02", actors )
-				Voices( team, "bc_fleePlayerTitanGroupResponse_03", actors )
-				//Voices( team, "bc_fleePlayerTitanGroupResponse_04", actors )  // not available in game yet
-			]
-		}
-	]
+			{
+				dialogType = "speech",
+				speakerIndex = 1,
+				choices = [
+					Voices( team, "bc_fleePlayerTitanGroupResponse_01", actors ),
+					Voices( team, "bc_fleePlayerTitanGroupResponse_02", actors ),
+					Voices( team, "bc_fleePlayerTitanGroupResponse_03", actors )
+				// Voices( team, "bc_fleePlayerTitanGroupResponse_04", actors )  // not available in game yet
+				]
+			}
+		]
 	AddConversation( "grunt_group_flees_titan", team, Array )
 }
-
-
 
 /**********************************************************************
 
@@ -233,7 +234,7 @@ void function AddRadio( array convRef, string aliasName, float delay = 0.0 )
 	if ( delay > 0 )
 		elem.delay <- delay
 
-	//Assert( DoesAliasExist( aliasName ), aliasName + " doesn't exist!" )
+	// Assert( DoesAliasExist( aliasName ), aliasName + " doesn't exist!" )
 	if ( !DoesAliasExist( aliasName ) )
 		Warning( "No alias named " + aliasName + " exists." )
 	else
@@ -257,8 +258,8 @@ void function AddRadioArray( array convRef, array<string> aliases, float delay )
 			continue
 		}
 
-		//Assert( IsString( aliasName ) )
-		//Assert( DoesAliasExist( aliasName ), aliasName + " doesn't exist!" )
+		// Assert( IsString( aliasName ) )
+		// Assert( DoesAliasExist( aliasName ), aliasName + " doesn't exist!" )
 		elem.choices.append( aliasName )
 	}
 
@@ -269,7 +270,7 @@ void function AddMusic( array convRef, string musicAlias, bool background = true
 {
 	table elem
 	elem.dialogType <- "music"
-	elem.alias 		<- musicAlias
+	elem.alias <- musicAlias
 
 	if ( !background )
 		elem.halt_conversation <- true
@@ -294,7 +295,7 @@ void function AddWait( array convRef, float minWait, float maxWait = 0.0 )
 
 void function AddVDURadio( array convRef, string vduName, string alias, string vduAnim = "" )
 {
-	string realAlias = (alias == "") ? vduAnim : alias
+	string realAlias = ( alias == "" ) ? vduAnim : alias
 	if ( realAlias == "" )
 		return
 
@@ -308,25 +309,25 @@ void function AddVDUAnimWithEmbeddedAudio( array convRef, string vduName, string
 
 void function AddVDULineForSarah( string convType, string alias, string vduAnim = "" )
 {
-	array convRef = AddConversation( convType, TEAM_MILITIA )	// Sarah is militia
+	array convRef = AddConversation( convType, TEAM_MILITIA ) // Sarah is militia
 	AddVDURadio( convRef, "sarah", alias, vduAnim )
 }
 
 void function AddVDULineForBish( string convType, string alias, string vduAnim = "" )
 {
-	array convRef = AddConversation( convType, TEAM_MILITIA )	// Bish is militia
+	array convRef = AddConversation( convType, TEAM_MILITIA ) // Bish is militia
 	AddVDURadio( convRef, "bish", alias, vduAnim )
 }
 
 void function AddVDULineForSpyglass( string convType, string alias, string vduAnim = "" )
 {
-	array convRef = AddConversation( convType, TEAM_IMC )	// IMC_soldier is IMC
+	array convRef = AddConversation( convType, TEAM_IMC ) // IMC_soldier is IMC
 	AddVDURadio( convRef, "spyglass", alias, vduAnim )
 }
 
 void function AddVDULineForBlisk( string convType, string alias, string vduAnim = "" )
 {
-	array convRef = AddConversation( convType, TEAM_IMC )	// IMC_commander is IMC
+	array convRef = AddConversation( convType, TEAM_IMC ) // IMC_commander is IMC
 	AddVDURadio( convRef, "blisk", alias, vduAnim )
 }
 

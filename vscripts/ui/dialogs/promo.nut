@@ -9,7 +9,7 @@ const PROMO_DIALOG_MAX_PAGES = 9
 
 struct PromoDialogPageData
 {
-	asset  image = $""
+	asset image = $""
 	string imageName = ""
 	string title = ""
 	string desc = ""
@@ -28,31 +28,30 @@ enum eTransType
 
 struct
 {
-	var  menu
-	var  prevPageButton
-	var  nextPageButton
+	var menu
+	var prevPageButton
+	var nextPageButton
 	bool pageChangeInputsRegistered
 
-	string ornull      hijackContent = null
+	string ornull hijackContent = null
 	void functionref() hijackCloseCallback = null
 
 	array<PromoDialogPageData> pages
-	int                        activePageIndex = 0
-	var                        lastPageRui
-	var                        activePageRui
-	int                        updateID = -1
+	int activePageIndex = 0
+	var lastPageRui
+	var activePageRui
+	int updateID = -1
 
 	int promoVersionSeen_PREDICTED = -1
 } file
 
-
 bool function OpenPromoDialogIfNew()
 {
-	if( GetConVarBool( "assetdownloads_enabled" ) )
+	if ( GetConVarBool( "assetdownloads_enabled" ) )
 	{
 		file.pages = InitPages()
-		RunClientScript( "RequestDownloadedImagePakLoad", GetPromoRpakName(), ePakType.DL_PROMO, Hud_GetChild( file.menu, "ActivePage" ), file.pages[0].imageName )
-		RunClientScript( "RequestDownloadedImagePakLoad", GetPromoRpakName(), ePakType.DL_PROMO, Hud_GetChild( file.menu, "LastPage" ), file.pages[0].imageName )
+		RunClientScript( "RequestDownloadedImagePakLoad", GetPromoRpakName(), ePakType.DL_PROMO, Hud_GetChild( file.menu, "ActivePage" ), file.pages[ 0 ].imageName )
+		RunClientScript( "RequestDownloadedImagePakLoad", GetPromoRpakName(), ePakType.DL_PROMO, Hud_GetChild( file.menu, "LastPage" ), file.pages[ 0 ].imageName )
 	}
 	else if ( IsPromoDialogNew() )
 	{
@@ -66,7 +65,7 @@ bool function OpenPromoDialogIfNew()
 void function OpenPromoDialogIfNewAfterPakLoad()
 {
 	RuiSetBool( file.lastPageRui, "isImageLoading", false )
-	
+
 	if ( IsPromoDialogNew() )
 		AdvanceMenu( file.menu )
 }
@@ -89,19 +88,18 @@ int function Promo_GetVersion()
 
 int function TEMP_GetPromoDataVersion()
 {
-	if( GetUnixTimestamp() < 1699732800 )
+	if ( GetUnixTimestamp() < 1699732800 )
 		return 1
 	else
 		return 0
-	
+
 	unreachable
 }
 
 bool function IsPromoDialogAllowed()
 {
-	return (IsPromoDataProtocolValid() && IsLobby() && IsFullyConnected() && GetActiveMenu() == GetMenu( "LobbyMenu" ) )
+	return ( IsPromoDataProtocolValid() && IsLobby() && IsFullyConnected() && GetActiveMenu() == GetMenu( "LobbyMenu" ) )
 }
-
 
 void function InitPromoDialog( var newMenuArg ) //
 {
@@ -129,24 +127,21 @@ void function InitPromoDialog( var newMenuArg ) //
 	AddMenuFooterOption( menu, LEFT, BUTTON_X, true, "#X_BUTTON_BUY", "#BUY", GoToStoreItem, PageHasBuyOption )
 }
 
-
 void function PromoDialog_OpenHijacked( string content )
 {
 	file.hijackContent = content
 	AdvanceMenu( file.menu )
 }
 
-
 void function PromoDialog_OnOpen()
 {
-	file.pages = TEMP_InitPages() //InitPages()
+	file.pages = TEMP_InitPages() // InitPages()
 	file.activePageIndex = 0
 
 	UpdatePageRui( file.activePageRui, 0 )
 	UpdatePromoButtons()
 	RegisterPageChangeInput()
 }
-
 
 void function PromoDialog_OnClose()
 {
@@ -163,7 +158,6 @@ void function PromoDialog_OnClose()
 	}
 }
 
-
 void function PromoDialog_OnNavigateBack()
 {
 	if ( GetUIPlayer() != null && IsFullyConnected() && file.hijackContent == null )
@@ -174,12 +168,10 @@ void function PromoDialog_OnNavigateBack()
 	CloseActiveMenu()
 }
 
-
 void function GoToStoreItem( var button )
 {
 	// TODO
 }
-
 
 array<PromoDialogPageData> function InitPages()
 {
@@ -188,7 +180,7 @@ array<PromoDialogPageData> function InitPages()
 	if ( content.find( "<" ) != 0 ) //
 		content = "<p|0||" + content + ">"
 
-	array< array<string> > matches = RegexpFindAll( content, "<p\\|([^>\\|]*)\\|([^>\\|]*)\\|([^>\\|]*)>" )
+	array<array<string> > matches = RegexpFindAll( content, "<p\\|([^>\\|]*)\\|([^>\\|]*)\\|([^>\\|]*)>" )
 	if ( matches.len() > PROMO_DIALOG_MAX_PAGES )
 	{
 		Warning( "Ignoring extra promo dialog pages! Found " + matches.len() + " pages and only " + PROMO_DIALOG_MAX_PAGES + " are supported." )
@@ -200,17 +192,16 @@ array<PromoDialogPageData> function InitPages()
 	foreach ( vals in matches )
 	{
 		PromoDialogPageData newPage
-		newPage.imageName = vals[1]
-		if( !GetConVarBool( "assetdownloads_enabled" ) )
-			newPage.image = GetPromoImage( vals[1] )
-		newPage.title = vals[2]
-		newPage.desc = vals[3]
+		newPage.imageName = vals[ 1 ]
+		if ( !GetConVarBool( "assetdownloads_enabled" ) )
+			newPage.image = GetPromoImage( vals[ 1 ] )
+		newPage.title = vals[ 2 ]
+		newPage.desc = vals[ 3 ]
 		pages.append( newPage )
 	}
 
 	return pages
 }
-
 
 array<PromoDialogPageData> function TEMP_InitPages()
 {
@@ -239,12 +230,10 @@ void function RegisterPageChangeInput()
 	RegisterButtonPressedCallback( BUTTON_DPAD_RIGHT, Page_NavRight )
 	RegisterButtonPressedCallback( KEY_RIGHT, Page_NavRight )
 
-
 	file.pageChangeInputsRegistered = true
 
 	thread TrackDpadInput()
 }
-
 
 void function DeregisterPageChangeInput()
 {
@@ -261,7 +250,6 @@ void function DeregisterPageChangeInput()
 
 	file.pageChangeInputsRegistered = false
 }
-
 
 void function TrackDpadInput()
 {
@@ -292,18 +280,15 @@ void function TrackDpadInput()
 	}
 }
 
-
 void function Page_NavLeft( var button )
 {
 	ChangePage( -1 )
 }
 
-
 void function Page_NavRight( var button )
 {
 	ChangePage( 1 )
 }
-
 
 void function ChangePage( int delta )
 {
@@ -325,12 +310,11 @@ void function ChangePage( int delta )
 	UpdatePromoButtons()
 }
 
-
 void function UpdatePageRui( var rui, int pageIndex )
 {
-	PromoDialogPageData page = file.pages[pageIndex]
+	PromoDialogPageData page = file.pages[ pageIndex ]
 
-	if( GetConVarBool( "assetdownloads_enabled" ) )
+	if ( GetConVarBool( "assetdownloads_enabled" ) )
 		RuiSetImage( rui, "imageAsset", GetDownloadedImageAsset( GetPromoRpakName(), page.imageName, ePakType.DL_PROMO ) )
 	else
 		RuiSetImage( rui, "imageAsset", page.image )
@@ -344,14 +328,12 @@ void function UpdatePageRui( var rui, int pageIndex )
 	PIN_Message( page.title, page.desc )
 }
 
-
 void function TransitionPage( var rui, int transType )
 {
 	file.updateID++
 	RuiSetInt( rui, "transType", transType )
 	RuiSetInt( rui, "updateID", file.updateID )
 }
-
 
 void function UpdatePromoButtons()
 {
@@ -372,10 +354,9 @@ void function UpdatePromoButtons()
 	UpdateFooterOptions()
 }
 
-
 bool function PageHasBuyOption()
 {
-	string link = file.pages[file.activePageIndex].link
+	string link = file.pages[ file.activePageIndex ].link
 
-	return (link.find( "buy:" ) == 0)
+	return ( link.find( "buy:" ) == 0 )
 }

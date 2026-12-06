@@ -4,7 +4,7 @@ global function InitRankedScoreBarRui
 global function InitRankedScoreBarRuiForDoubleBadge
 
 #if DEVELOPER
-global function TestScoreBar
+	global function TestScoreBar
 #endif
 
 struct
@@ -36,13 +36,13 @@ void function OnRankedInfoMenu_Open()
 {
 	UI_SetPresentationType( ePresentationType.WEAPON_CATEGORY )
 
-	int currentScore                   = GetPlayerRankScore( GetUIPlayer() )
-	array<RankedTierData> divisions    = Ranked_GetTiers()
-	RankedDivisionData currentRank     = GetCurrentRankedDivisionFromScore( currentScore )
-	RankedTierData currentDivision     = currentRank.tier
+	int currentScore = GetPlayerRankScore( GetUIPlayer() )
+	array<RankedTierData> divisions = Ranked_GetTiers()
+	RankedDivisionData currentRank = GetCurrentRankedDivisionFromScore( currentScore )
+	RankedTierData currentDivision = currentRank.tier
 	RankedTierData ornull nextDivision = Ranked_GetNextTierData( currentRank.tier )
 
-	array< RankedDivisionData > divisionData = Ranked_GetRankedDivisionDataForTier( currentRank.tier )
+	array<RankedDivisionData> divisionData = Ranked_GetRankedDivisionDataForTier( currentRank.tier )
 
 	array<var> panels = GetElementsByClassname( file.menu, "RankedInfoPanel" )
 
@@ -57,20 +57,19 @@ void function OnRankedInfoMenu_Open()
 	RuiSetBool( mainRui, "inSeason", IsRankedInSeason() )
 	RuiSetString( mainRui, "currentRankString", currentRank.divisionName )
 
-
 	var scoringRui = Hud_GetRui( Hud_GetChild( file.menu, "InfoScoring" ) )
 	RuiSetFloat( scoringRui, "lineDisplayTime", 0.01 )
 	RuiSetFloat( scoringRui, "startDelay", 0.0 )
 	RuiSetGameTime( scoringRui, "startTime", 0 )
 	RuiSetInt( scoringRui, "numLines", divisions.len() )
-	for ( int i=0; i<divisions.len(); i++ )
+	for ( int i = 0; i < divisions.len(); i++ )
 	{
-		int idx              = i+1
-		RankedTierData d     = divisions[i]
+		int idx = i + 1
+		RankedTierData d = divisions[ i ]
 		string scoringString = d.entryCost == 0 ? Localize( "#RANKED_FREE" ) : Localize( "#RANKED_COST", d.entryCost )
 		RuiSetString( scoringRui, "line" + idx + "KeyString", d.name )
 		RuiSetString( scoringRui, "line" + idx + "ValueString", scoringString )
-		RuiSetColorAlpha( scoringRui, "line" + idx + "Color", <1,1,1>, 1 )
+		RuiSetColorAlpha( scoringRui, "line" + idx + "Color", < 1, 1, 1 >, 1 )
 
 		RuiSetInt( mainRui, "entryFee" + i, d.entryCost )
 	}
@@ -96,12 +95,11 @@ void function OnRankedInfoMenu_Open()
 	int maxKills = Ranked_GetKillsAndAssistsPointCap( 1 ) / Ranked_GetPointsPerKillForPlacement( 1 )
 
 	RuiSetInt( rankedScoringTableRui, "killAndAssistsCap", maxKills )
-
 }
 
 void function InitRankedScoreBarRuiForDoubleBadge( var rui, int score, int ladderPosition )
 {
-	for ( int i=0; i<5; i++ )
+	for ( int i = 0; i < 5; i++ )
 	{
 		RuiDestroyNestedIfAlive( rui, "rankedBadgeHandle" + i )
 	}
@@ -116,18 +114,18 @@ void function InitRankedScoreBarRuiForDoubleBadge( var rui, int score, int ladde
 	RuiFillInRankedLadderPos( rui, ladderPosition )
 
 	//
-	RuiSetImage( rui, "icon0" , currentDivision.icon )
-	RuiSetString( rui, "badgeString0" , currentRank.iconString )
+	RuiSetImage( rui, "icon0", currentDivision.icon )
+	RuiSetString( rui, "badgeString0", currentRank.iconString )
 	RuiSetInt( rui, "badgeScore0", score )
 	CreateNestedRankedRui( rui, currentRank.tier, "rankedBadgeHandle0" )
 
-	RuiSetImage( rui, "icon3" , currentDivision.icon )
-	RuiSetString( rui, "badgeString3" , currentRank.iconString )
+	RuiSetImage( rui, "icon3", currentDivision.icon )
+	RuiSetString( rui, "badgeString3", currentRank.iconString )
 	RuiSetInt( rui, "badgeScore3", currentRank.scoreMin )
 	CreateNestedRankedRui( rui, currentRank.tier, "rankedBadgeHandle3" )
 
-	RuiSetInt( rui, "currentScore" , score )
-	RuiSetInt( rui, "startScore" , currentRank.scoreMin )
+	RuiSetInt( rui, "currentScore", score )
+	RuiSetInt( rui, "startScore", currentRank.scoreMin )
 
 	RankedDivisionData ornull nextRank = GetNextRankedDivisionFromScore( score )
 
@@ -140,8 +138,8 @@ void function InitRankedScoreBarRuiForDoubleBadge( var rui, int score, int ladde
 
 		RuiSetBool( rui, "showSingleBadge", nextRank == currentRank )
 
-		RuiSetInt( rui, "endScore" , nextRank.scoreMin )
-		RuiSetString( rui, "badgeString4" , nextRank.iconString  )
+		RuiSetInt( rui, "endScore", nextRank.scoreMin )
+		RuiSetString( rui, "badgeString4", nextRank.iconString )
 		RuiSetInt( rui, "badgeScore4", nextRank.scoreMin )
 		RuiSetImage( rui, "icon4", nextDivision.icon )
 		RuiSetInt( rui, "forcedNextDivisionIdx", nextDivision.index )
@@ -152,40 +150,40 @@ void function InitRankedScoreBarRuiForDoubleBadge( var rui, int score, int ladde
 void function InitRankedScoreBarRui( var rui, int score, int ladderPosition )
 {
 	array<RankedTierData> divisions = Ranked_GetTiers()
-	RankedDivisionData currentRank  = GetCurrentRankedDivisionFromScore( score )
-	RankedTierData currentTier      = currentRank.tier
-	RankedTierData ornull nextTier  = Ranked_GetNextTierData( currentRank.tier )
+	RankedDivisionData currentRank = GetCurrentRankedDivisionFromScore( score )
+	RankedTierData currentTier = currentRank.tier
+	RankedTierData ornull nextTier = Ranked_GetNextTierData( currentRank.tier )
 
-	array< RankedDivisionData > divisionData = Ranked_GetRankedDivisionDataForTier( currentRank.tier )
+	array<RankedDivisionData> divisionData = Ranked_GetRankedDivisionDataForTier( currentRank.tier )
 
 	RuiSetGameTime( rui, "animStartTime", RUI_BADGAMETIME )
 	RuiSetInt( rui, "currentDivisionIdx", currentTier.index )
 	RuiFillInRankedLadderPos( rui, ladderPosition )
 
-	for ( int i=0; i<5; i++ )
+	for ( int i = 0; i < 5; i++ )
 	{
 		RuiDestroyNestedIfAlive( rui, "rankedBadgeHandle" + i )
 	}
 
-	for ( int i=0; i<divisionData.len(); i++ )
+	for ( int i = 0; i < divisionData.len(); i++ )
 	{
 		RankedDivisionData data = divisionData[ i ]
-		RuiSetImage( rui, "icon" + i , currentTier.icon )
-		RuiSetString( rui, "badgeString" + i , data.iconString )
+		RuiSetImage( rui, "icon" + i, currentTier.icon )
+		RuiSetString( rui, "badgeString" + i, data.iconString )
 		RuiSetInt( rui, "badgeScore" + i, data.scoreMin )
 		var nestedRuiHandle = CreateNestedRankedRui( rui, data.tier, "rankedBadgeHandle" + i )
 	}
 
-	RuiSetInt( rui, "currentScore" , score )
-	RuiSetInt( rui, "startScore" , divisionData[0].scoreMin )
+	RuiSetInt( rui, "currentScore", score )
+	RuiSetInt( rui, "startScore", divisionData[ 0 ].scoreMin )
 
 	if ( nextTier != null )
 	{
 		expect RankedTierData( nextTier )
-		RankedDivisionData firstRank = Ranked_GetRankedDivisionDataForTier( nextTier )[0]
+		RankedDivisionData firstRank = Ranked_GetRankedDivisionDataForTier( nextTier )[ 0 ]
 
-		RuiSetInt( rui, "endScore" , firstRank.scoreMin  )
-		RuiSetString( rui, "badgeString4" , firstRank.iconString  )
+		RuiSetInt( rui, "endScore", firstRank.scoreMin )
+		RuiSetString( rui, "badgeString4", firstRank.iconString )
 		RuiSetInt( rui, "badgeScore4", firstRank.scoreMin )
 		RuiSetImage( rui, "icon4", nextTier.icon )
 		var nestedRuiHandle = CreateNestedRankedRui( rui, firstRank.tier, "rankedBadgeHandle4" )
@@ -207,8 +205,8 @@ void function InitRankedInfoPanel( var panel, array<RankedTierData> tiers )
 
 	Hud_Show( panel )
 
-	RankedTierData d = tiers[scriptID]
-	var rui          = Hud_GetRui( panel )
+	RankedTierData d = tiers[ scriptID ]
+	var rui = Hud_GetRui( panel )
 
 	RankedDivisionData currentRank = GetCurrentRankedDivisionFromScore( GetPlayerRankScore( GetUIPlayer() ) )
 
@@ -222,9 +220,9 @@ void function InitRankedInfoPanel( var panel, array<RankedTierData> tiers )
 
 	var myParent = Hud_GetParent( panel )
 
-	for ( int i=0; i<d.rewards.len(); i++ )
+	for ( int i = 0; i < d.rewards.len(); i++ )
 	{
-		RankedReward reward = d.rewards[i]
+		RankedReward reward = d.rewards[ i ]
 		var button = Hud_GetChild( myParent, "RewardButton" + scriptID + "_" + i )
 
 		var btRui = Hud_GetRui( button )
@@ -243,7 +241,7 @@ void function InitRankedInfoPanel( var panel, array<RankedTierData> tiers )
 		else
 			Hud_Hide( button )
 
-		int idx = (i+1)
+		int idx = ( i + 1 )
 
 		if ( GetCurrentPlaylistVarBool( "ranked_reward_show_text", false ) )
 		{
@@ -258,26 +256,22 @@ void function InitRankedInfoPanel( var panel, array<RankedTierData> tiers )
 
 void function OnRankedInfoMenu_Close()
 {
-
 }
 
 void function OnRankedInfoMenu_Show()
 {
-
 }
 
 void function OnRankedInfoMenu_Hide()
 {
-
 }
 
-void function TestScoreBar( int startScore = 370, int endScore = 450  )
+void function TestScoreBar( int startScore = 370, int endScore = 450 )
 {
 	var scoreBarRui = Hud_GetRui( Hud_GetChild( file.menu, "RankedProgressBar" ) )
 	RuiSetGameTime( scoreBarRui, "animStartTime", Time() )
 	RuiSetInt( scoreBarRui, "animStartScore", startScore )
 	RuiSetInt( scoreBarRui, "currentScore", endScore )
-
 }
 
 void function OnViewRewards( var button )

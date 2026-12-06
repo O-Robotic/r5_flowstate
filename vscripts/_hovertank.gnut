@@ -24,19 +24,19 @@ global function GetWaypointForNode
 global function HoverTank_AddCallback_OnPlayerEnteredVolume
 global function HoverTank_AddCallback_OnPlayerExitedVolume
 
-//for PVE custom crash
+// for PVE custom crash
 global function GetFlySpeed
 global function HoverTankDeathExplosions
 
-global const asset HOVER_TANK_LEGS_MODEL 		= $"mdl/vehicle/hovership/hovership_platform_mp.rmdl"
-global const asset HOVER_TANK_INTERIOR_MODEL	= $"mdl/vehicle/hovership/hovership_platform_mp_body_static.rmdl"
-const asset HOVER_TANK_TURRET_MODEL 			= $"mdl/vehicle/hovership/hovership_turret.rmdl"
+global const asset HOVER_TANK_LEGS_MODEL = $"mdl/vehicle/hovership/hovership_platform_mp.rmdl"
+global const asset HOVER_TANK_INTERIOR_MODEL = $"mdl/vehicle/hovership/hovership_platform_mp_body_static.rmdl"
+const asset HOVER_TANK_TURRET_MODEL = $"mdl/vehicle/hovership/hovership_turret.rmdl"
 
-global const float HOVER_TANK_FLY_FRAME_UPDATE_TIME 	= 0.099
+global const float HOVER_TANK_FLY_FRAME_UPDATE_TIME = 0.099
 
-//#####################################################################
+// #####################################################################
 // Fly / move rates
-//#####################################################################
+// #####################################################################
 
 // Settings for normal flying behavior when player is not riding
 const float HOVER_TANK_NORMAL_ADDATIVE_MAX_BOB_AMOUNT = 64.0
@@ -66,9 +66,9 @@ const float HOVER_TANK_PLAYER_YAW_RATE = 8.0
 const float HOVER_TANK_PLAYER_TILT_RATE = 1.0
 const float HOVER_TANK_PLAYER_MAX_FLIGHT_TILT = 4.0
 
-//#####################################################################
-//#####################################################################
-//#####################################################################
+// #####################################################################
+// #####################################################################
+// #####################################################################
 
 const float HOVER_TANK_ACCEL_DECEL_FRAC = 0.5 // 0.0 - 0.5 range
 const float HOVER_TANK_WAYPOINT_MANUAL_MAX_CONNECT_DIST = 9000
@@ -86,17 +86,17 @@ global const float HOVER_TANK_RADIUS = 1300.0
 const vector HOVER_TANK_MINS = < -HOVER_TANK_RADIUS, -HOVER_TANK_RADIUS, -300 >
 const vector HOVER_TANK_MAXS = < HOVER_TANK_RADIUS, HOVER_TANK_RADIUS, 630 >
 
-const asset HOVER_TANK_ENGINE_EFFECT 						= $"P_veh_hovertank_jet_main"
-const asset HOVER_TANK_ENGINE_EFFECT_BOOST 					= $"P_veh_hovertank_afterburn"
-const asset HOVER_TANK_JETWASH_EFFECT 						= $"veh_jetwash_concrete"
-const asset HOVER_TANK_DEATH_EFFECT_SMOKE					= $"P_redeye_engine_smoke"
-const asset HOVER_TANK_DEATH_EFFECT_EXPLOSION_SMALL			= $"p_exp_redeye_sml"
-const asset HOVER_TANK_DEATH_EFFECT_EXPLOSION_MEDIUM		= $"p_exp_redeye_med"
+const asset HOVER_TANK_ENGINE_EFFECT = $"P_veh_hovertank_jet_main"
+const asset HOVER_TANK_ENGINE_EFFECT_BOOST = $"P_veh_hovertank_afterburn"
+const asset HOVER_TANK_JETWASH_EFFECT = $"veh_jetwash_concrete"
+const asset HOVER_TANK_DEATH_EFFECT_SMOKE = $"P_redeye_engine_smoke"
+const asset HOVER_TANK_DEATH_EFFECT_EXPLOSION_SMALL = $"p_exp_redeye_sml"
+const asset HOVER_TANK_DEATH_EFFECT_EXPLOSION_MEDIUM = $"p_exp_redeye_med"
 
 const bool HOVER_TANK_YAW_DURING_FLIGHT_ENABLED = true
 const bool HOVER_TANK_TILT_DURING_FLIGHT_ENABLED = true
 const bool HOVER_TANK_TILT_TOWARDS_LOOKAHEAD = true
-//const bool HOVER_TANK_BANK_DURING_FLIGHT_ENABLED = true
+// const bool HOVER_TANK_BANK_DURING_FLIGHT_ENABLED = true
 
 const float HOVER_TANK_LOOKAHEAD_DIST = 2200.0
 const bool LOOKAHEAD_USES_SMOOTH_PATH = true
@@ -112,20 +112,20 @@ const int SHORT_RANGE = 1
 
 const string HOVER_TANK_MOVER_SCRIPTNAME = "hovertank_thruster_movers"
 
-//#####################################################################
+// #####################################################################
 // DEBUG ONLY
-//#####################################################################
+// #####################################################################
 
-const int[3] YELLOW = [ 255, 255, 0 ]
-const int[3] ORANGE = [ 249, 140, 44 ]
-const int[3] GREEN = [ 25, 255, 25 ]
-const int[3] BLUE = [ 100, 170, 215 ]
+const int[ 3 ] YELLOW = [ 255, 255, 0 ]
+const int[ 3 ] ORANGE = [ 249, 140, 44 ]
+const int[ 3 ] GREEN = [ 25, 255, 25 ]
+const int[ 3 ] BLUE = [ 100, 170, 215 ]
 
 const bool DEBUG_PATHING = false
 const bool DEBUG_DRAW_NODES = false
 const bool DEBUG_DRAW_NODE_CONNECTIONS = false
 
-//#####################################################################
+// #####################################################################
 
 global struct HoverTank
 {
@@ -166,8 +166,8 @@ global struct Waypoint
 	entity node
 	vector origin
 	vector angles
-	table< string, array<Waypoint> > connectingWaypoints
-	table< string, array<float> > connectingWaypointDistances
+	table<string, array<Waypoint> > connectingWaypoints
+	table<string, array<float> > connectingWaypointDistances
 	float priority
 	array<string> groups
 	bool isCrashNode
@@ -175,57 +175,57 @@ global struct Waypoint
 }
 
 #if DEVELOPER
-void function HoverTankPrintReport( HoverTank ht )
-{
-	printf( "" )
-	printf( "===================" )
-	printf( "HoverTank: " )
-	printf( " interiorModel = %s", string( ht.interiorModel ) )
-	printf( " turret = %s", string( ht.turret ) )
-	printf( " turretBarrelClip = %s", string( ht.turretBarrelClip ) )
-	printf( " flightMover = %s", string( ht.flightMover ) )
-	printf( " triggerVolume = %s", string( ht.triggerVolume ) )
-	printf( " controlPanel = %s", string( ht.controlPanel ) )
+	void function HoverTankPrintReport( HoverTank ht )
+	{
+		printf( "" )
+		printf( "===================" )
+		printf( "HoverTank: " )
+		printf( " interiorModel = %s", string( ht.interiorModel ) )
+		printf( " turret = %s", string( ht.turret ) )
+		printf( " turretBarrelClip = %s", string( ht.turretBarrelClip ) )
+		printf( " flightMover = %s", string( ht.flightMover ) )
+		printf( " triggerVolume = %s", string( ht.triggerVolume ) )
+		printf( " controlPanel = %s", string( ht.controlPanel ) )
 
-	printf( "" )
-	printf( " alarmEnts (%d) :", ht.alarmEnts.len() )
-	foreach( entity ent in ht.alarmEnts )
-		printf( "   %s", string( ent ) )
+		printf( "" )
+		printf( " alarmEnts (%d) :", ht.alarmEnts.len() )
+		foreach ( entity ent in ht.alarmEnts )
+			printf( "   %s", string( ent ) )
 
-	printf( "" )
-	printf( " explosionEnts (%d) :", ht.explosionEnts.len() )
-	foreach( entity ent in ht.explosionEnts )
-		printf( "   %s", string( ent ) )
+		printf( "" )
+		printf( " explosionEnts (%d) :", ht.explosionEnts.len() )
+		foreach ( entity ent in ht.explosionEnts )
+			printf( "   %s", string( ent ) )
 
-	printf( "" )
-	printf( " thursterEmitters (%d) :", ht.thursterEmitters.len() )
-	foreach( entity ent in ht.thursterEmitters )
-		printf( "   %s", string( ent ) )
+		printf( "" )
+		printf( " thursterEmitters (%d) :", ht.thursterEmitters.len() )
+		foreach ( entity ent in ht.thursterEmitters )
+			printf( "   %s", string( ent ) )
 
-	printf( "" )
-	printf( " engineEffectHandles (%d) :", ht.engineEffectHandles.len() )
-	foreach( entity ent in ht.engineEffectHandles )
-		printf( "   %s", string( ent ) )
+		printf( "" )
+		printf( " engineEffectHandles (%d) :", ht.engineEffectHandles.len() )
+		foreach ( entity ent in ht.engineEffectHandles )
+			printf( "   %s", string( ent ) )
 
-	printf( "" )
-	printf( " engineBoostEffectHandles (%d) :", ht.engineBoostEffectHandles.len() )
-	foreach( entity ent in ht.engineBoostEffectHandles )
-		printf( "   %s", string( ent ) )
+		printf( "" )
+		printf( " engineBoostEffectHandles (%d) :", ht.engineBoostEffectHandles.len() )
+		foreach ( entity ent in ht.engineBoostEffectHandles )
+			printf( "   %s", string( ent ) )
 
-	printf( "" )
-	printf( " linkedEnts (%d) :", ht.linkedEnts.len() )
-	foreach( entity ent in ht.linkedEnts )
-		printf( "   %s", string( ent ) )
+		printf( "" )
+		printf( " linkedEnts (%d) :", ht.linkedEnts.len() )
+		foreach ( entity ent in ht.linkedEnts )
+			printf( "   %s", string( ent ) )
 
-	printf( "" )
-	printf( " npcRiders (%d) :", ht.npcRiders.len() )
-	foreach( entity ent in ht.npcRiders )
-		printf( "   %s", string( ent ) )
+		printf( "" )
+		printf( " npcRiders (%d) :", ht.npcRiders.len() )
+		foreach ( entity ent in ht.npcRiders )
+			printf( "   %s", string( ent ) )
 
-	printf( "" )
-	printf( "===================" )
-	printf( "" )
-}
+		printf( "" )
+		printf( "===================" )
+		printf( "" )
+	}
 #endif // DEVELOPER
 
 struct FlyPathData
@@ -238,18 +238,18 @@ struct FlyPathData
 
 struct
 {
-	table< string, array<Waypoint> > waypoints
-	table< string, array<Waypoint> > crashWaypoints
+	table<string, array<Waypoint> > waypoints
+	table<string, array<Waypoint> > crashWaypoints
 	array<Waypoint> priorityQueue
 	array<HoverTank> allHoverTanks
-	table< string, array<int> > pathDebugColors
+	table<string, array<int> > pathDebugColors
 	int nextEngineSoundIndex = 0
 	array<entity> navVolumes
 
-	table< entity, array<string> > riderWeaponAssignments
+	table<entity, array<string> > riderWeaponAssignments
 
-	array<void functionref(entity)> hovertank_OnPlayerEnteredVolume
-	array<void functionref(entity)> hovertank_OnPlayerExitedVolume
+	array<void functionref( entity )> hovertank_OnPlayerEnteredVolume
+	array<void functionref( entity )> hovertank_OnPlayerExitedVolume
 } file
 
 void function HoverTank_Init()
@@ -309,14 +309,14 @@ void function HideHoverTanks()
 			continue
 
 		array<entity> linkedEnts = mover.GetLinkEntArray()
-		foreach( entity ent in linkedEnts )
+		foreach ( entity ent in linkedEnts )
 		{
 			ent.Hide()
 			ent.NotSolid()
 		}
 	}
 	array<entity> turretClips = GetEntArrayByScriptName( "_hover_tank_turret_clip" )
-	foreach( entity clip in turretClips )
+	foreach ( entity clip in turretClips )
 	{
 		// check if this clip is in use already by a spawned hovertank
 		bool isInUse = false
@@ -332,7 +332,7 @@ void function HideHoverTanks()
 		if ( isInUse )
 			continue
 
-		//clip.Hide()
+		// clip.Hide()
 		clip.NotSolid()
 	}
 }
@@ -344,9 +344,9 @@ void function HoverTankNavVolumeInit( entity volume )
 
 void function GenerateNodesFromNavVolumes()
 {
-	foreach( entity volume in file.navVolumes )
+	foreach ( entity volume in file.navVolumes )
 	{
-		//DebugDrawRotatedBox( volume.GetOrigin(), volume.GetBoundingMins(), volume.GetBoundingMaxs(), <0,0,0> , COLOR_MAGENTA, true, 60.0 )
+		// DebugDrawRotatedBox( volume.GetOrigin(), volume.GetBoundingMins(), volume.GetBoundingMaxs(), <0,0,0> , COLOR_MAGENTA, true, 60.0 )
 		string scriptGroups
 		if ( volume.HasKey( "script_group" ) )
 		{
@@ -368,27 +368,27 @@ void function GenerateNodesFromNavVolumes()
 		int numIterationsY = int( ( MAP_MAXS.y - MAP_MINS.y ) / HOVER_TANK_NODE_VOLUME_AUTO_SPACING )
 		int numIterationsZ = int( ( MAP_MAXS.z - MAP_MINS.z ) / HOVER_TANK_NODE_VOLUME_AUTO_SPACING )
 
-		for( float zIt = 0 ; zIt <= numIterationsZ ; zIt++ )
+		for ( float zIt = 0; zIt <= numIterationsZ; zIt++ )
 		{
 			float z = MAP_MINS.z + ( zIt * HOVER_TANK_NODE_VOLUME_AUTO_SPACING ) + 4.0
-			for( float yIt = 0 ; yIt <= numIterationsY ; yIt++ )
+			for ( float yIt = 0; yIt <= numIterationsY; yIt++ )
 			{
 				float y = MAP_MINS.y + ( yIt * HOVER_TANK_NODE_VOLUME_AUTO_SPACING ) + 4.0
-				for( float xIt = 0 ; xIt <= numIterationsX ; xIt++ )
+				for ( float xIt = 0; xIt <= numIterationsX; xIt++ )
 				{
 					float x = MAP_MINS.x + ( xIt * HOVER_TANK_NODE_VOLUME_AUTO_SPACING ) + 4.0
-					vector point = <x, y, z>
+					vector point = < x, y, z >
 
 					// If we've somehow ended up outside the volume don't make a waypoint. This can happen with convex volumes, rotated boxes, etc.
 					if ( !volume.ContainsPoint( point ) )
 						continue
 
 					// If the point is in solid don't make a waypoint
-					TraceResults result = TraceHull( point, point + <0,0,1>, <-64,-64,-64>, <64,64,64>, [], TRACE_MASK_NPCSOLID, TRACE_COLLISION_GROUP_NONE )
+					TraceResults result = TraceHull( point, point + < 0, 0, 1 >, < -64, -64, -64 >, < 64, 64, 64 >, [], TRACE_MASK_NPCSOLID, TRACE_COLLISION_GROUP_NONE )
 					if ( result.startSolid || result.allSolid || result.fraction < 1.0 )
 						continue
 
-					CreateWaypoint( point, <0,0,0>, scriptGroups, null, true )
+					CreateWaypoint( point, < 0, 0, 0 >, scriptGroups, null, true )
 				}
 			}
 		}
@@ -420,7 +420,7 @@ void function CreateWaypoint( vector origin, vector angles, string groupsString,
 	Assert( !groups.contains( HOVER_TANK_PATHING_DEFAULT_GROUP ) )
 	groups.append( HOVER_TANK_PATHING_DEFAULT_GROUP )
 
-	foreach( string group in groups )
+	foreach ( string group in groups )
 	{
 		if ( !waypoint.groups.contains( group ) )
 			waypoint.groups.append( group )
@@ -430,14 +430,14 @@ void function CreateWaypoint( vector origin, vector angles, string groupsString,
 		file.waypoints[ group ].append( waypoint )
 
 		if ( !( group in file.pathDebugColors ) )
-			file.pathDebugColors[ group ] <- [ file.pathDebugColors.len() * 10, RandomInt(255), RandomInt(255), RandomInt(255) ]
+			file.pathDebugColors[ group ] <- [ file.pathDebugColors.len() * 10, RandomInt( 255 ), RandomInt( 255 ), RandomInt( 255 ) ]
 	}
 
 	waypoint.isCrashNode = IsValid( node ) && GetEditorClass( node ) == "info_hover_tank_crash"
 
 	if ( waypoint.isCrashNode )
 	{
-		foreach( string group in groups )
+		foreach ( string group in groups )
 		{
 			if ( !( group in file.crashWaypoints ) )
 				file.crashWaypoints[ group ] <- []
@@ -463,7 +463,7 @@ void function LinkNodes()
 	traceOffsets.append( < 0, r, 0 > )
 	traceOffsets.append( < r, r, 0 > )
 
-	foreach( string group, array<Waypoint> waypoints in file.waypoints )
+	foreach ( string group, array<Waypoint> waypoints in file.waypoints )
 	{
 		foreach ( int i, Waypoint waypoint in waypoints )
 		{
@@ -514,16 +514,16 @@ void function LinkNodes()
 	}
 
 	// Remove autogenerated nodes that don't connect to anything
-	foreach( string group, array<Waypoint> waypoints in file.waypoints )
+	foreach ( string group, array<Waypoint> waypoints in file.waypoints )
 	{
-		for ( int i = waypoints.len() - 1 ; i >= 0 ; i-- )
+		for ( int i = waypoints.len() - 1; i >= 0; i-- )
 		{
-			if ( waypoints[i].connectingWaypoints[ group ].len() == 0 )
+			if ( waypoints[ i ].connectingWaypoints[ group ].len() == 0 )
 			{
-				//Assert( waypoints[i].autoGenerated )
-				//Warning( "Removing auto-generated hover tank node with no connections at " + waypoints[i].origin + " for group " + group )
-				//printt( "Removing auto-generated hover tank node with no connections at " + waypoints[i].origin + " for group " + group )
-				waypoints.remove(i)
+				// Assert( waypoints[i].autoGenerated )
+				// Warning( "Removing auto-generated hover tank node with no connections at " + waypoints[i].origin + " for group " + group )
+				// printt( "Removing auto-generated hover tank node with no connections at " + waypoints[i].origin + " for group " + group )
+				waypoints.remove( i )
 			}
 		}
 	}
@@ -531,7 +531,7 @@ void function LinkNodes()
 
 bool function NodeLinkHullTracePassed( array<vector> traceOffsets, vector start, vector end )
 {
-	foreach( vector traceOffset in traceOffsets )
+	foreach ( vector traceOffset in traceOffsets )
 	{
 		vector p0 = start + traceOffset
 		vector p1 = end + traceOffset
@@ -550,7 +550,7 @@ bool function NodeLinkHullTracePassed( array<vector> traceOffsets, vector start,
 		vector p1 = end + traceOffset
 		 DebugDrawCylinder( p0, VectorToAngles( p1 - p0 ), HOVER_TANK_HULL_TRACE_RADIUS, Distance( p0, p1 ), COLOR_GREEN, false, 30.0 )
 	}
-	*/
+*/
 
 	return true
 }
@@ -558,9 +558,9 @@ bool function NodeLinkHullTracePassed( array<vector> traceOffsets, vector start,
 array<entity> function GetAllHovertankNodes()
 {
 	array<entity> nodes
-	foreach( string group, array<Waypoint> waypoints in file.waypoints  )
+	foreach ( string group, array<Waypoint> waypoints in file.waypoints )
 	{
-		foreach( waypoint in waypoints )
+		foreach ( waypoint in waypoints )
 			nodes.append( waypoint.node )
 	}
 
@@ -583,9 +583,9 @@ void function DebugDrawPathConnections()
 
 	float duration = 2.0
 
-	while( true )
+	while ( true )
 	{
-		foreach( string group, array<Waypoint> waypoints in file.waypoints )
+		foreach ( string group, array<Waypoint> waypoints in file.waypoints )
 		{
 			printt( "DEBUG DRAWING PATHS FOR GROUP:", group )
 			foreach ( int i, Waypoint waypoint in waypoints )
@@ -597,13 +597,19 @@ void function DebugDrawPathConnections()
 					else if ( IsValid( waypoint.node ) )
 						DebugDrawRotatedBox( waypoint.origin, HOVER_TANK_MINS, HOVER_TANK_MAXS, waypoint.angles, COLOR_YELLOW, false, duration )
 					else
-						DebugDrawCircle( waypoint.origin, <0,0,0>, HOVER_TANK_RADIUS, COLOR_YELLOW, false, duration, 6 )
+						DebugDrawCircle( waypoint.origin, < 0, 0, 0 >, HOVER_TANK_RADIUS, COLOR_YELLOW, false, duration, 6 )
 				}
 
 				if ( DEBUG_DRAW_NODE_CONNECTIONS )
 				{
-					foreach( Waypoint _waypoint in waypoint.connectingWaypoints[group] )
-						DebugDrawLine( waypoint.origin + <0, 0, file.pathDebugColors[group][0]>, _waypoint.origin + <0, 0, file.pathDebugColors[group][0]>, <file.pathDebugColors[group][1], file.pathDebugColors[group][2], file.pathDebugColors[group][3]>, false, duration )
+					foreach ( Waypoint _waypoint in waypoint.connectingWaypoints[ group ] )
+						DebugDrawLine(
+							waypoint.origin + < 0, 0, file.pathDebugColors[ group ][ 0 ] >,
+							_waypoint.origin + < 0, 0, file.pathDebugColors[ group ][ 0 ] >,
+							< file.pathDebugColors[ group ][ 1 ], file.pathDebugColors[ group ][ 2 ], file.pathDebugColors[ group ][ 3 ] >,
+							false,
+							duration
+						)
 				}
 			}
 			wait duration
@@ -614,7 +620,7 @@ void function DebugDrawPathConnections()
 void function HoverTankSetPathGroup( HoverTank hoverTank, string pathGroup )
 {
 	string assertMsg = "Called HoverTankSetPathGroup with invalid pathGroup " + pathGroup + ". Valid groups are:"
-	foreach( string group, array<Waypoint> w in file.waypoints )
+	foreach ( string group, array<Waypoint> w in file.waypoints )
 		assertMsg = assertMsg + " " + group
 	Assert( pathGroup in file.waypoints, assertMsg )
 
@@ -623,7 +629,7 @@ void function HoverTankSetPathGroup( HoverTank hoverTank, string pathGroup )
 	if ( DEBUG_PATHING )
 	{
 		vector color = < RandomInt( 255 ), RandomInt( 255 ), RandomInt( 255 ) >
-		foreach( Waypoint waypoint in file.waypoints[ pathGroup ] )
+		foreach ( Waypoint waypoint in file.waypoints[ pathGroup ] )
 			DebugDrawLine( hoverTank.flightMover.GetOrigin(), waypoint.origin, color, true, 10.0 )
 	}
 }
@@ -653,14 +659,14 @@ HoverTank function Flowstate_CreateCheapHoverTankFromScript( string instanceName
 	return SpawnHoverTankFromScript( instanceName, assignedPathGroup, spawnersName, ridersActivateFlag, true )
 }
 
-//////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////
 entity function SpawnHoverTankTurret( string classname, asset model, string weapon, string title, int team, vector origin, vector angles, string name, int solidType )
 {
 	entity new_turret = CreateEntity( classname )
 	new_turret.kv.solid = solidType
 	new_turret.kv.spawnflags = 0
 	new_turret.SetOrigin( origin )
-	new_turret.SetAngles( angles )	// must set origin first or the entity may hit the map floor kill trigger on teleport from SetAngles
+	new_turret.SetAngles( angles ) // must set origin first or the entity may hit the map floor kill trigger on teleport from SetAngles
 	new_turret.SetModel( model )
 	SetTargetName( new_turret, name )
 	new_turret.kv.AccuracyMultiplier = 1.0
@@ -679,7 +685,7 @@ HoverTank function SpawnHoverTankFromScript( string instanceName, string assigne
 	// const asset HOVER_TANK_TURRET_MODEL 			= $"mdl/vehicle/hovership/hovership_turret.rmdl"
 
 	// Script_mover in LevelEd instance is used for bob addative movement
-	entity flightMover = CreateScriptMover( <0,0,0>, <0,0,0> ) //GetEntByScriptNameInInstance( "_hover_tank_mover", instanceName )
+	entity flightMover = CreateScriptMover( < 0, 0, 0 >, < 0, 0, 0 > ) // GetEntByScriptNameInInstance( "_hover_tank_mover", instanceName )
 	Assert( IsValid( flightMover ), "SpawnHoverTank: Can't find the mover in the Hover Tank instance " + instanceName )
 	flightMover.SetPusher( true )
 	// flightMover.SetPusherMovesNearbyVehicles( true )
@@ -692,18 +698,18 @@ HoverTank function SpawnHoverTankFromScript( string instanceName, string assigne
 	flightMover.Show()
 	SetTargetName( flightMover, "hover_tank" )
 
-	//thread DebugDrawEntity( flightMover )
+	// thread DebugDrawEntity( flightMover )
 
 	// Unhide everything that is linked to the script_mover because when entities loaded they were hidden until the hover tank is spawned
 	array<entity> linkedEnts = flightMover.GetLinkEntArray()
-	foreach( entity ent in linkedEnts )
+	foreach ( entity ent in linkedEnts )
 	{
 		ent.Show()
 		ent.Solid()
 	}
 
 	// Get the static tank entity placed in LevelEd that matches the instance name
-	entity interiorModelFuncBrush = CreatePropDynamic( HOVER_TANK_INTERIOR_MODEL, flightMover.GetOrigin(), flightMover.GetAngles() , SOLID_VPHYSICS, -1 ) // GetEntByScriptNameInInstance( "_hover_tank_interior", instanceName )
+	entity interiorModelFuncBrush = CreatePropDynamic( HOVER_TANK_INTERIOR_MODEL, flightMover.GetOrigin(), flightMover.GetAngles(), SOLID_VPHYSICS, -1 ) // GetEntByScriptNameInInstance( "_hover_tank_interior", instanceName )
 	Assert( IsValid( interiorModelFuncBrush ), "Tried to spawn Hover Tank but couldn't locate instance " + instanceName )
 
 	entity triggerVolume = null
@@ -716,13 +722,13 @@ HoverTank function SpawnHoverTankFromScript( string instanceName, string assigne
 	entity turret
 
 	// Create a dummy turret
-	vector angleOffset = <0,0,0>
-	if ( Gamemode() == eGamemodes.WINTEREXPRESS ) //instanceName.find( "holiday" ) != -1 )
+	vector angleOffset = < 0, 0, 0 >
+	if ( Gamemode() == eGamemodes.WINTEREXPRESS ) // instanceName.find( "holiday" ) != -1 )
 	{
 		printf( "WINTER EXPRESS: Adding offset to turret" )
-		angleOffset = < 0,45, 0 >  //rotate 45 degrees to the left if holiday
+		angleOffset = < 0, 45, 0 > // rotate 45 degrees to the left if holiday
 	}
-	turret = CreatePropDynamic( HOVER_TANK_TURRET_MODEL, flightMover.GetOrigin(), flightMover.GetAngles() , SOLID_VPHYSICS, -1 ) //, true )
+	turret = CreatePropDynamic( HOVER_TANK_TURRET_MODEL, flightMover.GetOrigin(), flightMover.GetAngles(), SOLID_VPHYSICS, -1 ) // , true )
 	turret.DisableHibernation()
 
 	// hardcode attachment offset so it doesn't need to set up bones to position it
@@ -754,13 +760,13 @@ HoverTank function SpawnHoverTankFromScript( string instanceName, string assigne
 	hoverTank.explosionEnts = GetEntArrayByScriptNameInInstance( "_hover_tank_explosion", instanceName )
 	hoverTank.isCheapVersion = isCheap
 
-	if ( instanceName.find("holiday") != -1 )
+	if ( instanceName.find( "holiday" ) != -1 )
 		hoverTank.specialFlags.append( "holiday" )
 
 	// Disable hibernation on these sound emitters because sounds wont play on them otherwise
-	foreach( entity ent in hoverTank.alarmEnts )
+	foreach ( entity ent in hoverTank.alarmEnts )
 		ent.DisableHibernation()
-	foreach( entity ent in hoverTank.explosionEnts )
+	foreach ( entity ent in hoverTank.explosionEnts )
 		ent.DisableHibernation()
 
 	hoverTank.flightMover.ChangeNPCPathsOnMove( true )
@@ -790,9 +796,9 @@ HoverTank function SpawnHoverTankFromScript( string instanceName, string assigne
 
 	file.allHoverTanks.append( hoverTank )
 
-#if DEVELOPER
-	//HoverTankPrintReport( hoverTank )
-#endif
+	#if DEVELOPER
+		// HoverTankPrintReport( hoverTank )
+	#endif
 
 	return hoverTank
 }
@@ -813,11 +819,11 @@ HoverTank function SpawnHoverTank( string instanceName, string assignedPathGroup
 	flightMover.Show()
 	SetTargetName( flightMover, "hover_tank" )
 
-	//thread DebugDrawEntity( flightMover )
+	// thread DebugDrawEntity( flightMover )
 
 	// Unhide everything that is linked to the script_mover because when entities loaded they were hidden until the hover tank is spawned
 	array<entity> linkedEnts = flightMover.GetLinkEntArray()
-	foreach( entity ent in linkedEnts )
+	foreach ( entity ent in linkedEnts )
 	{
 		ent.Show()
 		ent.Solid()
@@ -836,13 +842,13 @@ HoverTank function SpawnHoverTank( string instanceName, string assignedPathGroup
 	entity turret
 
 	// Create a dummy turret
-	vector angleOffset = <0,0,0>
+	vector angleOffset = < 0, 0, 0 >
 	if ( instanceName.find( "holiday" ) != -1 )
 	{
 		printf( "WINTER EXPRESS: Adding offset to turret" )
-		angleOffset = < 0,45, 0 >  //rotate 45 degrees to the left if holiday
+		angleOffset = < 0, 45, 0 > // rotate 45 degrees to the left if holiday
 	}
-	turret = CreatePropDynamic( HOVER_TANK_TURRET_MODEL, flightMover.GetOrigin(), flightMover.GetAngles() , SOLID_VPHYSICS, -1 ) //, true )
+	turret = CreatePropDynamic( HOVER_TANK_TURRET_MODEL, flightMover.GetOrigin(), flightMover.GetAngles(), SOLID_VPHYSICS, -1 ) // , true )
 	turret.DisableHibernation()
 
 	// hardcode attachment offset so it doesn't need to set up bones to position it
@@ -869,7 +875,7 @@ HoverTank function SpawnHoverTank( string instanceName, string assignedPathGroup
 	// printt( turretBarrelClip.GetModelName() )
 	// printt( turret.GetModelName() )
 	// printt( flightMover.GetModelName() )
-	
+
 	hoverTank.turret = turret
 	hoverTank.turretBarrelClip = turretBarrelClip
 	hoverTank.flightMover = flightMover
@@ -880,13 +886,13 @@ HoverTank function SpawnHoverTank( string instanceName, string assignedPathGroup
 	hoverTank.explosionEnts = GetEntArrayByScriptNameInInstance( "_hover_tank_explosion", instanceName )
 	hoverTank.isCheapVersion = isCheap
 
-	if ( instanceName.find("holiday") != -1 )
+	if ( instanceName.find( "holiday" ) != -1 )
 		hoverTank.specialFlags.append( "holiday" )
 
 	// Disable hibernation on these sound emitters because sounds wont play on them otherwise
-	foreach( entity ent in hoverTank.alarmEnts )
+	foreach ( entity ent in hoverTank.alarmEnts )
 		ent.DisableHibernation()
-	foreach( entity ent in hoverTank.explosionEnts )
+	foreach ( entity ent in hoverTank.explosionEnts )
 		ent.DisableHibernation()
 
 	hoverTank.flightMover.ChangeNPCPathsOnMove( true )
@@ -916,9 +922,9 @@ HoverTank function SpawnHoverTank( string instanceName, string assignedPathGroup
 
 	file.allHoverTanks.append( hoverTank )
 
-#if DEVELOPER
-	//HoverTankPrintReport( hoverTank )
-#endif
+	#if DEVELOPER
+		// HoverTankPrintReport( hoverTank )
+	#endif
 
 	return hoverTank
 }
@@ -951,10 +957,9 @@ void function HoverTankLoopingSounds( HoverTank hoverTank, bool waitForMovement 
 		engineSounds = [ "HoverTank_Mvmt_Engine_1_Survival_WinterExpress", "HoverTank_Mvmt_Engine_2_Survival_WinterExpress" ]
 	}
 
-
 	if ( file.nextEngineSoundIndex >= engineSounds.len() )
 		file.nextEngineSoundIndex = 0
-	EmitSoundOnEntity( hoverTank.flightMover, engineSounds[file.nextEngineSoundIndex] )
+	EmitSoundOnEntity( hoverTank.flightMover, engineSounds[ file.nextEngineSoundIndex ] )
 
 	file.nextEngineSoundIndex++
 
@@ -962,7 +967,7 @@ void function HoverTankLoopingSounds( HoverTank hoverTank, bool waitForMovement 
 
 	// Thruster sounds
 	array<string> thursterTags = [ "ENGINE_LB", "ENGINE_RB", "ENGINE_LF", "ENGINE_RF" ]
-	foreach( string tag in thursterTags )
+	foreach ( string tag in thursterTags )
 	{
 		entity emitter = CreateScriptMover_NEW( HOVER_TANK_MOVER_SCRIPTNAME )
 		emitter.DisableHibernation()
@@ -987,20 +992,28 @@ void function HoverTankLoopingSounds( HoverTank hoverTank, bool waitForMovement 
 	EmitSoundOnEntity( hoverTank.flightMover, "HoverTank_Mvmt_EngineDestroyed" )
 
 	// Alarms
-	foreach( entity ent in hoverTank.alarmEnts )
+	foreach ( entity ent in hoverTank.alarmEnts )
 		EmitSoundOnEntity( ent, "HoverTank_CrashAlarm" )
 }
 
 void function InitEngineEffectsDelayed( HoverTank hoverTank )
 {
-	wait 0.25//WaitFrame() // Wait a frame because we may be teleporting the hover tank at spawn and the effects don't look right if we don't wait a frame
+	wait 0.25 // WaitFrame() // Wait a frame because we may be teleporting the hover tank at spawn and the effects don't look right if we don't wait a frame
 
 	int effectIndex = GetParticleSystemIndex( HOVER_TANK_ENGINE_EFFECT )
-	hoverTank.engineEffectHandles.append( StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_LB" ) ) )
-	hoverTank.engineEffectHandles.append( StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_RB" ) ) )
-	hoverTank.engineEffectHandles.append( StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_LF" ) ) )
-	hoverTank.engineEffectHandles.append( StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_RF" ) ) )
-	foreach( entity handle in hoverTank.engineEffectHandles )
+	hoverTank.engineEffectHandles.append(
+		StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_LB" ) )
+	)
+	hoverTank.engineEffectHandles.append(
+		StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_RB" ) )
+	)
+	hoverTank.engineEffectHandles.append(
+		StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_LF" ) )
+	)
+	hoverTank.engineEffectHandles.append(
+		StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_RF" ) )
+	)
+	foreach ( entity handle in hoverTank.engineEffectHandles )
 		handle.DisableHibernation()
 }
 
@@ -1030,19 +1043,25 @@ void function JetWashEffect( HoverTank hoverTank )
 	int particleIndex = GetParticleSystemIndex( HOVER_TANK_JETWASH_EFFECT )
 	array<string> thursterTags = [ "ENGINE_LB", "ENGINE_RB", "ENGINE_LF", "ENGINE_RF" ]
 	array<int> thrusterTagIDs
-	foreach( string tag in thursterTags )
+	foreach ( string tag in thursterTags )
 		thrusterTagIDs.append( hoverTank.flightMover.LookupAttachment( tag ) )
 
 	while ( true )
 	{
 		PerfStart( PerfIndexServer.HoverTankThink )
 
-		foreach( int tagID in thrusterTagIDs )
+		foreach ( int tagID in thrusterTagIDs )
 		{
 			vector start = hoverTank.flightMover.GetAttachmentOrigin( tagID )
-			TraceResults result = TraceLine( start, start - <0,0,HOVER_TANK_JET_WASH_MAX_HEIGHT>, hoverTank.flightMover, TRACE_MASK_SOLID, TRACE_COLLISION_GROUP_NONE )
+			TraceResults result = TraceLine(
+				start,
+				start - < 0, 0, HOVER_TANK_JET_WASH_MAX_HEIGHT >,
+				hoverTank.flightMover,
+				TRACE_MASK_SOLID,
+				TRACE_COLLISION_GROUP_NONE
+			)
 			if ( result.fraction < 1.0 )
-				StartParticleEffectInWorld( particleIndex, result.endPos, <0,0,0> )
+				StartParticleEffectInWorld( particleIndex, result.endPos, < 0, 0, 0 > )
 		}
 
 		PerfEnd( PerfIndexServer.HoverTankThink )
@@ -1055,7 +1074,7 @@ void function HoverTankAddativeBobMovement( HoverTank hoverTank )
 {
 	EndSignal( hoverTank, "OnDestroy" )
 
-	while( true )
+	while ( true )
 	{
 		PerfStart( PerfIndexServer.HoverTankThink )
 		hoverTank.addativeBobAmount_last = hoverTank.addativeBobAmount
@@ -1092,7 +1111,7 @@ void function HoverTankAddativeBobRotation( HoverTank hoverTank )
 		hoverTank.addativeRotationAmount = < pitch, yaw, roll >
 
 		if ( !hoverTank.bobEnabled )
-			hoverTank.addativeRotationAmount = <0,0,0>
+			hoverTank.addativeRotationAmount = < 0, 0, 0 >
 
 		PerfEnd( PerfIndexServer.HoverTankThink )
 
@@ -1103,7 +1122,7 @@ void function HoverTankAddativeBobRotation( HoverTank hoverTank )
 	}
 
 	// Death Spiral
-	//printt( "DOING DEATH SPIRAL ADDATIVE ROTATION" )
+	// printt( "DOING DEATH SPIRAL ADDATIVE ROTATION" )
 
 	float startTime = Time()
 	float endTime = startTime + 15.0
@@ -1115,10 +1134,10 @@ void function HoverTankAddativeBobRotation( HoverTank hoverTank )
 		maxSpinRate *= -1
 	}
 
-	//float yaw = FlattenAngles( hoverTank.bobMover.GetLocalAngles() ).y
+	// float yaw = FlattenAngles( hoverTank.bobMover.GetLocalAngles() ).y
 	float yaw = 0.0
 
-	while( true )
+	while ( true )
 	{
 		float t = Time()
 		float rate = GraphCapped( t, startTime, endTime, minSpinRate, maxSpinRate )
@@ -1138,7 +1157,7 @@ void function HoverTankTeleportToPosition( HoverTank hoverTank, vector origin, v
 	Signal( hoverTank, "StopAddativeOnlyThread" )
 	Signal( hoverTank, "StartLoopSounds" )
 
-	foreach( entity npc in hoverTank.npcRiders )
+	foreach ( entity npc in hoverTank.npcRiders )
 	{
 		if ( !IsAlive( npc ) )
 			continue
@@ -1151,7 +1170,7 @@ void function HoverTankTeleportToPosition( HoverTank hoverTank, vector origin, v
 	hoverTank.flightMover.SetAbsOrigin( origin )
 	hoverTank.flightMover.SetAngles( angles )
 
-	foreach( entity npc in hoverTank.npcRiders )
+	foreach ( entity npc in hoverTank.npcRiders )
 	{
 		if ( !IsAlive( npc ) )
 			continue
@@ -1168,7 +1187,7 @@ void function HoverTankPlayerRidingUpdate( HoverTank hoverTank )
 	EndSignal( hoverTank, "OnDestroy" )
 
 	bool isRiding
-	while( true )
+	while ( true )
 	{
 		PerfStart( PerfIndexServer.HoverTankThink )
 
@@ -1180,7 +1199,7 @@ void function HoverTankPlayerRidingUpdate( HoverTank hoverTank )
 			signalUpdate = true
 
 			// Update rider weapons
-			foreach( entity npc in hoverTank.npcRiders )
+			foreach ( entity npc in hoverTank.npcRiders )
 			{
 				if ( !IsValid( npc ) || !IsAlive( npc ) )
 					continue
@@ -1203,7 +1222,7 @@ void function HoverTankPlayerRidingUpdate( HoverTank hoverTank )
 
 bool function IsPointWithinAnyHoverTank( vector pos )
 {
-	foreach( HoverTank hoverTank in file.allHoverTanks )
+	foreach ( HoverTank hoverTank in file.allHoverTanks )
 	{
 		if ( !IsValid( hoverTank.triggerVolume ) )
 			continue
@@ -1217,7 +1236,7 @@ bool function IsPointWithinAnyHoverTank( vector pos )
 
 bool function IsAnyPlayerRidingHoverTank( HoverTank hoverTank )
 {
-	foreach( entity player in GetPlayerArray() )
+	foreach ( entity player in GetPlayerArray() )
 	{
 		if ( IsPlayerRidingHoverTank( hoverTank, player ) )
 			return true
@@ -1242,7 +1261,7 @@ bool function IsPlayerRidingHoverTank( HoverTank hoverTank, entity player )
 
 bool function IsPlayerRidingAnyHoverTank( entity player )
 {
-	foreach( HoverTank hoverTank in file.allHoverTanks )
+	foreach ( HoverTank hoverTank in file.allHoverTanks )
 	{
 		if ( IsPlayerRidingHoverTank( hoverTank, player ) )
 			return true
@@ -1251,12 +1270,12 @@ bool function IsPlayerRidingAnyHoverTank( entity player )
 	return false
 }
 
-void function HoverTank_AddCallback_OnPlayerEnteredVolume( void functionref(entity) func )
+void function HoverTank_AddCallback_OnPlayerEnteredVolume( void functionref( entity ) func )
 {
 	file.hovertank_OnPlayerEnteredVolume.append( func )
 }
 
-void function HoverTank_AddCallback_OnPlayerExitedVolume( void functionref(entity) func )
+void function HoverTank_AddCallback_OnPlayerExitedVolume( void functionref( entity ) func )
 {
 	file.hovertank_OnPlayerExitedVolume.append( func )
 }
@@ -1268,7 +1287,7 @@ void function EntityEnterHoverTankVolume( entity trigger, entity ent, entity cal
 	printt( "HoverTank: Player Entered Volume", ent )
 	// DisableEntityOutOfBounds( ent )
 
-	foreach(  func in file.hovertank_OnPlayerEnteredVolume )
+	foreach ( func in file.hovertank_OnPlayerEnteredVolume )
 		func( ent )
 }
 
@@ -1277,9 +1296,9 @@ void function EntityLeaveHoverTankVolume( entity trigger, entity ent, entity cal
 	if ( !IsValid( ent ) || !ent.IsPlayer() )
 		return
 	printt( "HoverTank: Player Left Volume", ent )
-	//EnableEntityOutOfBounds( ent )
+	// EnableEntityOutOfBounds( ent )
 
-	foreach(  func in file.hovertank_OnPlayerExitedVolume )
+	foreach ( func in file.hovertank_OnPlayerExitedVolume )
 		func( ent )
 }
 
@@ -1287,7 +1306,7 @@ void function ThrusterPoseParamUpdate( HoverTank hoverTank )
 {
 	EndSignal( hoverTank, "OnDestroy" )
 
-	vector velocity = <0,0,0>
+	vector velocity = < 0, 0, 0 >
 	float dotForward = DotProduct( hoverTank.flightMover.GetForwardVector(), velocity )
 	float dotSide = DotProduct( hoverTank.flightMover.GetRightVector(), velocity )
 
@@ -1297,12 +1316,12 @@ void function ThrusterPoseParamUpdate( HoverTank hoverTank )
 	float poseRight
 	float poseDuration
 
-	int forwardID	= hoverTank.flightMover.LookupPoseParameterIndex( "move_forward" )
-	int backID 		= hoverTank.flightMover.LookupPoseParameterIndex( "move_back" )
-	int leftID 		= hoverTank.flightMover.LookupPoseParameterIndex( "move_left" )
-	int rightID 	= hoverTank.flightMover.LookupPoseParameterIndex( "move_right" )
+	int forwardID = hoverTank.flightMover.LookupPoseParameterIndex( "move_forward" )
+	int backID = hoverTank.flightMover.LookupPoseParameterIndex( "move_back" )
+	int leftID = hoverTank.flightMover.LookupPoseParameterIndex( "move_left" )
+	int rightID = hoverTank.flightMover.LookupPoseParameterIndex( "move_right" )
 
-	while( true )
+	while ( true )
 	{
 		PerfStart( PerfIndexServer.HoverTankThink )
 
@@ -1365,19 +1384,19 @@ void function HoverTankPlayAnim( HoverTank hoverTank, string anim, entity node )
 
 	// Attach the hover tank to the dynamic model
 	hoverTank.flightMover.SetParent( dummyModel, "body", false )
-	hoverTank.flightMover.SetLocalOrigin( <0,0,0> )
-	hoverTank.flightMover.SetLocalAngles( <0,0,0> )
+	hoverTank.flightMover.SetLocalOrigin( < 0, 0, 0 > )
+	hoverTank.flightMover.SetLocalAngles( < 0, 0, 0 > )
 
 	// Play the anim on the dynamic model, hover tank should follow
 	waitthread PlayAnim( dummyModel, anim, node )
 
 	// Detach the hover tank and delete the dynamic dummy model
-	//int attachID = dummyModel.LookupAttachment( "body" )
-	//vector absOrigin = dummyModel.GetAttachmentOrigin( attachID )
-	//vector absAngles = dummyModel.GetAttachmentAngles( attachID )
-	//DebugDrawSphere( absOrigin, 128.0, COLOR_YELLOW, true, 30.0 )
-	//hoverTank.flightMover.SetAbsOrigin( absOrigin )
-	//hoverTank.flightMover.SetAbsAngles( absAngles )
+	// int attachID = dummyModel.LookupAttachment( "body" )
+	// vector absOrigin = dummyModel.GetAttachmentOrigin( attachID )
+	// vector absAngles = dummyModel.GetAttachmentAngles( attachID )
+	// DebugDrawSphere( absOrigin, 128.0, COLOR_YELLOW, true, 30.0 )
+	// hoverTank.flightMover.SetAbsOrigin( absOrigin )
+	// hoverTank.flightMover.SetAbsAngles( absAngles )
 
 	hoverTank.flightMover.ClearParent()
 	dummyModel.Destroy()
@@ -1394,11 +1413,14 @@ void function HoverTankFlyToNode( HoverTank hoverTank, entity node, bool ignoreS
 
 	// Make sure that the node being passed in is a hover tank waypoint and registered
 	Assert( IsValid( node ) )
-	Assert( GetEditorClass( node ) == "info_hover_tank_node" || GetEditorClass( node ) == "info_hover_tank_crash", "Must pass a info_hover_tank_node entity to HoverTankFlyToNode" )
+	Assert(
+		GetEditorClass( node ) == "info_hover_tank_node" || GetEditorClass( node ) == "info_hover_tank_crash",
+		"Must pass a info_hover_tank_node entity to HoverTankFlyToNode"
+	)
 	Waypoint endWaypoint = GetWaypointForNode( node )
 	Assert( endWaypoint.node == node )
 	string assertMsg = "Hover tank with pathing group '" + hoverTank.assignedPathGroup + "' can't fly to node " + node.GetScriptName() + " with pathing groups:"
-	foreach( string group in endWaypoint.groups )
+	foreach ( string group in endWaypoint.groups )
 		assertMsg = assertMsg + " '" + group + "'"
 	Assert( endWaypoint.groups.contains( hoverTank.assignedPathGroup ), assertMsg )
 
@@ -1407,13 +1429,17 @@ void function HoverTankFlyToNode( HoverTank hoverTank, entity node, bool ignoreS
 
 	// Use the closest waypoint to our current position as the start for pathing
 	Waypoint startWaypoint = GetClosestWaypoint( hoverTank.flightMover.GetOrigin(), hoverTank.assignedPathGroup )
-	//Assert( IsValid( startWaypoint.node ) )
+	// Assert( IsValid( startWaypoint.node ) )
 	if ( DEBUG_PATHING )
 		DebugDrawLine( startWaypoint.origin, hoverTank.flightMover.GetOrigin(), COLOR_WHITE, true, 2.0 )
 
 	float d = Distance( startWaypoint.origin, hoverTank.flightMover.GetOrigin() )
 	if ( !ignoreStartNodeTolerance )
-		Assert( d <= HOVER_TANK_PATH_START_NODE_TOLLERANCE, "Tried to call HoverTankFlyToNode but the hover tank isn't close enough to the starting node. Distance was " + d + " but needs to be " + HOVER_TANK_PATH_START_NODE_TOLLERANCE + " or less" )
+		Assert(
+			d <= HOVER_TANK_PATH_START_NODE_TOLLERANCE,
+			"Tried to call HoverTankFlyToNode but the hover tank isn't close enough to the starting node. Distance was " + d + " but needs to be " +
+				HOVER_TANK_PATH_START_NODE_TOLLERANCE + " or less"
+		)
 
 	// Calculate the fly path using A* and then path smoothing
 	if ( startWaypoint.node != endWaypoint.node )
@@ -1447,10 +1473,18 @@ void function HoverTankEngineBoost( HoverTank hoverTank )
 	// When it boosts
 
 	int effectIndex = GetParticleSystemIndex( HOVER_TANK_ENGINE_EFFECT_BOOST )
-	hoverTank.engineBoostEffectHandles.append( StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_LB" ) ) )
-	hoverTank.engineBoostEffectHandles.append( StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_RB" ) ) )
-	hoverTank.engineBoostEffectHandles.append( StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_LF" ) ) )
-	hoverTank.engineBoostEffectHandles.append( StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_RF" ) ) )
+	hoverTank.engineBoostEffectHandles.append(
+		StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_LB" ) )
+	)
+	hoverTank.engineBoostEffectHandles.append(
+		StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_RB" ) )
+	)
+	hoverTank.engineBoostEffectHandles.append(
+		StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_LF" ) )
+	)
+	hoverTank.engineBoostEffectHandles.append(
+		StartParticleEffectOnEntity_ReturnEntity( hoverTank.flightMover, effectIndex, FX_PATTACH_POINT_FOLLOW, hoverTank.flightMover.LookupAttachment( "ENGINE_RF" ) )
+	)
 
 	if ( hoverTank.specialFlags.contains( "holiday" ) )
 	{
@@ -1465,18 +1499,17 @@ void function HoverTankEngineBoost( HoverTank hoverTank )
 
 	wait 5
 
-	foreach( entity handle in hoverTank.engineBoostEffectHandles )
+	foreach ( entity handle in hoverTank.engineBoostEffectHandles )
 	{
 		if ( IsValid( handle ) )
 			handle.Destroy()
 	}
-
 }
 
 Waypoint function GetWaypointForNode( entity node )
 {
 	// find the struct for this node
-	foreach( string group, array<Waypoint> waypoints in file.waypoints )
+	foreach ( string group, array<Waypoint> waypoints in file.waypoints )
 	{
 		foreach ( int i, Waypoint waypoint in waypoints )
 		{
@@ -1500,7 +1533,7 @@ void function HoverTankShakeAndRumble( HoverTank hoverTank )
 
 	array<string> thursterTags = [ "ENGINE_LB", "ENGINE_RB", "ENGINE_LF", "ENGINE_RF" ]
 
-	while( true )
+	while ( true )
 	{
 		PerfStart( PerfIndexServer.HoverTankThink )
 
@@ -1516,14 +1549,14 @@ void function HoverTankShakeAndRumble( HoverTank hoverTank )
 			CreateShakeNoRumble( hoverTank.flightMover.GetOrigin(), 5.0, 105, shakeDuration, 1100 )
 		}
 
-		foreach( string tag in thursterTags )
+		foreach ( string tag in thursterTags )
 		{
 			int attachID = hoverTank.flightMover.LookupAttachment( tag )
-			vector attachPos = hoverTank.flightMover.GetAttachmentOrigin( attachID ) - <0,0,1500>
+			vector attachPos = hoverTank.flightMover.GetAttachmentOrigin( attachID ) - < 0, 0, 1500 >
 
 			CreateShakeRumbleOnly( attachPos, 64, 105, shakeDuration, 1200 )
 			CreateShakeNoRumble( attachPos, 3.0, 105, shakeDuration, 1200 )
-			//shake.SetParent( hoverTank.flightMover, tagName, true )
+			// shake.SetParent( hoverTank.flightMover, tagName, true )
 		}
 
 		PerfEnd( PerfIndexServer.HoverTankThink )
@@ -1538,12 +1571,14 @@ void function HoverTankDeathExplosions( HoverTank hoverTank )
 
 	StartParticleEffectOnEntity( hoverTank.flightMover, GetParticleSystemIndex( HOVER_TANK_DEATH_EFFECT_SMOKE ), FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
 
-	while( true )
+	while ( true )
 	{
 		hoverTank.explosionEnts.randomize()
-		foreach( entity ent in hoverTank.explosionEnts )
+		foreach ( entity ent in hoverTank.explosionEnts )
 		{
-			int effectIndex = CoinFlip() ? GetParticleSystemIndex( HOVER_TANK_DEATH_EFFECT_EXPLOSION_SMALL ) : GetParticleSystemIndex( HOVER_TANK_DEATH_EFFECT_EXPLOSION_MEDIUM )
+			int effectIndex = CoinFlip()
+				? GetParticleSystemIndex( HOVER_TANK_DEATH_EFFECT_EXPLOSION_SMALL )
+				: GetParticleSystemIndex( HOVER_TANK_DEATH_EFFECT_EXPLOSION_MEDIUM )
 			StartParticleEffectOnEntity( ent, effectIndex, FX_PATTACH_POINT_FOLLOW, ent.LookupAttachment( "ref" ) )
 			EmitSoundOnEntity( ent, "HoverTank_Destruction_Explosions" )
 			wait RandomFloatRange( 1.0, 2.0 )
@@ -1559,8 +1594,8 @@ void function DeleteHoverTank( HoverTank hoverTank )
 
 	foreach ( hoverTankCandidate in file.allHoverTanks )
 	{
-		if ( hoverTank == hoverTankCandidate)
-			file.allHoverTanks.fastremovebyvalue( hoverTank ) //only trying to find one
+		if ( hoverTank == hoverTankCandidate )
+			file.allHoverTanks.fastremovebyvalue( hoverTank ) // only trying to find one
 	}
 
 	DestroyArray( hoverTank.alarmEnts )
@@ -1591,24 +1626,23 @@ void function DeleteHoverTank( HoverTank hoverTank )
 		hoverTank.flightMover.Destroy()
 
 	DestroyArray( hoverTank.linkedEnts )
-
 }
 
 void function DestroyArray( array<entity> entities )
 {
-	foreach( ent in entities )
+	foreach ( ent in entities )
 	{
-		if( IsValid( ent ) )
+		if ( IsValid( ent ) )
 			ent.Destroy()
 	}
 }
 
-//	███╗   ██╗ █████╗ ██╗   ██╗██╗ ██████╗  █████╗ ████████╗██╗ ██████╗ ███╗   ██╗
-//	████╗  ██║██╔══██╗██║   ██║██║██╔════╝ ██╔══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║
-//	██╔██╗ ██║███████║██║   ██║██║██║  ███╗███████║   ██║   ██║██║   ██║██╔██╗ ██║
-//	██║╚██╗██║██╔══██║╚██╗ ██╔╝██║██║   ██║██╔══██║   ██║   ██║██║   ██║██║╚██╗██║
-//	██║ ╚████║██║  ██║ ╚████╔╝ ██║╚██████╔╝██║  ██║   ██║   ██║╚██████╔╝██║ ╚████║
-//	╚═╝  ╚═══╝╚═╝  ╚═╝  ╚═══╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+// 	███╗   ██╗ █████╗ ██╗   ██╗██╗ ██████╗  █████╗ ████████╗██╗ ██████╗ ███╗   ██╗
+// 	████╗  ██║██╔══██╗██║   ██║██║██╔════╝ ██╔══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║
+// 	██╔██╗ ██║███████║██║   ██║██║██║  ███╗███████║   ██║   ██║██║   ██║██╔██╗ ██║
+// 	██║╚██╗██║██╔══██║╚██╗ ██╔╝██║██║   ██║██╔══██║   ██║   ██║██║   ██║██║╚██╗██║
+// 	██║ ╚████║██║  ██║ ╚████╔╝ ██║╚██████╔╝██║  ██║   ██║   ██║╚██████╔╝██║ ╚████║
+// 	╚═╝  ╚═══╝╚═╝  ╚═╝  ╚═══╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
 
 bool function HoverTankCanFlyPath( vector startPosition, entity node, string pathGroup = HOVER_TANK_PATHING_DEFAULT_GROUP )
 {
@@ -1616,7 +1650,10 @@ bool function HoverTankCanFlyPath( vector startPosition, entity node, string pat
 		return false
 
 	Assert( IsValid( node ) )
-	Assert( GetEditorClass( node ) == "info_hover_tank_node" || GetEditorClass( node ) == "info_hover_tank_crash", "Must pass a info_hover_tank_node entity to HoverTankFlyToNode" )
+	Assert(
+		GetEditorClass( node ) == "info_hover_tank_node" || GetEditorClass( node ) == "info_hover_tank_crash",
+		"Must pass a info_hover_tank_node entity to HoverTankFlyToNode"
+	)
 	Waypoint endWaypoint = GetWaypointForNode( node )
 	Assert( endWaypoint.node == node )
 
@@ -1632,7 +1669,7 @@ bool function HoverTankCanFlyPath( vector startPosition, entity node, string pat
 	if ( !( startWaypoint.groups.contains( pathGroup ) ) )
 		return false
 
-	table<Waypoint,Waypoint> came_from = GenerateCameFromMap( startWaypoint, endWaypoint, pathGroup )
+	table<Waypoint, Waypoint> came_from = GenerateCameFromMap( startWaypoint, endWaypoint, pathGroup )
 
 	// Reconstruct path - To build the path, start at the end and follow the came_from map, which points to the previous node. When we reach start, we’re done.
 	Waypoint current = endWaypoint
@@ -1642,11 +1679,11 @@ bool function HoverTankCanFlyPath( vector startPosition, entity node, string pat
 	{
 		if ( !( current in came_from ) )
 		{
-			//PerfEnd( PerfIndexServer.HoverTankPathCalc )
+			// PerfEnd( PerfIndexServer.HoverTankPathCalc )
 			return false
 		}
 
-		current = came_from[current]
+		current = came_from[ current ]
 		if ( current == startWaypoint )
 		{
 			path.append( startPosition )
@@ -1667,17 +1704,20 @@ FlyPathData function GetFlyPath( vector startPosition, Waypoint startWaypoint, W
 	Assert( startWaypoint.groups.contains( pathGroup ) )
 	Assert( endWaypoint.groups.contains( pathGroup ) )
 
-	table<Waypoint,Waypoint> came_from = GenerateCameFromMap( startWaypoint, endWaypoint, pathGroup )
+	table<Waypoint, Waypoint> came_from = GenerateCameFromMap( startWaypoint, endWaypoint, pathGroup )
 
 	// Reconstruct path - To build the path, start at the end and follow the came_from map, which points to the previous node. When we reach start, we’re done.
-	//PerfStart( PerfIndexServer.HoverTankPathCalc )
+	// PerfStart( PerfIndexServer.HoverTankPathCalc )
 	Waypoint current = endWaypoint
 	array<vector> path
 	path.append( current.origin )
 	while ( true )
 	{
-		Assert( current in came_from, "Hovertank cannot path from " + startPosition +  " to " + endWaypoint.origin + ". This happens if there is no valid path to the goal node" )
-		current = came_from[current]
+		Assert(
+			current in came_from,
+			"Hovertank cannot path from " + startPosition + " to " + endWaypoint.origin + ". This happens if there is no valid path to the goal node"
+		)
+		current = came_from[ current ]
 		if ( current == startWaypoint )
 		{
 			path.append( startPosition )
@@ -1706,24 +1746,26 @@ FlyPathData function GetFlyPath( vector startPosition, Waypoint startWaypoint, W
 	#endif
 
 	// Add an extra point at the end of the lookahead path so the lookahead will move towards the goal direction at the end to make smooth end goal rotation
-	flyPathData.lookaheadPath.append( flyPathData.lookaheadPath[flyPathData.lookaheadPath.len() - 1] + ( AnglesToForward( < 0, goalYaw, 0 > ) * HOVER_TANK_LOOKAHEAD_DIST ) )
-	//PerfEnd( PerfIndexServer.HoverTankPathCalc )
+	flyPathData.lookaheadPath.append(
+		flyPathData.lookaheadPath[ flyPathData.lookaheadPath.len() - 1 ] + ( AnglesToForward( < 0, goalYaw, 0 > ) * HOVER_TANK_LOOKAHEAD_DIST )
+	)
+	// PerfEnd( PerfIndexServer.HoverTankPathCalc )
 
 	return flyPathData
 }
 
-table<Waypoint,Waypoint> function GenerateCameFromMap( Waypoint startWaypoint, Waypoint endWaypoint, string pathGroup )
+table<Waypoint, Waypoint> function GenerateCameFromMap( Waypoint startWaypoint, Waypoint endWaypoint, string pathGroup )
 {
 	// A* using Dijkstra's algorithm for finding the shortest paths between nodes in a graph
-	//PerfStart( PerfIndexServer.HoverTankPathCalc )
+	// PerfStart( PerfIndexServer.HoverTankPathCalc )
 
 	PriorityQueue_Reset( pathGroup )
 	PriorityQueue_Put( startWaypoint, 0 )
 
-	table<Waypoint,Waypoint> came_from
+	table<Waypoint, Waypoint> came_from
 	came_from[ startWaypoint ] <- startWaypoint
 
-	table<Waypoint,float> cost_so_far
+	table<Waypoint, float> cost_so_far
 	cost_so_far[ startWaypoint ] <- 0
 
 	while ( !PriorityQueue_Empty() )
@@ -1734,15 +1776,17 @@ table<Waypoint,Waypoint> function GenerateCameFromMap( Waypoint startWaypoint, W
 			break
 
 		Assert( pathGroup in current.connectingWaypoints )
-		foreach ( int i, Waypoint next in current.connectingWaypoints[pathGroup] )
+		foreach ( int i, Waypoint next in current.connectingWaypoints[ pathGroup ] )
 		{
-			float d = current.connectingWaypointDistances[pathGroup][i] // stored off Distance( current.origin, next.origin )
-			float new_cost = cost_so_far[current] + d
-			if ( !( next in came_from ) || new_cost < cost_so_far[next] )
+			float d = current.connectingWaypointDistances[ pathGroup ][
+				i
+			] // stored off Distance( current.origin, next.origin )
+			float new_cost = cost_so_far[ current ] + d
+			if ( !( next in came_from ) || new_cost < cost_so_far[ next ] )
 			{
 				if ( !( next in cost_so_far ) )
-					cost_so_far[next] <- new_cost
-				cost_so_far[next] = new_cost
+					cost_so_far[ next ] <- new_cost
+				cost_so_far[ next ] = new_cost
 
 				float priority = new_cost
 				PriorityQueue_Put( next, priority )
@@ -1752,14 +1796,14 @@ table<Waypoint,Waypoint> function GenerateCameFromMap( Waypoint startWaypoint, W
 		}
 	}
 
-	//PerfEnd( PerfIndexServer.HoverTankPathCalc )
+	// PerfEnd( PerfIndexServer.HoverTankPathCalc )
 
 	return came_from
 }
 
 void function PriorityQueue_Reset( string pathGroup )
 {
-	foreach ( Waypoint waypoint in file.waypoints[pathGroup] )
+	foreach ( Waypoint waypoint in file.waypoints[ pathGroup ] )
 		waypoint.priority = 0
 	file.priorityQueue.clear()
 }
@@ -1773,8 +1817,8 @@ void function PriorityQueue_Put( Waypoint waypoint, float priority )
 
 Waypoint function PriorityQueue_Get()
 {
-	Waypoint p = file.priorityQueue[0]
-	file.priorityQueue.remove(0)
+	Waypoint p = file.priorityQueue[ 0 ]
+	file.priorityQueue.remove( 0 )
 	return p
 }
 
@@ -1804,35 +1848,35 @@ array<vector> function CreateNormalPath( array<Waypoint> waypoints )
 }
 
 #if USE_SMOOTHED_FLIGHT_PATH
-array<vector> function CreateSmoothPath( array<vector> points )
-{
-	Assert( points.len() >= 2 )
-
-	// Optimization - if there's only 2 points don't smooth them because we will fly a straight line
-	if ( points.len() == 2 )
-		return points
-
-	// Add duplicate start/end points to ensure the hermite interpolate starts/ends at the exact start and end point
-	points.insert( 0, points[0] )
-	points.append( points[points.len() - 1] )
-
-	array<vector> smoothedPoints
-
-	for ( int i = 0; i < points.len() - 3; i++ )
+	array<vector> function CreateSmoothPath( array<vector> points )
 	{
-		float d = Distance( points[i+1], points[i+2] )
-		int pointsPerSegment = int( ceil( d / HOVER_TANK_SMOOTH_PATHING_SEGMENT_LENGTH ) )
-		//printt( "generated", pointsPerSegment, "smoothed segments for line" )
-		for ( int k = 0 ; k < pointsPerSegment ; k++ )
-		{
-			float mu = (1.0 / pointsPerSegment) * k
-			vector pt = GetSmoothedPoint( points[i], points[i+1], points[i+2], points[i+3], mu, HOVER_TANK_SMOOTH_PATHING_TENSION )
-			smoothedPoints.append( pt )
-		}
-	}
+		Assert( points.len() >= 2 )
 
-	return smoothedPoints
-}
+		// Optimization - if there's only 2 points don't smooth them because we will fly a straight line
+		if ( points.len() == 2 )
+			return points
+
+		// Add duplicate start/end points to ensure the hermite interpolate starts/ends at the exact start and end point
+		points.insert( 0, points[ 0 ] )
+		points.append( points[ points.len() - 1 ] )
+
+		array<vector> smoothedPoints
+
+		for ( int i = 0; i < points.len() - 3; i++ )
+		{
+			float d = Distance( points[ i + 1 ], points[ i + 2 ] )
+			int pointsPerSegment = int( ceil( d / HOVER_TANK_SMOOTH_PATHING_SEGMENT_LENGTH ) )
+			// printt( "generated", pointsPerSegment, "smoothed segments for line" )
+			for ( int k = 0; k < pointsPerSegment; k++ )
+			{
+				float mu = ( 1.0 / pointsPerSegment ) * k
+				vector pt = GetSmoothedPoint( points[ i ], points[ i + 1 ], points[ i + 2 ], points[ i + 3 ], mu, HOVER_TANK_SMOOTH_PATHING_TENSION )
+				smoothedPoints.append( pt )
+			}
+		}
+
+		return smoothedPoints
+	}
 #endif
 
 Waypoint function GetClosestWaypoint( vector position, string pathGroup )
@@ -1840,7 +1884,7 @@ Waypoint function GetClosestWaypoint( vector position, string pathGroup )
 	Waypoint closest
 	float closestDist
 	float d
-	foreach( int i, Waypoint w in file.waypoints[pathGroup] )
+	foreach ( int i, Waypoint w in file.waypoints[ pathGroup ] )
 	{
 		d = Distance( w.origin, position )
 		if ( i == 0 || d < closestDist )
@@ -1859,7 +1903,7 @@ Waypoint function GetClosestCrashWaypoint( HoverTank hoverTank )
 	float d
 	vector position = hoverTank.flightMover.GetOrigin()
 	string pathGroup = hoverTank.assignedPathGroup
-	foreach( int i, Waypoint w in file.crashWaypoints[pathGroup] )
+	foreach ( int i, Waypoint w in file.crashWaypoints[ pathGroup ] )
 	{
 		d = Distance( w.origin, position )
 		if ( i == 0 || d < closestDist )
@@ -1878,7 +1922,7 @@ Waypoint function GetFarthestCrashWaypoint( HoverTank hoverTank )
 	float d
 	vector position = hoverTank.flightMover.GetOrigin()
 	string pathGroup = hoverTank.assignedPathGroup
-	foreach( int i, Waypoint w in file.crashWaypoints[pathGroup] )
+	foreach ( int i, Waypoint w in file.crashWaypoints[ pathGroup ] )
 	{
 		d = Distance( w.origin, position )
 		if ( i == 0 || d > farthestDist )
@@ -1897,14 +1941,14 @@ void function ApplyAddativeMovementOnly( HoverTank hoverTank )
 	EndSignal( hoverTank, "OnDestroy" )
 	EndSignal( hoverTank.flightMover, "OnDestroy" )
 
-	while( true )
+	while ( true )
 	{
 		PerfStart( PerfIndexServer.HoverTankThink )
 
 		if ( hoverTank.playingScritpedAnim )
 		{
-			hoverTank.flightMover.SetLocalOrigin( <0,0,0> )
-			hoverTank.flightMover.SetLocalAngles( <0,0,0> )
+			hoverTank.flightMover.SetLocalOrigin( < 0, 0, 0 > )
+			hoverTank.flightMover.SetLocalAngles( < 0, 0, 0 > )
 		}
 		else
 		{
@@ -1981,26 +2025,26 @@ void function HoverTankFlyPath( HoverTank hoverTank, FlyPathData flyPathData )
 		currentPosition = hoverTank.flightMover.GetOrigin() - < 0, 0, hoverTank.addativeBobAmount_last >
 
 		distanceAlongPath = GetDistanceAlongPath( flyPathData.smoothPath, currentPosition )
-		//printt( "SMOOTH PATH POINTS:", flyPathData.smoothPath.len() )
+		// printt( "SMOOTH PATH POINTS:", flyPathData.smoothPath.len() )
 		distanceRemainingOnPath = pathLength - distanceAlongPath
-		approxDurationRemainingOnPath = distanceRemainingOnPath / GetFlySpeed(hoverTank)
+		approxDurationRemainingOnPath = distanceRemainingOnPath / GetFlySpeed( hoverTank )
 		lookaheadDistanceAlongPath = goalDistanceAlongPath + HOVER_TANK_LOOKAHEAD_DIST // yaw to look at the lookahead point further down the path
 
 		lookaheadPosition = GetPointAtDistanceAlongPath( flyPathData.lookaheadPath, lookaheadDistanceAlongPath )
 
 		// if ( DEBUG_PATHING )
-			// DebugDrawSphere( lookaheadPosition, 32.0, COLOR_RED, true, 0.1 )
+		// DebugDrawSphere( lookaheadPosition, 32.0, COLOR_RED, true, 0.1 )
 
 		float accelDecelModifier = 1.0
 
-		//#########################
+		// #########################
 		// 		 POSITION
-		//#########################
+		// #########################
 
 		if ( goalDistanceAlongPath < pathLength )
 		{
 			// Figure out how many units to move forward this frame and calculate the point on the spline that many units ahead
-			distToMoveThisFrame = GetFlySpeedForFrame(hoverTank)
+			distToMoveThisFrame = GetFlySpeedForFrame( hoverTank )
 			if ( elapsedTime < HOVER_TANK_ACCEL_DURATION )
 				accelDecelModifier = Tween_QuadEaseIn( elapsedTime / HOVER_TANK_ACCEL_DURATION )
 			else if ( distanceRemainingOnPath < HOVER_TANK_DECEL_DISTANCE )
@@ -2021,12 +2065,12 @@ void function HoverTankFlyPath( HoverTank hoverTank, FlyPathData flyPathData )
 				velocity = goalPosition - hoverTank.flightMover.GetOrigin()
 
 			moveSpeed = distToMoveThisFrame
-			//printt( "moveSpeed:", moveSpeed )
+			// printt( "moveSpeed:", moveSpeed )
 		}
 
-		//#########################
+		// #########################
 		// 			YAW
-		//#########################
+		// #########################
 
 		if ( HOVER_TANK_YAW_DURING_FLIGHT_ENABLED )
 		{
@@ -2051,11 +2095,11 @@ void function HoverTankFlyPath( HoverTank hoverTank, FlyPathData flyPathData )
 					currentYawGoal = currentYaw + maxYawThisFrame
 			}
 		}
-		goalAngles = <0,currentYawGoal,0>
+		goalAngles = < 0, currentYawGoal, 0 >
 
-		//#########################
+		// #########################
 		// 			BANK
-		//#########################
+		// #########################
 
 		// ToDo: needs to respect max bank rate and smooth
 		/*
@@ -2077,24 +2121,30 @@ void function HoverTankFlyPath( HoverTank hoverTank, FlyPathData flyPathData )
 				goalAngles = RotateAnglesAboutAxis( goalAngles, vec_forward, bankAmount )
 			}
 		}
-		*/
-		//#########################
+*/
+		// #########################
 		// 			PITCH
-		//#########################
+		// #########################
 
 		if ( HOVER_TANK_TILT_DURING_FLIGHT_ENABLED )
 		{
 			if ( moveSpeed > 0 && !IsVelocityVertical( velocity ) )
 			{
-				vector tiltAxis = Normalize( CrossProduct( Normalize( velocity ), <0,0,1> ) )
-				maxTiltThisFrame = GetMaxTiltForFrame(hoverTank)
+				vector tiltAxis = Normalize( CrossProduct( Normalize( velocity ), < 0, 0, 1 > ) )
+				maxTiltThisFrame = GetMaxTiltForFrame( hoverTank )
 				if ( DEBUG_PATHING )
-					DebugDrawLine( hoverTank.flightMover.GetOrigin(), hoverTank.flightMover.GetOrigin() + tiltAxis * 500, <125, 100, 150>, true, HOVER_TANK_FLY_FRAME_UPDATE_TIME * 2.0 )
-				float frac = GraphCapped( moveSpeed, 0.0, GetFlySpeedForFrame(hoverTank), 0.0, 1.0 )
-				tiltAmount = GetMaxTiltAmount(hoverTank) * frac
+					DebugDrawLine(
+						hoverTank.flightMover.GetOrigin(),
+						hoverTank.flightMover.GetOrigin() + tiltAxis * 500,
+						< 125, 100, 150 >,
+						true,
+						HOVER_TANK_FLY_FRAME_UPDATE_TIME * 2.0
+					)
+				float frac = GraphCapped( moveSpeed, 0.0, GetFlySpeedForFrame( hoverTank ), 0.0, 1.0 )
+				tiltAmount = GetMaxTiltAmount( hoverTank ) * frac
 
 				// Determine if we should be reverse tilting to slow down, or forward tilting to move
-				float timeToReverseTilt = ( fabs( tiltAmount * 2.0 ) / GetTiltRate(hoverTank) ) * 2.0
+				float timeToReverseTilt = ( fabs( tiltAmount * 2.0 ) / GetTiltRate( hoverTank ) ) * 2.0
 				if ( reverseTiltingToSlow || approxDurationRemainingOnPath < timeToReverseTilt )
 				{
 					reverseTiltingToSlow = true
@@ -2102,7 +2152,7 @@ void function HoverTankFlyPath( HoverTank hoverTank, FlyPathData flyPathData )
 				}
 
 				float tiltDiff = currentTiltAmount - tiltAmount
-				if ( fabs(tiltDiff) > maxTiltThisFrame )
+				if ( fabs( tiltDiff ) > maxTiltThisFrame )
 				{
 					if ( tiltDiff < 0 )
 						tiltAmount = currentTiltAmount + maxTiltThisFrame
@@ -2129,26 +2179,43 @@ void function HoverTankFlyPath( HoverTank hoverTank, FlyPathData flyPathData )
 			foreach ( int i, vector p in flyPathData.smoothPath )
 			{
 				if ( i > 0 )
-					DebugDrawLine( flyPathData.smoothPath[i-1], p, COLOR_ORANGE, true, HOVER_TANK_FLY_FRAME_UPDATE_TIME )
+					DebugDrawLine( flyPathData.smoothPath[ i - 1 ], p, COLOR_ORANGE, true, HOVER_TANK_FLY_FRAME_UPDATE_TIME )
 			}
 
 			// Draw goal waypoint in YELLOW
-			DebugDrawRotatedBox( flyPathData.smoothPath[flyPathData.smoothPath.len()-1], < -1100, -1100, -250 >, < 1100, 1100, 250 >, < 0, flyPathData.goalYaw, 0 >, COLOR_YELLOW, true, HOVER_TANK_FLY_FRAME_UPDATE_TIME )
+			DebugDrawRotatedBox(
+				flyPathData.smoothPath[ flyPathData.smoothPath.len() - 1 ],
+				< -1100, -1100, -250 >,
+				< 1100, 1100, 250 >,
+				< 0, flyPathData.goalYaw, 0 >,
+				COLOR_YELLOW,
+				true,
+				HOVER_TANK_FLY_FRAME_UPDATE_TIME
+			)
 
 			// Draw waypoint path in GREEN
 			float arrowSize = 128.0
 			for ( int i = 0; i < flyPathData.path.len() - 1; i++ )
 			{
-				vector dir = flyPathData.path[i+1] - flyPathData.path[i]
+				vector dir = flyPathData.path[ i + 1 ] - flyPathData.path[ i ]
 				float d = dir.Length()
-				DebugDrawArrow( flyPathData.path[i], flyPathData.path[i] + (Normalize(dir) * (d - arrowSize)), arrowSize, GREEN[0], GREEN[1], GREEN[2], true, HOVER_TANK_FLY_FRAME_UPDATE_TIME )
+				DebugDrawArrow(
+					flyPathData.path[ i ],
+					flyPathData.path[ i ] + ( Normalize( dir ) * ( d - arrowSize ) ),
+					arrowSize,
+					GREEN[ 0 ],
+					GREEN[ 1 ],
+					GREEN[ 2 ],
+					true,
+					HOVER_TANK_FLY_FRAME_UPDATE_TIME
+				)
 			}
 
 			// Draw actual path taken in BLUE
 			foreach ( int i, vector p in actualPathTaken )
 			{
 				if ( i > 0 )
-					DebugDrawLine( actualPathTaken[i-1], p, COLOR_BLUE, true, HOVER_TANK_FLY_FRAME_UPDATE_TIME )
+					DebugDrawLine( actualPathTaken[ i - 1 ], p, COLOR_BLUE, true, HOVER_TANK_FLY_FRAME_UPDATE_TIME )
 			}
 		}
 
@@ -2157,10 +2224,10 @@ void function HoverTankFlyPath( HoverTank hoverTank, FlyPathData flyPathData )
 		actualPathTaken.append( hoverTank.flightMover.GetOrigin() )
 
 		// We reached the end of the path
-		if ( goalDistanceAlongPath >= pathLength && fabs(AngleDiff( currentYawGoal, flyPathData.goalYaw )) < 1.0 )
+		if ( goalDistanceAlongPath >= pathLength && fabs( AngleDiff( currentYawGoal, flyPathData.goalYaw ) ) < 1.0 )
 			break
 
-		if ( !signalledGoal && (pathLength - goalDistanceAlongPath <= 500) )
+		if ( !signalledGoal && ( pathLength - goalDistanceAlongPath <= 500 ) )
 			Signal( hoverTank, "GoalReached" )
 	}
 }
@@ -2168,7 +2235,7 @@ void function HoverTankFlyPath( HoverTank hoverTank, FlyPathData flyPathData )
 void function DebugDrawEntity( entity ent, float radius = 32.0 )
 {
 	EndSignal( ent, "OnDestroy" )
-	while( true )
+	while ( true )
 	{
 		// DebugDrawSphere( ent.GetOrigin(), radius, COLOR_RED, true, 0.15 )
 		wait 0.1
@@ -2188,15 +2255,15 @@ float function GetBobRate( HoverTank hoverTank )
 vector function GetSwayAmounts( HoverTank hoverTank )
 {
 	if ( hoverTank.playerRiding )
-		return <HOVER_TANK_PLAYER_ADDATIVE_PITCH_AMOUNT, HOVER_TANK_PLAYER_ADDATIVE_YAW_AMOUNT, HOVER_TANK_PLAYER_ADDATIVE_ROLL_AMOUNT>
-	return <HOVER_TANK_NORMAL_ADDATIVE_PITCH_AMOUNT, HOVER_TANK_NORMAL_ADDATIVE_YAW_AMOUNT, HOVER_TANK_NORMAL_ADDATIVE_ROLL_AMOUNT>
+		return < HOVER_TANK_PLAYER_ADDATIVE_PITCH_AMOUNT, HOVER_TANK_PLAYER_ADDATIVE_YAW_AMOUNT, HOVER_TANK_PLAYER_ADDATIVE_ROLL_AMOUNT >
+	return < HOVER_TANK_NORMAL_ADDATIVE_PITCH_AMOUNT, HOVER_TANK_NORMAL_ADDATIVE_YAW_AMOUNT, HOVER_TANK_NORMAL_ADDATIVE_ROLL_AMOUNT >
 }
 
 vector function GetSwayRates( HoverTank hoverTank )
 {
 	if ( hoverTank.playerRiding )
-		return <HOVER_TANK_PLAYER_ADDATIVE_PITCH_RATE, HOVER_TANK_PLAYER_ADDATIVE_YAW_RATE, HOVER_TANK_PLAYER_ADDATIVE_ROLL_RATE>
-	return <HOVER_TANK_NORMAL_ADDATIVE_PITCH_RATE, HOVER_TANK_NORMAL_ADDATIVE_YAW_RATE, HOVER_TANK_NORMAL_ADDATIVE_ROLL_RATE>
+		return < HOVER_TANK_PLAYER_ADDATIVE_PITCH_RATE, HOVER_TANK_PLAYER_ADDATIVE_YAW_RATE, HOVER_TANK_PLAYER_ADDATIVE_ROLL_RATE >
+	return < HOVER_TANK_NORMAL_ADDATIVE_PITCH_RATE, HOVER_TANK_NORMAL_ADDATIVE_YAW_RATE, HOVER_TANK_NORMAL_ADDATIVE_ROLL_RATE >
 }
 
 float function GetFlySpeed( HoverTank hoverTank )
@@ -2232,7 +2299,7 @@ void function HoverTankSetCustomFlySpeedOverTime( HoverTank hoverTank, float fly
 	float startTime = Time()
 	float endTime = startTime + blendTime
 
-	while( Time() < endTime )
+	while ( Time() < endTime )
 	{
 		float frac = 1.0 - ( ( endTime - Time() ) / blendTime )
 		hoverTank.customFlySpeed = startSpeed + ( delta * frac )
@@ -2265,7 +2332,8 @@ void function HoverTankClearCustomFlySpeedOverTime( HoverTank hoverTank, float b
 
 float function GetFlySpeedForFrame( HoverTank hoverTank )
 {
-	// mult units per second by 2 because we are moving the mover over 2 frames, but updating every 1 frame so we will only actually move half the distance. It does this to create smoother movement
+	// mult units per second by 2 because we are moving the mover over 2 frames, but updating every 1
+	// frame so we will only actually move half the distance. It does this to create smoother movement
 	return GetFlySpeed( hoverTank ) * HOVER_TANK_FLY_FRAME_UPDATE_TIME * 2.0
 }
 

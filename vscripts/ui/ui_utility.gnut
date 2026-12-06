@@ -4,14 +4,14 @@ globalize_all_functions
 
 global const NUM_EOG_CHALLENGE_BOXES = 6
 
-//global const WEBBROWSER_FLAG_NONE = 0
-//global const WEBBROWSER_FLAG_MUTEGAME = 0x0001
+// global const WEBBROWSER_FLAG_NONE = 0
+// global const WEBBROWSER_FLAG_MUTEGAME = 0x0001
 
 global enum eVideoPanelContext
 {
 	ALL,
 	CLIENT, // in-game HUD videos
-	UI      // menus/fullscreen videos
+	UI // menus/fullscreen videos
 }
 
 global enum eVideoPanelPinPositions
@@ -44,34 +44,31 @@ void function UtilityUI_Init()
 {
 	RegisterSignal( "forever" )
 
-	level.getPersistentVarWrapper <- class
-	{
-		function GetPersistentVar( variable )
+	level.getPersistentVarWrapper <-
+		class
 		{
-			// This looks up the code function GetPersistentVar
-			return GetPersistentVar( variable )
-		}
+			function GetPersistentVar( variable )
+			{
+				// This looks up the code function GetPersistentVar
+				return GetPersistentVar( variable )
+			}
 
-
-		function GetPersistentVarAsInt( string variable )
-		{
-			return GetPersistentVarAsInt( variable )
+			function GetPersistentVarAsInt( string variable )
+			{
+				return GetPersistentVarAsInt( variable )
+			}
 		}
-	}
 }
-
 
 float function ContentScaledX( int val )
 {
-	return (val * GetContentScaleFactor( GetMenu( "MainMenu" ) ).x)
+	return ( val * GetContentScaleFactor( GetMenu( "MainMenu" ) ).x )
 }
-
 
 float function ContentScaledY( int val )
 {
-	return (val * GetContentScaleFactor( GetMenu( "MainMenu" ) ).y)
+	return ( val * GetContentScaleFactor( GetMenu( "MainMenu" ) ).y )
 }
-
 
 int function ContentScaledXAsInt( int val )
 {
@@ -79,13 +76,11 @@ int function ContentScaledXAsInt( int val )
 	return int( fVal + 0.5 )
 }
 
-
 int function ContentScaledYAsInt( int val )
 {
 	float fVal = val * GetContentScaleFactor( GetMenu( "MainMenu" ) ).y
 	return int( fVal + 0.5 )
 }
-
 
 string function GetActiveLevel()
 {
@@ -94,7 +89,6 @@ string function GetActiveLevel()
 		return uiGlobal.loadedLevel
 	return uiGlobal.loadingLevel
 }
-
 
 bool function HandleLockedMenuItem( var menu, var button, bool hideTip = false )
 {
@@ -142,12 +136,11 @@ var function GetSingleElementByClassname( var menu, string classname )
 	if ( elems.len() )
 	{
 		Assert( elems.len() == 1 )
-		return elems[0]
+		return elems[ 0 ]
 	}
 
 	return null
 }
-
 
 array<var> function GetElementsByClassnameForMenus( string classname, array menus )
 {
@@ -159,7 +152,6 @@ array<var> function GetElementsByClassnameForMenus( string classname, array menu
 	return elements
 }
 
-
 void function WaitFrameOrUntilLevelLoaded()
 {
 	WaitFrame()
@@ -167,7 +159,6 @@ void function WaitFrameOrUntilLevelLoaded()
 	while ( uiGlobal.loadedLevel == "" )
 		WaitFrame()
 }
-
 
 bool function IsPlayerAlone()
 {
@@ -178,7 +169,6 @@ bool function IsPlayerAlone()
 	return false
 }
 
-
 bool function PartyHasMembers()
 {
 	if ( GetPartySize() > 1 )
@@ -187,39 +177,35 @@ bool function PartyHasMembers()
 	return false
 }
 
-
 bool function AmIPartyMember()
 {
-	return (PartyHasMembers() && !AmIPartyLeader())
+	return ( PartyHasMembers() && !AmIPartyLeader() )
 }
-
 
 string function GetGameModeDisplayName( string mode )
 {
-	string displayName = GetGamemodeVarOrUseValue( mode, "name", (mode in GAMETYPE_TEXT) ? GAMETYPE_TEXT[mode] : "" )
+	string displayName = GetGamemodeVarOrUseValue( mode, "name", ( mode in GAMETYPE_TEXT ) ? GAMETYPE_TEXT[ mode ] : "" )
 	return displayName
 }
 
-
 string function GetGameModeDisplayDesc( string mode )
-//TODO: Make this support attack/defend descriptions
+// TODO: Make this support attack/defend descriptions
 {
-	string displayDesc = GetGamemodeVarOrUseValue( mode, "description", (mode in GAMETYPE_DESC) ? GAMETYPE_DESC[mode] : "" )
+	string displayDesc = GetGamemodeVarOrUseValue( mode, "description", ( mode in GAMETYPE_DESC ) ? GAMETYPE_DESC[ mode ] : "" )
 	return displayDesc
 }
 
-
 string function GetGameModeDisplayHint( string mode )
-//TODO: Make this support attack/defend descriptions
+// TODO: Make this support attack/defend descriptions
 {
 	string displayDesc = GetGamemodeVarOrUseValue( mode, "hint", GetGameModeDisplayDesc( mode ) )
 	return displayDesc
 }
 
-//asset function GetGameModeDisplayImage( string mode )
-//{
-//	return GAMETYPE_ICON[ mode ]
-//}
+// asset function GetGameModeDisplayImage( string mode )
+// {
+// 	return GAMETYPE_ICON[ mode ]
+// }
 
 array<int> function ColorStringToArray( string colorString )
 {
@@ -234,7 +220,6 @@ array<int> function ColorStringToArray( string colorString )
 	return colorArray
 }
 
-
 array<int> function GetGameModeDisplayColor( string mode )
 {
 	array<int> displayColor = ColorStringToArray( GetGamemodeVarOrUseValue( mode, "color", "" ) )
@@ -244,7 +229,6 @@ array<int> function GetGameModeDisplayColor( string mode )
 	return displayColor
 }
 
-
 entity function GetUIPlayer()
 {
 	if ( !IsFullyConnected() )
@@ -252,7 +236,6 @@ entity function GetUIPlayer()
 
 	return GetLocalClientPlayer()
 }
-
 
 int function GetLobbyTypeScript()
 {
@@ -278,11 +261,10 @@ int function GetLobbyTypeScript()
 	unreachable
 }
 
-
 var function AddMenu( string blockName, asset resourceFile, void functionref( var ) initFunc = null, string displayName = "" )
 {
 	var menu = CreateMenu( "menu_" + blockName, resourceFile )
-	uiGlobal.menus[blockName] <- menu
+	uiGlobal.menus[ blockName ] <- menu
 	menu.SetHudName( blockName )
 
 	if ( displayName != "" )
@@ -307,10 +289,9 @@ var function AddMenu( string blockName, asset resourceFile, void functionref( va
 	return menu
 }
 
-
 var function AddPanel( var menu, string panelName, void functionref( var ) initFunc = null )
 {
-	//printt( "AddPanel called, panelName:", panelName )
+	// printt( "AddPanel called, panelName:", panelName )
 
 	var panel = Hud_GetChild( menu, panelName )
 	uiGlobal.panels[ panelName ] <- panel
@@ -327,13 +308,11 @@ var function AddPanel( var menu, string panelName, void functionref( var ) initF
 	return panel
 }
 
-
 void function SetButtonRuiText( var elem, string text )
 {
 	var rui = Hud_GetRui( elem )
 	RuiSetString( rui, "buttonText", text )
 }
-
 
 void function SetLabelRuiText( var elem, string text )
 {
@@ -341,13 +320,11 @@ void function SetLabelRuiText( var elem, string text )
 	RuiSetString( rui, "labelText", text )
 }
 
-
 void function SetNamedRuiText( var elem, string name, string text )
 {
 	var rui = Hud_GetRui( elem )
 	RuiSetString( rui, name, text )
 }
-
 
 void function SetNamedRuiBool( var elem, string name, bool state )
 {
@@ -355,20 +332,17 @@ void function SetNamedRuiBool( var elem, string name, bool state )
 	RuiSetBool( rui, name, state )
 }
 
-
 void function SetNamedRuiImage( var elem, string name, asset assetName )
 {
 	var rui = Hud_GetRui( elem )
 	RuiSetImage( rui, name, assetName )
 }
 
-
 void function HudElem_SetChildRuiArg( var elem, var childName, string argName, var argVal, int ruiArgType = -1 )
 {
 	var childElem = Hud_GetChild( elem, childName )
 	HudElem_SetRuiArg( childElem, argName, argVal, ruiArgType )
 }
-
 
 void function HudElem_SetRuiArg( var elem, string argName, var argVal, int ruiArgType = -1 )
 {
@@ -408,7 +382,6 @@ void function HudElem_SetRuiArg( var elem, string argName, var argVal, int ruiAr
 	var rui = Hud_GetRui( elem )
 	RuiSetArgByType( rui, argName, argVal, ruiArgType )
 }
-
 
 void function RuiSetArgByType( var rui, string argName, var argVal, int ruiArgType )
 {
@@ -460,7 +433,6 @@ void function RuiSetArgByType( var rui, string argName, var argVal, int ruiArgTy
 	}
 }
 
-
 void function RuiSetArg( var rui, string argName, var argVal )
 {
 	switch ( type( argVal ) )
@@ -500,18 +472,15 @@ void function RuiSetArg( var rui, string argName, var argVal )
 	}
 }
 
-
 void function SetPanelTabTitle( var panel, string title )
 {
 	uiGlobal.panelData[ panel ].tabTitle = title
 }
 
-
 string function GetPanelTabTitle( var panel )
 {
 	return uiGlobal.panelData[ panel ].tabTitle
 }
-
 
 void function ScriptCallback_UnlockAchievement( int achievementID )
 {
@@ -533,7 +502,6 @@ void function ScriptCallback_UnlockAchievement( int achievementID )
 
 	Plat_UnlockAchievementByID( achievementID )
 }
-
 
 void function PrintPartyData()
 {
@@ -565,27 +533,24 @@ void function PrintPartyData()
 		if ( index != 0 )
 			print( "                     " )
 
-		printt( member.name, "uid:", member.uid, "ready:", member.ready );
+		printt( member.name, "uid:", member.uid, "ready:", member.ready )
 	}
 }
-
 
 void function PlayVideoFullScreen( string video, string externalAudioFilename = "", bool showCaptions = false )
 {
 	PlayVideo( video, 0, 0, 0, 0, externalAudioFilename, eVideoPanelContext.UI, showCaptions, false, false )
 }
 
-
 void function PlayVideoUsingPanelRect( string video, var panel, int videoPanelContext = eVideoPanelContext.UI, bool showCaptions = false, bool loopEnabled = false, bool canBePaused = false )
 {
-	int xPos   = Hud_GetAbsX( panel )
-	int yPos   = Hud_GetAbsY( panel )
-	int width  = Hud_GetWidth( panel )
+	int xPos = Hud_GetAbsX( panel )
+	int yPos = Hud_GetAbsY( panel )
+	int width = Hud_GetWidth( panel )
 	int height = Hud_GetHeight( panel )
 
 	PlayVideo( video, xPos, yPos, width, height, "", videoPanelContext, showCaptions, loopEnabled, canBePaused )
 }
-
 
 void function PauseAndHideVideos( int videoPanelContext )
 {
@@ -593,19 +558,16 @@ void function PauseAndHideVideos( int videoPanelContext )
 	PauseVideos( videoPanelContext )
 }
 
-
 void function ResumeAndShowVideos( int videoPanelContext )
 {
 	UnpauseVideos( videoPanelContext )
 	ShowVideos( videoPanelContext )
 }
 
-
 int function GetGameState()
 {
 	return expect int( level.ui.gameState )
 }
-
 
 array<var> function GetPanelElementsByClassname( var panel, string className )
 {
@@ -618,7 +580,6 @@ array<var> function GetPanelElementsByClassname( var panel, string className )
 
 	return allElements
 }
-
 
 string function GetFormattedIntByType( int value, int numericType )
 {
@@ -668,7 +629,6 @@ string function GetFormattedIntByType( int value, int numericType )
 	return displayValue
 }
 
-
 string function GetFormattedFloatByType( float value, int numericType )
 {
 	string displayValue
@@ -683,7 +643,7 @@ string function GetFormattedFloatByType( float value, int numericType )
 			break
 
 		case eNumericDisplayType.TIME_SECONDS_SHORT:
-			DisplayTime dt = SecondsToDHMS( int (value / 1000 ) )
+			DisplayTime dt = SecondsToDHMS( int( value / 1000 ) )
 			if ( dt.hours )
 				displayValue = format( "%d:%.2d:%.2d", dt.hours, dt.minutes, dt.seconds )
 			else
@@ -709,7 +669,6 @@ string function GetFormattedFloatByType( float value, int numericType )
 	return displayValue
 }
 
-
 MenuDef function GetMenuDef( var menu )
 {
 	if ( menu == null )
@@ -718,19 +677,17 @@ MenuDef function GetMenuDef( var menu )
 		return nullMenuDef
 	}
 
-	return uiGlobal.menuData[menu]
+	return uiGlobal.menuData[ menu ]
 }
-
 
 bool function IsElementInside( var element, UIPos pos, UISize size )
 {
 	UISize focuSize = REPLACEHud_GetSize( element )
-	UIPos focusPos  = REPLACEHud_GetAbsPos( element )
+	UIPos focusPos = REPLACEHud_GetAbsPos( element )
 
-	if ( focusPos.x < (pos.x + size.width) &&
-							(focusPos.x + focuSize.width) > pos.x &&
-					focusPos.y < (pos.y + size.height) &&
-							focusPos.y + focuSize.height > pos.y )
+	if (
+		focusPos.x < ( pos.x + size.width ) && ( focusPos.x + focuSize.width ) > pos.x && focusPos.y < ( pos.y + size.height ) && focusPos.y + focuSize.height > pos.y
+	)
 		return true
 	else
 		return false
@@ -738,11 +695,10 @@ bool function IsElementInside( var element, UIPos pos, UISize size )
 	unreachable
 }
 
-
 bool function IsElementFullyInside( var element, UIPos pos, UISize size )
 {
 	UISize focuSize = REPLACEHud_GetSize( element )
-	UIPos focusPos  = REPLACEHud_GetAbsPos( element )
+	UIPos focusPos = REPLACEHud_GetAbsPos( element )
 
 	if ( focusPos.x < pos.x )
 		return false
@@ -759,12 +715,10 @@ bool function IsElementFullyInside( var element, UIPos pos, UISize size )
 	return true
 }
 
-
 bool function MeetsAgeRequirements()
 {
 	return !GetConVarBool( "cl_isUnderAge" )
 }
-
 
 bool function IsElitePlaylist( string playlist )
 {

@@ -2,36 +2,34 @@ untyped
 
 global function CodeCallback_RegisterClass_C_BaseEntity
 
-
-//=========================================================
+// =========================================================
 // C_BaseEntity
 // Properties and methods added here can be accessed on all script entities
-//=========================================================
+// =========================================================
 
 var function CodeCallback_RegisterClass_C_BaseEntity()
 {
-	//printl( "Class Script: C_BaseEntity" )
+	// printl( "Class Script: C_BaseEntity" )
 
 	C_BaseEntity.ClassName <- "C_BaseEntity"
 
 	// Script variables; initializing these to something other than "null" will cause them to be treated as a
 	// static variable on the class instead of a unique variable on each instance.
 	C_BaseEntity.s <- null
-	//C_BaseEntity.kv <- null
-	//C_BaseEntity.nv <- null
+	// C_BaseEntity.kv <- null
+	// C_BaseEntity.nv <- null
 	C_BaseEntity.hudElems <- null
 	C_BaseEntity.hudVisible <- null
 
 	C_BaseEntity._entityVars <- null
 	C_BaseEntity.lastShieldHealth <- null
 
-
 	function C_BaseEntity::constructor()
 	{
 		this.s = {}
 		this.hudElems = {}
 		this.hudVisible = false
-		//this.nv = NetworkValueInterface( this.weakref() )
+		// this.nv = NetworkValueInterface( this.weakref() )
 	}
 
 	function C_BaseEntity::Get( val )
@@ -46,11 +44,11 @@ var function CodeCallback_RegisterClass_C_BaseEntity()
 
 	function C_BaseEntity::InitHudElem( name )
 	{
-		this.hudElems[name] <- HudElement( name )
+		this.hudElems[ name ] <- HudElement( name )
 
-		this.hudElems[name].SetVisGroupID( 0 )
+		this.hudElems[ name ].SetVisGroupID( 0 )
 
-		return this.hudElems[name]
+		return this.hudElems[ name ]
 	}
 
 	function C_BaseEntity::ShowHUD()

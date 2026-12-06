@@ -18,21 +18,19 @@ struct PanelData
 	array<ItemFlavor> weaponCharmList
 }
 
-
 struct
 {
 	table<var, PanelData> panelDataMap
 
-	var         currentPanel = null
+	var currentPanel = null
 	ItemFlavor& currentWeapon
 	ItemFlavor& currentWeaponSkin
 	bool charmsMenuActive = false
 } file
 
-
 void function InitWeaponSkinsPanel( var panel )
 {
-	Assert( !(panel in file.panelDataMap) )
+	Assert( !( panel in file.panelDataMap ) )
 	PanelData pd
 	file.panelDataMap[ panel ] <- pd
 
@@ -61,10 +59,9 @@ void function InitWeaponSkinsPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, CustomizeMenus_IsFocusedItemEquippable )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
 	AddPanelFooterOption( panel, LEFT, BUTTON_TRIGGER_LEFT, false, "#MENU_ZOOM_CONTROLS_GAMEPAD", "#MENU_ZOOM_CONTROLS", null, ZoomFooter_IsVisible )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_LEFT, false, "#DPAD_LEFT_RIGHT_SWITCH_CHARACTER", "", PrevButton_OnActivate )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_RIGHT, false, "", "", NextButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_LEFT, false, "#DPAD_LEFT_RIGHT_SWITCH_CHARACTER", "", PrevButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_RIGHT, false, "", "", NextButton_OnActivate )
 }
-
 
 bool function ZoomFooter_IsVisible()
 {
@@ -73,7 +70,6 @@ bool function ZoomFooter_IsVisible()
 
 	return true
 }
-
 
 bool function SkinsFooter_IsVisible()
 {
@@ -136,7 +132,6 @@ void function CharmsButton_Update( var button )
 	UpdateFooterOptions()
 }
 
-
 void function CharmsButton_OnRightStickClick( var button )
 {
 	EmitUISound( "UI_Menu_accept" )
@@ -154,13 +149,11 @@ void function OnInputModeChanged( bool controllerModeActive )
 		CharmsButton_Update( pd.charmsButton )
 }
 
-
 void function WeaponSkinsPanel_SetWeapon( var panel, ItemFlavor ornull weaponFlavOrNull )
 {
-	PanelData pd = file.panelDataMap[panel]
+	PanelData pd = file.panelDataMap[ panel ]
 	pd.weaponOrNull = weaponFlavOrNull
 }
-
 
 void function WeaponSkinsPanel_OnShow( var panel )
 {
@@ -174,28 +167,26 @@ void function WeaponSkinsPanel_OnShow( var panel )
 	file.currentPanel = panel
 
 	// (dw): Customize context is already being used for the category, which is unfortunate.
-	//AddCallback_OnTopLevelCustomizeContextChanged( panel, WeaponSkinsPanel_Update )
-	//SetCustomizeContext( PanelData_Get( panel ).weapon )
+	// AddCallback_OnTopLevelCustomizeContextChanged( panel, WeaponSkinsPanel_Update )
+	// SetCustomizeContext( PanelData_Get( panel ).weapon )
 
-	thread TrackIsOverScrollBar( file.panelDataMap[panel].listPanel )
+	thread TrackIsOverScrollBar( file.panelDataMap[ panel ].listPanel )
 
 	WeaponSkinsPanel_Update( panel )
 }
 
-
 void function WeaponSkinsPanel_OnHide( var panel )
 {
-	//RemoveCallback_OnTopLevelCustomizeContextChanged( panel, WeaponSkinsPanel_Update )
+	// RemoveCallback_OnTopLevelCustomizeContextChanged( panel, WeaponSkinsPanel_Update )
 	Signal( uiGlobal.signalDummy, "TrackIsOverScrollBar" )
 
 	RunClientScript( "EnableModelTurn" )
 	WeaponSkinsPanel_Update( panel )
 }
 
-
-void function WeaponSkinsPanel_Update( var panel )// TODO: IMPLEMENT
+void function WeaponSkinsPanel_Update( var panel ) // TODO: IMPLEMENT
 {
-	PanelData pd    = file.panelDataMap[panel]
+	PanelData pd = file.panelDataMap[ panel ]
 	var scrollPanel = Hud_GetChild( pd.listPanel, "ScrollPanel" )
 
 	// cleanup
@@ -206,7 +197,7 @@ void function WeaponSkinsPanel_Update( var panel )// TODO: IMPLEMENT
 	}
 	pd.weaponCharmList.clear()
 
-	foreach ( int flavIdx, ItemFlavor unused in pd.weaponSkinList)
+	foreach ( int flavIdx, ItemFlavor unused in pd.weaponSkinList )
 	{
 		var button = Hud_GetChild( scrollPanel, "GridButton" + flavIdx )
 		CustomizeButton_UnmarkForUpdating( button )
@@ -223,7 +214,7 @@ void function WeaponSkinsPanel_Update( var panel )// TODO: IMPLEMENT
 	// setup, but only if we're active
 	if ( IsPanelActive( panel ) && pd.weaponOrNull != null )
 	{
-		file.currentWeapon = expect ItemFlavor(pd.weaponOrNull)
+		file.currentWeapon = expect ItemFlavor( pd.weaponOrNull )
 		LoadoutEntry entry
 		array<ItemFlavor> itemList
 		void functionref( ItemFlavor ) previewFunc
@@ -237,49 +228,62 @@ void function WeaponSkinsPanel_Update( var panel )// TODO: IMPLEMENT
 			pd.weaponCharmList = GetLoadoutItemsSortedForMenu( entry, WeaponCharm_GetSortOrdinal )
 			itemList = pd.weaponCharmList
 			previewFunc = PreviewWeaponCharm
-			customButtonUpdateFunc = (void function( ItemFlavor charmFlav, var rui )
-			{
-				asset img = $""
-
-				ItemFlavor ornull weaponFlavorOrNull = GetWeaponThatCharmIsCurrentlyEquippedToForPlayer( ToEHI( GetUIPlayer() ), charmFlav )
-				if ( weaponFlavorOrNull != null )
-				{
-					ItemFlavor weaponFlavorThatCharmIsEquippedTo = expect ItemFlavor( weaponFlavorOrNull )
-					if ( weaponFlavorThatCharmIsEquippedTo != file.currentWeapon )
+			customButtonUpdateFunc =
+				(
+					void function( ItemFlavor charmFlav, var rui )
 					{
-						img = WeaponItemFlavor_GetHudIcon( weaponFlavorThatCharmIsEquippedTo )
-						RuiSetBool( rui, "isEquipped", false ) //
+						asset img = $""
+
+						ItemFlavor ornull weaponFlavorOrNull = GetWeaponThatCharmIsCurrentlyEquippedToForPlayer( ToEHI( GetUIPlayer() ), charmFlav )
+						if ( weaponFlavorOrNull != null )
+						{
+							ItemFlavor weaponFlavorThatCharmIsEquippedTo = expect ItemFlavor( weaponFlavorOrNull )
+							if ( weaponFlavorThatCharmIsEquippedTo != file.currentWeapon )
+							{
+								img = WeaponItemFlavor_GetHudIcon( weaponFlavorThatCharmIsEquippedTo )
+								RuiSetBool( rui, "isEquipped", false ) //
+							}
+						}
+
+						RuiSetAsset( rui, "equippedCharmWeaponAsset", img )
 					}
-				}
+				)
+			confirmationFunc =
+				(
+					void function( ItemFlavor charmFlav, void functionref() proceedCb )
+					{
+						ItemFlavor ornull charmCurrentWeaponFlav = GetWeaponThatCharmIsCurrentlyEquippedToForPlayer( LocalClientEHI(), charmFlav )
+						if ( charmCurrentWeaponFlav == null || charmCurrentWeaponFlav == file.currentWeapon )
+						{
+							proceedCb()
+							return
+						}
+						expect ItemFlavor( charmCurrentWeaponFlav )
+						string localizedEquippedWeaponName = Localize( ItemFlavor_GetShortName( charmCurrentWeaponFlav ) )
+						string localizedCurrentWeaponName = Localize( ItemFlavor_GetShortName( file.currentWeapon ) )
 
+						ConfirmDialogData data
+						data.headerText = Localize( "#CHARM_DIALOG", localizedEquippedWeaponName )
+						data.messageText = Localize( "#CHARM_DIALOG_DESC", localizedCurrentWeaponName, localizedEquippedWeaponName )
+						data.resultCallback =
+							(
+								void function( int result ) : ( charmCurrentWeaponFlav, proceedCb )
+								{
+									if ( result != eDialogResult.YES )
+										return
 
-				RuiSetAsset( rui, "equippedCharmWeaponAsset", img )
-			})
-			confirmationFunc = (void function( ItemFlavor charmFlav, void functionref() proceedCb ) {
-				ItemFlavor ornull charmCurrentWeaponFlav = GetWeaponThatCharmIsCurrentlyEquippedToForPlayer( LocalClientEHI(), charmFlav )
-				if ( charmCurrentWeaponFlav == null || charmCurrentWeaponFlav == file.currentWeapon )
-				{
-					proceedCb()
-					return
-				}
-				expect ItemFlavor(charmCurrentWeaponFlav)
-				string localizedEquippedWeaponName = Localize( ItemFlavor_GetShortName( charmCurrentWeaponFlav ) )
-				string localizedCurrentWeaponName = Localize( ItemFlavor_GetShortName( file.currentWeapon ) )
+									RequestSetItemFlavorLoadoutSlot(
+										LocalClientEHI(),
+										Loadout_WeaponCharm( charmCurrentWeaponFlav ),
+										GetItemFlavorByAsset( $"settings/itemflav/weapon_charm/none.rpak" )
+									)
 
-				ConfirmDialogData data
-				data.headerText = Localize( "#CHARM_DIALOG", localizedEquippedWeaponName )
-				data.messageText = Localize( "#CHARM_DIALOG_DESC", localizedCurrentWeaponName, localizedEquippedWeaponName )
-				data.resultCallback = (void function( int result ) : ( charmCurrentWeaponFlav, proceedCb )
-				{
-					if ( result != eDialogResult.YES )
-						return
-
-					RequestSetItemFlavorLoadoutSlot( LocalClientEHI(), Loadout_WeaponCharm( charmCurrentWeaponFlav ), GetItemFlavorByAsset( $"settings/itemflav/weapon_charm/none.rpak" ) )
-
-					proceedCb()
-				})
-				OpenConfirmDialogFromData( data )
-			})
+									proceedCb()
+								}
+							)
+						OpenConfirmDialogFromData( data )
+					}
+				)
 			ignoreDefaultItemForCount = true
 		}
 		else
@@ -292,10 +296,13 @@ void function WeaponSkinsPanel_Update( var panel )// TODO: IMPLEMENT
 			confirmationFunc = null
 			ignoreDefaultItemForCount = false
 
-			customButtonUpdateFunc = (void function( ItemFlavor charmFlav, var rui )
-			{
-				RuiSetAsset( rui, "equippedCharmWeaponAsset", $"" )
-			})
+			customButtonUpdateFunc =
+				(
+					void function( ItemFlavor charmFlav, var rui )
+					{
+						RuiSetAsset( rui, "equippedCharmWeaponAsset", $"" )
+					}
+				)
 		}
 
 		RuiSetString( pd.weaponNameRui, "text", Localize( ItemFlavor_GetLongName( file.currentWeapon ) ).toupper() )
@@ -306,13 +313,12 @@ void function WeaponSkinsPanel_Update( var panel )// TODO: IMPLEMENT
 		foreach ( int flavIdx, ItemFlavor flav in itemList )
 		{
 			var button = Hud_GetChild( scrollPanel, "GridButton" + flavIdx )
-			CustomizeButton_UpdateAndMarkForUpdating( button, [entry], flav, previewFunc, null, false, customButtonUpdateFunc, confirmationFunc )
+			CustomizeButton_UpdateAndMarkForUpdating( button, [ entry ], flav, previewFunc, null, false, customButtonUpdateFunc, confirmationFunc )
 		}
 
 		CustomizeMenus_SetActionButton( Hud_GetChild( panel, "ActionButton" ) )
 	}
 }
-
 
 void function WeaponSkinsPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
@@ -330,8 +336,8 @@ void function WeaponSkinsPanel_OnFocusChanged( var panel, var oldFocus, var newF
 void function PreviewWeaponCharm( ItemFlavor charmFlavor )
 {
 	ItemFlavor charmWeaponSkin = LoadoutSlot_GetItemFlavor( LocalClientEHI(), Loadout_WeaponSkin( file.currentWeapon ) )
-	int weaponSkinId           = ItemFlavor_GetGUID( charmWeaponSkin )
-	int weaponCharmId          = ItemFlavor_GetGUID( charmFlavor )
+	int weaponSkinId = ItemFlavor_GetGUID( charmWeaponSkin )
+	int weaponCharmId = ItemFlavor_GetGUID( charmFlavor )
 	bool shouldHighlightWeapon = file.currentWeaponSkin == charmWeaponSkin ? false : true
 	file.currentWeaponSkin = charmWeaponSkin
 
@@ -341,7 +347,7 @@ void function PreviewWeaponCharm( ItemFlavor charmFlavor )
 void function PreviewWeaponSkin( ItemFlavor weaponSkinFlavor )
 {
 	ItemFlavor charmFlavor = LoadoutSlot_GetItemFlavor( LocalClientEHI(), Loadout_WeaponCharm( WeaponSkin_GetWeaponFlavor( weaponSkinFlavor ) ) )
-	int weaponCharmId      = ItemFlavor_GetGUID( charmFlavor )
+	int weaponCharmId = ItemFlavor_GetGUID( charmFlavor )
 
 	int weaponSkinId = ItemFlavor_GetGUID( weaponSkinFlavor )
 	file.currentWeaponSkin = weaponSkinFlavor
@@ -349,22 +355,20 @@ void function PreviewWeaponSkin( ItemFlavor weaponSkinFlavor )
 	RunClientScript( "UIToClient_PreviewWeaponSkin", weaponSkinId, weaponCharmId, true )
 }
 
-
 void function FilterWeaponSkinList( array<ItemFlavor> weaponSkinList )
 {
 	for ( int i = weaponSkinList.len() - 1; i >= 0; i-- )
 	{
-		if ( !ShouldDisplayWeaponSkin( weaponSkinList[i] ) )
+		if ( !ShouldDisplayWeaponSkin( weaponSkinList[ i ] ) )
 			weaponSkinList.remove( i )
 	}
 }
-
 
 bool function ShouldDisplayWeaponSkin( ItemFlavor weaponSkin )
 {
 	if ( GladiatorCardWeaponSkin_ShouldHideIfLocked( weaponSkin ) )
 	{
-		if ( ItemFlavor_GetQuality( weaponSkin ) != eQuality.FANMADE  )
+		if ( ItemFlavor_GetQuality( weaponSkin ) != eQuality.FANMADE )
 			return false
 	}
 

@@ -68,7 +68,7 @@ void function CardBadgesPanel_Update( var panel )
 		file.cardBadgeList = clone GetValidItemFlavorsForLoadoutSlot( LocalClientEHI(), entry )
 		SortBadgesAndFilter( character, file.cardBadgeList, badgeIndex )
 
-		// debug code 
+		// debug code
 		// printt("****************************************************")
 		// foreach ( int flavIdx, ItemFlavor flav in file.cardBadgeList ) {
 		// 	string unlockStatRef = GladiatorCardBadge_GetUnlockStatRef( flav, character )

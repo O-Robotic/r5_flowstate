@@ -26,7 +26,6 @@ void function OnWeaponDeactivate_melee_shadowsquad_hands( entity weapon )
 {
 	//
 	//
-
 }
 
 #endif //

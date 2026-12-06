@@ -8,7 +8,7 @@ void function HideFriendlyIndicatorAndCrosshairNames()
 
 void function ShowFriendlyIndicatorAndCrosshairNames()
 {
-	//Show crosshair names and blue friendly indicators
+	// Show crosshair names and blue friendly indicators
 	entity player = GetLocalViewPlayer()
 	player.UnhideCrosshairNames()
 }
@@ -21,7 +21,10 @@ void function AddCallback_GameStateEnter( int gameState, void functionref() call
 {
 	Assert( gameState < clGlobal.gameStateEnterCallbacks.len() )
 
-	Assert( !clGlobal.gameStateEnterCallbacks[ gameState ].contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddCallback_GameStateEnter" )
+	Assert(
+		!clGlobal.gameStateEnterCallbacks[ gameState ].contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddCallback_GameStateEnter"
+	)
 
 	clGlobal.gameStateEnterCallbacks[ gameState ].append( callbackFunc )
 }

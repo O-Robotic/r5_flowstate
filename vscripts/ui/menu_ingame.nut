@@ -1,6 +1,6 @@
 untyped
 
-//global function InitLobbyStartMenu
+// global function InitLobbyStartMenu
 global function InitInGameMPMenu
 global function ServerCallback_UI_ObjectiveUpdated
 global function SP_ResetObjectiveStringIndex
@@ -25,14 +25,13 @@ struct
 	var titanEditButton
 	bool playerRunningGauntlet
 
-	ComboStruct &comboStruct
+	ComboStruct& comboStruct
 
 	var loadoutHeaderPilot
 	array<var> loadoutButtonsPilot
 	var loadoutHeaderTitan
 	array<var> loadoutButtonsTitan
-
-	//var pilotEditButton
+	// var pilotEditButton
 } file
 
 void function InitInGameMPMenu( var newMenuArg )
@@ -56,9 +55,9 @@ void function InitInGameMPMenu( var newMenuArg )
 	var pilotSelectButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#SELECT" )
 	Hud_AddEventHandler( pilotSelectButton, UIE_CLICK, PilotLoadoutsSelectOnClick )
 	file.loadoutButtonsPilot.append( pilotSelectButton )
-	//file.pilotEditButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#EDIT" )
-	//Hud_AddEventHandler( file.pilotEditButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "EditPilotLoadoutsMenu" ) ) )
-	//file.loadoutButtonsPilot.append( file.pilotEditButton )
+	// file.pilotEditButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#EDIT" )
+	// Hud_AddEventHandler( file.pilotEditButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "EditPilotLoadoutsMenu" ) ) )
+	// file.loadoutButtonsPilot.append( file.pilotEditButton )
 
 	headerIndex++
 	buttonIndex = 0
@@ -94,23 +93,23 @@ void function InitInGameMPMenu( var newMenuArg )
 	buttonIndex = 0
 	file.settingsHeader = AddComboButtonHeader( comboStruct, headerIndex, "#MENU_HEADER_SETTINGS" )
 
-	//var controlsButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#CONTROLS" )
-	//Hud_AddEventHandler( controlsButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "ControlsMenu" ) ) )
+	// var controlsButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#CONTROLS" )
+	// Hud_AddEventHandler( controlsButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "ControlsMenu" ) ) )
 	#if CONSOLE_PROG
-		//var avButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#AUDIO_VIDEO" )
-		//Hud_AddEventHandler( avButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "AudioVideoMenu" ) ) )
+		// var avButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#AUDIO_VIDEO" )
+		// Hud_AddEventHandler( avButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "AudioVideoMenu" ) ) )
 	#elseif PC_PROG
-		//var videoButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#AUDIO" )
-		//Hud_AddEventHandler( videoButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "AudioMenu" ) ) )
-		//var soundButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#VIDEO" )
-		//Hud_AddEventHandler( soundButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "VideoMenu" ) ) )
+		// var videoButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#AUDIO" )
+		// Hud_AddEventHandler( videoButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "AudioMenu" ) ) )
+		// var soundButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#VIDEO" )
+		// Hud_AddEventHandler( soundButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "VideoMenu" ) ) )
 	#endif
 
 	file.faqButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#KNB_MENU_HEADER" )
-	//Hud_AddEventHandler( file.faqButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "KnowledgeBaseMenu" ) ) )
+	// Hud_AddEventHandler( file.faqButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "KnowledgeBaseMenu" ) ) )
 
-	//var dataCenterButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#DATA_CENTER" )
-	//Hud_AddEventHandler( dataCenterButton, UIE_CLICK, OpenDataCenterDialog )
+	// var dataCenterButton = AddComboButton( comboStruct, headerIndex, buttonIndex++, "#DATA_CENTER" )
+	// Hud_AddEventHandler( dataCenterButton, UIE_CLICK, OpenDataCenterDialog )
 
 	ComboButtons_Finalize( comboStruct )
 
@@ -142,8 +141,8 @@ void function OnInGameMPMenu_Close()
 
 	if ( IsConnected() && !IsLobby() )
 	{
-		//printt( "OnInGameMPMenu_Close() uiGlobal.updatePilotSpawnLoadout is:", uiGlobal.updatePilotSpawnLoadout )
-		//printt( "OnInGameMPMenu_Close() uiGlobal.updateTitanSpawnLoadout is:", uiGlobal.updateTitanSpawnLoadout )
+		// printt( "OnInGameMPMenu_Close() uiGlobal.updatePilotSpawnLoadout is:", uiGlobal.updatePilotSpawnLoadout )
+		// printt( "OnInGameMPMenu_Close() uiGlobal.updateTitanSpawnLoadout is:", uiGlobal.updateTitanSpawnLoadout )
 
 		string updatePilotSpawnLoadout = uiGlobal.updatePilotSpawnLoadout ? "1" : "0"
 		string updateTitanSpawnLoadout = uiGlobal.updateTitanSpawnLoadout ? "1" : "0"
@@ -152,8 +151,7 @@ void function OnInGameMPMenu_Close()
 
 		uiGlobal.updatePilotSpawnLoadout = false
 		uiGlobal.updateTitanSpawnLoadout = false
-
-		//RunClientScript( "RefreshIntroLoadoutDisplay", GetLocalClientPlayer(), uiGlobal.pilotSpawnLoadoutIndex, uiGlobal.titanSpawnLoadoutIndex )
+		// RunClientScript( "RefreshIntroLoadoutDisplay", GetLocalClientPlayer(), uiGlobal.pilotSpawnLoadoutIndex, uiGlobal.titanSpawnLoadoutIndex )
 	}
 }
 
@@ -185,7 +183,7 @@ void function UpdateLoadoutButtons()
 	Hud_AddEventHandler( pilotEditButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "EditPilotLoadoutsMenu" ) ) )
 	file.loadoutButtonsPilot.append( pilotEditButton )*/
 
-	bool pilotLoadoutsEnabled = (GetCurrentPlaylistVarInt( "pilot_loadout_selection_enabled", 0 ) == 1)
+	bool pilotLoadoutsEnabled = ( GetCurrentPlaylistVarInt( "pilot_loadout_selection_enabled", 0 ) == 1 )
 
 	foreach ( button in file.loadoutButtonsPilot )
 		Hud_SetEnabled( button, pilotLoadoutsEnabled )
@@ -197,22 +195,22 @@ void function UpdateLoadoutButtons()
 	else
 		Hud_Hide( file.loadoutHeaderPilot )
 
-	bool useSurvivalLoadouts = (GetCurrentPlaylistVarInt( "survial_loadouts_enabled", 1 ) == 1)
+	bool useSurvivalLoadouts = ( GetCurrentPlaylistVarInt( "survial_loadouts_enabled", 1 ) == 1 )
 
-	//if ( useSurvivalLoadouts )
-	//{
-	//	ComboButton_SetText( file.pilotEditButton, "" )
-	//	Hud_SetEnabled( file.pilotEditButton, false )
-	//}
-	//else
-	//{
-	//	ComboButton_SetText( file.pilotEditButton, "#EDIT" )
-	//	Hud_SetEnabled( file.pilotEditButton, true )
-	//}
+	// if ( useSurvivalLoadouts )
+	// {
+	// 	ComboButton_SetText( file.pilotEditButton, "" )
+	// 	Hud_SetEnabled( file.pilotEditButton, false )
+	// }
+	// else
+	// {
+	// 	ComboButton_SetText( file.pilotEditButton, "#EDIT" )
+	// 	Hud_SetEnabled( file.pilotEditButton, true )
+	// }
 
 	//
 	{
-		bool titanLoadoutsEnabled = (GetCurrentPlaylistVarInt( "titan_loadout_selection_enabled", 0 ) == 1)
+		bool titanLoadoutsEnabled = ( GetCurrentPlaylistVarInt( "titan_loadout_selection_enabled", 0 ) == 1 )
 
 		foreach ( button in file.loadoutButtonsTitan )
 			Hud_SetEnabled( button, titanLoadoutsEnabled )
@@ -224,16 +222,15 @@ void function UpdateLoadoutButtons()
 	}
 }
 
-//////////
+// ////////
 
-//////////
-
+// ////////
 
 void function PROTO_SetPauseMenuWorldMap()
 {
 	var elem = Hud_GetChild( file.menuSP, "PROTO_WorldMapImage" )
-	//array<var> elems = GetElementsByClassname( file.menuSP, "PROTO_WorldMap" )
-	//var elem = elems[0]
+	// array<var> elems = GetElementsByClassname( file.menuSP, "PROTO_WorldMap" )
+	// var elem = elems[0]
 
 	var titleElem = Hud_GetChild( file.menuSP, "ObjectivesTitle" )
 
@@ -289,26 +286,26 @@ void function OnInGameLevelInit()
 
 void function TitanSelectButtonHandler( var button )
 {
-	//if ( !IsFullyConnected() )
-	//	return
+	// if ( !IsFullyConnected() )
+	// 	return
 	//
-	//entity player = GetUIPlayer()
-	//if ( GetAvailableTitanRefs( player ).len() > 1 )
-	//{
-	//	AdvanceMenu( GetMenu( "TitanLoadoutsMenu" ) )
-	//}
-	//else if ( GetAvailableTitanRefs( player ).len() == 1 )
-	//{
-	//	uiGlobal.updateTitanSpawnLoadout = false
-	//	SetEditLoadout( "titan", uiGlobal.titanSpawnLoadoutIndex )
+	// entity player = GetUIPlayer()
+	// if ( GetAvailableTitanRefs( player ).len() > 1 )
+	// {
+	// 	AdvanceMenu( GetMenu( "TitanLoadoutsMenu" ) )
+	// }
+	// else if ( GetAvailableTitanRefs( player ).len() == 1 )
+	// {
+	// 	uiGlobal.updateTitanSpawnLoadout = false
+	// 	SetEditLoadout( "titan", uiGlobal.titanSpawnLoadoutIndex )
 	//
-	//	RunMenuClientFunction( "SetEditingTitanLoadoutIndex", uiGlobal.titanSpawnLoadoutIndex )
-	//	AdvanceMenu( GetMenu( "EditTitanLoadoutMenu" ) )
-	//}
-	//else
-	//{
-	//	// HIDE
-	//}
+	// 	RunMenuClientFunction( "SetEditingTitanLoadoutIndex", uiGlobal.titanSpawnLoadoutIndex )
+	// 	AdvanceMenu( GetMenu( "EditTitanLoadoutMenu" ) )
+	// }
+	// else
+	// {
+	// 	// HIDE
+	// }
 }
 
 void function SetTitanSelectButtonVisibleState( bool state )

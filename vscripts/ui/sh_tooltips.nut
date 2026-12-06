@@ -14,11 +14,11 @@ global function _ToolTips_HasToolTipData
 global function _ToolTips_ClearToolTipData
 
 #if UI
-global function ToolTips_AddMenu
-global function ToolTips_MenuOpened
-global function ToolTips_MenuClosed
+	global function ToolTips_AddMenu
+	global function ToolTips_MenuOpened
+	global function ToolTips_MenuClosed
 
-global function ToolTips_HideTooltipUntilRefocus
+	global function ToolTips_HideTooltipUntilRefocus
 #endif
 
 // needs to match the .menu entry and the .rui
@@ -33,30 +33,30 @@ struct ToolTipMenuData
 {
 	var menu
 	var toolTip
-	//table<string, ToolTipElementData> toolTipElements
+	// table<string, ToolTipElementData> toolTipElements
 }
 
-struct {
+struct
+{
 	bool enabled = false
 
 	asset currentTooltipRui
 	var tooltipRui
 
-	table< string, ToolTipMenuData > menusWithToolTips
+	table<string, ToolTipMenuData> menusWithToolTips
 
 	table<string, ToolTipData> _toolTipElements
-	string                     lastFocusElement
+	string lastFocusElement
 
-	table< int, array<void functionref(int style, ToolTipData)> > onUpdateTooltipCallbacks
-}
-file
+	table<int, array<void functionref( int style, ToolTipData )> > onUpdateTooltipCallbacks
+} file
 
 void function Sh_InitToolTips()
 {
 	file.enabled = GetConVarBool( "gameCursor_ModeActive" )
 
 	#if UI
-	UpdateTooltipRui( $"ui/generic_tooltip.rpak" )
+		UpdateTooltipRui( $"ui/generic_tooltip.rpak" )
 	#endif
 
 	foreach ( style in eTooltipStyle )
@@ -66,58 +66,56 @@ void function Sh_InitToolTips()
 }
 
 #if UI
-void function ToolTips_AddMenu( var menu )
-{
-	if ( !Hud_HasChild( menu, "ToolTip" ) )
-		return
-
-	ToolTipMenuData menuData
-	menuData.menu = menu
-
-	file.menusWithToolTips[string(menu)] <- menuData
-
-	menuData.toolTip = Hud_GetChild( menu, "ToolTip" )
-
-	//array<var> elementsWithToolTips = GetElementsByClassname( menu, "ShowToolTip" )
-	//foreach ( element in elementsWithToolTips )
-	//{
-	//	Hud_SetKeyValue( element, "parentMenu", menu )
-	//	Hud_AddEventHandler( element, UIE_GET_FOCUS, OnElementGetFocus )
-	//	Hud_AddEventHandler( element, UIE_LOSE_FOCUS, OnElementLoseFocus )
-	//
-	//	ToolTipElementData elementData
-	//	elementData.element = element
-	//
-	//	//menuData.toolTipElements[string(element)] <- elementData
-	//}
-
-	AddMenuThinkFunc( menu, OnToolTipMenuThink )
-}
-
-
-void function ToolTips_MenuOpened( var menu )
-{
-	if ( !(string( menu ) in file.menusWithToolTips) )
-		return
-
-	ToolTipMenuData menuData = file.menusWithToolTips[string(menu)]
-
-	if ( !GetConVarBool( "gameCursor_ModeActive" ) )
+	void function ToolTips_AddMenu( var menu )
 	{
-		return
+		if ( !Hud_HasChild( menu, "ToolTip" ) )
+			return
+
+		ToolTipMenuData menuData
+		menuData.menu = menu
+
+		file.menusWithToolTips[ string( menu ) ] <- menuData
+
+		menuData.toolTip = Hud_GetChild( menu, "ToolTip" )
+
+		// array<var> elementsWithToolTips = GetElementsByClassname( menu, "ShowToolTip" )
+		// foreach ( element in elementsWithToolTips )
+		// {
+		// 	Hud_SetKeyValue( element, "parentMenu", menu )
+		// 	Hud_AddEventHandler( element, UIE_GET_FOCUS, OnElementGetFocus )
+		// 	Hud_AddEventHandler( element, UIE_LOSE_FOCUS, OnElementLoseFocus )
+		//
+		// 	ToolTipElementData elementData
+		// 	elementData.element = element
+		//
+		// 	//menuData.toolTipElements[string(element)] <- elementData
+		// }
+
+		AddMenuThinkFunc( menu, OnToolTipMenuThink )
 	}
-}
 
+	void function ToolTips_MenuOpened( var menu )
+	{
+		if ( !( string( menu ) in file.menusWithToolTips ) )
+			return
 
-void function ToolTips_MenuClosed( var menu )
-{
-	if ( !(string( menu ) in file.menusWithToolTips) )
-		return
+		ToolTipMenuData menuData = file.menusWithToolTips[ string( menu ) ]
 
-	ToolTipMenuData menuData = file.menusWithToolTips[string(menu)]
-}
+		if ( !GetConVarBool( "gameCursor_ModeActive" ) )
+		{
+			return
+		}
+	}
 
-/*
+	void function ToolTips_MenuClosed( var menu )
+	{
+		if ( !( string( menu ) in file.menusWithToolTips ) )
+			return
+
+		ToolTipMenuData menuData = file.menusWithToolTips[ string( menu ) ]
+	}
+
+	/*
 void function OnElementGetFocus( var element )
 {
 	var menu = Hud_GetValueForKey( element, "parentMenu" )
@@ -138,45 +136,44 @@ void function OnElementLoseFocus( var element )
 }
 */
 
-var s_hideElement = null
-void function ToolTips_HideTooltipUntilRefocus( var element )
-{
-	s_hideElement = element
-}
-
-// TODO: could probably be replaced with a few event driven code callbacks and the ability to pin an element to the cursor
-void function OnToolTipMenuThink( var menu )
-{
-	ToolTipMenuData menuData = file.menusWithToolTips[string(menu)]
-
-	var focusElement = GetMouseFocus()
-	if ( focusElement == null || !Hud_HasToolTipData( focusElement ) )
+	var s_hideElement = null
+	void function ToolTips_HideTooltipUntilRefocus( var element )
 	{
+		s_hideElement = element
+	}
+
+	// TODO: could probably be replaced with a few event driven code callbacks and the ability to pin an element to the cursor
+	void function OnToolTipMenuThink( var menu )
+	{
+		ToolTipMenuData menuData = file.menusWithToolTips[ string( menu ) ]
+
+		var focusElement = GetMouseFocus()
+		if ( focusElement == null || !Hud_HasToolTipData( focusElement ) )
+		{
+			s_hideElement = null
+			HideTooltipRui()
+			return
+		}
+
+		if ( ( s_hideElement != null ) && ( s_hideElement == focusElement ) )
+		{
+			HideTooltipRui()
+			return
+		}
 		s_hideElement = null
-		HideTooltipRui();
-		return
+
+		UpdateToolTipElement( menuData.toolTip, focusElement )
+		// populate the tooltip to generate size
 	}
 
-	if ( (s_hideElement != null) && (s_hideElement == focusElement) )
+	var function UpdateTooltipRui( asset ruiAsset )
 	{
-		HideTooltipRui();
-		return
+		if ( file.currentTooltipRui == ruiAsset )
+			return
+
+		file.currentTooltipRui = ruiAsset
+		file.tooltipRui = SetTooltipRui( string( ruiAsset ) )
 	}
-	s_hideElement = null
-
-	UpdateToolTipElement( menuData.toolTip, focusElement )
-
-	// populate the tooltip to generate size
-}
-
-var function UpdateTooltipRui( asset ruiAsset )
-{
-	if ( file.currentTooltipRui == ruiAsset )
-		return
-
-	file.currentTooltipRui = ruiAsset
-	file.tooltipRui = SetTooltipRui( string( ruiAsset ) )
-}
 #endif
 
 void function Hud_SetToolTipData( var element, ToolTipData toolTipData )
@@ -201,30 +198,30 @@ bool function Hud_HasToolTipData( var element )
 
 void function _ToolTips_SetToolTipData( var element, ToolTipData toolTipData )
 {
-	if ( !(string(element) in file._toolTipElements) )
-		file._toolTipElements[string(element)] <- toolTipData
+	if ( !( string( element ) in file._toolTipElements ) )
+		file._toolTipElements[ string( element ) ] <- toolTipData
 
-	file._toolTipElements[string(element)] = toolTipData
+	file._toolTipElements[ string( element ) ] = toolTipData
 }
 
 ToolTipData function _ToolTips_GetToolTipData( var element )
 {
-	Assert( string(element) in file._toolTipElements )
+	Assert( string( element ) in file._toolTipElements )
 
-	return file._toolTipElements[string(element)]
+	return file._toolTipElements[ string( element ) ]
 }
 
 bool function _ToolTips_HasToolTipData( var element )
 {
-	return (string(element) in file._toolTipElements)
+	return ( string( element ) in file._toolTipElements )
 }
 
 void function _ToolTips_ClearToolTipData( var element )
 {
-	if ( !(string(element) in file._toolTipElements) )
+	if ( !( string( element ) in file._toolTipElements ) )
 		return
 
-	delete file._toolTipElements[string(element)]
+	delete file._toolTipElements[ string( element ) ]
 }
 
 void function UpdateToolTipElement( var toolTipElement, var focusElement )
@@ -234,7 +231,7 @@ void function UpdateToolTipElement( var toolTipElement, var focusElement )
 
 	ToolTipData dt = Hud_GetToolTipData( focusElement )
 
-	foreach ( func in file.onUpdateTooltipCallbacks[dt.tooltipStyle] )
+	foreach ( func in file.onUpdateTooltipCallbacks[ dt.tooltipStyle ] )
 	{
 		func( dt.tooltipStyle, dt )
 	}
@@ -247,18 +244,23 @@ void function UpdateToolTipElement( var toolTipElement, var focusElement )
 		case eTooltipStyle.LOOT_PROMPT:
 			ruiAsset = LOOT_PICKUP_HINT_DEFAULT_RUI
 			break
+
 		case eTooltipStyle.WEAPON_LOOT_PROMPT:
 			ruiAsset = WEAPON_PICKUP_HINT_DEFAULT_RUI
 			break
+
 		case eTooltipStyle.BUTTON_PROMPT:
 			ruiAsset = $"ui/button_tooltip.rpak"
 			break
+
 		case eTooltipStyle.ACCESSIBLE:
 			ruiAsset = $"ui/accessibility_tooltip.rpak"
 			break
+
 		case eTooltipStyle.CURRENCY:
 			ruiAsset = $"ui/currency_tooltip.rpak"
 			break
+
 		default:
 			ruiAsset = $"ui/generic_tooltip.rpak"
 	}
@@ -286,12 +288,15 @@ void function UpdateToolTipElement( var toolTipElement, var focusElement )
 	}
 
 	string commsPrompt = dt.commsPromptDefault
-	if ( (dt.tooltipFlags & eToolTipFlag.EMPTY_SLOT) || (dt.commsAction != eCommsAction.BLANK) && commsPrompt == "" )
+	if ( ( dt.tooltipFlags & eToolTipFlag.EMPTY_SLOT ) || ( dt.commsAction != eCommsAction.BLANK ) && commsPrompt == "" )
 		commsPrompt = IsControllerModeActive() ? "#PING_PROMPT_REQUEST_GAMEPAD" : "#PING_PROMPT_REQUEST"
 
 	var rui = GetTooltipRui()
 
-	if ( ruiAsset == "ui/generic_tooltip.rpak" || ruiAsset == $"ui/button_tooltip.rpak" || ruiAsset == $"ui/accessibility_tooltip.rpak" || ruiAsset == $"ui/currency_tooltip.rpak" )
+	if (
+		ruiAsset == "ui/generic_tooltip.rpak" || ruiAsset == $"ui/button_tooltip.rpak" || ruiAsset == $"ui/accessibility_tooltip.rpak" ||
+		ruiAsset == $"ui/currency_tooltip.rpak"
+	)
 	{
 		array<string> actionList
 		if ( dt.actionHint1 != "" )
@@ -303,24 +308,23 @@ void function UpdateToolTipElement( var toolTipElement, var focusElement )
 
 		RuiSetString( rui, "titleText", dt.titleText )
 		RuiSetString( rui, "descText", dt.descText )
-		RuiSetString( rui, "actionText1", actionList.len() > 0 ? actionList[0] : "" )
-		RuiSetString( rui, "actionText2", actionList.len() > 1 ? actionList[1] : ""  )
-		RuiSetString( rui, "actionText3", actionList.len() > 2 ? actionList[2] : ""  )
+		RuiSetString( rui, "actionText1", actionList.len() > 0 ? actionList[ 0 ] : "" )
+		RuiSetString( rui, "actionText2", actionList.len() > 1 ? actionList[ 1 ] : "" )
+		RuiSetString( rui, "actionText3", actionList.len() > 2 ? actionList[ 2 ] : "" )
 		RuiSetString( rui, "commsPrompt", commsPrompt )
 		RuiSetInt( rui, "tooltipFlags", dt.tooltipFlags )
 
-		if ( file.lastFocusElement != string(focusElement) )
+		if ( file.lastFocusElement != string( focusElement ) )
 			RuiSetGameTime( rui, "changeTime", Time() )
 
-		file.lastFocusElement = string(focusElement)
+		file.lastFocusElement = string( focusElement )
 	}
 }
 
-void function AddCallback_OnUpdateTooltip( int style, void functionref(int style, ToolTipData) func )
+void function AddCallback_OnUpdateTooltip( int style, void functionref( int style, ToolTipData ) func )
 {
 	Assert( !file.onUpdateTooltipCallbacks[ style ].contains( func ) )
 
 	file.onUpdateTooltipCallbacks[ style ].append( func )
 }
-
 

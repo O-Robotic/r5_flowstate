@@ -73,55 +73,56 @@ void function AiSpawn_Init()
 void function AiSpawn_EntitiesDidLoad()
 {
 	#if DEVELOPER
-	//	On load in dev, verify that subclass matches leveled_aisettings. Subclass is being eradicated.
-	foreach ( spawner in GetSpawnerArrayByClassName( "npc_titan" ) )
-	{
-		table spawnerKeyValues = spawner.GetSpawnEntityKeyValues()
-		if ( "model" in spawnerKeyValues )
+		// 	On load in dev, verify that subclass matches leveled_aisettings. Subclass is being eradicated.
+		foreach ( spawner in GetSpawnerArrayByClassName( "npc_titan" ) )
 		{
-			switch ( spawnerKeyValues.model.tolower() )
+			table spawnerKeyValues = spawner.GetSpawnEntityKeyValues()
+			if ( "model" in spawnerKeyValues )
 			{
-				case "mdl/titans/atlas/atlas_titan.rmdl":
-				case "mdl/titans/ogre/ogre_titan.rmdl":
-				case "mdl/titans/stryder/stryder_titan.rmdl":
-					Warning( "Titan has deprecated model at " + spawnerKeyValues.origin )
+				switch ( spawnerKeyValues.model.tolower() )
+				{
+					case "mdl/titans/atlas/atlas_titan.rmdl":
+					case "mdl/titans/ogre/ogre_titan.rmdl":
+					case "mdl/titans/stryder/stryder_titan.rmdl":
+						Warning( "Titan has deprecated model at " + spawnerKeyValues.origin )
+						break
+				}
+			}
+		}
+
+		foreach ( model in GetEntArrayByClass_Expensive( "prop_dynamic" ) )
+		{
+			switch ( model.GetModelName() )
+			{
+				case $"mdl/titans/atlas/atlas_titan.rmdl":
+				case $"mdl/titans/ogre/ogre_titan.rmdl":
+				case $"mdl/titans/stryder/stryder_titan.rmdl":
+					Warning( "Prop has deprecated model at " + model.GetOrigin() )
 					break
 			}
 		}
-	}
 
-	foreach ( model in GetEntArrayByClass_Expensive( "prop_dynamic" ) )
-	{
-		switch ( model.GetModelName() )
+		if ( IsSingleplayer() )
 		{
-			case $"mdl/titans/atlas/atlas_titan.rmdl":
-			case $"mdl/titans/ogre/ogre_titan.rmdl":
-			case $"mdl/titans/stryder/stryder_titan.rmdl":
-				Warning( "Prop has deprecated model at " + model.GetOrigin() )
-				break
-		}
-	}
-
-	if ( IsSingleplayer() )
-	{
-		foreach ( spawner in GetSpawnerArrayByClassName( "npc_titan" ) )
-		{
-			table kvs = spawner.GetSpawnEntityKeyValues()
-			vector origin = StringToVector( expect string( kvs.origin ) )
-			if ( !( "leveled_aisettings" in kvs ) )
+			foreach ( spawner in GetSpawnerArrayByClassName( "npc_titan" ) )
 			{
-				Warning( "Titan Spawner at " + origin + " has no leveled_aisettings" )
-				continue
-			}
+				table kvs = spawner.GetSpawnEntityKeyValues()
+				vector origin = StringToVector( expect string( kvs.origin ) )
+				if ( !( "leveled_aisettings" in kvs ) )
+				{
+					Warning( "Titan Spawner at " + origin + " has no leveled_aisettings" )
+					continue
+				}
 
-			string aiSettings = expect string( kvs.leveled_aisettings )
-			string playerSettings = expect string(  Dev_GetAISettingByKeyField_Global( aiSettings, "npc_titan_player_settings" ) )
-			// string playerModel = expect string( GetPlayerSettingsFieldForClassName( playerSettings, "bodymodel" ) ) // this causes an error + it's SP so it's not even used afaik --
-			// string npcModel = expect string( kvs.model )
-			// if ( npcModel != playerModel )
-			// 	Warning( "Titan spawner at " + origin + " has model " + npcModel + " that does not match player settings model " + playerModel )
+				string aiSettings = expect string( kvs.leveled_aisettings )
+				string playerSettings = expect string( Dev_GetAISettingByKeyField_Global( aiSettings, "npc_titan_player_settings" ) )
+				// string playerModel = expect string( GetPlayerSettingsFieldForClassName( playerSettings,
+				// "bodymodel" ) ) // this causes an error + it's SP so it's not even used afaik --
+				// string npcModel = expect string( kvs.model )
+				// if ( npcModel != playerModel )
+				// 	Warning( "Titan spawner at " + origin + " has model " + npcModel + " that does not match player settings model " + playerModel )
+			}
 		}
-	}
 
 	#endif
 
@@ -148,12 +149,10 @@ void function AiSpawn_EntitiesDidLoad()
 			Warning( "NPC spawner at " + origin + " has subclass " + subclass + ". Replace deprecated subclass key with leveled_aisettings." )
 		}
 	}
-
 }
 
-const ESCALATION_INCOMBAT_TIMEOUT 	= 180
-const ESCALATION_FRACTION_DEAD 		= 0.5
-
+const ESCALATION_INCOMBAT_TIMEOUT = 180
+const ESCALATION_FRACTION_DEAD = 0.5
 
 /************************************************************************************************\
 
@@ -167,7 +166,7 @@ const ESCALATION_FRACTION_DEAD 		= 0.5
 
 \************************************************************************************************/
 
-//////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////
 
 entity function CreateHenchTitan( string titanType, vector origin, vector angles )
 {
@@ -178,7 +177,7 @@ entity function CreateHenchTitan( string titanType, vector origin, vector angles
 	// SetSpawnOption_Alert( npc )
 	// SetSpawnOption_NPCTitan( npc, TITAN_HENCH )
 	// npc.ai.titanSpawnLoadout.setFile = titanType
-	//OverwriteLoadoutWithDefaultsForSetFile( npc.ai.titanSpawnLoadout )
+	// OverwriteLoadoutWithDefaultsForSetFile( npc.ai.titanSpawnLoadout )
 	return npc
 }
 
@@ -282,20 +281,20 @@ entity function CreateProwler( int team, vector origin, vector angles )
 
 entity function CreateDummy( int team, vector origin, vector angles )
 {
-    entity npc = CreateNPC( "npc_dummie", team, origin, angles )
-    SetSpawnOption_AISettings( npc, "npc_dummie_combat" )
+	entity npc = CreateNPC( "npc_dummie", team, origin, angles )
+	SetSpawnOption_AISettings( npc, "npc_dummie_combat" )
 	return npc
 }
 
 entity function CreateSpider( int team, vector origin, vector angles )
 {
-    return CreateNPC( "npc_spider", team, origin, angles )
+	return CreateNPC( "npc_spider", team, origin, angles )
 }
 
 entity function CreateInfected( int team, vector origin, vector angles )
 {
-    entity npc = CreateNPC( "npc_soldier", team, origin, angles )
-    SetSpawnOption_AISettings( npc, "npc_soldier_infected" )
+	entity npc = CreateNPC( "npc_soldier", team, origin, angles )
+	SetSpawnOption_AISettings( npc, "npc_soldier_infected" )
 	return npc
 }
 
@@ -387,8 +386,6 @@ entity function CreateNPCFromAISettings( string aiSettings, int team, vector ori
 	return npc
 }
 
-
-
 /************************************************************************************************\
 
  ######   #######  ##     ## ##     ##  #######  ##    ##
@@ -461,7 +458,7 @@ function AssaultMoveTarget( entity npc, entity ent )
 	Assert( IsMoveTarget( ent ) )
 
 	OnThreadEnd(
-	function() : ( npc )
+		function() : ( npc )
 		{
 			if ( IsAlive( npc ) )
 			{
@@ -470,7 +467,7 @@ function AssaultMoveTarget( entity npc, entity ent )
 		}
 	)
 
-	for ( ;; )
+	for ( ; ; )
 	{
 		vector origin = ent.GetOrigin()
 		vector angles = ent.GetAngles()
@@ -514,7 +511,7 @@ function AssaultMoveTarget( entity npc, entity ent )
 		array<entity> entChildren = ent.GetLinkEntArray()
 
 		bool finalDestination = entChildren.len() == 0
-		npc.AssaultSetFinalDestination( finalDestination )	// this doesn't seem to make any difference as far as I can tell. Bug #117062
+		npc.AssaultSetFinalDestination( finalDestination ) // this doesn't seem to make any difference as far as I can tell. Bug #117062
 
 		if ( ent.HasKey( "clear_potential_threat_pos" ) && int( ent.kv.clear_potential_threat_pos ) == 1 )
 			npc.ClearPotentialThreatPos()
@@ -538,7 +535,7 @@ function AssaultMoveTarget( entity npc, entity ent )
 			const float RETRY_TIME = 3.0
 			float waitStartTime = Time()
 
-			while( true )
+			while ( true )
 			{
 				// activator, caller, self, signal, value
 				results = WaitSignal( npc, "OnFinishedAssault", "OnEnterGoalRadius", "OnFailedToPath" )
@@ -610,12 +607,12 @@ void function StopAssaultMoveTarget( entity npc )
 void function InitInfoMoveTargetFlags( entity infoMoveTarget )
 {
 	#if DEVELOPER
-	if ( infoMoveTarget.HasKey( "script_goal_radius" ) )
-	{
-		int radius = int( infoMoveTarget.kv.script_goal_radius )
-		if ( radius < 64 )
-			Warning( "move target at " + infoMoveTarget.GetOrigin() + " had goal radius " + radius + " which is less than minimum 64" )
-	}
+		if ( infoMoveTarget.HasKey( "script_goal_radius" ) )
+		{
+			int radius = int( infoMoveTarget.kv.script_goal_radius )
+			if ( radius < 64 )
+				Warning( "move target at " + infoMoveTarget.GetOrigin() + " had goal radius " + radius + " which is less than minimum 64" )
+		}
 	#endif
 	if ( infoMoveTarget.HasKey( "scr_flag_set" ) )
 		FlagInit( infoMoveTarget.GetValueForKey( "scr_flag_set" ) )
@@ -691,7 +688,7 @@ void function AutosquadnameAssignment_Thread( int scriptManagedArrayIndex, entit
 	WaitEndFrame() // wait for everybody to spawn this frame
 
 	array<entity> entities = GetScriptManagedEntArray( scriptManagedArrayIndex )
-	if ( entities.len() <=  1 )
+	if ( entities.len() <= 1 )
 	{
 		foreach ( npc0 in entities )
 		{

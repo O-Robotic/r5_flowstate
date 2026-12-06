@@ -33,7 +33,7 @@ void function ShowNotification()
 
 void function HideNotificationInABit()
 {
-	 EndSignal( uiGlobal.signalDummy, "CleanupInGameMenus" )
+	EndSignal( uiGlobal.signalDummy, "CleanupInGameMenus" )
 
 	float notificationWaitTime = GetConVarFloat( "notification_displayTime" )
 	printt( "about to wait " + notificationWaitTime + " while we show a notification\n" )

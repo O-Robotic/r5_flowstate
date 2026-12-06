@@ -3,7 +3,7 @@ global function OnWeaponActivate_Energy_AR
 global function OnWeaponDeactivate_Energy_AR
 global function OnWeaponPrimaryAttack_Energy_AR
 #if SERVER
-global function OnWeaponNpcPrimaryAttack_Energy_AR
+	global function OnWeaponNpcPrimaryAttack_Energy_AR
 #endif // #if SERVER
 
 const string HACK_FLASH_FX_REF_1 = $"P_havok_leg_orng_lvl1"
@@ -64,11 +64,11 @@ const string HACK_FLASH_FX_REF_56 = $"P_havok_leg_orng_lvl3_3P"
 
 void function MpWeaponEnergyAR_Init()
 {
-	//PrecacheParticleSystem( $"P_wpn_defender_charge_FP" )
-	//PrecacheParticleSystem( $"P_wpn_defender_charge" )
-	//PrecacheParticleSystem( $"defender_charge_CH_dlight" )
-	//PrecacheParticleSystem( $"wpn_muzzleflash_arc_cannon_fp" )
-	//PrecacheParticleSystem( $"wpn_muzzleflash_arc_cannon" )
+	// PrecacheParticleSystem( $"P_wpn_defender_charge_FP" )
+	// PrecacheParticleSystem( $"P_wpn_defender_charge" )
+	// PrecacheParticleSystem( $"defender_charge_CH_dlight" )
+	// PrecacheParticleSystem( $"wpn_muzzleflash_arc_cannon_fp" )
+	// PrecacheParticleSystem( $"wpn_muzzleflash_arc_cannon" )
 }
 
 void function OnWeaponActivate_Energy_AR( entity weapon )
@@ -98,17 +98,15 @@ var function OnWeaponPrimaryAttack_Energy_AR( entity weapon, WeaponPrimaryAttack
 	return Fire_EnergyAR( weapon, attackParams )
 }
 
-
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_Energy_AR( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	if ( !CanFire_EnergyAR( weapon ) )
-		return 0
+	var function OnWeaponNpcPrimaryAttack_Energy_AR( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		if ( !CanFire_EnergyAR( weapon ) )
+			return 0
 
-	return Fire_EnergyAR( weapon, attackParams )
-}
+		return Fire_EnergyAR( weapon, attackParams )
+	}
 #endif // #if SERVER
-
 
 int function Fire_EnergyAR( entity weapon, WeaponPrimaryAttackParams attackParams )
 {

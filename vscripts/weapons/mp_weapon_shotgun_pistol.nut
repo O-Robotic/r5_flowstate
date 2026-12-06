@@ -1,9 +1,8 @@
 global function OnWeaponPrimaryAttack_weapon_shotgun_pistol
 
 #if SERVER
-global function OnWeaponNpcPrimaryAttack_weapon_shotgun_pistol
+	global function OnWeaponNpcPrimaryAttack_weapon_shotgun_pistol
 #endif // #if SERVER
-
 
 var function OnWeaponPrimaryAttack_weapon_shotgun_pistol( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
@@ -12,11 +11,11 @@ var function OnWeaponPrimaryAttack_weapon_shotgun_pistol( entity weapon, WeaponP
 }
 
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_weapon_shotgun_pistol( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	bool playerFired = false
-	return Fire_ShotgunPistol( weapon, attackParams, playerFired )
-}
+	var function OnWeaponNpcPrimaryAttack_weapon_shotgun_pistol( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		bool playerFired = false
+		return Fire_ShotgunPistol( weapon, attackParams, playerFired )
+	}
 #endif // #if SERVER
 
 int function Fire_ShotgunPistol( entity weapon, WeaponPrimaryAttackParams attackParams, bool playerFired = true )

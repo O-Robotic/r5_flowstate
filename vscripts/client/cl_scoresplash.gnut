@@ -1,6 +1,5 @@
 untyped
 
-
 global function ServerCallback_PointSplashMultiplied
 global function ServerCallback_PointSplash
 global function ScoreSplashThink
@@ -11,12 +10,12 @@ global function ScoreSplashThink
 		-make headshots smaller, need to be able to set font or font scale
 */
 
-const NUM_SPLASH_LINES				= 5		// Max number of splash messages that will stack up. If more splash messages are created than allowed, the oldest get truncated off the list
+const NUM_SPLASH_LINES = 5 // Max number of splash messages that will stack up. If more splash messages are created than allowed, the oldest get truncated off the list
 
 table SPLASH_TEXT_COLOR_CONVERTED // Splash text color
 
-//--------------------------------------------------
-//--------------------------------------------------
+// --------------------------------------------------
+// --------------------------------------------------
 
 table splashLines
 var splashTotalHudGroup
@@ -80,7 +79,7 @@ void function InitSplash()
 		// Flare effect element
 		local flareElem = HudElement( "SplashLineDescFlare_" + i )
 		flareElem.SetBaseSize( flareWidth, flareHeight )
-		//flareElem.SetBasePos( defaultSplashPosX - ( flareWidth / 2.0 ), defaultSplashPosY + ( textBoxHeight / 2.0 ) - ( flareHeight / 2.0 ) )
+		// flareElem.SetBasePos( defaultSplashPosX - ( flareWidth / 2.0 ), defaultSplashPosY + ( textBoxHeight / 2.0 ) - ( flareHeight / 2.0 ) )
 		masterGroup.AddElement( flareElem )
 
 		// Value hud element group
@@ -123,7 +122,10 @@ void function InitSplash()
 		splashTotalHudGroup.SetBaseColor( SPLASH_TEXT_COLOR_CONVERTED.r, SPLASH_TEXT_COLOR_CONVERTED.g, SPLASH_TEXT_COLOR_CONVERTED.b, SPLASH_TEXT_COLOR_CONVERTED.a )
 		splashTotalHudGroup.SetText( "" )
 		splashTotalHudGroup.SetSize( textBoxWidth, textBoxHeight )
-		splashTotalHudGroup.SetPos( screenCenterX + ( SPLASH_TOTAL_POS_X * GetContentScaleFactor( Hud ).x ), screenCenterY + ( SPLASH_TOTAL_POS_Y * GetContentScaleFactor( Hud ).x ) )
+		splashTotalHudGroup.SetPos(
+			screenCenterX + ( SPLASH_TOTAL_POS_X * GetContentScaleFactor( Hud ).x ),
+			screenCenterY + ( SPLASH_TOTAL_POS_Y * GetContentScaleFactor( Hud ).x )
+		)
 	}
 
 	finishedSplashInit = true
@@ -145,122 +147,99 @@ void function ServerCallback_PointSplash( int scoreEventInt, int associatedEntit
 	entity associatedEntity = null
 	if ( associatedEntityHandle != 0 )
 		associatedEntity = GetEntityFromEncodedEHandle( associatedEntityHandle )
-
 	// if ( event.GetShouldStackDisplay() )
 	// 	UpdateStackingSplash( event, associatedEntity, pointValueOverride, multiplied )
 	// else
-	//	_CreateNewSplash( event, associatedEntity, pointValueOverride, multiplied )
+	// 	_CreateNewSplash( event, associatedEntity, pointValueOverride, multiplied )
 }
 
 void function _CreateNewSplash( ScoreEvent event, entity associatedEntity, pointValueOverride, bool multiplied = false, extraText = "", overrideValue = null, stackCount = null )
 {
-// 	expect entity( associatedEntity )
-// 	expect string( extraText )
-
-// 	InitSplash()
-
-// 	// Determine how many points to display on the screen
-// 	int pointValue = ScoreEvent_GetPointValue( event )
-
-// 	if ( pointValueOverride != null )
-// 		pointValue = expect int( pointValueOverride )
-
-// 	if ( ( pointValue == null ) || ( pointValue <= 0 ) )
-// 		return
-
-// 	local splashText = ScoreEvent_GetSplashText( event )
-// 	if ( splashText == null )
-// 		return
-
-// 	// if ( level.rankedPlayEnabled )
-// 	// {
-// 	// 	if ( EventRewardsRankedPoints( event ) )
-// 	// 	{
-// 	// 		if ( PlayerPlayingRanked( GetLocalClientPlayer() ) )
-// 	// 			RankedScoreSplash()
-// 	// 	}
-// 	// }
-
-// 	// Keep a running total of how many points are given out. This gets reset back to 0 when all splashes have faded
-// 	multiScoreTotal += pointValue
-// 	UpdateMultiScoreText()
-
-// 	local next = nextSplashIndexToUse
-// 	BumpDownExistingSplashes()
-
-// 	local hasIcon = false
-// 	local splashes = splashLines[ next ]
-
-// 	//local usePlayerColor = associatedEntity && associatedEntity.IsPlayer()
-
-// 	local preValueString = "+"
-// 	if ( hasIcon )
-// 		preValueString = ""
-// 	pointValue = preValueString + string( pointValue )
-
-// 	if ( overrideValue != null )
-// 		pointValue = overrideValue
-
-// //	splashes.SetIconMaterial( "value", event.GetPointValueIcon(), splashIconSize, hasIcon )
-// 	splashes.SetTextForGroup( "baseDesc", splashText )
-
-// 	if ( extraText == "" )
-// 	{
-// 		if ( IsValid( associatedEntity ) )
-// 			extraText = ( ( associatedEntity.IsPlayer() ) ? associatedEntity.GetPlayerNameWithClanTag() : associatedEntity.GetTargetName() )
-// 	}
-
-// 	if ( stackCount == null )
-// 	{
-// 		splashes.SetStackCount( 1 )
-// 	}
-// 	else
-// 	{
-// 		splashes.SetStackCount( stackCount + 1 )
-// 	}
-// 		splashes.SetTextForGroup( "desc", splashText, extraText )
-// 		splashes.SetTextForGroup( "descGlow", splashText, extraText )
-// 	splashes.SetTextForGroup( "value", pointValue )
-
-// 	//printt( "adding " + event.name + " line " + next )
-// 	local customColors
-// 	if ( event in level.scoreCustomColors )
-// 	{
-// 		customColors = level.scoreCustomColors[ event ]
-// 		splashes.SetColorForGroup( "desc", customColors.main )
-// 		splashes.SetColorForGroup( "descGlow", customColors.glow )
-// 		splashes.SetColorForGroup( "value", customColors.main )
-// 	}
-// 	else if ( multiplied )
-// 	{
-// 		splashes.SetColorForGroup( "desc", SCORE_SPLASH_COLORS_BURNCARDS.main )
-// 		splashes.SetColorForGroup( "descGlow", SCORE_SPLASH_COLORS_BURNCARDS.glow )
-// 		splashes.SetColorForGroup( "value", SCORE_SPLASH_COLORS_BURNCARDS.main )
-// 	}
-// 	else
-// 	{
-// 		splashes.SetColorForGroup( "desc", SPLASH_TEXT_COLOR )
-// 		splashes.SetColorForGroup( "descGlow", "0 0 0 0" )
-// 		splashes.SetColorForGroup( "value", SPLASH_TEXT_COLOR )
-// 	}
-
-// 	local time = Time()
-
-// 	splashes.Display()
-// 	splashes.SetStartTime( time )
-
-// 	//EmitSoundOnEntity( GetLocalViewPlayer(), "PlayerUI.SplashTextDisplay" )
-
-// 	lastSplashVisibleTimes.append( time )
-// 	while ( lastSplashVisibleTimes.len() > SPLASH_MULTI_SCORE_REQUIREMENT )
-// 		lastSplashVisibleTimes.remove( 0 )
-
-// 	// increment which hud elems to use next time
-// 	nextSplashIndexToUse++
-// 	if ( nextSplashIndexToUse >= NUM_SPLASH_LINES )
-// 		nextSplashIndexToUse = 0
-
-// 	//ShouldShowMultiScoreTotal()
+	// 	expect entity( associatedEntity )
+	// 	expect string( extraText )
+	// 	InitSplash()
+	// 	// Determine how many points to display on the screen
+	// 	int pointValue = ScoreEvent_GetPointValue( event )
+	// 	if ( pointValueOverride != null )
+	// 		pointValue = expect int( pointValueOverride )
+	// 	if ( ( pointValue == null ) || ( pointValue <= 0 ) )
+	// 		return
+	// 	local splashText = ScoreEvent_GetSplashText( event )
+	// 	if ( splashText == null )
+	// 		return
+	// 	// if ( level.rankedPlayEnabled )
+	// 	// {
+	// 	// 	if ( EventRewardsRankedPoints( event ) )
+	// 	// 	{
+	// 	// 		if ( PlayerPlayingRanked( GetLocalClientPlayer() ) )
+	// 	// 			RankedScoreSplash()
+	// 	// 	}
+	// 	// }
+	// 	// Keep a running total of how many points are given out. This gets reset back to 0 when all splashes have faded
+	// 	multiScoreTotal += pointValue
+	// 	UpdateMultiScoreText()
+	// 	local next = nextSplashIndexToUse
+	// 	BumpDownExistingSplashes()
+	// 	local hasIcon = false
+	// 	local splashes = splashLines[ next ]
+	// 	//local usePlayerColor = associatedEntity && associatedEntity.IsPlayer()
+	// 	local preValueString = "+"
+	// 	if ( hasIcon )
+	// 		preValueString = ""
+	// 	pointValue = preValueString + string( pointValue )
+	// 	if ( overrideValue != null )
+	// 		pointValue = overrideValue
+	// //	splashes.SetIconMaterial( "value", event.GetPointValueIcon(), splashIconSize, hasIcon )
+	// 	splashes.SetTextForGroup( "baseDesc", splashText )
+	// 	if ( extraText == "" )
+	// 	{
+	// 		if ( IsValid( associatedEntity ) )
+	// 			extraText = ( ( associatedEntity.IsPlayer() ) ? associatedEntity.GetPlayerNameWithClanTag() : associatedEntity.GetTargetName() )
+	// 	}
+	// 	if ( stackCount == null )
+	// 	{
+	// 		splashes.SetStackCount( 1 )
+	// 	}
+	// 	else
+	// 	{
+	// 		splashes.SetStackCount( stackCount + 1 )
+	// 	}
+	// 		splashes.SetTextForGroup( "desc", splashText, extraText )
+	// 		splashes.SetTextForGroup( "descGlow", splashText, extraText )
+	// 	splashes.SetTextForGroup( "value", pointValue )
+	// 	//printt( "adding " + event.name + " line " + next )
+	// 	local customColors
+	// 	if ( event in level.scoreCustomColors )
+	// 	{
+	// 		customColors = level.scoreCustomColors[ event ]
+	// 		splashes.SetColorForGroup( "desc", customColors.main )
+	// 		splashes.SetColorForGroup( "descGlow", customColors.glow )
+	// 		splashes.SetColorForGroup( "value", customColors.main )
+	// 	}
+	// 	else if ( multiplied )
+	// 	{
+	// 		splashes.SetColorForGroup( "desc", SCORE_SPLASH_COLORS_BURNCARDS.main )
+	// 		splashes.SetColorForGroup( "descGlow", SCORE_SPLASH_COLORS_BURNCARDS.glow )
+	// 		splashes.SetColorForGroup( "value", SCORE_SPLASH_COLORS_BURNCARDS.main )
+	// 	}
+	// 	else
+	// 	{
+	// 		splashes.SetColorForGroup( "desc", SPLASH_TEXT_COLOR )
+	// 		splashes.SetColorForGroup( "descGlow", "0 0 0 0" )
+	// 		splashes.SetColorForGroup( "value", SPLASH_TEXT_COLOR )
+	// 	}
+	// 	local time = Time()
+	// 	splashes.Display()
+	// 	splashes.SetStartTime( time )
+	// 	//EmitSoundOnEntity( GetLocalViewPlayer(), "PlayerUI.SplashTextDisplay" )
+	// 	lastSplashVisibleTimes.append( time )
+	// 	while ( lastSplashVisibleTimes.len() > SPLASH_MULTI_SCORE_REQUIREMENT )
+	// 		lastSplashVisibleTimes.remove( 0 )
+	// 	// increment which hud elems to use next time
+	// 	nextSplashIndexToUse++
+	// 	if ( nextSplashIndexToUse >= NUM_SPLASH_LINES )
+	// 		nextSplashIndexToUse = 0
+	// 	//ShouldShowMultiScoreTotal()
 }
 
 void function UpdateStackingSplash( ScoreEvent event, entity associatedEntity, pointValueOverride, bool multiplied = false )
@@ -277,7 +256,6 @@ void function UpdateStackingSplash( ScoreEvent event, entity associatedEntity, p
 	// 		local stackCount = splashLines[ i ].GetStackCount()
 	// 		local overrideText = " (x" + ( stackCount + 1 )  + ")"
 	// 		RemoveLineAndShiftUpSplashes( i )
-
 	// 		_CreateNewSplash( event, associatedEntity, pointValueOverride, multiplied, overrideText, pointString, stackCount )
 	// 		return
 	// 	}
@@ -287,15 +265,15 @@ void function UpdateStackingSplash( ScoreEvent event, entity associatedEntity, p
 
 void function RemoveLineAndShiftUpSplashes( int index )
 {
-	//printt( "Distance From Top ", GetDistanceFromTop( index ) )
+	// printt( "Distance From Top ", GetDistanceFromTop( index ) )
 	for ( int j = 0; j < ( NUM_SPLASH_LINES - ( GetDistanceFromTop( index ) ) ); j++ )
 	{
 		for ( int i = 0; i < splashLines.len(); i++ )
 		{
-			//printt( splashLines[ i ].textGroupStrings[ "baseDesc" ], " baseDesc", splashLines[ i ].textGroupStrings[ "desc" ], "desc", " index ", i )
+			// printt( splashLines[ i ].textGroupStrings[ "baseDesc" ], " baseDesc", splashLines[ i ].textGroupStrings[ "desc" ], "desc", " index ", i )
 		}
-		//printt( "Next Splash Index = ", nextSplashIndexToUse )
-		//printt( "==============================" )
+		// printt( "Next Splash Index = ", nextSplashIndexToUse )
+		// printt( "==============================" )
 		int currentIndex = index - j
 		if ( currentIndex < 0 )
 			currentIndex = NUM_SPLASH_LINES + currentIndex
@@ -306,8 +284,16 @@ void function RemoveLineAndShiftUpSplashes( int index )
 
 		if ( Time() - splashLines[ nextIndex ].startTime < SPLASH_DURATION )
 		{
-			splashLines[ currentIndex ].SetTextForGroup( "desc", splashLines[ nextIndex ].textGroupStrings[ "desc" ], splashLines[ nextIndex ].textGroupStringsVar1[ "desc" ] )
-			splashLines[ currentIndex ].SetTextForGroup( "descGlow", splashLines[ nextIndex ].textGroupStrings[ "desc" ], splashLines[ nextIndex ].textGroupStringsVar1[ "desc" ] )
+			splashLines[ currentIndex ].SetTextForGroup(
+				"desc",
+				splashLines[ nextIndex ].textGroupStrings[ "desc" ],
+				splashLines[ nextIndex ].textGroupStringsVar1[ "desc" ]
+			)
+			splashLines[ currentIndex ].SetTextForGroup(
+				"descGlow",
+				splashLines[ nextIndex ].textGroupStrings[ "desc" ],
+				splashLines[ nextIndex ].textGroupStringsVar1[ "desc" ]
+			)
 			splashLines[ currentIndex ].SetTextForGroup( "value", splashLines[ nextIndex ].textGroupStrings[ "value" ] )
 			splashLines[ currentIndex ].SetTextForGroup( "baseDesc", splashLines[ nextIndex ].textGroupStrings[ "baseDesc" ] )
 			splashLines[ currentIndex ].SetStartTime( splashLines[ nextIndex ].startTime )
@@ -366,21 +352,16 @@ void function ShouldShowMultiScoreTotal()
 {
 	// local time = Time()
 	// bool bShowTotal = true
-
 	// if ( !SPLASH_SHOW_MULTI_SCORE_TOTAL )
 	// 	bShowTotal = false
-
 	// if ( lastSplashVisibleTimes.len() < SPLASH_MULTI_SCORE_REQUIREMENT )
 	// 	bShowTotal = false
-
 	// if ( ( lastSplashVisibleTimes[ 0 ] + SPLASH_DURATION ) < time )
 	// 	bShowTotal = false
-
 	// if ( bShowTotal )
 	// {
 	// 	multiScoreTotalIsShowing = true
 	// 	multiScoreTotalIsFading = false
-
 	// 	UpdateMultiScoreText()
 	// 	splashTotalHudGroup.ReturnToBaseColor()
 	// 	splashTotalHudGroup.Show()

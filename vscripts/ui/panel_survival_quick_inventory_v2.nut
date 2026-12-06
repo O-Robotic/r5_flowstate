@@ -76,33 +76,33 @@ struct
 
 	bool compactModeEnabled = false
 
-	int 		groundItemCount = 0
+	int groundItemCount = 0
 
-	array<bool>	groundItemHeaders = []
-	array<int>	presentHeaders = []
-	array<bool>	groundItemWeapons = []
-	array<bool>	groundItemAmmo = []
+	array<bool> groundItemHeaders = []
+	array<int> presentHeaders = []
+	array<bool> groundItemWeapons = []
+	array<bool> groundItemAmmo = []
 
-	table< string, var > equipmentButtons = {}
+	table<string, var> equipmentButtons = {}
 
 	table<var, CommonButtonData> useDataForButtons = {}
 
 	string tempButtonRef
 	bool tempBoolMouseDragAllowed
 
-	table<var, void functionref( var,var,var,int ) > onMouseDropCallbacks
+	table<var, void functionref( var, var, var, int )> onMouseDropCallbacks
 	array<var> allDropSlots
 } file
 
 void function Survival_CommonButtonInit( var button )
 {
 	CommonButtonData bd
-	file.useDataForButtons[button] <- bd
+	file.useDataForButtons[ button ] <- bd
 }
 
 void function SurvivalQuickInventory_MarkInventoryButtonPinged( var button )
 {
-	CommonButtonData bd = file.useDataForButtons[button]
+	CommonButtonData bd = file.useDataForButtons[ button ]
 	bd.pingCount += 1
 	var rui = Hud_GetRui( button )
 	RuiSetInt( rui, "pingCounter", bd.pingCount )
@@ -110,23 +110,22 @@ void function SurvivalQuickInventory_MarkInventoryButtonPinged( var button )
 
 void function SurvivalQuickInventory_MarkInventoryButtonUsed( var button )
 {
-	CommonButtonData bd = file.useDataForButtons[button]
+	CommonButtonData bd = file.useDataForButtons[ button ]
 	bd.useCount += 1
 	var rui = Hud_GetRui( button )
 	RuiSetInt( rui, "useCounter", bd.useCount )
 }
 
-void function OnBackpackItemCommand( var panel, var button, int index, string command  )
+void function OnBackpackItemCommand( var panel, var button, int index, string command )
 {
 }
-
 
 void function InitSurvivalQuickInventoryPanel( var panel )
 {
 	file.mainPanel = panel
 
-	RegisterSignal("StopMouseDrag" )
-	RegisterSignal("StartEquipmentExtendedUse" )
+	RegisterSignal( "StopMouseDrag" )
+	RegisterSignal( "StartEquipmentExtendedUse" )
 
 	AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, OnSurvivalQuickInventoryPanel_Show )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, OnSurvivalQuickInventoryPanel_Hide )
@@ -189,7 +188,7 @@ void function InitSurvivalQuickInventoryPanel( var panel )
 	HudElem_SetChildRuiArg( file.mainInventoryPanel, "GearBracketR", "basicImageAlpha", 0.5, eRuiArgType.FLOAT )
 
 	HudElem_SetChildRuiArg( file.mainInventoryPanel, "BackerInventoryBG", "basicImage", $"rui/menu/inventory/backpack_container_mask", eRuiArgType.IMAGE )
-	HudElem_SetChildRuiArg( file.mainInventoryPanel, "BackerInventoryBG", "basicImageColor", <0.0,0.0,0.0>, eRuiArgType.VECTOR )
+	HudElem_SetChildRuiArg( file.mainInventoryPanel, "BackerInventoryBG", "basicImageColor", < 0.0, 0.0, 0.0 >, eRuiArgType.VECTOR )
 	HudElem_SetChildRuiArg( file.mainInventoryPanel, "BackerInventoryBG", "basicImageAlpha", 0.65, eRuiArgType.FLOAT )
 	HudElem_SetChildRuiArg( file.mainInventoryPanel, "BackerInventory", "maskImage", $"rui/menu/inventory/backpack_container_mask", eRuiArgType.IMAGE )
 	HudElem_SetChildRuiArg( file.mainInventoryPanel, "BackerInventory", "textureImage", $"rui/menu/inventory/backpack_container_texture", eRuiArgType.IMAGE )
@@ -199,7 +198,7 @@ void function InitSurvivalQuickInventoryPanel( var panel )
 	HudElem_SetChildRuiArg( file.mainInventoryPanel, "BackerInventory2", "basicImageAlpha", 0.25, eRuiArgType.FLOAT )
 	HudElem_SetChildRuiArg( file.mainInventoryPanel, "BackerInventory2", "imageRotation", 0.5, eRuiArgType.FLOAT )
 
-	if ( !( uiGlobal.uiShutdownCallbacks.contains(Inventory_Shutdown) ) )
+	if ( !( uiGlobal.uiShutdownCallbacks.contains( Inventory_Shutdown ) ) )
 		AddUICallback_UIShutdown( Inventory_Shutdown )
 }
 
@@ -217,7 +216,7 @@ void function InitInventoryFooter( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_STICK_LEFT, true, "#LEFT_STICK_DEV_MENU", "#DEV_MENU", OpenDevMenu )
 }
 
-void function RegisterDropSlot( var button, void functionref( var,var,var,int ) dropFunc )
+void function RegisterDropSlot( var button, void functionref( var, var, var, int ) dropFunc )
 {
 	file.allDropSlots.append( button )
 	file.onMouseDropCallbacks[ button ] <- dropFunc
@@ -248,7 +247,6 @@ void function InitCharacterDetailsPanel( var panel )
 	InitInventoryFooter( panel )
 }
 
-
 void function OnShowCharacterDetails( var panel )
 {
 	SurvivalInventory_SetBGVisible( true )
@@ -260,7 +258,7 @@ void function OnSurvivalQuickInventoryPanel_Show( var panel )
 	var menu = GetParentMenu( panel )
 
 	UISize screenSize = GetScreenSize()
-	SetCursorPosition( <1920.0 * 0.5, 1080.0 * 0.5, 0> )
+	SetCursorPosition( < 1920.0 * 0.5, 1080.0 * 0.5, 0 > )
 
 	file.compactModeEnabled = false
 
@@ -330,19 +328,12 @@ void function SurvivalQuickInventory_OnUpdate()
 
 	UpdateBackpackDpadNav()
 
-// -----------------------------------------------------------------
-// CONDENSE UNUSED ATTACHMENTS
-// -----------------------------------------------------------------
-	array<string> attachmentSuffix =
-	[
-		"Barrel",
-		"Mag",
-		"Sight",
-		"Grip",
-		"Hopup",
-	]
+	// -----------------------------------------------------------------
+	// CONDENSE UNUSED ATTACHMENTS
+	// -----------------------------------------------------------------
+	array<string> attachmentSuffix = [ "Barrel", "Mag", "Sight", "Grip", "Hopup" ]
 
-	for ( int i=0; i<2; i++ )
+	for ( int i = 0; i < 2; i++ )
 	{
 		string prefix = "MainWeapon" + i
 		bool didDpadMapping = false
@@ -360,7 +351,7 @@ void function SurvivalQuickInventory_OnUpdate()
 				{
 					Hud_SetX( button, 0 )
 				}
-				else if( !didDpadMapping )
+				else if ( !didDpadMapping )
 				{
 					//
 					var mainWeapon = Hud_GetChild( file.mainInventoryPanel, prefix )
@@ -372,15 +363,13 @@ void function SurvivalQuickInventory_OnUpdate()
 			prevButton = button
 		}
 	}
-// -----------------------------------------------------------------
+	// -----------------------------------------------------------------
 }
-
 
 void function Callback_PlayerInventoryChanged()
 {
 	GridPanel_Refresh( file.inventoryGridStatic )
 }
-
 
 void function SurvivalGroundItem_AddItem( int lootIndex, string guid, int count, bool TEMP_hasMods )
 {
@@ -391,7 +380,6 @@ string function GetEquipmentSlotTypeForButton( var button )
 	string scriptID = Hud_GetScriptID( button )
 	return scriptID
 }
-
 
 void function OnEquipmentCommand( var button, string command )
 {
@@ -404,7 +392,6 @@ void function OnEquipmentCommand( var button, string command )
 			RunClientScript( "UICallback_PingEquipmentItem", button )
 	}
 }
-
 
 void function InitMainInventoryPanel( var panel )
 {
@@ -421,7 +408,7 @@ void function InitMainInventoryPanel( var panel )
 
 		Hud_SetCommandHandler( button, OnEquipmentCommand )
 
-		file.equipmentButtons[equipmentType] <- button
+		file.equipmentButtons[ equipmentType ] <- button
 
 		Survival_CommonButtonInit( button )
 	}
@@ -434,7 +421,7 @@ void function OnEquipmentItemGetFocus( var button )
 
 	SetTabNavigationEnabled( Hud_GetParent( file.mainPanel ), false )
 
-	if( Hud_HasToolTipData( button ) && GetDpadNavigationActive() )
+	if ( Hud_HasToolTipData( button ) && GetDpadNavigationActive() )
 	{
 		LootData ld = GetLootDataFromButton( button, -1 )
 		ToolTipData ttd = Hud_GetToolTipData( button )
@@ -451,7 +438,7 @@ void function OnEquipmentItemLoseFocus( var button )
 {
 	SetTabNavigationEnabled( Hud_GetParent( file.mainPanel ), true )
 
-	if( !GetDpadNavigationActive() )
+	if ( !GetDpadNavigationActive() )
 		SetInventoryDpadTooltipVisible( false )
 }
 
@@ -495,7 +482,6 @@ bool function OnEquipmentKeyPress( var button, int keyId, bool isDown )
 	if ( !isDown )
 		return false
 
-
 	if ( IsLobby() )
 		return false
 
@@ -514,31 +500,29 @@ void function SurvivalQuickInventory_UpdateEquipmentForActiveWeapon( int activeW
 	array<int> allSlots = [ 0, 1 ]
 	foreach ( slot in allSlots )
 	{
-		bool selected = (activeWeaponSlot == slot)
+		bool selected = ( activeWeaponSlot == slot )
 		string slotName = "main_weapon" + slot
 
-		Hud_SetSelected( file.equipmentButtons[slotName], selected )
-
-		//if ( activeWeaponSlot != -1 )
-		//{
-		//	string pinTo = selected ?  "MainWeaponAnchor" : "StowedWeaponAnchor"
-		//	float scale  = selected ?  1.0 : INACTIVE_WEAPON_SCALE
-		//	Hud_SetPinSibling( file.equipmentButtons[slotName], pinTo )
-		//}
+		Hud_SetSelected( file.equipmentButtons[ slotName ], selected )
+		// if ( activeWeaponSlot != -1 )
+		// {
+		// 	string pinTo = selected ?  "MainWeaponAnchor" : "StowedWeaponAnchor"
+		// 	float scale  = selected ?  1.0 : INACTIVE_WEAPON_SCALE
+		// 	Hud_SetPinSibling( file.equipmentButtons[slotName], pinTo )
+		// }
 	}
-	//		foreach ( point in GetAllAttachmentPoints() )
-	//		{
-	//			ScaleButton( slotName + "_" + point, scale )
-	//		}
-	//	}
-	//}
+	// 		foreach ( point in GetAllAttachmentPoints() )
+	// 		{
+	// 			ScaleButton( slotName + "_" + point, scale )
+	// 		}
+	// 	}
+	// }
 }
-
 
 void function SurvivalQuickInventory_UpdateWeaponSlot( int weaponSlot, int skinTier, string skinName, string charmName )
 {
 	var reskin = Hud_GetChild( file.mainInventoryPanel, "MainWeaponReskin" + weaponSlot )
-	bool isVisible = (skinTier > 0 && skinName != "") || (charmName != "")
+	bool isVisible = ( skinTier > 0 && skinName != "" ) || ( charmName != "" )
 	Hud_SetVisible( reskin, isVisible )
 
 	ToolTipData toolTipData
@@ -547,7 +531,6 @@ void function SurvivalQuickInventory_UpdateWeaponSlot( int weaponSlot, int skinT
 
 	Hud_SetToolTipData( reskin, toolTipData )
 }
-
 
 void function OnReskinButtonClick( var button )
 {
@@ -559,11 +542,11 @@ void function OnReskinButtonClick( var button )
 
 void function ScaleButton( string equipmentSlot, float scale )
 {
-	var button = file.equipmentButtons[equipmentSlot]
-		Hud_SetWidth( button, Hud_GetBaseWidth( button ) * scale )
-		Hud_SetHeight( button, Hud_GetBaseHeight( button ) * scale )
-		Hud_SetX( button, Hud_GetBaseX( button ) * scale )
-		Hud_SetY( button, Hud_GetBaseY( button ) * scale )
+	var button = file.equipmentButtons[ equipmentSlot ]
+	Hud_SetWidth( button, Hud_GetBaseWidth( button ) * scale )
+	Hud_SetHeight( button, Hud_GetBaseHeight( button ) * scale )
+	Hud_SetX( button, Hud_GetBaseX( button ) * scale )
+	Hud_SetY( button, Hud_GetBaseY( button ) * scale )
 }
 
 void function SurvivalGroundItem_SetGroundItemCount( int count )
@@ -585,24 +568,23 @@ int function GetGroundItemCount( var panel )
 
 void function SurvivalGroundItem_SetGroundItemHeader( int index, bool isHeader )
 {
-	file.groundItemHeaders[index] = isHeader
+	file.groundItemHeaders[ index ] = isHeader
 }
 
 void function SurvivalGroundItem_SetGroundItemWeapon( int index, bool isWeapon )
 {
-	file.groundItemWeapons[index] = isWeapon
+	file.groundItemWeapons[ index ] = isWeapon
 }
 
 void function SurvivalGroundItem_SetGroundItemAmmo( int index, bool isAmmo )
 {
-	file.groundItemAmmo[index] = isAmmo
+	file.groundItemAmmo[ index ] = isAmmo
 }
 
 void function SurvivalGroundItem_SetGroundHeaderIndex( int index, int indexHeader )
 {
-	file.presentHeaders[index] = indexHeader
+	file.presentHeaders[ index ] = indexHeader
 }
-
 
 ListPanelListDef function GetGroundItemDef( var panel )
 {
@@ -613,22 +595,22 @@ ListPanelListDef function GetGroundItemDef( var panel )
 
 bool function SurvivalGroundItem_IsHeader( int index )
 {
-	return file.groundItemHeaders[index]
+	return file.groundItemHeaders[ index ]
 }
 
 bool function SurvivalGroundItem_IsWeapon( int index )
 {
-	return file.groundItemWeapons[index]
+	return file.groundItemWeapons[ index ]
 }
 
 bool function SurvivalGroundItem_IsAmmo( int index )
 {
-	return file.groundItemAmmo[index]
+	return file.groundItemAmmo[ index ]
 }
 
 int function SurvivalGroundItem_GetHeaderIndex( int index )
 {
-	return file.presentHeaders[index]
+	return file.presentHeaders[ index ]
 }
 
 void function SurvivalQuickInventory_SetClientUpdateLootTooltipData( var button, bool isMainWeapon )
@@ -698,7 +680,6 @@ void function OnBackpackItemClickRight( var panel, var button, int index )
 	if ( IsLobby() )
 		return
 
-
 	int position = TranslateBackpackGridPosition( index )
 	EmitUISound( "UI_InGame_Inventory_Drop" )
 	RunClientScript( "UICallback_OnInventoryButtonAltAction", button, position )
@@ -711,7 +692,7 @@ void function OnBackpackItemGetFocus( var panel, var button, int position )
 
 	SetTabNavigationEnabled( Hud_GetParent( file.mainPanel ), false )
 
-	if( Hud_HasToolTipData( button ) && GetDpadNavigationActive() )
+	if ( Hud_HasToolTipData( button ) && GetDpadNavigationActive() )
 	{
 		int newPos = TranslateBackpackGridPosition( position )
 		LootData ld = GetLootDataFromButton( button, newPos )
@@ -729,7 +710,7 @@ void function OnBackpackItemLoseFocus( var panel, var button, int position )
 {
 	SetTabNavigationEnabled( Hud_GetParent( file.mainPanel ), true )
 
-	if( !GetDpadNavigationActive() )
+	if ( !GetDpadNavigationActive() )
 		SetInventoryDpadTooltipVisible( false )
 }
 
@@ -742,7 +723,6 @@ bool function OnBackpackItemKeyPress( var panel, var button, int index, int keyI
 
 	if ( IsLobby() )
 		return false
-
 
 	if ( keyId == BUTTON_SHOULDER_RIGHT )
 	{
@@ -789,7 +769,7 @@ int function TranslateBackpackGridPosition( int position )
 
 	int newCols = int( ceil( float( limit ) / float( rows ) ) )
 
-	int newPos = currentCol + (currentRow*newCols)
+	int newPos = currentCol + ( currentRow * newCols )
 
 	return newPos
 }
@@ -851,7 +831,7 @@ void function TryToggleMap( var button )
 	RunClientScript( "ClientToUI_ToggleScoreboard" )
 }
 
-void function TrackMouseDrag( var panel, var button, int index, void functionref(var,var,int) clickFunc )
+void function TrackMouseDrag( var panel, var button, int index, void functionref( var, var, int ) clickFunc )
 {
 	float startTime = Time()
 	vector mouseStart = GetCursorPosition()
@@ -869,10 +849,10 @@ void function TrackMouseDrag( var panel, var button, int index, void functionref
 
 	if ( MouseDragAllowed( panel, button, index ) )
 	{
-		while( InputIsButtonDown( MOUSE_LEFT ) )
+		while ( InputIsButtonDown( MOUSE_LEFT ) )
 		{
 			vector mouseEnd = GetCursorPosition()
-			dist = Length( mouseEnd-mouseStart )
+			dist = Length( mouseEnd - mouseStart )
 			elapsedTime = Time() - startTime
 
 			if ( !dragStarted && ( elapsedTime > MOUSE_DRAG_BUFFER_TIME || dist > MOUSE_DRAG_BUFFER ) )
@@ -917,16 +897,16 @@ void function StartMouseDrag( var panel, var button, int index )
 	if ( data.index == -1 )
 		return
 
-	array<int> size = [ Hud_GetWidth(button), Hud_GetHeight(button) ]
+	array<int> size = [ Hud_GetWidth( button ), Hud_GetHeight( button ) ]
 	if ( Hud_GetScriptID( button ) in file.equipmentButtons )
 	{
 		if ( Hud_GetScriptID( button ).len() != "main_weapon0".len() )
 		{
-			size = [ Hud_GetWidth(button), Hud_GetWidth(button) ]
+			size = [ Hud_GetWidth( button ), Hud_GetWidth( button ) ]
 		}
 	}
 
-	Hud_SetSize( elem, size[0], size[1] )
+	Hud_SetSize( elem, size[ 0 ], size[ 1 ] )
 	Hud_Show( elem )
 
 	RuiSetImage( rui, "iconImage", data.hudIcon )
@@ -941,7 +921,7 @@ void function StartMouseDrag( var panel, var button, int index )
 	}
 
 	OnThreadEnd(
-		function () : ( elem, panel, button, index )
+		function() : ( elem, panel, button, index )
 		{
 			Hud_Hide( elem )
 
@@ -956,7 +936,7 @@ void function StartMouseDrag( var panel, var button, int index )
 	while ( 1 )
 	{
 		vector screenPos = ConvertCursorToScreenPos()
-		Hud_SetPos( elem, screenPos.x - Hud_GetWidth( elem )*0.5, screenPos.y - Hud_GetHeight( elem )*0.5 )
+		Hud_SetPos( elem, screenPos.x - Hud_GetWidth( elem ) * 0.5, screenPos.y - Hud_GetHeight( elem ) * 0.5 )
 		WaitFrame()
 	}
 }
@@ -1050,7 +1030,7 @@ void function StartEquipmentExtendedUse( var button, float duration )
 	while ( ( InputIsButtonDown( MOUSE_RIGHT ) || InputIsButtonDown( BUTTON_X ) ) && Time() < uiEndTime && isButtonFocused )
 	{
 		vector screenPos = ConvertCursorToScreenPos()
-		Hud_SetPos( elem, screenPos.x - Hud_GetWidth( elem )*0.5, screenPos.y - Hud_GetHeight( elem )*0.5 )
+		Hud_SetPos( elem, screenPos.x - Hud_GetWidth( elem ) * 0.5, screenPos.y - Hud_GetHeight( elem ) * 0.5 )
 		WaitFrame()
 	}
 
@@ -1069,13 +1049,13 @@ void function StartEquipmentExtendedUse( var button, float duration )
 //
 void function UpdateBackpackDpadNav()
 {
-	if( !Hud_HasChild( file.inventoryGridStatic, "GridButton0x0" ) )
+	if ( !Hud_HasChild( file.inventoryGridStatic, "GridButton0x0" ) )
 		return
 
 	const int MAX_BACKPACK_SLOTS = 7
 	var mainWeap0 = Hud_GetChild( file.mainInventoryPanel, "MainWeapon0" )
 
-	for( int i = 0; i < MAX_BACKPACK_SLOTS; i++ )
+	for ( int i = 0; i < MAX_BACKPACK_SLOTS; i++ )
 	{
 		var gridBtn = Hud_GetChild( file.inventoryGridStatic, "GridButton0x" + i )
 		Hud_SetNavUp( gridBtn, mainWeap0 )
@@ -1088,20 +1068,14 @@ void function UpdateBackpackDpadNav()
 	Hud_SetNavDown( Hud_GetChild( file.inventoryGridStatic, "GridButton1x4" ), Hud_GetChild( file.mainInventoryPanel, "BackPack" ) )
 	#if(false)
 
+	#endif
 
-#endif
-
-	if( Hud_IsEnabled( Hud_GetChild( file.inventoryGridStatic, "GridButton1x4" ) ) )
+	if ( Hud_IsEnabled( Hud_GetChild( file.inventoryGridStatic, "GridButton1x4" ) ) )
 		Hud_SetNavUp( Hud_GetChild( file.mainInventoryPanel, "BackPack" ), Hud_GetChild( file.inventoryGridStatic, "GridButton1x4" ) )
 	else
 		Hud_SetNavUp( Hud_GetChild( file.mainInventoryPanel, "BackPack" ), Hud_GetChild( file.mainInventoryPanel, "BackPack" ) )
-
 	#if(false)
-
-
-
-
-#endif
+	#endif
 }
 
 void function SetInventoryDpadTooltipVisible( bool isVisible )

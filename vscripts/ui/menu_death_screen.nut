@@ -27,16 +27,16 @@ global function InitDeathScreenPanelFooter
 
 struct
 {
-	var       menu
-	bool      tabsInitialized
-	float     menuOpenTime
-	bool      isGladCardShowing = true
-	bool      canShowGladCard
-	bool      canReportPlayer
-	bool      shouldShowSkip
-	bool      isEliminated
-	int       respawnStatus
-	int       spectateTargetCount
+	var menu
+	bool tabsInitialized
+	float menuOpenTime
+	bool isGladCardShowing = true
+	bool canShowGladCard
+	bool canReportPlayer
+	bool shouldShowSkip
+	bool isEliminated
+	int respawnStatus
+	int spectateTargetCount
 	InputDef& gladCardToggleInputData
 } file
 
@@ -56,13 +56,12 @@ void function InitDeathScreenMenu( var newMenuArg )
 	AddMenuEventHandler( menu, eUIEvent.MENU_NAVIGATE_BACK, DeathScreenMenuOnNavBack )
 	AddMenuEventHandler( menu, eUIEvent.MENU_INPUT_MODE_CHANGED, OnSurvivalInventory_OnInputModeChange )
 
-	HudElem_SetChildRuiArg( Hud_GetChild( menu, "TabsCommon" ), "Background", "bgColor", <0, 0, 1>, eRuiArgType.VECTOR )
+	HudElem_SetChildRuiArg( Hud_GetChild( menu, "TabsCommon" ), "Background", "bgColor", < 0, 0, 1 >, eRuiArgType.VECTOR )
 	HudElem_SetChildRuiArg( Hud_GetChild( menu, "TabsCommon" ), "Background", "bgAlpha", 1.6, eRuiArgType.FLOAT )
 
 	SetTabRightSound( menu, "UI_InGame_InventoryTab_Select" )
 	SetTabLeftSound( menu, "UI_InGame_InventoryTab_Select" )
 }
-
 
 void function InitDeathScreenPanelFooter( var panel, int panelID )
 {
@@ -73,25 +72,52 @@ void function InitDeathScreenPanelFooter( var panel, int panelID )
 	AddPanelFooterOption( panel, RIGHT, KEY_SPACE, true, "", "#SPACE_LOBBY_RETURN", DeathScreenLeaveGameDialog, DeathScreenShowLobbySpace )
 	AddPanelFooterOption( panel, RIGHT, KEY_ENTER, false, "", "", UI_OnLoadoutButton_Enter )
 
-
-	switch( panelID )
+	switch ( panelID )
 	{
 		case eDeathScreenPanel.DEATH_RECAP:
 			break
 
 		case eDeathScreenPanel.SPECTATE:
-			AddPanelFooterOption( panel, LEFT, BUTTON_X, true, "`1%[X_BUTTON|MOUSE3]%`0 Spectate Next Player", "`1%[X_BUTTON|MOUSE3]%`0 Spectate Next Player", DeathScreenSpectateNext, DeathScreenCanChangeSpectateTarget )
+			AddPanelFooterOption(
+				panel,
+				LEFT,
+				BUTTON_X,
+				true,
+				"`1%[X_BUTTON|MOUSE3]%`0 Spectate Next Player",
+				"`1%[X_BUTTON|MOUSE3]%`0 Spectate Next Player",
+				DeathScreenSpectateNext,
+				DeathScreenCanChangeSpectateTarget
+			)
 
 			string gladCardMessageString = "#SPECTATE_HIDE_BANNER"
 			if ( !IsGladCardShowing() )
 				gladCardMessageString = "#SPECTATE_SHOW_BANNER"
 
-			file.gladCardToggleInputData = AddPanelFooterOption( panel, LEFT, BUTTON_Y, true, gladCardMessageString, gladCardMessageString, DeathScreenTryToggleGladCard )
+			file.gladCardToggleInputData =
+				AddPanelFooterOption( panel, LEFT, BUTTON_Y, true, gladCardMessageString, gladCardMessageString, DeathScreenTryToggleGladCard )
 
 			// AddPanelFooterOption( panel, LEFT, BUTTON_A, true, "#BUTTON_SKIP", "#BUTTON_SKIP", DeathScreenSkipDeathCam, CanSkipDeathCam )
 
-			AddPanelFooterOption( panel, LEFT, BUTTON_A, true, "#HINT_PING_GLADIATOR_CARD", "#HINT_PING_GLADIATOR_CARD", DeathScreenPingRespawn, DeathScreenRespawnWaitingForPickup )
-			AddPanelFooterOption( panel, LEFT, BUTTON_A, true, "#HINT_PING_RESPAWN_BEACON", "#HINT_PING_RESPAWN_BEACON", DeathScreenPingRespawn, DeathScreenRespawnWaitingForDelivery )
+			AddPanelFooterOption(
+				panel,
+				LEFT,
+				BUTTON_A,
+				true,
+				"#HINT_PING_GLADIATOR_CARD",
+				"#HINT_PING_GLADIATOR_CARD",
+				DeathScreenPingRespawn,
+				DeathScreenRespawnWaitingForPickup
+			)
+			AddPanelFooterOption(
+				panel,
+				LEFT,
+				BUTTON_A,
+				true,
+				"#HINT_PING_RESPAWN_BEACON",
+				"#HINT_PING_RESPAWN_BEACON",
+				DeathScreenPingRespawn,
+				DeathScreenRespawnWaitingForDelivery
+			)
 			break
 
 		case eDeathScreenPanel.SQUAD_SUMMARY:
@@ -101,7 +127,6 @@ void function InitDeathScreenPanelFooter( var panel, int panelID )
 			unreachable
 	}
 }
-
 
 void function DeathScreenMenuOnOpen()
 {
@@ -115,22 +140,22 @@ void function DeathScreenMenuOnOpen()
 			// AddTab( file.menu, Hud_GetChild( file.menu, "DeathScreenSpectate" ), "#DEATH_SCREEN_SPECTATE" )		//
 			AddTab( file.menu, Hud_GetChild( file.menu, "DeathScreenRecap" ), "#DEATH_SCREEN_RECAP" )			//
 			// AddTab( file.menu, Hud_GetChild( file.menu, "DeathScreenSquadSummary" ), "#DEATH_SCREEN_SUMMARY" )	//
-		} 
+		}
 		else
-		{ */
-			AddTab( file.menu, Hud_GetChild( file.menu, "DeathScreenSpectate" ), "#DEATH_SCREEN_SPECTATE" )		//
-			AddTab( file.menu, Hud_GetChild( file.menu, "DeathScreenRecap" ), "#DEATH_SCREEN_RECAP" )			//
-			AddTab( file.menu, Hud_GetChild( file.menu, "DeathScreenSquadSummary" ), "#DEATH_SCREEN_SUMMARY" )	//
-		//}
+		{*/
+		AddTab( file.menu, Hud_GetChild( file.menu, "DeathScreenSpectate" ), "#DEATH_SCREEN_SPECTATE" ) //
+		AddTab( file.menu, Hud_GetChild( file.menu, "DeathScreenRecap" ), "#DEATH_SCREEN_RECAP" ) //
+		AddTab( file.menu, Hud_GetChild( file.menu, "DeathScreenSquadSummary" ), "#DEATH_SCREEN_SUMMARY" ) //
+		// }
 
 		file.tabsInitialized = true
 	}
 
-	if( Playlist() == ePlaylists.fs_scenarios )
+	if ( Playlist() == ePlaylists.fs_scenarios )
 	{
-		TabData tabData        = GetTabDataForPanel( file.menu )
-		TabDef recapTab        = Tab_GetTabDefByBodyName( tabData, "DeathScreenRecap" )
-		TabDef spectateTab     = Tab_GetTabDefByBodyName( tabData, "DeathScreenSpectate" )
+		TabData tabData = GetTabDataForPanel( file.menu )
+		TabDef recapTab = Tab_GetTabDefByBodyName( tabData, "DeathScreenRecap" )
+		TabDef spectateTab = Tab_GetTabDefByBodyName( tabData, "DeathScreenSpectate" )
 		TabDef squadSummaryTab = Tab_GetTabDefByBodyName( tabData, "DeathScreenSquadSummary" )
 		UpdateMenuTabs()
 
@@ -138,12 +163,12 @@ void function DeathScreenMenuOnOpen()
 		SetTabDefEnabled( squadSummaryTab, false )
 		SetTabDefEnabled( spectateTab, false )
 		Hud_SetVisible( Hud_GetChild( file.menu, "FlowstateTitle" ), true )
-	} 
+	}
 	else
 	{
-		TabData tabData        = GetTabDataForPanel( file.menu )
-		TabDef recapTab        = Tab_GetTabDefByBodyName( tabData, "DeathScreenRecap" )
-		TabDef spectateTab     = Tab_GetTabDefByBodyName( tabData, "DeathScreenSpectate" )
+		TabData tabData = GetTabDataForPanel( file.menu )
+		TabDef recapTab = Tab_GetTabDefByBodyName( tabData, "DeathScreenRecap" )
+		TabDef spectateTab = Tab_GetTabDefByBodyName( tabData, "DeathScreenSpectate" )
 		TabDef squadSummaryTab = Tab_GetTabDefByBodyName( tabData, "DeathScreenSquadSummary" )
 
 		spectateTab.title = "#DEATH_SCREEN_SPECTATE"
@@ -166,7 +191,7 @@ void function DeathScreenMenuOnOpen()
 	file.shouldShowSkip = true
 
 	UISize screenSize = GetScreenSize()
-	SetCursorPosition( <1920.0 * 0.5, 1080.0 * 0.5, 0> )
+	SetCursorPosition( < 1920.0 * 0.5, 1080.0 * 0.5, 0 > )
 
 	RunClientScript( "UICallback_ToggleGladCard", file.isGladCardShowing )
 
@@ -182,7 +207,6 @@ void function DeathScreenMenuOnClose()
 		RunClientScript( "UICallback_CloseDeathScreenMenu" )
 }
 
-
 void function UI_OpenDeathScreenMenu( int tabIndex )
 {
 	CloseAllMenus()
@@ -191,11 +215,11 @@ void function UI_OpenDeathScreenMenu( int tabIndex )
 	{
 		AdvanceMenu( file.menu )
 	}
-	
+
 	EnableDeathScreenTab_Internal( tabIndex, true )
 
 	TabData tabData = GetTabDataForPanel( file.menu )
-	
+
 	ActivateTab( tabData, tabIndex )
 }
 
@@ -207,7 +231,7 @@ void function UI_CloseDeathScreenMenu()
 	}
 	else if ( IsMenuInMenuStack( file.menu ) )
 	{
-		if( IsDialog( GetActiveMenu() ) )
+		if ( IsDialog( GetActiveMenu() ) )
 		{
 			CloseAllMenus()
 		}
@@ -219,13 +243,10 @@ void function UI_CloseDeathScreenMenu()
 	}
 }
 
-
-
 void function UI_EnableDeathScreenTab( int tabIndex, bool enable )
 {
 	EnableDeathScreenTab_Internal( tabIndex, enable )
 }
-
 
 void function EnableDeathScreenTab_Internal( int tabIndex, bool enable )
 {
@@ -233,9 +254,9 @@ void function EnableDeathScreenTab_Internal( int tabIndex, bool enable )
 	{
 		return
 	}
-	
+
 	string panelName
-	switch( tabIndex )
+	switch ( tabIndex )
 	{
 		case eDeathScreenPanel.DEATH_RECAP:
 			panelName = "DeathScreenRecap"
@@ -250,12 +271,11 @@ void function EnableDeathScreenTab_Internal( int tabIndex, bool enable )
 			break
 
 		default:
-			printt("Bad NUM DEBUG " + tabIndex )
+			printt( "Bad NUM DEBUG " + tabIndex )
 			return
 	}
 
-
-	TabData tabData        = GetTabDataForPanel( file.menu )
+	TabData tabData = GetTabDataForPanel( file.menu )
 	TabDef squadSummaryTab = Tab_GetTabDefByBodyName( tabData, panelName )
 	SetTabDefEnabled( squadSummaryTab, enable )
 
@@ -265,12 +285,11 @@ void function EnableDeathScreenTab_Internal( int tabIndex, bool enable )
 	}
 }
 
-
 void function UI_SwitchToDeathScreenTab( int tabIndex )
 {
 	if ( !IsMenuInMenuStack( file.menu ) )
 		return
-	
+
 	EnableDeathScreenTab_Internal( tabIndex, true )
 
 	TabData tabData = GetTabDataForPanel( file.menu )
@@ -278,7 +297,6 @@ void function UI_SwitchToDeathScreenTab( int tabIndex )
 	if ( tabData.activeTabIdx != tabIndex )
 		ActivateTab( tabData, tabIndex )
 }
-
 
 void function UI_DeathScreenFadeInBlur( bool fadeInBlur )
 {
@@ -288,7 +306,6 @@ void function UI_DeathScreenFadeInBlur( bool fadeInBlur )
 	HudElem_SetRuiArg( screenBlur, "startTime", startTime, eRuiArgType.GAMETIME )
 }
 
-
 void function UI_SetDeathScreenTabTitle( int tabIndex, string title )
 {
 	if ( !IsMenuInMenuStack( file.menu ) )
@@ -297,7 +314,7 @@ void function UI_SetDeathScreenTabTitle( int tabIndex, string title )
 	}
 
 	string panelName
-	switch( tabIndex )
+	switch ( tabIndex )
 	{
 		case eDeathScreenPanel.DEATH_RECAP:
 			panelName = "DeathScreenRecap"
@@ -317,12 +334,11 @@ void function UI_SetDeathScreenTabTitle( int tabIndex, string title )
 	}
 
 	TabData tabData = GetTabDataForPanel( file.menu )
-	TabDef tabDef   = Tab_GetTabDefByBodyName( tabData, panelName )
+	TabDef tabDef = Tab_GetTabDefByBodyName( tabData, panelName )
 	tabDef.title = title
 
 	UpdateMenuTabs()
 }
-
 
 void function UI_SetCanShowGladCard( bool canShowGladCard )
 {
@@ -333,20 +349,17 @@ void function UI_SetCanShowGladCard( bool canShowGladCard )
 	UpdateFooterOptions()
 }
 
-
 void function UI_SetShouldShowSkip( bool shouldShowSkip )
 {
 	file.shouldShowSkip = shouldShowSkip
 	UpdateFooterOptions()
 }
 
-
-void function UI_SetIsEliminiated( bool isEliminated)
+void function UI_SetIsEliminiated( bool isEliminated )
 {
 	file.isEliminated = isEliminated
 	UpdateFooterOptions()
 }
-
 
 void function UI_DeathScreenSetRespawnStatus( int respawnStatus )
 {
@@ -375,7 +388,7 @@ void function UI_DeathScreenUpdateHeader()
 
 void function UI_OnLoadoutButton_Enter( var button )
 {
-	var panel   = _GetActiveTabPanel( file.menu )
+	var panel = _GetActiveTabPanel( file.menu )
 	var chatbox = Hud_GetChild( panel, "LobbyChatBox" )
 
 	if ( !HudChat_HasAnyMessageModeStoppedRecently() )
@@ -394,7 +407,6 @@ void function DeathScreenMenu_OnResolutionChanged()
 		RunClientScript( "UICallback_OnResolutionChange" )
 }
 
-
 void function DeathScreenMenu_Shutdown()
 {
 	if ( IsFullyConnected() )
@@ -404,7 +416,7 @@ void function DeathScreenMenu_Shutdown()
 
 void function DeathScreenMenuOnNavBack()
 {
-	if( Playlist() == ePlaylists.fs_scenarios )
+	if ( Playlist() == ePlaylists.fs_scenarios )
 	{
 		UI_CloseDeathScreenMenu()
 		return
@@ -444,7 +456,6 @@ void function DeathScreenMenuOnNavBack()
 		}
 	}
 }
-
 
 void function DeathScreen_AddPassthroughCommandsToMenu( var menu )
 {
@@ -499,43 +510,36 @@ bool function DeathScreenRespawnWaitingForPickup()
 	return file.respawnStatus == eRespawnStatus.WAITING_FOR_PICKUP
 }
 
-
 bool function DeathScreenRespawnWaitingForDelivery()
 {
 	return file.respawnStatus == eRespawnStatus.WAITING_FOR_DELIVERY
 }
 
-
 bool function DeathScreenCanChangeSpectateTarget()
 {
-	return file.spectateTargetCount	> 1
+	return file.spectateTargetCount > 1
 }
-
 
 bool function DeathScreenCanReportPlayer()
 {
 	return file.canReportPlayer && CanReportPlayer()
 }
 
-
 bool function CanReportPlayer()
 {
 	return GetReportStyle() != 0 && !file.shouldShowSkip
 }
-
 
 void function DeathScreenPingRespawn( var button )
 {
 	RunClientScript( "UICallback_TryPingRespawn" )
 }
 
-
 void function DeathScreenLeaveGameDialog( var button )
 {
 	if ( DeathScreenCanLeaveMatch() )
 		LeaveDialog()
 }
-
 
 bool function IsGladCardShowing()
 {
@@ -545,12 +549,10 @@ bool function IsGladCardShowing()
 	return file.isGladCardShowing
 }
 
-
 bool function CanShowGladCard()
 {
 	return file.canShowGladCard
 }
-
 
 bool function CanSkipDeathCam()
 {
@@ -560,12 +562,10 @@ bool function CanSkipDeathCam()
 	return file.shouldShowSkip
 }
 
-
 void function DeathScreenTryOpenSystemMenu( var panel )
 {
 	OpenSystemMenu()
 }
-
 
 void function DeathScreenOnReportButtonClick( var button )
 {
@@ -579,7 +579,6 @@ void function DeathScreenOnReportButtonClick( var button )
 		LaunchExternalWebBrowser( "https://google.com", WEBBROWSER_FLAG_NONE )
 	}
 }
-
 
 void function DeathScreenSpectateNext( var button )
 {
@@ -607,7 +606,6 @@ void function DeathScreenTryToggleGladCard( var button )
 	UpdateFooterLabels()
 }
 
-
 void function DeathScreenUpdateCursor()
 {
 	int tabIndex = GetMenuActiveTabIndex( file.menu )
@@ -620,26 +618,24 @@ void function DeathScreenUpdateCursor()
 	{
 		//
 		ShowGameCursor()
-		SetCursorPosition( <1920.0 * 0.5, 1080.0 * 0.5, 0> )
+		SetCursorPosition( < 1920.0 * 0.5, 1080.0 * 0.5, 0 > )
 		SetGamepadCursorEnabled( file.menu, true )
 	}
 }
 
-
 void function DeathScreenSkipDeathCam( var button )
 {
 	//
-
 	//
-	//if ( CanSkipDeathCam () )
-		//ClientCommand( "SkipDeathCam" )
+	// if ( CanSkipDeathCam () )
+	// ClientCommand( "SkipDeathCam" )
 }
 
 void function ReportPlayerOnHold()
 {
 	float startTime = Time()
-	float duration  = 0.3
-	float endTIme   = startTime + duration
+	float duration = 0.3
+	float endTIme = startTime + duration
 
 	while ( ( InputIsButtonDown( BUTTON_STICK_RIGHT ) || InputIsButtonDown( KEY_R ) ) && Time() < endTIme )
 	{
@@ -659,7 +655,6 @@ void function ReportPlayerOnHold()
 		return
 	}
 }
-
 
 bool function DeathScreenIsOpen()
 {

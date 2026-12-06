@@ -8,5 +8,4 @@ void function ClientCodeCallback_MapInit()
 
 void function FixtheMapHoles()
 {
-
 }

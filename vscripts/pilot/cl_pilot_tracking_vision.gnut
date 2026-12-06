@@ -9,24 +9,24 @@ global function ClientCodeCallback_WaypointPOIGetTraceDistScale
 
 global function TrackingVisionUpdatePlayerConnected
 
-const TRACKING_VISION_FX                             = $"P_phase_shift_main"
-const TRACKING_VISION_LOOP_FX                        = $"P_hunt_trail_CP"
+const TRACKING_VISION_FX = $"P_phase_shift_main"
+const TRACKING_VISION_LOOP_FX = $"P_hunt_trail_CP"
 
-const int TRACKING_VISION_HUNT_MODE_DRAW_DIST_MULT   = 2
+const int TRACKING_VISION_HUNT_MODE_DRAW_DIST_MULT = 2
 
-const float TRACKING_VISION_UPDATE_INTERVAL          = 0.25
+const float TRACKING_VISION_UPDATE_INTERVAL = 0.25
 
-const float TRACKING_VISION_DEFAULT_FOV              = 70.0
-const float TRACKING_VISION_DISCOVERY_PING_DURATION  = 3.0
+const float TRACKING_VISION_DEFAULT_FOV = 70.0
+const float TRACKING_VISION_DISCOVERY_PING_DURATION = 3.0
 
-const float TRACKING_VISION_DRAW_DIST_SHORT          = 512.0
-const float TRACKING_VISION_DRAW_DIST_MEDIUM         = 1024.0
-const float TRACKING_VISION_DRAW_DIST_LONG           = 2048.0
-const float TRACKING_VISION_DRAW_DIST_MAX            = 4098.0
+const float TRACKING_VISION_DRAW_DIST_SHORT = 512.0
+const float TRACKING_VISION_DRAW_DIST_MEDIUM = 1024.0
+const float TRACKING_VISION_DRAW_DIST_LONG = 2048.0
+const float TRACKING_VISION_DRAW_DIST_MAX = 4098.0
 
-const float TRACKING_VISION_DRAW_DIST_FOOTPRINTS     = 4098.0
+const float TRACKING_VISION_DRAW_DIST_FOOTPRINTS = 4098.0
 const float TRACKING_VISION_DRAW_DIST_FOOTPRINTS_SQR = TRACKING_VISION_DRAW_DIST_FOOTPRINTS * TRACKING_VISION_DRAW_DIST_FOOTPRINTS
-const float TRACKING_VISION_SNIPER_RANGE             = 3000.0
+const float TRACKING_VISION_SNIPER_RANGE = 3000.0
 
 enum eTrackingPOIDrawSize
 {
@@ -44,29 +44,28 @@ struct POISonarPulseData
 
 struct TrackingVisionDrawInfo
 {
-	int    drawSize = -1
-	asset  icon
+	int drawSize = -1
+	asset icon
 	string displayText
 }
 
 struct FootstepParticleData
 {
 	#if DEVELOPER
-	entity  debugEntity
+		entity debugEntity
 	#endif
-	int 	fxHandle = -1
-	bool 	active = false
-	bool 	update = false
+	int fxHandle = -1
+	bool active = false
+	bool update = false
 }
 
 struct
 {
 	int nextPOIID = 0
 	entity currentTracker = null
-	table < int, var > trackedPOIRui
-	array< POISonarPulseData > activeSonarPulseAreas
-	table< entity, FootstepParticleData > footstepParticles
-
+	table<int, var> trackedPOIRui
+	array<POISonarPulseData> activeSonarPulseAreas
+	table<entity, FootstepParticleData> footstepParticles
 } file
 
 void function CLTrackingVision_Init()
@@ -90,8 +89,8 @@ void function TrackingVision_CreateSonarPulseArea( vector origin, float radius, 
 	POISonarPulseData data
 	data.origin = origin
 	data.radius = radius
-	data.dir	= dir
-	data.fov	= fov
+	data.dir = dir
+	data.fov = fov
 	file.activeSonarPulseAreas.append( data )
 }
 
@@ -135,7 +134,7 @@ void function TrackingVision_OnPlayerClassChanged( entity player )
 	if ( player.IsTitan() )
 		return
 
-	bool playerIsLocalViewPlayer = (player == localViewPlayer)
+	bool playerIsLocalViewPlayer = ( player == localViewPlayer )
 
 	if ( playerIsLocalViewPlayer )
 		ResetWaypointVisibilities()
@@ -161,23 +160,23 @@ void function TrackingVisionUpdatePlayerConnected( entity player )
 	if ( !PlayerHasPassive( localViewPlayer, ePassives.PAS_TRACKING_VISION ) )
 		return
 
-	if ( !(player in file.footstepParticles) )
+	if ( !( player in file.footstepParticles ) )
 	{
 		FootstepParticleData particleData
 		particleData.active = false
 		particleData.update = false
 
-#if DEVELOPER
-		particleData.debugEntity = player
-#endif
+		#if DEVELOPER
+			particleData.debugEntity = player
+		#endif
 
-		file.footstepParticles[player] <- particleData
+		file.footstepParticles[ player ] <- particleData
 	}
 }
 
 void function TrackingVisionCleanupFootstepParticles()
 {
-	foreach( entity enemy, FootstepParticleData footstepData in file.footstepParticles )
+	foreach ( entity enemy, FootstepParticleData footstepData in file.footstepParticles )
 	{
 		if ( footstepData.active || EffectDoesExist( footstepData.fxHandle ) )
 			EffectStop( footstepData.fxHandle, true, true )
@@ -193,17 +192,17 @@ void function TrackingVisionUpdate( entity player )
 		int team = GetLocalViewPlayer().GetTeam()
 		array<entity> enemies = GetPlayerArrayOfEnemies( team )
 
-		foreach( entity enemy in enemies )
+		foreach ( entity enemy in enemies )
 		{
 			FootstepParticleData particleData
 			particleData.active = false
 			particleData.update = false
 
-#if DEVELOPER
-			particleData.debugEntity = enemy
-#endif
+			#if DEVELOPER
+				particleData.debugEntity = enemy
+			#endif
 
-			file.footstepParticles[enemy] <- particleData
+			file.footstepParticles[ enemy ] <- particleData
 		}
 
 		thread TrackingVisionLoopFX_Update( player )
@@ -219,7 +218,7 @@ int function PlayTrackingVisionFX( entity ent, bool startActive, asset fxAsset =
 	int attachId = ent.LookupAttachment( "ORIGIN" )
 	Assert( attachId > 0, "Failed to find CHESTFOCUS attachment on" + ent + " with model " + ent.GetModelName() )
 
-	if( attachId == 0 )
+	if ( attachId == 0 )
 		return -1
 
 	int fxHandle = StartParticleEffectOnEntity( ent, fxid, FX_PATTACH_POINT_FOLLOW, attachId )
@@ -230,13 +229,13 @@ int function PlayTrackingVisionFX( entity ent, bool startActive, asset fxAsset =
 		Effects_SetParticleFlag( fxHandle, PARTICLE_SCRIPT_FLAG_NO_DESATURATE, true )
 	}
 
-	vector controlPoint = <1.0, 0.0, 0.0>
+	vector controlPoint = < 1.0, 0.0, 0.0 >
 	EffectSetControlPointVector( fxHandle, 1, controlPoint )
 
 	return fxHandle
 }
 
-void function TrackingVisionLoopFX_Update( entity player )                                                     
+void function TrackingVisionLoopFX_Update( entity player )
 {
 	player.EndSignal( "TrackingVision_StopLoopFX" )
 
@@ -250,14 +249,14 @@ void function TrackingVisionLoopFX_Update( entity player )
 		{
 			statusSeverity = StatusEffect_GetSeverity( viewPlayer, eStatusEffect.hunt_mode_visuals )
 		}
-		array< entity > cleanUpData
+		array<entity> cleanUpData
 
-		foreach( entity enemy, FootstepParticleData footstepData in file.footstepParticles )
+		foreach ( entity enemy, FootstepParticleData footstepData in file.footstepParticles )
 		{
 			int handle = footstepData.fxHandle
 
 			bool shouldHaveEffect = IsAlive( enemy ) && !IsPlayerInPlane( enemy ) && !enemy.Player_IsFreefalling()
-         
+
 			if ( PlayerHasPassive( player, ePassives.PAS_TRACKING_VISION ) )
 			{
 				shouldHaveEffect = IsAlive( enemy ) && !IsPlayerInPlane( enemy ) && !enemy.Player_IsFreefalling()
@@ -276,7 +275,7 @@ void function TrackingVisionLoopFX_Update( entity player )
 			{
 				if ( shouldHaveEffect )
 				{
-					bool startActive = (statusSeverity != 0)
+					bool startActive = ( statusSeverity != 0 )
 					footstepData.fxHandle = PlayTrackingVisionFX( enemy, startActive, TRACKING_VISION_LOOP_FX )
 
 					EffectSetDontKillForReplay( footstepData.fxHandle )
@@ -305,12 +304,12 @@ void function TrackingVisionLoopFX_Update( entity player )
 				cleanUpData.append( enemy )
 			}
 
-			if( validEnemy )
+			if ( validEnemy )
 			{
 				entity groundEntity = enemy.GetGroundEntity()
-				if( IsValid( groundEntity ) && groundEntity.GetVelocity() != <0,0,0> || enemy.IsPhaseShifted())
+				if ( IsValid( groundEntity ) && groundEntity.GetVelocity() != < 0, 0, 0 > || enemy.IsPhaseShifted() )
 				{
-					if( footstepData.update )
+					if ( footstepData.update )
 					{
 						Effects_SetParticleFlag( handle, PARTICLE_SCRIPT_FLAG_DISABLE_UPDATE, true )
 						footstepData.update = false
@@ -320,7 +319,7 @@ void function TrackingVisionLoopFX_Update( entity player )
 			else if ( !footstepData.update )
 			{
 				Effects_SetParticleFlag( handle, PARTICLE_SCRIPT_FLAG_DISABLE_UPDATE, false )
-				//EffectRestart( handle, true, false)
+				// EffectRestart( handle, true, false)
 				footstepData.update = true
 			}
 
@@ -335,14 +334,14 @@ void function TrackingVisionLoopFX_Update( entity player )
 
 		foreach ( entity badEnt in cleanUpData )
 		{
-			if ( !(badEnt in file.footstepParticles) )
+			if ( !( badEnt in file.footstepParticles ) )
 				continue
 
-			FootstepParticleData footstepData = file.footstepParticles[badEnt]
+			FootstepParticleData footstepData = file.footstepParticles[ badEnt ]
 			if ( EffectDoesExist( footstepData.fxHandle ) )
 				EffectStop( footstepData.fxHandle, true, true )
 
-			delete file.footstepParticles[badEnt]
+			delete file.footstepParticles[ badEnt ]
 		}
 
 		prevStatusSeverity = statusSeverity
@@ -365,17 +364,13 @@ void function TrackingVision_UpdatePOI( entity player )
 		}
 	)
 
-	                                                 
-	                                         
-	  	      
-
 	if ( !PlayerHasPassive( player, ePassives.PAS_TRACKING_VISION ) )
 		return
 
 	float lastHuntModeStatusSeverity = StatusEffect_GetSeverity( player, eStatusEffect.hunt_mode )
 	while ( true )
 	{
-			array< entity > waypoints = GetNearbyPlayerWaypointPOIs()
+		array<entity> waypoints = GetNearbyPlayerWaypointPOIs()
 		foreach ( entity waypoint in waypoints )
 			TrackingVision_UpdateWaypointPOIDrawing( waypoint )
 
@@ -397,21 +392,21 @@ void function TrackingVision_UpdateWaypointPOIDrawing( entity waypoint )
 	if ( !IsValid( localViewPlayer ) )
 		return
 
-#if DEVELOPER
-	if ( localViewPlayer != file.currentTracker )
-	{
-		ResetWaypointVisibilities()
-		file.currentTracker = localViewPlayer
+	#if DEVELOPER
+		if ( localViewPlayer != file.currentTracker )
+		{
+			ResetWaypointVisibilities()
+			file.currentTracker = localViewPlayer
 
-		printt( "WARNING: current tracker changed. Reset Waypoint Visibilities may not have been called" )
-		return
-	}
-#endif
+			printt( "WARNING: current tracker changed. Reset Waypoint Visibilities may not have been called" )
+			return
+		}
+	#endif
 
 	bool waypointIsLocalTeam = localViewPlayer.GetTeam() == waypoint.GetTeam()
 	if ( waypointIsLocalTeam )
 	{
-			return
+		return
 	}
 
 	if ( waypoint.WaypointIsFlagSet( WPF_VISIBILITY_SONAR ) )
@@ -464,7 +459,7 @@ void function TrackingVision_UpdateWaypointPOIDrawing( entity waypoint )
 
 void function TrackingVision_DestroyAllPOIRuis()
 {
-	table < int, var > trackedPOIRuiClone = clone file.trackedPOIRui
+	table<int, var> trackedPOIRuiClone = clone file.trackedPOIRui
 	foreach ( int id, var rui in trackedPOIRuiClone )
 	{
 		RuiDestroyIfAlive( rui )
@@ -633,13 +628,13 @@ void function TrackingVisionCreatePOIBlueprint( entity waypoint, int poiEventID,
 			waypoint.WaypointAddFlag( WPF_VISBILITY_LOS | WPF_VISIBILITY_SONAR )
 			waypoint.WaypointSetCheckDist( TRACKING_VISION_DRAW_DIST_MEDIUM )
 			break
-		
+
 		case eTrackingVisionNetworkedPOITypes.PLAYER_TRAVERSAL_WALLJUMP:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_TRAVERSAL_SUPERGLIDE:
 			waypoint.WaypointAddFlag( WPF_VISBILITY_LOS | WPF_VISIBILITY_SONAR )
 			waypoint.WaypointSetCheckDist( TRACKING_VISION_DRAW_DIST_MEDIUM )
 			break
-			
+
 		case eTrackingVisionNetworkedPOITypes.PLAYER_TRAVERSAL_JUMP_DOWN_START:
 			waypoint.WaypointAddFlag( WPF_VISBILITY_LOS | WPF_VISIBILITY_SONAR )
 			waypoint.WaypointSetCheckDist( TRACKING_VISION_DRAW_DIST_MEDIUM )
@@ -1286,7 +1281,7 @@ int function GetPingTypeFromPOIType( entity waypoint )
 	int poiType = waypoint.WaypointGetPOIType()
 	float age = Time() - waypoint.WaypointGetCreationTime()
 
-	switch( poiType )
+	switch ( poiType )
 	{
 		case eTrackingVisionNetworkedPOITypes.PLAYER_TRAVERSAL_ZIPLINE_START:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_TRAVERSAL_ZIPLINE_STOP:
@@ -1309,7 +1304,7 @@ int function GetPingTypeFromPOIType( entity waypoint )
 		case eTrackingVisionNetworkedPOITypes.DOOR_USE:
 		case eTrackingVisionNetworkedPOITypes.DOOR_DESTROYED:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_RELOAD:
-				return (age > 30) ? ePingType.BLOODHOUND_POI_TRAVELER : ePingType.BLOODHOUND_POI_TRAVELER_RECENT
+			return ( age > 30 ) ? ePingType.BLOODHOUND_POI_TRAVELER : ePingType.BLOODHOUND_POI_TRAVELER_RECENT
 
 		case eTrackingVisionNetworkedPOITypes.PLAYER_ABILITIES_SMOKE:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_ABILITIES_GAS:
@@ -1323,11 +1318,11 @@ int function GetPingTypeFromPOIType( entity waypoint )
 		case eTrackingVisionNetworkedPOITypes.PLAYER_FIRE_WEAPON_GRENADE:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_ABILITY_TESLA_TRAP:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_ABILITY_TROPHY_SYSTEM:
-			return (age > 30) ? ePingType.BLOODHOUND_POI_BATTLE : ePingType.BLOODHOUND_POI_BATTLE_RECENT
+			return ( age > 30 ) ? ePingType.BLOODHOUND_POI_BATTLE : ePingType.BLOODHOUND_POI_BATTLE_RECENT
 
 		case eTrackingVisionNetworkedPOITypes.PLAYER_HEAL:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_TOOK_DAMAGE:
-			return (age > 30) ? ePingType.BLOODHOUND_POI_WOUNDED : ePingType.BLOODHOUND_POI_WOUNDED_RECENT
+			return ( age > 30 ) ? ePingType.BLOODHOUND_POI_WOUNDED : ePingType.BLOODHOUND_POI_WOUNDED_RECENT
 
 		case eTrackingVisionNetworkedPOITypes.PLAYER_LOOT_PICKUP:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_LOOT_PICKUP_AMMO:
@@ -1360,7 +1355,7 @@ int function GetPingTypeFromPOIType( entity waypoint )
 		case eTrackingVisionNetworkedPOITypes.PLAYER_LOOT_DROP_INCAPSHIELD:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_LOOT_DROP_DATAKNIFE:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_LOOTBIN_USED:
-			return (age > 30) ? ePingType.BLOODHOUND_POI_LOOTING : ePingType.BLOODHOUND_POI_LOOTING_RECENT
+			return ( age > 30 ) ? ePingType.BLOODHOUND_POI_LOOTING : ePingType.BLOODHOUND_POI_LOOTING_RECENT
 
 		default:
 			Assert( 0, "Point of intrest event ID is not registered in eTrackingVisionNetworkedPOITypes" )
@@ -1372,7 +1367,7 @@ int function GetPingTypeFromPOIType( entity waypoint )
 
 string function GetKillVictimDisplayText( int damageSourceID, int dist )
 {
-	switch( damageSourceID )
+	switch ( damageSourceID )
 	{
 		case eDamageSourceId.stuck:
 		case eDamageSourceId.droppod_impact:
@@ -1399,7 +1394,7 @@ string function GetKillAttackerDisplayText( int damageSourceID, int dist )
 
 int function GetBloodhoundPingCommsAction( entity pingingPlayer, int pingType, entity pingedEnt )
 {
-	switch( pingType )
+	switch ( pingType )
 	{
 		case ePingType.BLOODHOUND_POI_TRAVELER:
 			return eCommsAction.BLOOHOUND_WARN_TRAVELER
@@ -1474,7 +1469,7 @@ void function TrackingVision_CreateGenericTrackerMarker( entity waypoint )
 	RuiSetInt( rui, "drawSize", drawInfo.drawSize )
 
 	int waypointID = waypoint.WaypointGetID()
-	Assert ( !( waypointID in file.trackedPOIRui ), "Rui already exists for POI with id " + waypointID )
+	Assert( !( waypointID in file.trackedPOIRui ), "Rui already exists for POI with id " + waypointID )
 	file.trackedPOIRui[ waypointID ] <- rui
 }
 

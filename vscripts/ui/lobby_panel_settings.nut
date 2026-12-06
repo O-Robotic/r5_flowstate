@@ -28,20 +28,19 @@ global struct ConVarData
 struct
 {
 	bool justOpened
-	var  savedButton
+	var savedButton
 
 	table<var, string> buttonTitles
 	table<var, string> buttonDescriptions
-	table<var, asset>  buttonImages
-	table<var, bool>   additionalWidget
-	var                detailsPanel
-	var				   panel
+	table<var, asset> buttonImages
+	table<var, bool> additionalWidget
+	var detailsPanel
+	var panel
 
-	bool			   anyChanged
+	bool anyChanged
 
 	array<asset> panelDefaultImages
 	array<void functionref()> settingsUpdatedCallbacks
-	
 } file
 
 void function InitSettingsPanel( var panel )
@@ -79,10 +78,11 @@ void function InitSettingsPanel( var panel )
 
 	{
 		TabDef tabDef = AddTab( panel, Hud_GetChild( panel, "VideoPanelContainer" ), "#VIDEO" )
-		tabDef.canNavigateFunc = bool function( var panel, int desiredTabIndex )
-		{
-			return OnVideoMenu_CanNavigateAway( panel, desiredTabIndex )
-		}
+		tabDef.canNavigateFunc =
+			bool function( var panel, int desiredTabIndex )
+			{
+				return OnVideoMenu_CanNavigateAway( panel, desiredTabIndex )
+			}
 
 		AddPanelEventHandler( Hud_GetChild( panel, "VideoPanelContainer" ), eUIEvent.PANEL_SHOW, OnSettingsTab_Show )
 		file.panelDefaultImages.append( $"rui/menu/settings/settings_video" )
@@ -95,12 +95,10 @@ void function InitSettingsPanel( var panel )
 	}
 }
 
-
 asset function SettingsPanel_GetDefaultImageForIndex( int index )
 {
-	return file.panelDefaultImages[index]
+	return file.panelDefaultImages[ index ]
 }
-
 
 void function OnSettingsPanel_Show( var panel )
 {
@@ -109,7 +107,6 @@ void function OnSettingsPanel_Show( var panel )
 
 	file.anyChanged = false
 }
-
 
 void function OnSettingsTab_Show( var panel )
 {
@@ -143,8 +140,8 @@ void function OnSettingsPanel_Hide( var panel )
 		}
 
 		PIN_Settings( settingsTable )
-		
-		foreach( callbackFunc in file.settingsUpdatedCallbacks )
+
+		foreach ( callbackFunc in file.settingsUpdatedCallbacks )
 			thread callbackFunc()
 
 		if ( IsFullyConnected() )
@@ -154,7 +151,12 @@ void function OnSettingsPanel_Hide( var panel )
 
 void function AddCallback_UiSettingsUpdated( void functionref() callbackFunc )
 {
-	mAssert( !file.settingsUpdatedCallbacks.contains( callbackFunc ), "Tried to add callbackFunc %s with %s() but was already added", string( callbackFunc ), FUNC_NAME() )
+	mAssert(
+		!file.settingsUpdatedCallbacks.contains( callbackFunc ),
+		"Tried to add callbackFunc %s with %s() but was already added",
+		string( callbackFunc ),
+		FUNC_NAME()
+	)
 	file.settingsUpdatedCallbacks.append( callbackFunc )
 }
 
@@ -164,18 +166,15 @@ table function SettingsConVarsToTable( array<ConVarData> conVarDataList )
 
 	foreach ( conVarData in conVarDataList )
 	{
-		settingsTable[conVarData.conVar] <- conVarData.value
+		settingsTable[ conVarData.conVar ] <- conVarData.value
 	}
 
 	return settingsTable
 }
 
-
-
 void function SettingsPanel_NavigateToSavedSelection()
 {
 }
-
 
 var function SetupSettingsButton( var button, string buttonText, string description, asset image, bool showAdditional = false )
 {
@@ -209,10 +208,10 @@ var function SetupSettingsButton( var button, string buttonText, string descript
 	AddButtonEventHandler( button, UIE_GET_FOCUS, SettingsButton_GetFocus )
 	AddButtonEventHandler( button, UIE_LOSE_FOCUS, SettingsButton_LoseFocus )
 
-	//ToolTipData toolTipData
-	//toolTipData.titleText = buttonText
-	//toolTipData.descText = description
-	//Hud_SetToolTipData( button, toolTipData )
+	// ToolTipData toolTipData
+	// toolTipData.titleText = buttonText
+	// toolTipData.descText = description
+	// Hud_SetToolTipData( button, toolTipData )
 
 	return button
 }
@@ -231,7 +230,7 @@ array<var> function SetupSettingsSlider( var slider, string buttonText, string d
 	AddButtonEventHandler( dropButton, UIE_LOSE_FOCUS, DropButton_GetFocus )
 	Hud_AddEventHandler( slider, UIE_GET_FOCUS, ScrollIntoView_OnFocus )
 
-	return [dropButton, slider]
+	return [ dropButton, slider ]
 }
 
 void function DisplaySettingInfoForButton( var button, var rui )
@@ -259,7 +258,6 @@ void function SettingsButton_LoseFocus( var button )
 	RuiSetBool( rui, "showCbInfo", false )
 }
 
-
 void function SettingsButton_Activate( var button )
 {
 	var rui = Hud_GetRui( Settings_GetDetailPanel( button ) )
@@ -278,7 +276,6 @@ void function ScrollIntoView_OnFocus( var panel )
 	ScrollPanel_ScrollIntoView( file.panel )
 }
 
-
 var function Settings_GetDetailPanel( var button )
 {
 	var parentElement = Hud_GetParent( button )
@@ -294,7 +291,6 @@ var function Settings_GetDetailPanel( var button )
 	return file.detailsPanel
 }
 
-
 ConVarData function CreateSettingsConVarData( string conVar, int conVarType )
 {
 	ConVarData conVarData
@@ -304,7 +300,6 @@ ConVarData function CreateSettingsConVarData( string conVar, int conVarType )
 
 	return conVarData
 }
-
 
 void function SaveSettingsConVars( array<ConVarData> savedConVarData )
 {
@@ -317,7 +312,6 @@ void function SaveSettingsConVars( array<ConVarData> savedConVarData )
 	}
 }
 
-
 bool function AnySettingsConVarChanged( array<ConVarData> savedConVarData )
 {
 	foreach ( conVarData in savedConVarData )
@@ -327,14 +321,17 @@ bool function AnySettingsConVarChanged( array<ConVarData> savedConVarData )
 			case eConVarType.INT:
 				if ( int( conVarData.value ) != GetConVarInt( conVarData.conVar ) )
 					return true
+
 			case eConVarType.FLOAT:
 				if ( float( conVarData.value ) != GetConVarFloat( conVarData.conVar ) )
 					return true
+
 			case eConVarType.STRING:
 				if ( conVarData.value != GetConVarString( conVarData.conVar ) )
 					return true
+
 			case eConVarType.BOOL:
-				if ( (int( conVarData.value ) != 0) != GetConVarBool( conVarData.conVar ) )
+				if ( ( int( conVarData.value ) != 0 ) != GetConVarBool( conVarData.conVar ) )
 					return true
 		}
 	}

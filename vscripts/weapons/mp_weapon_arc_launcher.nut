@@ -1,7 +1,6 @@
 global function OnWeaponPrimaryAttack_weapon_arc_launcher
 const ARC_LAUNCHER_ZAP_DAMAGE = 350
 
-
 var function OnWeaponPrimaryAttack_weapon_arc_launcher( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
 	entity weaponOwner = weapon.GetWeaponOwner()
@@ -18,9 +17,8 @@ var function OnWeaponPrimaryAttack_weapon_arc_launcher( entity weapon, WeaponPri
 		{
 			vector angles = VectorToAngles( weaponOwner.GetViewVector() )
 			vector up = AnglesToUp( angles )
-
-			//if ( weaponOwner.GetTitanSoulBeingRodeoed() != null )
-				//attackParams.pos = attackParams.pos + up * 20
+			// if ( weaponOwner.GetTitanSoulBeingRodeoed() != null )
+			// attackParams.pos = attackParams.pos + up * 20
 		}
 	#endif
 
@@ -64,14 +62,14 @@ void function FireArcBall( entity weapon, vector pos, vector dir, bool shouldPre
 
 		dotProduct = max( 0, dotProduct )
 
-		speed = speed + ( mySpeed*dotProduct )
+		speed = speed + ( mySpeed * dotProduct )
 	}
 
 	int team = TEAM_UNASSIGNED
 	if ( IsValid( owner ) )
 		team = owner.GetTeam()
 
-	//entity bolt = weapon.FireWeaponBolt( pos, dir, speed, damageTypes.arcCannon | DF_IMPACT, damageTypes.arcCannon | DF_EXPLOSION, shouldPredict, 0 )
+	// entity bolt = weapon.FireWeaponBolt( pos, dir, speed, damageTypes.arcCannon | DF_IMPACT, damageTypes.arcCannon | DF_EXPLOSION, shouldPredict, 0 )
 
 	int damageType = DF_IMPACT | DF_EXPLOSION
 	WeaponFireBoltParams fireGrenadeParams
@@ -106,7 +104,6 @@ void function FireArcBall( entity weapon, vector pos, vector dir, bool shouldPre
 			entity ballLightning = expect entity( bolt.ballLightning )
 
 			ballLightning.e.ballLightningData.damage = damage
-
 			/*{
 				// HACK: bolts don't have collision so...
 				entity collision = CreateEntity( "prop_script" )

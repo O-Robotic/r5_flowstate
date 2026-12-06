@@ -22,7 +22,7 @@ void function LeviathanThink( entity marker, entity leviathan, bool stagingOnly 
 	leviathan.EndSignal( "OnDestroy" )
 
 	OnThreadEnd(
-		function () : ( leviathan )
+		function() : ( leviathan )
 		{
 			if ( IsValid( leviathan ) )
 			{
@@ -31,8 +31,8 @@ void function LeviathanThink( entity marker, entity leviathan, bool stagingOnly 
 		}
 	)
 
-	leviathan.Anim_Play( "ACT_IDLE"  )
-	leviathan.SetCycle( RandomFloat(1.0 ) )
+	leviathan.Anim_Play( "ACT_IDLE" )
+	leviathan.SetCycle( RandomFloat( 1.0 ) )
 
 	WaitForever()
 }

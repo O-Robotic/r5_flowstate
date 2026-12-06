@@ -46,16 +46,16 @@ void function UIVars_Init()
 
 void function RegisterUIVar( string varName, value )
 {
-	Assert( !(varName in _uiVars ) )
+	Assert( !( varName in _uiVars ) )
 
 	if ( IsServer() )
-		_uiVarHandles[varName] <- _nextUIVarIndex
+		_uiVarHandles[ varName ] <- _nextUIVarIndex
 	else
-		_uiVarHandles[_nextUIVarIndex] <- varName
+		_uiVarHandles[ _nextUIVarIndex ] <- varName
 
 	_nextUIVarIndex++
 
-	_uiVars[varName] <- value
+	_uiVars[ varName ] <- value
 }
 
 function UIVarExists( string varName )
@@ -68,60 +68,60 @@ function GetUIVar( obj, string varName )
 {
 	Assert( varName in _uiVars )
 
-	return _uiVars[varName]
+	return _uiVars[ varName ]
 }
 
 #if SERVER
-// Hooked up in code to .ui
-void function SetUIVar( table<string,var> obj, string varName, value )
-{
-	Assert( varName in _uiVars )
-	Assert( typeof value != "string" )
-
-	if ( _uiVars[varName] == value )
-		return
-
-	_uiVars[varName] = value
-
-	// Run change callback if one exists
-	//(mk): Don't spawn thread if not needed)
-	if ( ( varName in _uiVarChangeCallbacks ) )
-		thread UIVarChangedCallbacks( varName )
-
-	// Update the var on all clients
-	array<entity> players = GetPlayerArray()
-	foreach ( player in players )
+	// Hooked up in code to .ui
+	void function SetUIVar( table<string, var> obj, string varName, value )
 	{
-		if ( !player.p.clientScriptInitialized )
-			continue
+		Assert( varName in _uiVars )
+		Assert( typeof value != "string" )
 
-		Remote_CallFunction_UI( player, "ServerCallback_SetUIVar", _uiVarHandles[varName], value )
+		if ( _uiVars[ varName ] == value )
+			return
+
+		_uiVars[ varName ] = value
+
+		// Run change callback if one exists
+		// (mk): Don't spawn thread if not needed)
+		if ( ( varName in _uiVarChangeCallbacks ) )
+			thread UIVarChangedCallbacks( varName )
+
+		// Update the var on all clients
+		array<entity> players = GetPlayerArray()
+		foreach ( player in players )
+		{
+			if ( !player.p.clientScriptInitialized )
+				continue
+
+			Remote_CallFunction_UI( player, "ServerCallback_SetUIVar", _uiVarHandles[ varName ], value )
+		}
 	}
-}
 #endif // SERVER
 
 function ServerCallback_SetUIVar( varHandle, value )
 {
-	if( !( varHandle in _uiVarHandles ) )
-		return
-		
-	local varName = _uiVarHandles[varHandle]
-
-	_uiVars[varName] = value
-
-	if ( !(varName in _uiVarChangeCallbacks) )
+	if ( !( varHandle in _uiVarHandles ) )
 		return
 
-	foreach ( callbackFunc in _uiVarChangeCallbacks[varName] )
+	local varName = _uiVarHandles[ varHandle ]
+
+	_uiVars[ varName ] = value
+
+	if ( !( varName in _uiVarChangeCallbacks ) )
+		return
+
+	foreach ( callbackFunc in _uiVarChangeCallbacks[ varName ] )
 		callbackFunc()
 }
 
 void function RegisterUIVarChangeCallback( string varName, callbackFunc )
 {
-	if ( !(varName in _uiVarChangeCallbacks) )
-		_uiVarChangeCallbacks[varName] <- []
+	if ( !( varName in _uiVarChangeCallbacks ) )
+		_uiVarChangeCallbacks[ varName ] <- []
 
-	_uiVarChangeCallbacks[varName].append( callbackFunc.bindenv( this ) )
+	_uiVarChangeCallbacks[ varName ].append( callbackFunc.bindenv( this ) )
 }
 
 void function UIVarChangedCallbacks( string varName )
@@ -130,16 +130,16 @@ void function UIVarChangedCallbacks( string varName )
 	if ( !( varName in _uiVarChangeCallbacks ) )
 		return
 
-	foreach ( callbackFunc in _uiVarChangeCallbacks[varName] )
+	foreach ( callbackFunc in _uiVarChangeCallbacks[ varName ] )
 		callbackFunc()
 }
 
 #if SERVER
-void function SyncUIVars( entity player )
-{
-	foreach ( varName, value in _uiVars )
+	void function SyncUIVars( entity player )
 	{
-		Remote_CallFunction_UI( player, "ServerCallback_SetUIVar", _uiVarHandles[varName], value )
+		foreach ( varName, value in _uiVars )
+		{
+			Remote_CallFunction_UI( player, "ServerCallback_SetUIVar", _uiVarHandles[ varName ], value )
+		}
 	}
-}
 #endif

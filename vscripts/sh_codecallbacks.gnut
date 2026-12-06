@@ -1,4 +1,4 @@
-untyped //todo(mk): remove after SetCanUseZipline move to code
+untyped // todo(mk): remove after SetCanUseZipline move to code
 
 global function CodeCallbacksShared_Init
 
@@ -11,7 +11,7 @@ global function SetCallback_CanUseEntityCallback_Retail
 global function CodeCallback_CanUseZipline
 global function CodeCallback_PlayerClassChanged
 global function CodeCallback_OnUseEntity
-//global function CodeCallback_OnUseStart
+// global function CodeCallback_OnUseStart
 global function CodeCallback_OnUseEnd
 global function CodeCallback_OnUseButtonPressed
 global function CodeCallback_OnUseButtonReleased
@@ -32,22 +32,22 @@ global function AddCallback_PlayerCanUseZipline
 global function CodeCallback_CanPlayerReload
 
 #if CLIENT
-global function CodeCallback_OnTurretCancelPressed
-global function CodeCallback_OnWeaponDisable
-global function ClientCodeCallback_PartyUpdated
-global function ClientCodeCallback_PartyMemberAdded
-global function ClientCodeCallback_PartyMemberRemoved
-global function ClientCodeCallback_UserInfoUpdated
-global function AddCallback_OnPartyUpdated
-global function RemoveCallback_OnPartyUpdated
-global function AddCallback_PlayerClassActuallyChanged
+	global function CodeCallback_OnTurretCancelPressed
+	global function CodeCallback_OnWeaponDisable
+	global function ClientCodeCallback_PartyUpdated
+	global function ClientCodeCallback_PartyMemberAdded
+	global function ClientCodeCallback_PartyMemberRemoved
+	global function ClientCodeCallback_UserInfoUpdated
+	global function AddCallback_OnPartyUpdated
+	global function RemoveCallback_OnPartyUpdated
+	global function AddCallback_PlayerClassActuallyChanged
 #endif
 
 #if SERVER
-global function CodeCallback_OnWeaponReload
-global function SetCallback_OnPlayerReload
-global function CodeCallback_OnReloadButtonPressed
-global function SetCallback_OnReloadButtonPressed
+	global function CodeCallback_OnWeaponReload
+	global function SetCallback_OnPlayerReload
+	global function CodeCallback_OnReloadButtonPressed
+	global function SetCallback_OnReloadButtonPressed
 #endif
 
 global function AddCallback_OnVehicleLaunch
@@ -63,7 +63,7 @@ global function AddCallback_CheckPlayerCanUse
 global function RemoveCallback_CheckPlayerCanUse
 
 #if CLIENT
-global function ServerCallback_PlayerChangedTeams
+	global function ServerCallback_PlayerChangedTeams
 #endif
 
 global function CodeCallback_OnPlayerStartZoomIn
@@ -81,37 +81,31 @@ struct
 	#if SERVER
 		void functionref( entity ) Callback_OnPlayerReload
 		void functionref( entity ) Callback_OnPlayerReloadPressed
-		table<entity, int>         currentPlayerTeamMap
+		table<entity, int> currentPlayerTeamMap
 	#endif
 	#if CLIENT
 		var disembarkRUI
 
-		array< void functionref() > partyUpdatedCallbacks
+		array<void functionref()> partyUpdatedCallbacks
 	#endif
 
 	array<bool functionref( entity, entity )> canPlayerUseCheckCallbacks
-
 } file
 
 void function AddCallback_CanUseZipline( CanUseZiplineCallback callbackFunc )
 {
 	#if SERVER
-		if( svGlobal.canUseZiplineCallbacks.contains( callbackFunc ) )
-	#else //CLIENT 
-		if( clGlobal.canUseZiplineCallbacks.contains( callbackFunc ) )
-	#endif 
+		if ( svGlobal.canUseZiplineCallbacks.contains( callbackFunc ) )
+		#else //CLIENT
+			if ( clGlobal.canUseZiplineCallbacks.contains( callbackFunc ) )
+		#endif
 		{
-			mAssert
-			( 
-				0, "Tried to add function %s() but was already added with %s", 
-				string( callbackFunc ),
-				FUNC_NAME() 	
-			)
+			mAssert( 0, "Tried to add function %s() but was already added with %s", string( callbackFunc ), FUNC_NAME() )
 		}
-	
-	#if SERVER 
+
+	#if SERVER
 		svGlobal.canUseZiplineCallbacks.append( callbackFunc )
-	#else //CLIENT 
+	#else //CLIENT
 		clGlobal.canUseZiplineCallbacks.append( callbackFunc )
 	#endif
 }
@@ -135,9 +129,9 @@ void function CodeCallbacksShared_Init()
 	#if CLIENT
 		RegisterConCommandTriggeredCallback( "-useAndReload", CancelDisembark )
 		RegisterConCommandTriggeredCallback( "-use", CancelDisembark )
-		if( Gamemode() == eGamemodes.SURVIVAL || Playlist() == ePlaylists.fs_scenarios )
+		if ( Gamemode() == eGamemodes.SURVIVAL || Playlist() == ePlaylists.fs_scenarios )
 			RegisterConCommandTriggeredCallback( "+offhand4", CheckForAccelerants )
-	
+
 		AddCallback_OnYouDied( FS_ForceDestroyCustomAdsOverlay_Callback )
 	#endif
 
@@ -152,12 +146,10 @@ void function CodeCallbacksShared_Init()
 	#endif
 }
 
-
 void function CodeCallback_AnimationDone( entity ent )
 {
 	Signal( ent, "OnAnimationDone" )
 }
-
 
 void function CodeCallback_AnimationInterrupted( entity ent )
 {
@@ -170,7 +162,6 @@ void function ClearCallback_CanUseEntityCallback( entity ent )
 {
 	ent.e.canUseEntityCallback = null
 }
-
 
 void function SetCallback_CanUseEntityCallback( entity ent, bool functionref( entity, entity ) callbackFunc )
 {
@@ -226,34 +217,33 @@ bool function CodeCallback_CanUseEntity( entity player, entity ent )
 }
 
 #if CLIENT
-	void function ResetZiplineUsageOnQualifiedMoveEvents( entity player, entity zipline ) //(mk): deprecated
+	void function ResetZiplineUsageOnQualifiedMoveEvents( entity player, entity zipline ) // (mk): deprecated
 	{
-		if( !IsValid( player ) ) 
+		if ( !IsValid( player ) )
 			return
-		
+
 		EndSignal( player, "NewZiplineUse", "OnDestroy", "OnDeath" )
-		clGlobal.levelEnt.EndSignal( "LocalClientPlayerRespawned" )		
-		
-		OnThreadEnd
-		(
+		clGlobal.levelEnt.EndSignal( "LocalClientPlayerRespawned" )
+
+		OnThreadEnd(
 			void function() : ( player, zipline )
 			{
-				if( !IsValid( player ) )
-					return 	
-					
+				if ( !IsValid( player ) )
+					return
+
 				player.SetCanUseZipline( true )
 				player.p.bIsMonitoringForZiplineMoveEvents = false
 			}
 		)
-		
-		while( !player.IsMantling() )
+
+		while ( !player.IsMantling() )
 		{
-			if( player.IsOnGround() && !player.IsWallHanging() && !player.IsWallRunning() )
+			if ( player.IsOnGround() && !player.IsWallHanging() && !player.IsWallRunning() )
 				break
-				
-			if( IsNewZipline( player ) )
-				break 
-				
+
+			if ( IsNewZipline( player ) )
+				break
+
 			WaitFrame()
 		}
 	}
@@ -261,17 +251,17 @@ bool function CodeCallback_CanUseEntity( entity player, entity ent )
 
 bool function IsNewZipline( entity player )
 {
-	return IsValid( player.Zipline_GetActiveZipline() ) && IsValid( player.Zipline_GetLastZipline() ) && player.Zipline_GetActiveZipline() != player.Zipline_GetLastZipline()
+	return IsValid( player.Zipline_GetActiveZipline() ) && IsValid( player.Zipline_GetLastZipline() ) &&
+		player.Zipline_GetActiveZipline() != player.Zipline_GetLastZipline()
 }
 
 void function SetPlayerCanUseZipline( entity player, bool setting )
 {
 	player.SetCanUseZipline( setting )
-	
 	// #if CLIENT
-		// if( setting )
-			// Signal( player, "NewZiplineUse" )
-	// #endif 
+	// if( setting )
+	// Signal( player, "NewZiplineUse" )
+	// #endif
 }
 
 const float ZIPLINE_MAX_USE_ANGLE = 35.0
@@ -279,10 +269,10 @@ bool function CodeCallback_CanUseZipline( entity player, entity zipline, vector 
 {
 	if ( !IsValid( player ) )
 		return false
-	
-	if( !player.canUseZipline )	//&& !IsNewZipline( player )
+
+	if ( !player.canUseZipline ) // && !IsNewZipline( player )
 		return false
-	
+
 	if ( !player.IsHuman() )
 		return false
 
@@ -298,7 +288,7 @@ bool function CodeCallback_CanUseZipline( entity player, entity zipline, vector 
 
 	if ( GetGameState() >= eGameState.WinnerDetermined )
 		return false
-		
+
 	#if SERVER
 		foreach ( func in svGlobal.canUseZiplineCallbacks )
 		{
@@ -316,7 +306,6 @@ bool function CodeCallback_CanUseZipline( entity player, entity zipline, vector 
 	return true
 }
 
-
 void function AddCallback_PlayerCanUseZipline( bool functionref( entity, entity, vector ) callbackFunc )
 {
 	#if SERVER
@@ -325,7 +314,6 @@ void function AddCallback_PlayerCanUseZipline( bool functionref( entity, entity,
 		clGlobal.canUseZiplineCallbacks.append( callbackFunc )
 	#endif
 }
-
 
 bool function CodeCallback_CanPlayerReload( entity player )
 {
@@ -345,15 +333,15 @@ void function AddCallback_PlayerClassChanged( void functionref( entity ) callbac
 }
 
 #if CLIENT
-void function AddCallback_PlayerClassActuallyChanged( void functionref( entity ) callbackFunc )
-{
-	clGlobal.onPlayerClassActuallyChangedCallbacks.append( callbackFunc )
-}
+	void function AddCallback_PlayerClassActuallyChanged( void functionref( entity ) callbackFunc )
+	{
+		clGlobal.onPlayerClassActuallyChangedCallbacks.append( callbackFunc )
+	}
 #endif
 
 void function CodeCallback_PlayerClassChanged( entity player, bool actualSettingsFileChanged )
 {
-	//printt(FUNC_NAME(), player, "actualSettingsFileChanged", actualSettingsFileChanged)
+	// printt(FUNC_NAME(), player, "actualSettingsFileChanged", actualSettingsFileChanged)
 	if ( !IsValid( player ) )
 		return
 
@@ -371,7 +359,7 @@ void function CodeCallback_PlayerClassChanged( entity player, bool actualSetting
 		if ( IsAlive( player ) && IsValid( player ) && GetCurrentPlaylistVarFloat( "pilot_health_multiplier", 0.0 ) != 0.0 )
 		{
 			float pilotHealthMultiplier = GetCurrentPlaylistVarFloat( "pilot_health_multiplier", 1.0 )
-			int pilotMaxHealth          = int( player.GetMaxHealth() * pilotHealthMultiplier )
+			int pilotMaxHealth = int( player.GetMaxHealth() * pilotHealthMultiplier )
 			player.SetMaxHealth( pilotMaxHealth )
 			player.SetHealth( pilotMaxHealth )
 		}
@@ -385,27 +373,27 @@ void function CodeCallback_PlayerClassChanged( entity player, bool actualSetting
 	#if CLIENT
 		player.classChanged = true
 		// Force titan to cast shadows in first person
-		//player.ForceShadowVisible( newClass == "titan" )
+		// player.ForceShadowVisible( newClass == "titan" )
 
 		UpdatePlayerStatusCounts()
-		//MapConVar_Init()
+		// MapConVar_Init()
 
 		/*if ( IsWatchingReplay() )
 			UpdateKillReplayIconPosition()*/
 	#else
 		player.kv.renderColor = "255 255 255 255"
-		
-		if( !Flowstate_PassivesAllowedForMode() )
+
+		if ( !Flowstate_PassivesAllowedForMode() )
 			TakeAllPassives( player )
-		
+
 		InitDamageStates( player )
 	#endif
 
-	//if ( IsClient() && !player.IsTitan() )
-	//	HideRodeoAlert()
+	// if ( IsClient() && !player.IsTitan() )
+	// 	HideRodeoAlert()
 
-	//if ( IsPilot( player ) )
-	//	thread PilotHardLandingThink( player )
+	// if ( IsPilot( player ) )
+	// 	thread PilotHardLandingThink( player )
 
 	#if SERVER
 		player.Signal( "OnChangedPlayerClass" )
@@ -415,62 +403,62 @@ void function CodeCallback_PlayerClassChanged( entity player, bool actualSetting
 }
 
 #if SERVER
-void function CodeCallback_OnWeaponReload( entity weapon )
-{
-	entity weaponOwner = weapon.GetWeaponOwner()
-	if ( !IsAlive( weaponOwner ) )
-		return
+	void function CodeCallback_OnWeaponReload( entity weapon )
+	{
+		entity weaponOwner = weapon.GetWeaponOwner()
+		if ( !IsAlive( weaponOwner ) )
+			return
 
-	if ( !weaponOwner.IsPlayer() )
-		return
+		if ( !weaponOwner.IsPlayer() )
+			return
 
-	if ( !IsPilot( weaponOwner ) )
-		return
+		if ( !IsPilot( weaponOwner ) )
+			return
 
-	//This calls a function that can be set per gamemode. Runs an empty function by default.
-	file.Callback_OnPlayerReload( weaponOwner )
+		// This calls a function that can be set per gamemode. Runs an empty function by default.
+		file.Callback_OnPlayerReload( weaponOwner )
 
-	#if GRUNTCHATTER_ENABLED
-		if ( NPC_GruntChatterSPEnabled( weaponOwner ) )
-			GruntChatter_TryPlayerPilotReloading( weaponOwner )
+		#if GRUNTCHATTER_ENABLED
+			if ( NPC_GruntChatterSPEnabled( weaponOwner ) )
+				GruntChatter_TryPlayerPilotReloading( weaponOwner )
+		#endif
+
+		if ( InfiniteAmmoEnabled() && weapon.UsesClipsForAmmo() )
+		{
+			int maxClipSize = weapon.GetWeaponSettingInt( eWeaponVar.ammo_clip_size )
+			int ammoType = weapon.GetWeaponAmmoPoolType()
+			string ammoRef = AmmoType_GetRefFromIndex( ammoType )
+			int currentAmmo = weapon.GetWeaponPrimaryClipCount()
+			int maxAmmo = weapon.GetWeaponSettingInt( eWeaponVar.ammo_clip_size )
+			int requiredAmmo = maxAmmo - currentAmmo
+			int ammoInInventory = SURVIVAL_CountItemsInInventory( weaponOwner, ammoRef )
+
+			weaponOwner.AmmoPool_SetCapacity( 65535 )
+			weaponOwner.AmmoPool_SetCount( ammoType, ammoInInventory + requiredAmmo + maxClipSize )
+		}
+	}
+
+	void function SetCallback_OnPlayerReload( void functionref( entity ) rules )
+	{
+		file.Callback_OnPlayerReload = rules
+	}
+
+	void function SetCallback_OnReloadButtonPressed( void functionref( entity ) callback )
+	{
+		file.Callback_OnPlayerReloadPressed = callback
+	}
+
+	#if SERVER
+		void function CodeCallback_OnReloadButtonPressed( entity player )
+		{
+			if ( file.Callback_OnPlayerReloadPressed != null )
+				file.Callback_OnPlayerReloadPressed( player )
+		}
 	#endif
 
-	if ( InfiniteAmmoEnabled() && weapon.UsesClipsForAmmo() )
+	void function PlayerReloadGamemodeLogic_Default( entity player )
 	{
-		int maxClipSize = weapon.GetWeaponSettingInt( eWeaponVar.ammo_clip_size )
-		int ammoType = weapon.GetWeaponAmmoPoolType()
-		string ammoRef = AmmoType_GetRefFromIndex( ammoType )
-		int currentAmmo = weapon.GetWeaponPrimaryClipCount()
-		int maxAmmo = weapon.GetWeaponSettingInt( eWeaponVar.ammo_clip_size )
-		int requiredAmmo = maxAmmo - currentAmmo
-		int ammoInInventory = SURVIVAL_CountItemsInInventory( weaponOwner, ammoRef )
-
-		weaponOwner.AmmoPool_SetCapacity( 65535 )
-		weaponOwner.AmmoPool_SetCount( ammoType, ammoInInventory + requiredAmmo + maxClipSize )
 	}
-}
-
-void function SetCallback_OnPlayerReload( void functionref( entity ) rules )
-{
-	file.Callback_OnPlayerReload = rules
-}
-
-void function SetCallback_OnReloadButtonPressed( void functionref( entity ) callback )
-{
-	file.Callback_OnPlayerReloadPressed = callback
-}
-
-#if SERVER
-void function CodeCallback_OnReloadButtonPressed( entity player )
-{
-	if ( file.Callback_OnPlayerReloadPressed != null )
-		file.Callback_OnPlayerReloadPressed( player )
-}
-#endif
-
-void function PlayerReloadGamemodeLogic_Default( entity player )
-{
-}
 #endif
 
 bool function CodeCallback_OnUseEntity( entity player, entity ent, int useInputFlags )
@@ -500,13 +488,11 @@ bool function CodeCallback_OnUseEntity( entity player, entity ent, int useInputF
 	return true
 }
 
-
 void function AddCallback_CheckPlayerCanUse( bool functionref( entity, entity ) callback )
 {
 	Assert( !file.canPlayerUseCheckCallbacks.contains( callback ), "Callback registered twice" )
 	file.canPlayerUseCheckCallbacks.append( callback )
 }
-
 
 void function RemoveCallback_CheckPlayerCanUse( bool functionref( entity, entity ) callback )
 {
@@ -514,58 +500,58 @@ void function RemoveCallback_CheckPlayerCanUse( bool functionref( entity, entity
 	file.canPlayerUseCheckCallbacks.fastremovebyvalue( callback )
 }
 
-
 #if CLIENT
-void function CancelDisembark( entity player )
-{
-	if ( file.disembarkRUI != null )
+	void function CancelDisembark( entity player )
 	{
-		RuiDestroy( file.disembarkRUI )
-		file.disembarkRUI = null
+		if ( file.disembarkRUI != null )
+		{
+			RuiDestroy( file.disembarkRUI )
+			file.disembarkRUI = null
+		}
 	}
-}
 
-void function CheckForAccelerants( entity player )
-{
-	if(player != GetLocalClientPlayer()) return
-		
-	//printt("Flowstate DEBUG - Trying to use ultimate.")
-	entity ultimateAbility = player.GetOffhandWeapon( OFFHAND_INVENTORY )
-	if ( !IsValid( ultimateAbility ) )
-		return
-
-	int ammoNow = ultimateAbility.GetWeaponPrimaryClipCount()
-	int ammoMax = ultimateAbility.GetWeaponPrimaryClipCountMax()
-	
-	if ( ammoNow < ammoMax )
+	void function CheckForAccelerants( entity player )
 	{
-		//check for accelerants here
-		//printt("Flowstate DEBUG - Check for accelerants here.")
-		array<ConsumableInventoryItem> playerInventory = SURVIVAL_GetPlayerInventory( player )
-	
-		bool playerHasAccelerant
-		foreach ( invItem in playerInventory )
-		{	
-			LootData data = SURVIVAL_Loot_GetLootDataByIndex( invItem.type )
-			if( data.ref == "health_pickup_ultimate" )
+		if ( player != GetLocalClientPlayer() )
+			return
+
+		// printt("Flowstate DEBUG - Trying to use ultimate.")
+		entity ultimateAbility = player.GetOffhandWeapon( OFFHAND_INVENTORY )
+		if ( !IsValid( ultimateAbility ) )
+			return
+
+		int ammoNow = ultimateAbility.GetWeaponPrimaryClipCount()
+		int ammoMax = ultimateAbility.GetWeaponPrimaryClipCountMax()
+
+		if ( ammoNow < ammoMax )
+		{
+			// check for accelerants here
+			// printt("Flowstate DEBUG - Check for accelerants here.")
+			array<ConsumableInventoryItem> playerInventory = SURVIVAL_GetPlayerInventory( player )
+
+			bool playerHasAccelerant
+			foreach ( invItem in playerInventory )
 			{
-				playerHasAccelerant = true
+				LootData data = SURVIVAL_Loot_GetLootDataByIndex( invItem.type )
+				if ( data.ref == "health_pickup_ultimate" )
+				{
+					playerHasAccelerant = true
+				}
+			}
+
+			if ( playerHasAccelerant )
+			{
+				Consumable_UseItemByType( player, 5 )
+				SURVIVAL_RemoveFromPlayerInventory( player, "health_pickup_ultimate", 1 )
 			}
 		}
-
-		if( playerHasAccelerant )
+		else if ( ammoNow >= ammoMax )
 		{
-			Consumable_UseItemByType(player, 5)
-			SURVIVAL_RemoveFromPlayerInventory(player, "health_pickup_ultimate", 1)
+			#if DEVELOPER
+				// printt("Flowstate DEBUG - Ultimate is ready we can't use accelerants.")
+			#endif
 		}
-	} 
-	else if ( ammoNow >= ammoMax )
-	{
-		#if DEVELOPER
-			//printt("Flowstate DEBUG - Ultimate is ready we can't use accelerants.")
-		#endif
 	}
-}
 
 #endif
 
@@ -581,24 +567,21 @@ void function CodeCallback_OnUseEnd( entity player )
 		player.Lunge_ClearTarget()
 }
 
-
 void function AddCallback_OnUseButtonPressed( entity player, void functionref( entity ) callbackFunc )
 {
 	if ( player.e.onPlayerUseButtonPressed.contains( callbackFunc ) )
 		return
-	
+
 	player.e.onPlayerUseButtonPressed.append( callbackFunc )
 }
-
 
 void function RemoveCallback_OnUseButtonPressed( entity player, void functionref( entity ) callbackFunc )
 {
 	if ( !player.e.onPlayerUseButtonPressed.contains( callbackFunc ) )
 		return
-	
+
 	player.e.onPlayerUseButtonPressed.fastremovebyvalue( callbackFunc )
 }
-
 
 void function CodeCallback_OnUseButtonPressed( entity player )
 {
@@ -610,7 +593,6 @@ void function CodeCallback_OnUseButtonPressed( entity player )
 	}
 }
 
-
 void function AddCallback_OnUseButtonReleased( entity player, void functionref( entity ) callbackFunc )
 {
 	Assert( player.IsPlayer() )
@@ -619,14 +601,12 @@ void function AddCallback_OnUseButtonReleased( entity player, void functionref( 
 	player.e.onPlayerUseButtonReleased.append( callbackFunc )
 }
 
-
 void function RemoveCallback_OnUseButtonReleased( entity player, void functionref( entity ) callbackFunc )
 {
 	int ornull funcPos = player.e.onPlayerUseButtonReleased.find( callbackFunc )
 	Assert( funcPos != null, "Cannot remove " + string( callbackFunc ) + " that was not added to entity" )
 	player.e.onPlayerUseButtonReleased.remove( expect int( funcPos ) )
 }
-
 
 void function CodeCallback_OnUseButtonReleased( entity player )
 {
@@ -638,13 +618,13 @@ void function CodeCallback_OnUseButtonReleased( entity player )
 }
 
 #if CLIENT
-void function CodeCallback_OnTurretCancelPressed( entity player )
-{
-	if ( InPrediction() && !IsFirstTimePredicted() )
-		return
+	void function CodeCallback_OnTurretCancelPressed( entity player )
+	{
+		if ( InPrediction() && !IsFirstTimePredicted() )
+			return
 
-	ScreenFade( player, 0, 0, 0, 255, 0.1, 1.0, FFADE_OUT )
-}
+		ScreenFade( player, 0, 0, 0, 255, 0.1, 1.0, FFADE_OUT )
+	}
 #endif // #if CLIENT
 
 // code triggering script error with useful message
@@ -653,14 +633,12 @@ void function CodeCallback_ForceScriptError( entity ent, string errorMsg )
 	Assert( 0, errorMsg )
 }
 
-
 void function AddCallback_OnVehicleLaunch( entity ent, void functionref( entity ) callbackFunc )
 {
 	Assert( !ent.e.onVehicleLaunchCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " to entity" )
 
 	ent.e.onVehicleLaunchCallbacks.append( callbackFunc )
 }
-
 
 void function CodeCallback_OnVehicleLaunch( entity vehicle )
 {
@@ -671,14 +649,12 @@ void function CodeCallback_OnVehicleLaunch( entity vehicle )
 	}
 }
 
-
 void function AddCallback_OnVehicleCollide( entity ent, void functionref( entity ) callbackFunc )
 {
 	Assert( !ent.e.onVehicleCollideCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " to entity" )
 
 	ent.e.onVehicleCollideCallbacks.append( callbackFunc )
 }
-
 
 void function CodeCallback_OnVehicleCollide( entity vehicle )
 {
@@ -689,106 +665,103 @@ void function CodeCallback_OnVehicleCollide( entity vehicle )
 	}
 }
 
-
-array <void functionref(entity, int, int)> s_callbacksOnPlayerChangedTeam
+array<void functionref( entity, int, int )> s_callbacksOnPlayerChangedTeam
 void function AddCallback_OnPlayerChangedTeam( void functionref( entity player, int oldTeam, int newTeam ) func )
 {
 	s_callbacksOnPlayerChangedTeam.append( func )
 }
 
-array <void functionref(entity)> s_callbacksOnPlayerZoomIn
+array<void functionref( entity )> s_callbacksOnPlayerZoomIn
 void function AddCallback_OnPlayerZoomIn( void functionref( entity player ) func )
 {
 	s_callbacksOnPlayerZoomIn.append( func )
 }
 
-array <void functionref(entity)> s_callbacksOnPlayerZoomOut
+array<void functionref( entity )> s_callbacksOnPlayerZoomOut
 void function AddCallback_OnPlayerZoomOut( void functionref( entity player ) func )
 {
 	s_callbacksOnPlayerZoomOut.append( func )
 }
 
-table < int, array <bool functionref(entity, int)> > s_callbacksCanStartCustomWeaponActivity
+table<int, array<bool functionref( entity, int )> > s_callbacksCanStartCustomWeaponActivity
 void function AddCallback_CanStartCustomWeaponActivity( int activity, bool functionref( entity player, int activity ) func )
 {
-	if ( !(activity in s_callbacksCanStartCustomWeaponActivity) )
+	if ( !( activity in s_callbacksCanStartCustomWeaponActivity ) )
 	{
 		s_callbacksCanStartCustomWeaponActivity[ activity ] <- []
 	}
 
 	Assert( !s_callbacksCanStartCustomWeaponActivity[ activity ].contains( func ) )
-	s_callbacksCanStartCustomWeaponActivity[activity].append( func )
+	s_callbacksCanStartCustomWeaponActivity[ activity ].append( func )
 }
 
 #if SERVER
-void function OnClientConnected( entity player )
-{
-	file.currentPlayerTeamMap[player] <- player.GetTeam()
-}
+	void function OnClientConnected( entity player )
+	{
+		file.currentPlayerTeamMap[ player ] <- player.GetTeam()
+	}
 
+	void function OnClientDisconnected( entity player )
+	{
+		if ( player in file.currentPlayerTeamMap )
+			delete file.currentPlayerTeamMap[ player ]
 
-void function OnClientDisconnected( entity player )
-{
-	if ( player in file.currentPlayerTeamMap )
-		delete file.currentPlayerTeamMap[player]
+		UpdatePlayerCounts()
+	}
 
-	UpdatePlayerCounts()
-}
+	void function OnPlayerEntityChangedTeam( entity player )
+	{
+		// Assert( player.GetClassName() == "player" )
+		int oldTeam = ( player in file.currentPlayerTeamMap ? file.currentPlayerTeamMap[ player ] : TEAM_INVALID )
+		int newTeam = player.GetTeam()
 
-void function OnPlayerEntityChangedTeam( entity player )
-{
-	// Assert( player.GetClassName() == "player" )
-	int oldTeam = (player in file.currentPlayerTeamMap ? file.currentPlayerTeamMap[player] : TEAM_INVALID)
-	int newTeam = player.GetTeam()
+		foreach ( void functionref( entity, int, int ) callbackFunc in s_callbacksOnPlayerChangedTeam )
+			callbackFunc( player, oldTeam, newTeam )
 
-	foreach( void functionref(entity, int, int) callbackFunc in s_callbacksOnPlayerChangedTeam )
-		callbackFunc( player, oldTeam, newTeam )
-
-	foreach ( ent in GetPlayerArray() )
-		Remote_CallFunction_Replay( ent, "ServerCallback_PlayerChangedTeams", player, oldTeam, newTeam )
-}
+		foreach ( ent in GetPlayerArray() )
+			Remote_CallFunction_Replay( ent, "ServerCallback_PlayerChangedTeams", player, oldTeam, newTeam )
+	}
 #endif
 
 #if CLIENT
-void function ServerCallback_PlayerChangedTeams( entity player, int oldTeam, int newTeam )
-{
-	if ( !IsValid( player ) )
-		return // todo(dw)
-
-	ShEHI_OnPlayerChangedTeam( player, oldTeam, newTeam )
-	
-	Signal( player, "ChangedTeam" )
-
-	foreach( void functionref(entity, int, int) callbackFunc in s_callbacksOnPlayerChangedTeam )
-		callbackFunc( player, oldTeam, newTeam )
-
-	#if DEVELOPER
-		if ( oldTeam == TEAM_INVALID || newTeam == TEAM_INVALID )
-			return
-
+	void function ServerCallback_PlayerChangedTeams( entity player, int oldTeam, int newTeam )
+	{
 		if ( !IsValid( player ) )
-			return
+			return // todo(dw)
 
-		string playerName = player.GetPlayerName()
-		vector playerNameColor = OBITUARY_COLOR_ENEMY
-		string teamString      = "Team " + newTeam
+		ShEHI_OnPlayerChangedTeam( player, oldTeam, newTeam )
 
-		if ( newTeam == 1 )
-		{
-			playerNameColor = <200, 200, 210>
-			teamString = "Spectator"
-		}
-		else if ( newTeam == GetLocalViewPlayer().GetTeam() )
-		{
-			playerNameColor = OBITUARY_COLOR_FRIENDLY
-			//teamString = "FRIENDLY"
-		}
+		Signal( player, "ChangedTeam" )
 
-		//if ( !IsRecruitMode() )
-		//	Obituary_Print( playerName, "CHANGED TEAMS TO", teamString, playerNameColor, OBITUARY_COLOR_WEAPON, playerNameColor )
-	#endif
-	//"Switching " + player.GetPlayerNameWithClanTag() + " from " + GetTeamStr( team1 ) + " to " + GetTeamStr( team2 )
-}
+		foreach ( void functionref( entity, int, int ) callbackFunc in s_callbacksOnPlayerChangedTeam )
+			callbackFunc( player, oldTeam, newTeam )
+
+		#if DEVELOPER
+			if ( oldTeam == TEAM_INVALID || newTeam == TEAM_INVALID )
+				return
+
+			if ( !IsValid( player ) )
+				return
+
+			string playerName = player.GetPlayerName()
+			vector playerNameColor = OBITUARY_COLOR_ENEMY
+			string teamString = "Team " + newTeam
+
+			if ( newTeam == 1 )
+			{
+				playerNameColor = < 200, 200, 210 >
+				teamString = "Spectator"
+			}
+			else if ( newTeam == GetLocalViewPlayer().GetTeam() )
+			{
+				playerNameColor = OBITUARY_COLOR_FRIENDLY
+				// teamString = "FRIENDLY"
+			}
+			// if ( !IsRecruitMode() )
+			// 	Obituary_Print( playerName, "CHANGED TEAMS TO", teamString, playerNameColor, OBITUARY_COLOR_WEAPON, playerNameColor )
+		#endif
+		// "Switching " + player.GetPlayerNameWithClanTag() + " from " + GetTeamStr( team1 ) + " to " + GetTeamStr( team2 )
+	}
 #endif
 
 void function CodeCallback_OnPlayerStartZoomIn( entity player )
@@ -799,7 +772,6 @@ void function CodeCallback_OnPlayerStartZoomIn( entity player )
 	}
 }
 
-
 void function CodeCallback_OnPlayerStartZoomOut( entity player )
 {
 	foreach ( func in s_callbacksOnPlayerZoomOut )
@@ -807,7 +779,6 @@ void function CodeCallback_OnPlayerStartZoomOut( entity player )
 		func( player )
 	}
 }
-
 
 bool function CodeCallback_CanStartCustomWeaponActivity( entity player, int activity )
 {
@@ -824,70 +795,70 @@ bool function CodeCallback_CanStartCustomWeaponActivity( entity player, int acti
 }
 
 #if CLIENT
-void function CodeCallback_OnWeaponDisable( entity weapon )
-{
-	entity weaponOwner = weapon.GetWeaponOwner()
-	if ( !IsAlive( weaponOwner ) )
-		return
-
-	if ( !weaponOwner.IsPlayer() )
-		return
-
-	if ( !IsPilot( weaponOwner ) )
-		return
-
-	if ( weaponOwner != GetLocalClientPlayer() || weaponOwner != GetLocalViewPlayer() )
-		return
-
-	HidePlayerHint( "#NO_RESERVE_AMMO" )
-}
-
-void function ClientCodeCallback_PartyUpdated()
-{
-	#if DEVELOPER
-		printt( "ClientCodeCallback_PartyUpdated" )
-	#endif
-	
-	foreach ( callbackFunc in file.partyUpdatedCallbacks )
+	void function CodeCallback_OnWeaponDisable( entity weapon )
 	{
-		callbackFunc()
-	}
-}
+		entity weaponOwner = weapon.GetWeaponOwner()
+		if ( !IsAlive( weaponOwner ) )
+			return
 
-void function ClientCodeCallback_PartyMemberAdded()
-{
-	#if DEVELOPER
-		printt( "ClientCodeCallback_PartyMemberAdded" )
-	#endif
-}
+		if ( !weaponOwner.IsPlayer() )
+			return
 
-void function ClientCodeCallback_PartyMemberRemoved()
-{
-	#if DEVELOPER
-		printt( "ClientCodeCallback_PartyMemberRemoved" )
-	#endif
-}
+		if ( !IsPilot( weaponOwner ) )
+			return
 
-void function ClientCodeCallback_UserInfoUpdated( string hardware, string uid )
-{
-	#if DEVELOPER
-		printt( "ClientCodeCallback_UserInfoUpdated( " + hardware + ", " + uid + ")" )
-	#endif
-}
+		if ( weaponOwner != GetLocalClientPlayer() || weaponOwner != GetLocalViewPlayer() )
+			return
 
-void function AddCallback_OnPartyUpdated( void functionref() callbackFunc )
-{
-	if ( file.partyUpdatedCallbacks.contains( callbackFunc ) )
-	{
-		Assert( false, "Tried to add a callback that was already added" )
+		HidePlayerHint( "#NO_RESERVE_AMMO" )
 	}
 
-	file.partyUpdatedCallbacks.append( callbackFunc )
-}
+	void function ClientCodeCallback_PartyUpdated()
+	{
+		#if DEVELOPER
+			printt( "ClientCodeCallback_PartyUpdated" )
+		#endif
 
-void function RemoveCallback_OnPartyUpdated( void functionref() callbackFunc )
-{
-	Assert( file.partyUpdatedCallbacks.contains( callbackFunc ) )
-	file.partyUpdatedCallbacks.fastremovebyvalue( callbackFunc )
-}
+		foreach ( callbackFunc in file.partyUpdatedCallbacks )
+		{
+			callbackFunc()
+		}
+	}
+
+	void function ClientCodeCallback_PartyMemberAdded()
+	{
+		#if DEVELOPER
+			printt( "ClientCodeCallback_PartyMemberAdded" )
+		#endif
+	}
+
+	void function ClientCodeCallback_PartyMemberRemoved()
+	{
+		#if DEVELOPER
+			printt( "ClientCodeCallback_PartyMemberRemoved" )
+		#endif
+	}
+
+	void function ClientCodeCallback_UserInfoUpdated( string hardware, string uid )
+	{
+		#if DEVELOPER
+			printt( "ClientCodeCallback_UserInfoUpdated( " + hardware + ", " + uid + ")" )
+		#endif
+	}
+
+	void function AddCallback_OnPartyUpdated( void functionref() callbackFunc )
+	{
+		if ( file.partyUpdatedCallbacks.contains( callbackFunc ) )
+		{
+			Assert( false, "Tried to add a callback that was already added" )
+		}
+
+		file.partyUpdatedCallbacks.append( callbackFunc )
+	}
+
+	void function RemoveCallback_OnPartyUpdated( void functionref() callbackFunc )
+	{
+		Assert( file.partyUpdatedCallbacks.contains( callbackFunc ) )
+		file.partyUpdatedCallbacks.fastremovebyvalue( callbackFunc )
+	}
 #endif

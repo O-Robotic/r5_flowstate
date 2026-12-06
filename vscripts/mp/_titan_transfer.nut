@@ -4,8 +4,8 @@ global function TitanTransfer_Init
 
 global function PilotBecomesTitan
 global function TitanBecomesPilot
-//global function CreateAutoTitanForPlayer_ForTitanBecomesPilot
-//global function CreateAutoTitanForPlayer_FromTitanLoadout
+// global function CreateAutoTitanForPlayer_ForTitanBecomesPilot
+// global function CreateAutoTitanForPlayer_FromTitanLoadout
 global function CopyWeapons
 global function StorePilotWeapons
 global function RetrievePilotWeapons
@@ -47,7 +47,7 @@ function TitanCoreEffectTransfer_threaded( entity soul, entity titan, entity old
 	soul.s.coreEffect.ent = soul.s.coreEffect.func( titan, soul.s.coreEffect.parameter )
 }
 
-void function OnClassChangeBecomePilot( entity player, entity titan ) //Stuff here used to be in old CPlayer:OnChangedPlayerClass, for turning into Pilot class
+void function OnClassChangeBecomePilot( entity player, entity titan ) // Stuff here used to be in old CPlayer:OnChangedPlayerClass, for turning into Pilot class
 {
 	player.ClearDoomed()
 	player.UnsetUsable()
@@ -58,7 +58,7 @@ void function OnClassChangeBecomePilot( entity player, entity titan ) //Stuff he
 	RandomizeHead( player )
 }
 
-void function OnClassChangeBecomeTitan( entity player, entity titan ) //Stuff here used to be in old CPlayer:OnChangedPlayerClass, for turning into Titan class
+void function OnClassChangeBecomeTitan( entity player, entity titan ) // Stuff here used to be in old CPlayer:OnChangedPlayerClass, for turning into Titan class
 {
 	CodeCallback_PlayerInTitanCockpit( player, player )
 	player.Minimap_SetHeightTracking( false )
@@ -214,7 +214,7 @@ function TransferHealth( srcEnt, destEnt )
 {
 	destEnt.SetMaxHealth( srcEnt.GetMaxHealth() )
 	destEnt.SetHealth( srcEnt.GetHealth() )
-	//destEnt.SetHealthPerSegment( srcEnt.GetHealthPerSegment() )
+	// destEnt.SetHealthPerSegment( srcEnt.GetHealthPerSegment() )
 }
 
 // entity function CreateAutoTitanForPlayer_FromTitanLoadout( entity player, TitanLoadoutDef loadout, vector origin, vector angles )
@@ -266,60 +266,61 @@ void function SetTitanSpawnOptionsFromLoadout( entity titan, TitanLoadoutDef loa
 	titan.ai.titanSpawnLoadout = loadout
 }
 
-//TitanLoadoutDef function GetTitanLoadoutFromPlayerInventory( entity player ) //TODO: Examine necessity for this? Was needed in R1 where TItans could pick up weapons off the ground, but may not be needed in R2 anymore. Might just be fine to call GetTitanLoadoutForPlayer()
-//{
-	// TitanLoadoutDef loadout = GetTitanLoadoutForPlayer( player )
-	// loadout.setFile = player.GetPlayerSettings()
-	// loadout.setFileMods = UntypedArrayToStringArray( player.GetPlayerSettingsMods() )
+// TitanLoadoutDef function GetTitanLoadoutFromPlayerInventory( entity player ) //TODO: Examine necessity for this? Was needed in R1 where
+// TItans could pick up weapons off the ground, but may not be needed in R2 anymore. Might just be fine to call GetTitanLoadoutForPlayer()
+// {
+// TitanLoadoutDef loadout = GetTitanLoadoutForPlayer( player )
+// loadout.setFile = player.GetPlayerSettings()
+// loadout.setFileMods = UntypedArrayToStringArray( player.GetPlayerSettingsMods() )
 
-	// array mainWeapons = player.GetMainWeapons()
-	// if ( mainWeapons.len() )
-	// {
-	// 	entity wep = player.GetMainWeapons()[0]
-	// 	loadout.primary = wep.GetWeaponClassName()
-	// 	loadout.primaryMods = wep.GetMods()
-	// }
+// array mainWeapons = player.GetMainWeapons()
+// if ( mainWeapons.len() )
+// {
+// 	entity wep = player.GetMainWeapons()[0]
+// 	loadout.primary = wep.GetWeaponClassName()
+// 	loadout.primaryMods = wep.GetMods()
+// }
 
-	// entity ord = player.GetOffhandWeapon(OFFHAND_ORDNANCE)
-	// if ( ord )
-	// {
-	// 	loadout.ordnance = ord.GetWeaponClassName()
-	// 	loadout.ordnanceMods = ord.GetMods()
-	// }
+// entity ord = player.GetOffhandWeapon(OFFHAND_ORDNANCE)
+// if ( ord )
+// {
+// 	loadout.ordnance = ord.GetWeaponClassName()
+// 	loadout.ordnanceMods = ord.GetMods()
+// }
 
-	// entity tac = player.GetOffhandWeapon(OFFHAND_SPECIAL)
-	// if ( tac )
-	// {
-	// 	loadout.special = tac.GetWeaponClassName()
-	// 	loadout.specialMods = tac.GetMods()
-	// }
+// entity tac = player.GetOffhandWeapon(OFFHAND_SPECIAL)
+// if ( tac )
+// {
+// 	loadout.special = tac.GetWeaponClassName()
+// 	loadout.specialMods = tac.GetMods()
+// }
 
-	// entity antirodeo = player.GetOffhandWeapon(OFFHAND_ANTIRODEO)
-	// if ( antirodeo )
-	// {
-	// 	loadout.antirodeo = antirodeo.GetWeaponClassName()
-	// 	loadout.antirodeoMods = antirodeo.GetMods()
-	// }
+// entity antirodeo = player.GetOffhandWeapon(OFFHAND_ANTIRODEO)
+// if ( antirodeo )
+// {
+// 	loadout.antirodeo = antirodeo.GetWeaponClassName()
+// 	loadout.antirodeoMods = antirodeo.GetMods()
+// }
 
-	// entity melee = player.GetMeleeWeapon()
-	// if ( melee )
-	// 	loadout.melee = melee.GetWeaponClassName()
+// entity melee = player.GetMeleeWeapon()
+// if ( melee )
+// 	loadout.melee = melee.GetWeaponClassName()
 
-	// return loadout
-//}
+// return loadout
+// }
 
 void function ForceTitanSustainedDischargeEnd( entity player )
 {
-    // To disable core's while disembarking
+	// To disable core's while disembarking
 	local weapons = player.GetOffhandWeapons()
-   	foreach ( weapon in weapons )
-   	{
-   		if ( weapon.IsChargeWeapon() )
-   			weapon.ForceChargeEndNoAttack()
+	foreach ( weapon in weapons )
+	{
+		if ( weapon.IsChargeWeapon() )
+			weapon.ForceChargeEndNoAttack()
 
-   		if ( weapon.IsSustainedDischargeWeapon() && weapon.IsDischarging() )
-   			weapon.ForceSustainedDischargeEnd();
-   	}
+		if ( weapon.IsSustainedDischargeWeapon() && weapon.IsDischarging() )
+			weapon.ForceSustainedDischargeEnd()
+	}
 }
 
 function TitanBecomesPilot( entity player, entity titan )
@@ -344,7 +345,7 @@ function TitanBecomesPilot( entity player, entity titan )
 	// ForceTitanSustainedDischargeEnd( player )
 
 	// TransferHealth( player, titan )
-	//Transfer children before player becomes pilot model
+	// Transfer children before player becomes pilot model
 	// player.TransferChildrenTo( titan )
 	// player.TransferTethersToEntity( titan )
 	// entity soul = player.GetTitanSoul()
@@ -352,10 +353,10 @@ function TitanBecomesPilot( entity player, entity titan )
 	// Assert( player.GetTitanSoul() == null )
 
 	// this must happen before changing the players settings
-	//TransferDamageStates( player, titan )
+	// TransferDamageStates( player, titan )
 
 	// cant have a titan passive when you're not a titan
-	//akeAllTitanPassives( player )
+	// akeAllTitanPassives( player )
 
 	// player.SetPlayerSettingsWithMods( player.s.storedPlayerSettings, player.s.storedPlayerSettingsMods )
 	// player.SetPlayerSettingPosMods( PLAYERPOSE_STANDING, player.s.storedPlayerStandMods )
@@ -408,7 +409,7 @@ function TitanBecomesPilot( entity player, entity titan )
 	// }
 
 	// Ensure rodeo doesn't happen straight away, if a nearby Titan runs by
-	//Rodeo_SetCooldown( player )
+	// Rodeo_SetCooldown( player )
 
 	// if ( player.cloakedForever )
 	// {
@@ -420,7 +421,7 @@ function TitanBecomesPilot( entity player, entity titan )
 	// 	StimPlayer( player, USE_TIME_INFINITE )
 	// }
 
-	//soul.Signal( "PlayerDisembarkedTitan", { player = player } )
+	// soul.Signal( "PlayerDisembarkedTitan", { player = player } )
 
 	// no longer owned
 	// if ( soul.capturable )
@@ -442,10 +443,8 @@ function TitanBecomesPilot( entity player, entity titan )
 function PilotBecomesTitan( entity player, entity titan, bool fullCopy = true )
 {
 	// player.SetPetTitan( null )
-
 	// // puts the weapons into a table
 	// StorePilotWeapons( player )
-
 	// #if HAS_TITAN_WEAPON_SWAPPING
 	// {
 	// 	foreach ( weapon in titan.GetMainWeapons() )
@@ -456,20 +455,16 @@ function PilotBecomesTitan( entity player, entity titan, bool fullCopy = true )
 	// 	}
 	// }
 	// #endif
-
 	// if ( fullCopy )
 	// {
 	// 	CopyWeapons( titan, player )
 	// }
-
 	// //Should only be the first time a player embarks into a Titan that Titan's life.
 	// //Check with differ if there is a better way than .e.var on the soul.
 	// //TitanLoadoutDef loadout = GetTitanLoadoutForPlayer( player )
 	// //PROTO_DisplayTitanLoadouts( player, titan, loadout )
-
 	// entity soul = titan.GetTitanSoul()
 	// soul.soul.lastOwner = player
-
 	// player.s.storedPlayerSettings <- player.GetPlayerSettings()
 	// player.s.storedPlayerSettingsMods <- player.GetPlayerSettingsMods()
 	// player.s.storedPlayerStandMods <- player.GetPlayerModsForPos( PLAYERPOSE_STANDING )
@@ -477,10 +472,8 @@ function PilotBecomesTitan( entity player, entity titan, bool fullCopy = true )
 	// player.s.storedPlayerSkinIndex <- player.GetSkin()
 	// player.s.storedPlayerCamoIndex <- player.GetCamo()
 	// printt( player.GetSkin(), player.GetCamo() )
-
 	// string settings = GetSoulPlayerSettings( soul )
 	// var titanTint = Dev_GetAISettingByKeyField_Global( settings, "titan_tint" )
-
 	// if ( titanTint != null )
 	// {
 	// 	expect string( titanTint )
@@ -490,14 +483,12 @@ function PilotBecomesTitan( entity player, entity titan, bool fullCopy = true )
 	// {
 	// 	Highlight_ClearEnemyHighlight( player )
 	// }
-
 	// if ( !player.GetParent() )
 	// {
 	// 	player.SetOrigin( titan.GetOrigin() )
 	// 	player.SetAngles( titan.GetAngles() )
 	// 	player.SetVelocity( Vector( 0,0,0 ) )
 	// }
-
 	// if ( soul.capturable )
 	// {
 	// 	printt( player.GetPetTitan(), player.GetNextTitanRespawnAvailable() )
@@ -505,7 +496,6 @@ function PilotBecomesTitan( entity player, entity titan, bool fullCopy = true )
 	// 		player.s.savedTitanBuildTimer <- null
 	// 	else
 	// 		player.s.savedTitanBuildTimer <- player.GetNextTitanRespawnAvailable()
-
 	// 	if ( GameRules_GetGameMode() == "ctt" )
 	// 	{
 	// 		titan.Minimap_AlwaysShow( 0, null )
@@ -514,12 +504,9 @@ function PilotBecomesTitan( entity player, entity titan, bool fullCopy = true )
 	// 		player.SetHudInfoVisibilityTestAlwaysPasses( true )
 	// 	}
 	// }
-
 	// SetSoulOwner( soul, player )
-
 	// if ( soul.GetBossPlayer() != player )
 	// 	SoulBecomesOwnedByPlayer( soul, player )
-
 	// foreach ( int passive, _ in level.titanPassives )
 	// {
 	// 	if ( SoulHasPassive( soul, passive ) )
@@ -527,62 +514,49 @@ function PilotBecomesTitan( entity player, entity titan, bool fullCopy = true )
 	// 		GiveTitanPassiveLifeLong( player, passive )
 	// 	}
 	// }
-
 	// asset model = titan.GetModelName()
 	// int skin = titan.GetSkin()
 	// int camo = titan.GetCamo()
 	// int decal = titan.GetDecal()
 	// TitanSettings titanSettings = titan.ai.titanSettings
 	// array<string> mods = titanSettings.titanSetFileMods
-
 	// player.SetPlayerSettingsFromDataTable( { playerSetFile = titanSettings.titanSetFile, playerSetFileMods = mods } )
 	// var title = GetGlobalSettingsString( settings, "printname" )
-
 	// if ( title != null )
 	// {
 	// 	player.SetTitle( expect string( title ) )
 	// }
-
 	// if ( IsAlive( player ) )
 	// 	TransferHealth( titan, player )
-
 	// player.SetModel( model )
 	// player.SetSkin( skin )
 	// player.SetCamo( camo )
 	// player.SetDecal( decal )
 	// player.SetPoseParametersSameAs( titan )
 	// player.SequenceTransitionFromEntity( titan )
-
 	// // no cloak titan
 	// player.SetCloakDuration( 0, 0, 0 )
-
 	// // this must happen after changing the players settings
 	// TransferDamageStates( titan, player )
-
 	// titan.TransferTethersToEntity( player )
-
 	// //We parent the player to the titan in the process of embarking
 	// //Must clear parent when transfering children to avoid parenting the player to himself
 	// if ( player.GetParent() == titan )
 	// 	player.ClearParent()
 	// //Transfer children after player has become titan model.
 	// titan.TransferChildrenTo( player )
-
 	// player.SetOrigin( titan.GetOrigin() )
 	// player.SetAngles( titan.GetAngles() )
 	// player.SetVelocity( Vector( 0,0,0 ) )
-
 	// soul.e.embarkCount++
 	// soul.Signal( "PlayerEmbarkedTitan", { player = player } )
 	// player.Signal( "PlayerEmbarkedTitan", { titan = titan } )
 	// titan.Signal( "TitanStopsThinking" )
-
 	// // Added via AddCallback_OnPilotBecomesTitan
 	// foreach ( callbackFunc in svGlobal.onPilotBecomesTitanCallbacks )
 	// {
 	// 	callbackFunc( player, titan )
 	// }
-
 	// #if DEVELOPER
 	// 	thread Dev_CheckTitanIsDeletedAtEndOfPilotBecomesTitan( titan )
 	// #endif

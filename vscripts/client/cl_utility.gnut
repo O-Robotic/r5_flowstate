@@ -2,10 +2,10 @@ untyped
 
 globalize_all_functions
 
-//=========================================================
-//	cl_utility
+// =========================================================
+// 	cl_utility
 //
-//=========================================================
+// =========================================================
 
 global struct AttackerDisplayNameStruct
 {
@@ -15,21 +15,20 @@ global struct AttackerDisplayNameStruct
 	int damageSourceId
 }
 
-
-string dev_messageString        = ""
-string dev_messageSubString     = ""
+string dev_messageString = ""
+string dev_messageSubString = ""
 
 string dev_infoPanelTitleString = ""
-string dev_infoPanelTextString  = ""
+string dev_infoPanelTextString = ""
 
-global const int RUMBLE_FLAGS_NONE 				= 0x0000
-global const int RUMBLE_FLAG_STOP				= 0x0001 // Stop any instance of this type of effect that's already playing.
-global const int RUMBLE_FLAG_LOOP				= 0x0002 // Make this effect loop.
-global const int RUMBLE_FLAG_RESTART			= 0x0004 // If this effect is already playing, restart it.
-global const int RUMBLE_FLAG_UPDATE_SCALE		= 0x0008 // Apply DATA to this effect if already playing, but don't restart.
-global const int RUMBLE_FLAG_ONLYONE			= 0x0010 // Don't play this effect if it is already playing.
-global const int RUMBLE_FLAG_RANDOM_AMPLITUDE	= 0x0020 // Amplitude scale will be randomly chosen. Between 10% and 100%
-global const int RUMBLE_FLAG_INITIAL_SCALE		= 0x0040 // Data is the initial scale to start this effect ( * 100 )
+global const int RUMBLE_FLAGS_NONE = 0x0
+global const int RUMBLE_FLAG_STOP = 0x1 // Stop any instance of this type of effect that's already playing.
+global const int RUMBLE_FLAG_LOOP = 0x2 // Make this effect loop.
+global const int RUMBLE_FLAG_RESTART = 0x4 // If this effect is already playing, restart it.
+global const int RUMBLE_FLAG_UPDATE_SCALE = 0x8 // Apply DATA to this effect if already playing, but don't restart.
+global const int RUMBLE_FLAG_ONLYONE = 0x10 // Don't play this effect if it is already playing.
+global const int RUMBLE_FLAG_RANDOM_AMPLITUDE = 0x20 // Amplitude scale will be randomly chosen. Between 10% and 100%
+global const int RUMBLE_FLAG_INITIAL_SCALE = 0x40 // Data is the initial scale to start this effect ( * 100 )
 
 global struct RUIWorldCoordinates // this isn't specific to RUI, it generally represents a cartesian coordinate system
 {
@@ -46,16 +45,14 @@ struct LampData
 
 struct
 {
-	table<int,array<var> > textPanels
-	table<int,array<var> > textPanelTopo
+	table<int, array<var> > textPanels
+	table<int, array<var> > textPanelTopo
 	int showButtonHintsInt = 1
-	array< LampData > clientLightsFromServer
-	
+	array<LampData> clientLightsFromServer
 } file
 
-//this probably already exists.. ~mkos
-const table<string,int> keyNameToKeyCodeMap = 
-{
+// this probably already exists.. ~mkos
+const table<string, int> keyNameToKeyCodeMap = {
 	["0"] = KEY_0,
 	["1"] = KEY_1,
 	["2"] = KEY_2,
@@ -191,39 +188,38 @@ enum Crosshair_State
 ***************************************************/
 
 void function TryTrackAIAnimDataFromClient()
-{	
+{
 	array<entity> AI = GetNPCArray()
 
-	
-	for(;;)
+	for ( ; ; )
 	{
 		AI.clear()
 		AI = GetNPCArray()
 		// // printt( "we have", AI.len(), "ai." )
-		
-		if( AI.len() > 0 )
+
+		if ( AI.len() > 0 )
 		{
 			DevTextBufferClear()
-			DevTextBufferWrite("untyped\n\n")
+			DevTextBufferWrite( "untyped\n\n" )
 
-			while( IsValid( AI[0] ) )
+			while ( IsValid( AI[ 0 ] ) )
 			{
-				vector origin = AI[0].GetOrigin()
-				vector ang = AI[0].GetAngles()
-				string animName = AI[0].GetCurrentSequenceName()
-				
+				vector origin = AI[ 0 ].GetOrigin()
+				vector ang = AI[ 0 ].GetAngles()
+				string animName = AI[ 0 ].GetCurrentSequenceName()
+
 				string todo = origin + ", " + ang + ", " + animName
 
 				DevTextBufferWrite( todo + "\n" )
 				WaitFrame()
 			}
 
-			DevP4Add("test_idk.nut")
-			DevTextBufferDumpToFile("scripts/vscripts/test_idk.nut")
-			Warning("[!] SOME ANIM DATA SAVED")
+			DevP4Add( "test_idk.nut" )
+			DevTextBufferDumpToFile( "scripts/vscripts/test_idk.nut" )
+			Warning( "[!] SOME ANIM DATA SAVED" )
 			// printt( AI[0].GetCurrentSequenceName(), AI[0].GetOrigin(), AI[0].GetAngles() ) // , AI[0].GetVelocity() )
 		}
-		
+
 		WaitFrame()
 	}
 }
@@ -285,7 +281,7 @@ string function ReloadScripts()
 
 	ReloadingScriptsBegin()
 
-	//DeregisterRespawnCommands()
+	// DeregisterRespawnCommands()
 
 	ReloadScriptCallbacks()
 
@@ -322,12 +318,12 @@ void function AddCreateCallback( string className, void functionref( entity ) ca
 	if ( !( className in clGlobal.onCreateCallbacks ) )
 		clGlobal.onCreateCallbacks[ className ] <- []
 
-#if DEVELOPER
-	foreach ( func in clGlobal.onCreateCallbacks[ className ] )
-	{
-		Assert( func != callbackFunc )
-	}
-#endif
+	#if DEVELOPER
+		foreach ( func in clGlobal.onCreateCallbacks[ className ] )
+		{
+			Assert( func != callbackFunc )
+		}
+	#endif
 
 	clGlobal.onCreateCallbacks[ className ].append( callbackFunc )
 }
@@ -337,12 +333,12 @@ void function AddTargetNameCreateCallback( string targetName, void functionref( 
 	if ( !( targetName in clGlobal.onTargetNameCreateCallbacks ) )
 		clGlobal.onTargetNameCreateCallbacks[ targetName ] <- []
 
-#if DEVELOPER
-	foreach ( func in clGlobal.onTargetNameCreateCallbacks[ targetName ] )
-	{
-		Assert( func != callbackFunc )
-	}
-#endif
+	#if DEVELOPER
+		foreach ( func in clGlobal.onTargetNameCreateCallbacks[ targetName ] )
+		{
+			Assert( func != callbackFunc )
+		}
+	#endif
 
 	clGlobal.onTargetNameCreateCallbacks[ targetName ].append( callbackFunc )
 }
@@ -355,29 +351,38 @@ void function AddCallback_MinimapEntSpawned( void functionref( entity ) callback
 
 void function AddCallback_MinimapEntShouldCreateCheck_Scriptname( string scriptname, bool functionref( entity ) callbackFunc )
 {
-	Assert( !( scriptname in clGlobal.onMinimapEntShouldCreateCallbacks_scriptname ), "Already added " + string( callbackFunc ) + " with AddCallback_MinimapEntShouldCreateCheck_Scriptname" )
-	clGlobal.onMinimapEntShouldCreateCallbacks_scriptname[scriptname] <- callbackFunc
+	Assert(
+		!( scriptname in clGlobal.onMinimapEntShouldCreateCallbacks_scriptname ),
+		"Already added " + string( callbackFunc ) + " with AddCallback_MinimapEntShouldCreateCheck_Scriptname"
+	)
+	clGlobal.onMinimapEntShouldCreateCallbacks_scriptname[ scriptname ] <- callbackFunc
 }
 
 void function AddCallback_MinimapEntShouldCreateCheck_Targetname( string targetname, bool functionref( entity ) callbackFunc )
 {
-	Assert( !( targetname in clGlobal.onMinimapEntShouldCreateCallbacks_targetname ), "Already added " + string( callbackFunc ) + " with AddCallback_MinimapEntShouldCreateCheck_Targetname" )
-	clGlobal.onMinimapEntShouldCreateCallbacks_targetname[targetname] <- callbackFunc
+	Assert(
+		!( targetname in clGlobal.onMinimapEntShouldCreateCallbacks_targetname ),
+		"Already added " + string( callbackFunc ) + " with AddCallback_MinimapEntShouldCreateCheck_Targetname"
+	)
+	clGlobal.onMinimapEntShouldCreateCallbacks_targetname[ targetname ] <- callbackFunc
 }
 
 void function AddCallback_MinimapEntShouldCreateCheck( bool functionref( entity ) callbackFunc )
 {
-	Assert( !clGlobal.onMinimapEntShouldCreateCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddCallback_MinimapEntShoudCreateCheck" )
+	Assert(
+		!clGlobal.onMinimapEntShouldCreateCallbacks.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddCallback_MinimapEntShoudCreateCheck"
+	)
 	clGlobal.onMinimapEntShouldCreateCallbacks.append( callbackFunc )
 }
 
-void function AddCallback_UseEntGainFocus( void functionref( entity objectOfFocus) callbackFunc )
+void function AddCallback_UseEntGainFocus( void functionref( entity objectOfFocus ) callbackFunc )
 {
 	Assert( !clGlobal.onUseEntGainFocusCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddCallback_UseEntGainFocus" )
 	clGlobal.onUseEntGainFocusCallbacks.append( callbackFunc )
 }
 
-void function AddCallback_UseEntLoseFocus( void functionref( entity objectOfFocus) callbackFunc )
+void function AddCallback_UseEntLoseFocus( void functionref( entity objectOfFocus ) callbackFunc )
 {
 	Assert( !clGlobal.onUseEntLoseFocusCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddCallback_UseEntLoseFocus" )
 	clGlobal.onUseEntLoseFocusCallbacks.append( callbackFunc )
@@ -385,13 +390,19 @@ void function AddCallback_UseEntLoseFocus( void functionref( entity objectOfFocu
 
 void function AddCallback_LocalViewPlayerSpawned( void functionref( entity ) callbackFunc )
 {
-	Assert( !clGlobal.onLocalViewPlayerSpawnedCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddLocalViewPlayerSpawnedCallback" )
+	Assert(
+		!clGlobal.onLocalViewPlayerSpawnedCallbacks.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddLocalViewPlayerSpawnedCallback"
+	)
 	clGlobal.onLocalViewPlayerSpawnedCallbacks.append( callbackFunc )
 }
 
 void function AddCallback_LocalClientPlayerSpawned( void functionref( entity ) callbackFunc )
 {
-	Assert( !clGlobal.onLocalClientPlayerSpawnedCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddLocalClientPlayerSpawnedCallback" )
+	Assert(
+		!clGlobal.onLocalClientPlayerSpawnedCallbacks.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddLocalClientPlayerSpawnedCallback"
+	)
 	clGlobal.onLocalClientPlayerSpawnedCallbacks.append( callbackFunc )
 }
 
@@ -421,31 +432,46 @@ void function AddCallback_UIScriptReset( void functionref() callbackFunc )
 
 void function AddFirstPersonSpectateStartedCallback( void functionref( entity spectatingPlayer, entity spectatorTarget ) callbackFunc )
 {
-	Assert( !clGlobal.firstPersonSpectateStartCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddFirstPersonSpectateStartedCallback" )
+	Assert(
+		!clGlobal.firstPersonSpectateStartCallbacks.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddFirstPersonSpectateStartedCallback"
+	)
 	clGlobal.firstPersonSpectateStartCallbacks.append( callbackFunc )
 }
 
 void function AddFirstPersonSpectateEndedCallback( void functionref( entity spectatingPlayer, entity spectatorTarget ) callbackFunc )
 {
-	Assert( !clGlobal.firstPersonSpectateEndCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddFirstPersonSpectateEndedCallback" )
+	Assert(
+		!clGlobal.firstPersonSpectateEndCallbacks.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddFirstPersonSpectateEndedCallback"
+	)
 	clGlobal.firstPersonSpectateEndCallbacks.append( callbackFunc )
 }
 
 void function AddThirdPersonSpectateStartedCallback( void functionref( entity spectatingPlayer, entity spectatorTarget ) callbackFunc )
 {
-	Assert( !clGlobal.thirdPersonSpectateStartCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddThirdPersonSpectateStartedCallback" )
+	Assert(
+		!clGlobal.thirdPersonSpectateStartCallbacks.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddThirdPersonSpectateStartedCallback"
+	)
 	clGlobal.thirdPersonSpectateStartCallbacks.append( callbackFunc )
 }
 
 void function AddThirdPersonSpectateEndedCallback( void functionref( entity spectatingPlayer, entity spectatorTarget ) callbackFunc )
 {
-	Assert( !clGlobal.thirdPersonSpectateEndCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddThirdPersonSpectateEndedCallback" )
+	Assert(
+		!clGlobal.thirdPersonSpectateEndCallbacks.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddThirdPersonSpectateEndedCallback"
+	)
 	clGlobal.thirdPersonSpectateEndCallbacks.append( callbackFunc )
 }
 
 void function AddOnSpectatorTargetChangedCallback( void functionref( entity spectatingPlayer, entity prevSpectatorTarget, entity newSpectatorTarget ) callbackFunc )
 {
-	Assert( !clGlobal.onSpectatorTargetChangedCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddOnSpectatorTargetChangedCallback" )
+	Assert(
+		!clGlobal.onSpectatorTargetChangedCallbacks.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddOnSpectatorTargetChangedCallback"
+	)
 	clGlobal.onSpectatorTargetChangedCallbacks.append( callbackFunc )
 }
 
@@ -463,7 +489,7 @@ void function AddCallback_OnViewPlayerChanged( void functionref( entity ) callba
 
 void function RunLocalViewPlayerChangedCallbacks( entity player )
 {
-	//printt( "RunLocalViewPlayerChangedCallbacks", player )
+	// printt( "RunLocalViewPlayerChangedCallbacks", player )
 	foreach ( callbackFunc in clGlobal.onLocalViewPlayerChangedFuncs )
 	{
 		callbackFunc( player )
@@ -531,14 +557,17 @@ void function __OnDeathCallbackEnable( entity ent )
 	ent.DoDeathCallback( true )
 }
 
-void function AddCinematicEventFlagChangedCallback( int flag, void functionref( entity ) callbackFunc ) //Only for local player. Clients don't get sent information about other clients' cinematicEventFlags
+void function AddCinematicEventFlagChangedCallback( int flag, void functionref( entity ) callbackFunc ) // Only for local player. Clients don't get sent information about other clients' cinematicEventFlags
 {
 	if ( !( flag in clGlobal.onCinematicEventFlagChangedCallback ) )
 		clGlobal.onCinematicEventFlagChangedCallback[ flag ] <- []
 
-	Assert( !clGlobal.onCinematicEventFlagChangedCallback[ flag ].contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddCinematicEventFlagChangedCallback" )
+	Assert(
+		!clGlobal.onCinematicEventFlagChangedCallback[ flag ].contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with AddCinematicEventFlagChangedCallback"
+	)
 
-	//printt( "Adding callback for flag: " + flag + " with function: " + callbackFunc )
+	// printt( "Adding callback for flag: " + flag + " with function: " + callbackFunc )
 
 	clGlobal.onCinematicEventFlagChangedCallback[ flag ].append( callbackFunc )
 }
@@ -564,20 +593,20 @@ array<entity> function GetClientEntArray( string classname, string nameMask )
 	return returns
 }
 
-//-----------------------------------------------------------
+// -----------------------------------------------------------
 // CreatePropDynamic( model ) - create a generic prop_dynamic with default properties
-//------------------------------------------------------------
-entity function CreatePropDynamic( asset model, vector origin = <0,0,0>, vector angles = <0,0,0> )
+// ------------------------------------------------------------
+entity function CreatePropDynamic( asset model, vector origin = < 0, 0, 0 >, vector angles = < 0, 0, 0 > )
 {
 	entity prop_dynamic = CreateClientSidePropDynamic( origin, angles, model )
 
 	return prop_dynamic
 }
 
-//-----------------------------------------------------------
+// -----------------------------------------------------------
 // CreateScriptRef() - create a script ref
-//------------------------------------------------------------
-entity function CreateScriptRef( vector origin = <0,0,0>, vector angles = <0,0,0> )
+// ------------------------------------------------------------
+entity function CreateScriptRef( vector origin = < 0, 0, 0 >, vector angles = < 0, 0, 0 > )
 {
 	entity ent = CreatePropDynamic( $"mdl/dev/editor_ref.rmdl", origin, angles )
 	ent.Hide()
@@ -596,20 +625,20 @@ string function GetComputerName( entity player )
 	if ( msg.len() < 1 )
 		return ""
 
-	msg = split( msg[0], "-" )
+	msg = split( msg[ 0 ], "-" )
 
 	if ( msg.len() < 1 )
 		return ""
 
-	return msg[0]
+	return msg[ 0 ]
 }
 
-void function AddLocalPlayerFunc( void functionref(entity player) func )
+void function AddLocalPlayerFunc( void functionref( entity player ) func )
 {
 	clGlobal.addLocalPlayerFuncs.append( func )
 }
 
-//CLIENT VERSION OF SERVER WARP FUNCS
+// CLIENT VERSION OF SERVER WARP FUNCS
 void function CLWarpoutEffect( entity dropship )
 {
 	if ( !IsValid( dropship ) )
@@ -631,7 +660,7 @@ void function __DelayDropshipDelete( entity dropship )
 
 void function CLWarpinEffect( asset model, string animation, vector origin, vector angles, string sfx = "" )
 {
-	//we need a temp dropship to get the anim offsets
+	// we need a temp dropship to get the anim offsets
 	Point start = __GetWarpinPosition( model, animation, origin, angles )
 
 	__WarpInEffectShared( start.origin, start.angles, sfx )
@@ -644,10 +673,10 @@ Point function __GetWarpinPosition( asset model, string animation, vector origin
 	entity dummyDropship = CreatePropDynamic( model, origin, angles )
 	dummyDropship.Hide()
 	dummyDropship.SetOrigin( origin )
-    dummyDropship.SetAngles( angles )
+	dummyDropship.SetAngles( angles )
 	Attachment attachment = dummyDropship.Anim_GetAttachmentAtTime( animation, "ORIGIN", 0 )
 	start.origin = attachment.position
-    start.angles = attachment.angle
+	start.angles = attachment.angle
 	dummyDropship.Destroy()
 
 	return start
@@ -662,7 +691,7 @@ void function CoreActivatedVO( entity player )
 		return
 
 	expect string( conversationName )
-	//TitanCockpit_PlayDialog( player, conversationName )
+	// TitanCockpit_PlayDialog( player, conversationName )
 }
 
 void function MonitorFlickerAndChange( entity screen, asset modelname )
@@ -671,7 +700,7 @@ void function MonitorFlickerAndChange( entity screen, asset modelname )
 
 	screen.SetModel( modelname )
 	bool state = false
-	int flickers = RandomIntRange( 2, 6 ) * 2 + 1// always an odd number
+	int flickers = RandomIntRange( 2, 6 ) * 2 + 1 // always an odd number
 
 	for ( int i = 0; i < flickers; i++ )
 	{
@@ -694,12 +723,12 @@ void function AddCallback_OnClientScriptInit( void functionref( entity ) callbac
 	clGlobal.onClientScriptInitCallback.append( callbackFunc )
 }
 
-void function AddCreatePilotCockpitCallback( void functionref (entity, entity ) callbackFunc )
+void function AddCreatePilotCockpitCallback( void functionref( entity, entity ) callbackFunc )
 {
 	clGlobal.pilotHudCallbacks.append( callbackFunc )
 }
 
-void function AddCreateTitanCockpitCallback( void functionref (entity, entity ) callbackFunc )
+void function AddCreateTitanCockpitCallback( void functionref( entity, entity ) callbackFunc )
 {
 	clGlobal.titanHudCallbacks.append( callbackFunc )
 }
@@ -806,12 +835,12 @@ void function Dev_BuildClientMessage( Type, ... )
 	if ( Type == 0 )
 	{
 		for ( int i = 0; i < vargc; i++ )
-			dev_messageString += format("%c", vargv[i] )
+			dev_messageString += format( "%c", vargv[ i ] )
 	}
 	else if ( Type == 1 )
 	{
 		for ( int i = 0; i < vargc; i++ )
-			dev_messageSubString += format("%c", vargv[i] )
+			dev_messageSubString += format( "%c", vargv[ i ] )
 	}
 }
 
@@ -825,25 +854,32 @@ void function Dev_PrintClientMessage( float duration )
 	Announcement_SetPurge( announcement, true )
 	// Announcement_SetSoundAlias( announcement, "" )
 
-	if( Gamemode() == eGamemodes.fs_dm || Gamemode() == eGamemodes.fs_prophunt || Gamemode() == eGamemodes.fs_duckhunt || Gamemode() == eGamemodes.fs_snd || Gamemode() == eGamemodes.fs_spieslegends )
+	if (
+		Gamemode() == eGamemodes.fs_dm || Gamemode() == eGamemodes.fs_prophunt || Gamemode() == eGamemodes.fs_duckhunt || Gamemode() == eGamemodes.fs_snd ||
+		Gamemode() == eGamemodes.fs_spieslegends
+	)
 	{
-		Announcement_SetStyle(announcement, ANNOUNCEMENT_STYLE_CIRCLE_WARNING)
-		Announcement_SetTitleColor( announcement, Vector(0,0,0) )
+		Announcement_SetStyle( announcement, ANNOUNCEMENT_STYLE_CIRCLE_WARNING )
+		Announcement_SetTitleColor( announcement, Vector( 0, 0, 0 ) )
 	}
-	
-	if( Playlist() == ePlaylists.fs_haloMod_survival || Playlist() == ePlaylists.fs_movementgym || Playlist() == ePlaylists.fs_scenarios || Playlist() == ePlaylists.fs_1v1 || Playlist() == ePlaylists.survival_solos || Playlist() == ePlaylists.fs_ltm_mortalevoshields || Playlist() == ePlaylists.fs_dm_fast_instagib || Playlist() == ePlaylists.fs_lgduels_1v1 || Gamemode() == eGamemodes.fs_snd )
+
+	if (
+		Playlist() == ePlaylists.fs_haloMod_survival || Playlist() == ePlaylists.fs_movementgym || Playlist() == ePlaylists.fs_scenarios ||
+		Playlist() == ePlaylists.fs_1v1 || Playlist() == ePlaylists.survival_solos || Playlist() == ePlaylists.fs_ltm_mortalevoshields ||
+		Playlist() == ePlaylists.fs_dm_fast_instagib || Playlist() == ePlaylists.fs_lgduels_1v1 || Gamemode() == eGamemodes.fs_snd
+	)
 	{
-		Announcement_SetStyle(announcement, ANNOUNCEMENT_STYLE_SWEEP)
-		Announcement_SetTitleColor( announcement, Vector(0,0,1) )
-		
-		if(duration == 8.420)
+		Announcement_SetStyle( announcement, ANNOUNCEMENT_STYLE_SWEEP )
+		Announcement_SetTitleColor( announcement, Vector( 0, 0, 1 ) )
+
+		if ( duration == 8.42 )
 		{
 			Announcement_SetDuration( announcement, 5 )
-			Announcement_SetStyle(announcement, ANNOUNCEMENT_STYLE_CIRCLE_WARNING)
-			Announcement_SetTitleColor( announcement, Vector(0,0,0) )
+			Announcement_SetStyle( announcement, ANNOUNCEMENT_STYLE_CIRCLE_WARNING )
+			Announcement_SetTitleColor( announcement, Vector( 0, 0, 0 ) )
 		}
 	}
-	
+
 	AnnouncementFromClass( player, announcement )
 
 	dev_messageString = ""
@@ -859,18 +895,18 @@ void function ClientCodeCallback_OnDevnetBugScreenshot()
 	player.ClientCommand( "OnDevnetBugScreenshot" )
 }
 
-//float[2] function GetScreenSpaceClamped( vector origin )
-//{
-//	UISize screenSize = GetScreenSize()
-//	var result = Hud.ToScreenSpaceClamped( origin )
-//	result = Hud.ClipScreenPositionToBox( result[0], result[1], 0, screenSize.width, 0, screenSize.height )
+// float[2] function GetScreenSpaceClamped( vector origin )
+// {
+// 	UISize screenSize = GetScreenSize()
+// 	var result = Hud.ToScreenSpaceClamped( origin )
+// 	result = Hud.ClipScreenPositionToBox( result[0], result[1], 0, screenSize.width, 0, screenSize.height )
 //
-//	float[2] coordinates
-//	coordinates[0] = float( result[0] ) / float( screenSize.width )
-//	coordinates[1] = float( result[1] ) / float( screenSize.height )
+// 	float[2] coordinates
+// 	coordinates[0] = float( result[0] ) / float( screenSize.width )
+// 	coordinates[1] = float( result[1] ) / float( screenSize.height )
 //
-//	return coordinates
-//}
+// 	return coordinates
+// }
 
 float function GetNextRespawnTime( entity player )
 {
@@ -880,7 +916,7 @@ float function GetNextRespawnTime( entity player )
 #if DEVELOPER
 	void function TwoPinTest()
 	{
-		entity player = gp()[0]
+		entity player = gp()[ 0 ]
 		var rui = RuiCreate( $"ui/twopin_test.rpak", clGlobal.topoFullScreen, RUI_DRAW_HUD, 0 )
 	}
 #endif
@@ -968,7 +1004,7 @@ AttackerDisplayNameStruct function GetAttackerDisplayNamesFromClassname( entity 
 				printt( "    ent title:", title )
 				printt( "    ent bossPlayerName:", bossPlayerName )
 				printt( "-----------------------------------------------" )
-				//title = damageSourceStrings[ damagedef_unknownBugIt ]
+				// title = damageSourceStrings[ damagedef_unknownBugIt ]
 			}
 		}
 
@@ -990,7 +1026,7 @@ string function GetAttackerDisplayNamesDamageSourceId( int damageSourceId )
 		but unfortunately the current damage/death system assumes entites exist on the client to
 		ask for names etc. this turns out to be a problem when a player disconnects or an entity
 		is removed just after he caused a death. I think we should rewrite how it works for R2
-	*/
+*/
 
 	string killerName = ""
 	switch ( damageSourceId )
@@ -1002,7 +1038,6 @@ string function GetAttackerDisplayNamesDamageSourceId( int damageSourceId )
 
 	return killerName
 }
-
 
 bool function IsSpectatingThirdPerson()
 {
@@ -1019,13 +1054,11 @@ bool function IsDemoSpectator( entity player )
 	return player.GetTeam() == TEAM_SPECTATOR
 }
 
-
 void function RuiSetResolutionToScreenSize( var rui )
 {
 	UISize screenSize = GetScreenSize()
 	RuiSetResolution( rui, float( screenSize.width ), float( screenSize.height ) )
 }
-
 
 void function AddClientCallback_OnResolutionChanged( void functionref() callbackFunc )
 {
@@ -1033,12 +1066,10 @@ void function AddClientCallback_OnResolutionChanged( void functionref() callback
 	clGlobal.resolutionChangedCallbacks.append( callbackFunc )
 }
 
-
 void function ServerCallback_UpdateHeroStats()
 {
-	//printt( "#################################" )
-	//printt( "UPDATING HERO STATS" )
-
+	// printt( "#################################" )
+	// printt( "UPDATING HERO STATS" )
 	// Game Progress ( campaign progress + collectible progress + MP player level )
 	// Campaign and MP level each count as 40%, the remaining 20% is collectibles
 	/*
@@ -1059,25 +1090,24 @@ void function ServerCallback_UpdateHeroStats()
 	#if DURANGO_PROG
 		Durango_SetGameProgress(gameProgressFrac)
 	#endif
-	*/
-
-	//printt( "#################################" )
+*/
+	// printt( "#################################" )
 }
 
 var function CreateRUITopology_Worldspace( vector org, vector ang, float width, float height )
 {
 	// adjust so the RUI is drawn with the org as its center point
-	org += ( (AnglesToRight( ang )*-1) * (width*0.5) )
-	org += ( AnglesToUp( ang ) * (height*0.5) )
+	org += ( ( AnglesToRight( ang ) * -1 ) * ( width * 0.5 ) )
+	org += ( AnglesToUp( ang ) * ( height * 0.5 ) )
 
 	// right and down vectors that get added to base org to create the display size
 	vector right = ( AnglesToRight( ang ) * width )
-	vector down = ( (AnglesToUp( ang )*-1) * height )
+	vector down = ( ( AnglesToUp( ang ) * -1 ) * height )
 
-	//DebugDrawAngles( org, ang, 10000 )
-	//DebugDrawAngles( org + right, ang, 10000 )
-	//DebugDrawAngles( org + down, ang, 10000 )
-	
+	// DebugDrawAngles( org, ang, 10000 )
+	// DebugDrawAngles( org + right, ang, 10000 )
+	// DebugDrawAngles( org + down, ang, 10000 )
+
 	var topo = RuiTopology_CreatePlane( org, right, down, true )
 
 	return topo
@@ -1108,15 +1138,14 @@ void function Dev_BuildTextInfoPanel( Type, ... )
 	if ( Type == 0 )
 	{
 		for ( int i = 0; i < vargc; i++ )
-			dev_infoPanelTitleString += format("%c", vargv[i] )
+			dev_infoPanelTitleString += format( "%c", vargv[ i ] )
 	}
 	else if ( Type == 1 )
 	{
 		for ( int i = 0; i < vargc; i++ )
-			dev_infoPanelTextString += format("%c", vargv[i] )
+			dev_infoPanelTextString += format( "%c", vargv[ i ] )
 	}
 }
-
 
 void function CreateTextPanel_Localized( float orgX, float orgY, float orgZ, float angX, float angY, float angZ, bool showPin, float textScale, int panelID, string titleText = "", string text = "" )
 {
@@ -1142,14 +1171,16 @@ void function Dev_DestroyTextInfoPanelWithID( int panelID )
 
 	foreach ( rui in file.textPanels[ panelID ] )
 		RuiDestroyIfAlive( rui )
-		
+
 	foreach ( topo in file.textPanelTopo[ panelID ] )
 	{
 		try
 		{
-			RuiTopology_Destroy( topo ) //required
+			RuiTopology_Destroy( topo ) // required
 		}
-		catch( e ){}
+		catch ( e )
+		{
+		}
 	}
 
 	file.textPanels[ panelID ].clear()
@@ -1157,9 +1188,9 @@ void function Dev_DestroyTextInfoPanelWithID( int panelID )
 
 void function __Dev_CreateTextInfoPanel( float orgX, float orgY, float orgZ, float angX, float angY, float angZ, bool showPin, float textScale, int panelID = -1, string titleText = "", string text = "" )
 {
-	//float maxVisibleDistSq = 1300 * 1300
-	vector origin = <orgX,orgY,orgZ>
-	vector angles = <angX,angY,angZ>
+	// float maxVisibleDistSq = 1300 * 1300
+	vector origin = < orgX, orgY, orgZ >
+	vector angles = < angX, angY, angZ >
 
 	float width = 120 * textScale
 	float height = 360 * textScale
@@ -1167,15 +1198,14 @@ void function __Dev_CreateTextInfoPanel( float orgX, float orgY, float orgZ, flo
 	if ( showPin )
 		DebugDrawSphere( origin, 4.0, 255, 255, 0, false, 99999.0, 3 )
 
-	origin += (AnglesToUp( angles )*-1) * (height*0.5)  // instead of pinning from center, pin from top center for these infopanels
+	origin += ( AnglesToUp( angles ) * -1 ) * ( height * 0.5 ) // instead of pinning from center, pin from top center for these infopanels
 	var topo = CreateRUITopology_Worldspace( origin, angles, width, height )
 
-	bool useLocalized = false 
-	
-	if( titleText != "" || text != "" )
+	bool useLocalized = false
+
+	if ( titleText != "" || text != "" )
 		useLocalized = true
-		
-	
+
 	string titleTextString = useLocalized ? titleText : dev_infoPanelTitleString
 	string textString = useLocalized ? text : dev_infoPanelTextString
 
@@ -1191,10 +1221,10 @@ void function __Dev_CreateTextInfoPanel( float orgX, float orgY, float orgZ, flo
 			file.textPanels[ panelID ] <- []
 
 		file.textPanels[ panelID ].append( rui )
-		
-		if( !( panelID in file.textPanelTopo ) )
+
+		if ( !( panelID in file.textPanelTopo ) )
 			file.textPanelTopo[ panelID ] <- []
-			
+
 		file.textPanelTopo[ panelID ].append( topo )
 	}
 
@@ -1301,7 +1331,7 @@ bool function ShouldShowWeakpoints( entity ent )
 		eyeVec.z = 0
 		eyeVec = Normalize( eyeVec )
 
-		vector dirToEnt = (entPos - eyePos)
+		vector dirToEnt = ( entPos - eyePos )
 		dirToEnt = Normalize( dirToEnt )
 
 		if ( DotProduct( dirToEnt, eyeVec ) < 0.996 )
@@ -1347,7 +1377,7 @@ void function AddOverheadIconThread( entity prop, var rui )
 		}
 	)
 
-	//If overhead icon owner is cloaked, hide icon.
+	// If overhead icon owner is cloaked, hide icon.
 	if ( prop.IsNPC() )
 	{
 		while ( 1 )
@@ -1365,8 +1395,6 @@ void function AddOverheadIconThread( entity prop, var rui )
 	WaitForever()
 }
 
-
-
 const bool RUI_PERMANENT = true
 const bool RUI_TRANSIENT = false
 
@@ -1376,12 +1404,12 @@ void function InitHUDRui( var rui, bool isTracked = false )
 	RuiSetResolution( rui, float( ruiScreenSize.width ), float( ruiScreenSize.height ) )
 
 	if ( isTracked )
-		clGlobal.fullscreenRuiSet[rui] <- true
+		clGlobal.fullscreenRuiSet[ rui ] <- true
 }
 
 void function ReleaseHUDRui( var rui )
 {
-	delete clGlobal.fullscreenRuiSet[rui]
+	delete clGlobal.fullscreenRuiSet[ rui ]
 }
 
 var function CreateCockpitRui( asset ruiAsset, int sortKey = 0 )
@@ -1410,13 +1438,11 @@ var function CreateFullscreenPostFXRui( asset ruiAsset, int sortKey = 0 )
 	var rui = RuiCreate( ruiAsset, clGlobal.topoFullScreen, RUI_DRAW_POSTEFFECTS, sortKey )
 	InitHUDRui( rui, RUI_PERMANENT )
 	return rui
-
 }
-
 
 var function CreateTransientFullscreenRui( asset ruiAsset, int sortKey = 0 )
 {
-	//var rui = RuiCreate( ruiAsset, clGlobal.topoFullScreen, RUI_DRAW_HUD, sortKey )
+	// var rui = RuiCreate( ruiAsset, clGlobal.topoFullScreen, RUI_DRAW_HUD, sortKey )
 	var rui = RuiCreate( ruiAsset, clGlobal.topoFullScreen, RUI_DRAW_POSTEFFECTS, sortKey )
 	InitHUDRui( rui, RUI_TRANSIENT )
 	return rui
@@ -1487,12 +1513,12 @@ var function CreateFixedTitanCockpitRui( asset ruiAsset, int sortKey = 0 )
 var function CreateOrientedTopology( vector org, vector ang, float width, float height )
 {
 	// adjust so the RUI is drawn with the org as its center point
-	org += ( (AnglesToRight( ang )*-1) * (width*0.5) )
-	org += ( AnglesToUp( ang ) * (height*0.5) )
+	org += ( ( AnglesToRight( ang ) * -1 ) * ( width * 0.5 ) )
+	org += ( AnglesToUp( ang ) * ( height * 0.5 ) )
 
 	// right and down vectors that get added to base org to create the display size
 	vector right = ( AnglesToRight( ang ) * width )
-	vector down = ( (AnglesToUp( ang )*-1) * height )
+	vector down = ( ( AnglesToUp( ang ) * -1 ) * height )
 
 	var topo = RuiTopology_CreatePlane( org, right, down, true )
 	return topo
@@ -1501,33 +1527,31 @@ var function CreateOrientedTopology( vector org, vector ang, float width, float 
 void function UpdateOrientedTopologyPos( var topo, vector org, vector ang, float width, float height )
 {
 	// adjust so the RUI is drawn with the org as its center point
-	org += ( (AnglesToRight( ang )*-1) * (width*0.5) )
-	org += ( AnglesToUp( ang ) * (height*0.5) )
+	org += ( ( AnglesToRight( ang ) * -1 ) * ( width * 0.5 ) )
+	org += ( AnglesToUp( ang ) * ( height * 0.5 ) )
 
 	// right and down vectors that get added to base org to create the display size
 	vector right = ( AnglesToRight( ang ) * width )
-	vector down = ( (AnglesToUp( ang )*-1) * height )
+	vector down = ( ( AnglesToUp( ang ) * -1 ) * height )
 
 	RuiTopology_UpdatePos( topo, org, right, down )
 }
 
 vector function GetCockpitTopoOffsetVector( UISize screenSize )
 {
-	//float offsetDiff = COCKPIT_TOPO_OFFSET_1610.x - COCKPIT_TOPO_OFFSET.x
-	//float aspectRatio = screenSize.width / float( screenSize.height )
-	//vector offsetVector = GraphCappedVector( aspectRatio, ASPECT_RATIO_16_BY_9, ASPECT_RATIO_16_BY_10, COCKPIT_TOPO_OFFSET, COCKPIT_TOPO_OFFSET_1610 )
+	// float offsetDiff = COCKPIT_TOPO_OFFSET_1610.x - COCKPIT_TOPO_OFFSET.x
+	// float aspectRatio = screenSize.width / float( screenSize.height )
+	// vector offsetVector = GraphCappedVector( aspectRatio, ASPECT_RATIO_16_BY_9, ASPECT_RATIO_16_BY_10, COCKPIT_TOPO_OFFSET, COCKPIT_TOPO_OFFSET_1610 )
 
-	//return offsetVector
-	return <53.6, 0, 0>
+	// return offsetVector
+	return < 53.6, 0, 0 >
 }
 
-
-array <bool functionref(StaticPropRui)> s_callbacksOnEnumStaticPropRui
+array<bool functionref( StaticPropRui )> s_callbacksOnEnumStaticPropRui
 void function AddCallback_OnEnumStaticPropRui( bool functionref( StaticPropRui staticPropRuiInfo ) func )
 {
 	s_callbacksOnEnumStaticPropRui.append( func )
 }
-
 
 void function AddCallback_OnStaticPropRUICreated( void functionref( StaticPropRui, var ) callbackFunc )
 {
@@ -1535,20 +1559,20 @@ void function AddCallback_OnStaticPropRUICreated( void functionref( StaticPropRu
 }
 
 #if DEVELOPER
-table<int, StaticPropRui> DEV_magicIdStaticPropRuiMap
-bool DEV_staticPropRuiVisibilityDebugEnabled = false
-void function DEV_ToggleStaticPropRuiVisibilityDebug()
-{
-	DEV_staticPropRuiVisibilityDebugEnabled = !DEV_staticPropRuiVisibilityDebugEnabled
-}
+	table<int, StaticPropRui> DEV_magicIdStaticPropRuiMap
+	bool DEV_staticPropRuiVisibilityDebugEnabled = false
+	void function DEV_ToggleStaticPropRuiVisibilityDebug()
+	{
+		DEV_staticPropRuiVisibilityDebugEnabled = !DEV_staticPropRuiVisibilityDebugEnabled
+	}
 #endif
 
 void function ClientCodeCallback_OnEnumStaticPropRui( StaticPropRui propRui )
 {
 	bool shouldCreateDefaultStaticRui = true
-	if( MapName() == eMaps.mp_rr_olympus || MapName() == eMaps.mp_rr_olympus_tt )
-		shouldCreateDefaultStaticRui = false//Olympus has some models that calls rui assets we don't have, currently porting rui assets not possible so it's better to just disable it. - Kral
-	foreach( bool functionref(StaticPropRui) callbackFunc in s_callbacksOnEnumStaticPropRui )
+	if ( MapName() == eMaps.mp_rr_olympus || MapName() == eMaps.mp_rr_olympus_tt )
+		shouldCreateDefaultStaticRui = false // Olympus has some models that calls rui assets we don't have, currently porting rui assets not possible so it's better to just disable it. - Kral
+	foreach ( bool functionref( StaticPropRui ) callbackFunc in s_callbacksOnEnumStaticPropRui )
 	{
 		bool didCallbackBlockDefault = callbackFunc( propRui )
 		if ( didCallbackBlockDefault )
@@ -1567,10 +1591,9 @@ void function ClientCodeCallback_OnEnumStaticPropRui( StaticPropRui propRui )
 	}
 
 	#if DEVELOPER
-		DEV_magicIdStaticPropRuiMap[propRui.magicId] <- propRui
+		DEV_magicIdStaticPropRuiMap[ propRui.magicId ] <- propRui
 	#endif
 }
-
 
 void function ClientCodeCallback_OnStaticPropRuiVisibilityChange( array<int> newlyVisible, array<int> newlyHidden )
 {
@@ -1587,16 +1610,16 @@ void function ClientCodeCallback_OnStaticPropRuiVisibilityChange( array<int> new
 			if ( newlyHidden.len() > 0 )
 				printf( "STATIC RUI MESHES HIDDEN: %d", newlyHidden.len() )
 
-			foreach( int magicId in newlyVisible )
+			foreach ( int magicId in newlyVisible )
 			{
-				StaticPropRui info = DEV_magicIdStaticPropRuiMap[magicId]
-				DebugDrawRotatedBox( <0, 0, 0>, info.spawnMins, info.spawnMaxs, <0, 0, 0>, 100, 225, 115, true, 1.0 )
+				StaticPropRui info = DEV_magicIdStaticPropRuiMap[ magicId ]
+				DebugDrawRotatedBox( < 0, 0, 0 >, info.spawnMins, info.spawnMaxs, < 0, 0, 0 >, 100, 225, 115, true, 1.0 )
 			}
 
-			foreach( int magicId in newlyHidden )
+			foreach ( int magicId in newlyHidden )
 			{
-				StaticPropRui info = DEV_magicIdStaticPropRuiMap[magicId]
-				DebugDrawRotatedBox( <0, 0, 0>, info.spawnMins + <1, 1, 3>, info.spawnMaxs + <1, 1, 3>, <0, 0, 0>, 255, 110, 110, true, 1.0 )
+				StaticPropRui info = DEV_magicIdStaticPropRuiMap[ magicId ]
+				DebugDrawRotatedBox( < 0, 0, 0 >, info.spawnMins + < 1, 1, 3 >, info.spawnMaxs + < 1, 1, 3 >, < 0, 0, 0 >, 255, 110, 110, true, 1.0 )
 			}
 		}
 	#endif
@@ -1632,7 +1655,7 @@ void function CharacterReadyUpCycle_Stop()
 void function CharacterReadyUpCycle_Start()
 {
 	Assert( false )
-/*	EndSignal( clGlobal.levelEnt, "OnPlayerUse" )
+	/*	EndSignal( clGlobal.levelEnt, "OnPlayerUse" )
 
 	if ( !IsNewThread() )
 	{
@@ -1708,7 +1731,7 @@ void function _CharacterReadyUpCycleMovement( entity ent )
 	EndSignal( clGlobal.levelEnt, "OnPlayerUse" )
 	entity player = GetLocalClientPlayer()
 
-	while( true )
+	while ( true )
 	{
 		float speed = player.IsInputCommandHeld( IN_MELEE ) ? 10.0 : 1.0
 		vector forward = ent.GetForwardVector() * player.GetInputAxisForward() * speed
@@ -1746,9 +1769,9 @@ bool function ShouldShowButtonHints()
 // Set post processing vars which cannot be set through level entity files.
 void function MapConVar_Init()
 {
-	if( Playlist() == ePlaylists.fs_haloMod_survival )
+	if ( Playlist() == ePlaylists.fs_haloMod_survival )
 	{
-		switch( GetMapName() )
+		switch ( GetMapName() )
 		{
 			case "mp_rr_desertlands_64k_x_64k":
 				SetConVarFloat( "mat_sky_scale", 2.0 )
@@ -1768,15 +1791,15 @@ void function MapConVar_Init()
 		}
 		return
 	}
-	
-	switch( GetMapName() )
+
+	switch ( GetMapName() )
 	{
 		case "mp_rr_arena_empty":
-			if( Gamemode() == eGamemodes.fs_spieslegends )
+			if ( Gamemode() == eGamemodes.fs_spieslegends )
 			{
 				SetConVarFloat( "mat_autoexposure_force_value", 0 )
 				SetConVarFloat( "mat_bloom_max_lighting_value", 2.0 )
-				
+
 				SetConVarFloat( "mat_autoexposure_max", 0.3 )
 				SetConVarFloat( "mat_autoexposure_max_multiplier", 0.4 )
 				SetConVarFloat( "mat_autoexposure_min", 0.2 )
@@ -1787,9 +1810,9 @@ void function MapConVar_Init()
 				SetConVarFloat( "mat_sun_scale", 1.0 )
 				SetConVarString( "mat_sun_color", "1.0 1.5 2.0 1.0" )
 			}
-		break
-		
-		//case "mp_rr_aqueduct_night":
+			break
+			// case "mp_rr_aqueduct_night":
+
 		case "mp_rr_desertlands_64k_x_64k_nx":
 			SetConVarFloat( "mat_autoexposure_max", 1.0 )
 			SetConVarFloat( "mat_autoexposure_max_multiplier", 0.4 )
@@ -1801,6 +1824,7 @@ void function MapConVar_Init()
 			SetConVarFloat( "mat_sun_scale", 1.0 )
 			SetConVarString( "mat_sun_color", "1.0 1.5 2.0 1.0" )
 			break
+
 		default:
 			SetConVarToDefault( "mat_autoexposure_max" )
 			SetConVarToDefault( "mat_autoexposure_max_multiplier" )
@@ -1818,137 +1842,246 @@ void function MapConVar_Init()
 void function DynamicLight_Init()
 {
 	vector angle = < 0, 0, 0 >
-	switch( GetMapName() )
+	switch ( GetMapName() )
 	{
 		case "mp_rr_arena_empty":
-			if( Flowstate_IsHaloMode() )
+			if ( Flowstate_IsHaloMode() )
 			{
-				 float brightness_green = 350.0
-				 entity dlight_chill_0 = CreateClientSideDynamicLight( <39952.1602, -10605.457, -20576.3398> , <0, -178.180634, 0>, DLIGHT_LIGHTGREEN, brightness_green ).SetLightExponent( 2.0 )
-				 entity dlight_chill_1 = CreateClientSideDynamicLight( <40224.6211, -10612.4463, -20585.0781> , <0, 8.98998165, 0>, DLIGHT_LIGHTGREEN, brightness_green ).SetLightExponent( 2.0 )
-				 entity dlight_chill_2 = CreateClientSideDynamicLight( <40418.0508, -10611.7568, -20574.6074> , <0, 29.7462425, 0>, DLIGHT_LIGHTGREEN, brightness_green ).SetLightExponent( 2.0 )
-				
+				float brightness_green = 350.0
+				entity dlight_chill_0 = CreateClientSideDynamicLight( < 39952.1602, -10605.457, -20576.3398 >, < 0, -178.180634, 0 >, DLIGHT_LIGHTGREEN, brightness_green )
+					.SetLightExponent( 2.0 )
+				entity dlight_chill_1 = CreateClientSideDynamicLight( < 40224.6211, -10612.4463, -20585.0781 >, < 0, 8.98998165, 0 >, DLIGHT_LIGHTGREEN, brightness_green )
+					.SetLightExponent( 2.0 )
+				entity dlight_chill_2 = CreateClientSideDynamicLight( < 40418.0508, -10611.7568, -20574.6074 >, < 0, 29.7462425, 0 >, DLIGHT_LIGHTGREEN, brightness_green )
+					.SetLightExponent( 2.0 )
+
 				float brightness_azul_small = 150.0
-				vector blueLight = <46, 167, 255>
-				//azul small radius
-				entity dlight_chill_3 = CreateClientSideDynamicLight( <39521.0273, -10413.7168, -20400.0469> , <0, -2.23336363, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_4 = CreateClientSideDynamicLight( <39809.0859, -9327.00781, -20316.1172> , <0, -101.817078, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_5 = CreateClientSideDynamicLight( <40102.4531, -9316.64941, -20316.1172> , <0, -87.9790955, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_6 = CreateClientSideDynamicLight( <40386.0391, -9306.64063, -20316.1172> , <0, -87.9790955, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_7 = CreateClientSideDynamicLight( <40376.5664, -10773.5771, -20383.9512> , <0, 87.5749893, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_8 = CreateClientSideDynamicLight( <40092.7656, -10760.8076, -20383.9512> , <0, 87.4247742, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_9 = CreateClientSideDynamicLight( <39828.0391, -10750.7217, -20400.0313> , <0, 90.5107117, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_10 = CreateClientSideDynamicLight( <40058.9219, -10244.667, -20514.1582> , <0, 179.48056, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_11 = CreateClientSideDynamicLight( <39713.1797, -10246.3711, -20505.6387> , <0, -0.597286582, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_12 = CreateClientSideDynamicLight( <40047.4727, -9758.14453, -20518.3379> , <0, -176.21315, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_13 = CreateClientSideDynamicLight( <39723.625, -9751.27344, -20516.1953> , <0, -2.26641369, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_14 = CreateClientSideDynamicLight( <40676.7266, -10752.2803, -20390.9883> , <0, 88.5335999, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_15 = CreateClientSideDynamicLight( <41093.0313, -10348.0889, -20583.5645> , <0, -1.20828676, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_16 = CreateClientSideDynamicLight( <41083.457, -9655.99023, -20551.1504> , <0, -8.37922668, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_17 = CreateClientSideDynamicLight( <40156.0039, -10238.6133, -20506.9805> , <0, 5.27609587, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_18 = CreateClientSideDynamicLight( <40169.2305, -9756.56934, -20494.7676> , <0, 4.71007633, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_20 = CreateClientSideDynamicLight( <41201.5469, -9711.53223, -20059.9844> , <0, -69.4191284, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_21 = CreateClientSideDynamicLight( <41201.7109, -10284.1152, -20056.2441> , <0, -98.0492554, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_22 = CreateClientSideDynamicLight( <40853.957, -9742.55664, -19989.7949> , <0, -92.0691376, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
-				entity dlight_chill_23 = CreateClientSideDynamicLight( <40830.332, -10228.2969, -20013.873> , <0, -75.6139603, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small ).SetLightExponent( 1.8 )
+				vector blueLight = < 46, 167, 255 >
+				// azul small radius
+				entity dlight_chill_3 = CreateClientSideDynamicLight(
+					< 39521.0273, -10413.7168, -20400.0469 >,
+					< 0, -2.23336363, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_4 = CreateClientSideDynamicLight(
+					< 39809.0859, -9327.00781, -20316.1172 >,
+					< 0, -101.817078, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_5 = CreateClientSideDynamicLight(
+					< 40102.4531, -9316.64941, -20316.1172 >,
+					< 0, -87.9790955, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_6 = CreateClientSideDynamicLight(
+					< 40386.0391, -9306.64063, -20316.1172 >,
+					< 0, -87.9790955, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_7 = CreateClientSideDynamicLight(
+					< 40376.5664, -10773.5771, -20383.9512 >,
+					< 0, 87.5749893, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_8 = CreateClientSideDynamicLight(
+					< 40092.7656, -10760.8076, -20383.9512 >,
+					< 0, 87.4247742, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_9 = CreateClientSideDynamicLight(
+					< 39828.0391, -10750.7217, -20400.0313 >,
+					< 0, 90.5107117, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_10 = CreateClientSideDynamicLight(
+					< 40058.9219, -10244.667, -20514.1582 >,
+					< 0, 179.48056, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_11 = CreateClientSideDynamicLight(
+					< 39713.1797, -10246.3711, -20505.6387 >,
+					< 0, -0.597286582, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_12 = CreateClientSideDynamicLight(
+					< 40047.4727, -9758.14453, -20518.3379 >,
+					< 0, -176.21315, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_13 = CreateClientSideDynamicLight(
+					< 39723.625, -9751.27344, -20516.1953 >,
+					< 0, -2.26641369, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_14 = CreateClientSideDynamicLight(
+					< 40676.7266, -10752.2803, -20390.9883 >,
+					< 0, 88.5335999, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_15 = CreateClientSideDynamicLight(
+					< 41093.0313, -10348.0889, -20583.5645 >,
+					< 0, -1.20828676, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_16 = CreateClientSideDynamicLight(
+					< 41083.457, -9655.99023, -20551.1504 >,
+					< 0, -8.37922668, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_17 = CreateClientSideDynamicLight(
+					< 40156.0039, -10238.6133, -20506.9805 >,
+					< 0, 5.27609587, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_18 = CreateClientSideDynamicLight(
+					< 40169.2305, -9756.56934, -20494.7676 >,
+					< 0, 4.71007633, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_20 = CreateClientSideDynamicLight(
+					< 41201.5469, -9711.53223, -20059.9844 >,
+					< 0, -69.4191284, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_21 = CreateClientSideDynamicLight(
+					< 41201.7109, -10284.1152, -20056.2441 >,
+					< 0, -98.0492554, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_22 = CreateClientSideDynamicLight(
+					< 40853.957, -9742.55664, -19989.7949 >,
+					< 0, -92.0691376, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
+				entity dlight_chill_23 = CreateClientSideDynamicLight(
+					< 40830.332, -10228.2969, -20013.873 >,
+					< 0, -75.6139603, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small
+				).SetLightExponent( 1.8 )
 
-				//azul grande
-				entity dlight_chill_19 = CreateClientSideDynamicLight( <40553.6523, -9467.47852, -20317.1914> , <0, -98.6362991, 0>, SrgbToLinear( blueLight / 255.0 ), brightness_azul_small*2 ).SetLightExponent( 1.8 )
-
-				 // float brightness_ash = 500.0
-				 // entity dlight_ash_0 = CreateClientSideDynamicLight(<39845.0977, -10023.2188, -20164.0566>, angle, DLIGHT_RICH_BROWN, 1000 )
-				 // dlight_ash_0.SetLightExponent( 0.5 )
+				// azul grande
+				entity dlight_chill_19 = CreateClientSideDynamicLight(
+					< 40553.6523, -9467.47852, -20317.1914 >,
+					< 0, -98.6362991, 0 >,
+					SrgbToLinear( blueLight / 255.0 ),
+					brightness_azul_small * 2
+				).SetLightExponent( 1.8 )
+				// float brightness_ash = 500.0
+				// entity dlight_ash_0 = CreateClientSideDynamicLight(<39845.0977, -10023.2188, -20164.0566>, angle, DLIGHT_RICH_BROWN, 1000 )
+				// dlight_ash_0.SetLightExponent( 0.5 )
 			}
 			break
+
 		case "mp_rr_desertlands_64k_x_64k_nx":
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			// SORTING FACTORY
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			float brightness_factory = 200.0
-			entity dlight_factory_0 = CreateClientSideDynamicLight( <2125.27832, -25132.957, -3624.03125>, angle, DLIGHT_LIGHTGREEN, brightness_factory )
+			entity dlight_factory_0 = CreateClientSideDynamicLight( < 2125.27832, -25132.957, -3624.03125 >, angle, DLIGHT_LIGHTGREEN, brightness_factory )
 			dlight_factory_0.SetLightExponent( 2.1 )
-			entity dlight_factory_1 = CreateClientSideDynamicLight( <3437.62207, -25398.5957, -3375.89258>, angle, DLIGHT_LIGHTGREEN, brightness_factory )
+			entity dlight_factory_1 = CreateClientSideDynamicLight( < 3437.62207, -25398.5957, -3375.89258 >, angle, DLIGHT_LIGHTGREEN, brightness_factory )
 			dlight_factory_1.SetLightExponent( 5.1 )
 
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			// CAPITOL CITY
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			float brightness_capitol = 400.0
-			entity dlight_capitol_0 = CreateClientSideDynamicLight( <-17814.2168, 27767.7188, -3600.03125>, angle, DLIGHT_WHITE, brightness_capitol )
+			entity dlight_capitol_0 = CreateClientSideDynamicLight( < -17814.2168, 27767.7188, -3600.03125 >, angle, DLIGHT_WHITE, brightness_capitol )
 			dlight_capitol_0.SetLightExponent( 3.1 )
-			entity dlight_capitol_1 = CreateClientSideDynamicLight( <-18276.6563, 27315.4727, -3600.03125>, angle, DLIGHT_WHITE, brightness_capitol )
+			entity dlight_capitol_1 = CreateClientSideDynamicLight( < -18276.6563, 27315.4727, -3600.03125 >, angle, DLIGHT_WHITE, brightness_capitol )
 			dlight_capitol_1.SetLightExponent( 3.1 )
-			entity dlight_capitol_2 = CreateClientSideDynamicLight( <-18448.0449, 28353.8652, -3600.03125>, angle, DLIGHT_WHITE, brightness_capitol )
+			entity dlight_capitol_2 = CreateClientSideDynamicLight( < -18448.0449, 28353.8652, -3600.03125 >, angle, DLIGHT_WHITE, brightness_capitol )
 			dlight_capitol_2.SetLightExponent( 3.1 )
-			entity dlight_capitol_3 = CreateClientSideDynamicLight( <-18849.7617, 27952.0508, -3600.03125>, angle, DLIGHT_WHITE, brightness_capitol )
+			entity dlight_capitol_3 = CreateClientSideDynamicLight( < -18849.7617, 27952.0508, -3600.03125 >, angle, DLIGHT_WHITE, brightness_capitol )
 			dlight_capitol_3.SetLightExponent( 3.1 )
 
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			// CAVE
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			float brightness_cave = 500.0
-			entity dlight_cave_0 = CreateClientSideDynamicLight( <24144.1719, -2856.27246, -3632.27686>, angle, DLIGHT_LIGHTGREEN, brightness_cave )
+			entity dlight_cave_0 = CreateClientSideDynamicLight( < 24144.1719, -2856.27246, -3632.27686 >, angle, DLIGHT_LIGHTGREEN, brightness_cave )
 			dlight_cave_0.SetLightExponent( 3.1 )
-			entity dlight_cave_1 = CreateClientSideDynamicLight( <24171.6172, -4098.93945, -3632.27686>, angle, DLIGHT_LIGHTGREEN, brightness_cave )
+			entity dlight_cave_1 = CreateClientSideDynamicLight( < 24171.6172, -4098.93945, -3632.27686 >, angle, DLIGHT_LIGHTGREEN, brightness_cave )
 			dlight_cave_1.SetLightExponent( 3.1 )
-			entity dlight_cave_2 = CreateClientSideDynamicLight( <24776.1191, -3461.90479, -3632.27686>, angle, DLIGHT_LIGHTGREEN, brightness_cave )
+			entity dlight_cave_2 = CreateClientSideDynamicLight( < 24776.1191, -3461.90479, -3632.27686 >, angle, DLIGHT_LIGHTGREEN, brightness_cave )
 			dlight_cave_2.SetLightExponent( 3.1 )
-			entity dlight_cave_3 = CreateClientSideDynamicLight( <23503.1992, -3488.50562, -3632.27686>, angle, DLIGHT_LIGHTGREEN, brightness_cave )
+			entity dlight_cave_3 = CreateClientSideDynamicLight( < 23503.1992, -3488.50562, -3632.27686 >, angle, DLIGHT_LIGHTGREEN, brightness_cave )
 			dlight_cave_3.SetLightExponent( 3.1 )
-			entity dlight_cave_4 = CreateClientSideDynamicLight( <22455.1348, -3155.06958, -3766.20874>, angle, DLIGHT_LIGHTGREEN, brightness_cave )
+			entity dlight_cave_4 = CreateClientSideDynamicLight( < 22455.1348, -3155.06958, -3766.20874 >, angle, DLIGHT_LIGHTGREEN, brightness_cave )
 			dlight_cave_4.SetLightExponent( 2.0 )
-			entity dlight_cave_5 = CreateClientSideDynamicLight( <22144.1387, -1939.85168, -3684.03125>, angle, DLIGHT_LIGHTGREEN, brightness_cave )
+			entity dlight_cave_5 = CreateClientSideDynamicLight( < 22144.1387, -1939.85168, -3684.03125 >, angle, DLIGHT_LIGHTGREEN, brightness_cave )
 			dlight_cave_5.SetLightExponent( 4.0 )
-			entity dlight_cave_6 = CreateClientSideDynamicLight( <25512.5273, -3464.59839, -3832.90186>, angle, DLIGHT_LIGHTGREEN, brightness_cave )
+			entity dlight_cave_6 = CreateClientSideDynamicLight( < 25512.5273, -3464.59839, -3832.90186 >, angle, DLIGHT_LIGHTGREEN, brightness_cave )
 			dlight_cave_6.SetLightExponent( 2.0 )
-			entity dlight_cave_7 = CreateClientSideDynamicLight( <26645.2266, -3660.01221, -3796.06226>, angle, DLIGHT_LIGHTGREEN, brightness_cave )
+			entity dlight_cave_7 = CreateClientSideDynamicLight( < 26645.2266, -3660.01221, -3796.06226 >, angle, DLIGHT_LIGHTGREEN, brightness_cave )
 			dlight_cave_7.SetLightExponent( 2.0 )
-			entity dlight_cave_8 = CreateClientSideDynamicLight( <26941.4102, -4625.42773, -3678.52051>, angle, DLIGHT_LIGHTGREEN, brightness_cave )
+			entity dlight_cave_8 = CreateClientSideDynamicLight( < 26941.4102, -4625.42773, -3678.52051 >, angle, DLIGHT_LIGHTGREEN, brightness_cave )
 			dlight_cave_8.SetLightExponent( 4.0 )
-			
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+			// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			// TRAIN STATION
-			//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+			// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 			float brightness_station = 400.0
-			entity dlight_station_0_0 = CreateClientSideDynamicLight( <26753.6641, -26302.5781, -3863.97144>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_0_0 = CreateClientSideDynamicLight( < 26753.6641, -26302.5781, -3863.97144 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_0_0.SetLightExponent( 1.1 )
-			entity dlight_station_0_1 = CreateClientSideDynamicLight( <26753.6641, -26302.5781, -3583.97144>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_0_1 = CreateClientSideDynamicLight( < 26753.6641, -26302.5781, -3583.97144 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_0_1.SetLightExponent( 1.1 )
-			entity dlight_station_0_2 = CreateClientSideDynamicLight( <26350.6641, -26302.5781, -3863.97144>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_0_2 = CreateClientSideDynamicLight( < 26350.6641, -26302.5781, -3863.97144 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_0_2.SetLightExponent( 1.1 )
-			entity dlight_station_0_3 = CreateClientSideDynamicLight( <27152.6641, -26302.5781, -3863.97144>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_0_3 = CreateClientSideDynamicLight( < 27152.6641, -26302.5781, -3863.97144 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_0_3.SetLightExponent( 1.1 )
-			entity dlight_station_0_4 = CreateClientSideDynamicLight( <26753.6641, -26915.5781, -3583.97144>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_0_4 = CreateClientSideDynamicLight( < 26753.6641, -26915.5781, -3583.97144 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_0_4.SetLightExponent( 1.1 )
-			entity dlight_station_0_5 = CreateClientSideDynamicLight( <26753.6641, -25691.5781, -3583.97144>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_0_5 = CreateClientSideDynamicLight( < 26753.6641, -25691.5781, -3583.97144 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_0_5.SetLightExponent( 1.1 )
 
-			entity dlight_station_1_0 = CreateClientSideDynamicLight( <11705.8262, 6297.34033, -4360.0459>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_1_0 = CreateClientSideDynamicLight( < 11705.8262, 6297.34033, -4360.0459 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_1_0.SetLightExponent( 1.1 )
-			entity dlight_station_1_1 = CreateClientSideDynamicLight( <11705.8262, 6297.34033, -4090.0913>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_1_1 = CreateClientSideDynamicLight( < 11705.8262, 6297.34033, -4090.0913 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_1_1.SetLightExponent( 1.1 )
-			entity dlight_station_1_2 = CreateClientSideDynamicLight( <12103.8262, 6297.34033, -4260.0459>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_1_2 = CreateClientSideDynamicLight( < 12103.8262, 6297.34033, -4260.0459 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_1_2.SetLightExponent( 1.1 )
-			entity dlight_station_1_3 = CreateClientSideDynamicLight( <11303.8262, 6297.34033, -4260.0459>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_1_3 = CreateClientSideDynamicLight( < 11303.8262, 6297.34033, -4260.0459 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_1_3.SetLightExponent( 1.1 )
-			entity dlight_station_1_4 = CreateClientSideDynamicLight( <11705.8262, 6903.34033, -4090.0913>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_1_4 = CreateClientSideDynamicLight( < 11705.8262, 6903.34033, -4090.0913 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_1_4.SetLightExponent( 1.1 )
-			entity dlight_station_1_5 = CreateClientSideDynamicLight( <11705.8262, 5683.34033, -4090.0913>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_1_5 = CreateClientSideDynamicLight( < 11705.8262, 5683.34033, -4090.0913 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_1_5.SetLightExponent( 1.1 )
 
-			entity dlight_station_2_0 = CreateClientSideDynamicLight( <-12960.0225, 32487.2109, -3887.99487>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_2_0 = CreateClientSideDynamicLight( < -12960.0225, 32487.2109, -3887.99487 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_2_0.SetLightExponent( 1.1 )
-			entity dlight_station_2_1 = CreateClientSideDynamicLight( <-12960.0225, 32487.2109, -4187.99487>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_2_1 = CreateClientSideDynamicLight( < -12960.0225, 32487.2109, -4187.99487 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_2_1.SetLightExponent( 1.1 )
-			entity dlight_station_2_2 = CreateClientSideDynamicLight( <-12960.0225, 32888.2109, -3887.99487>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_2_2 = CreateClientSideDynamicLight( < -12960.0225, 32888.2109, -3887.99487 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_2_2.SetLightExponent( 1.1 )
-			entity dlight_station_2_3 = CreateClientSideDynamicLight( <-12960.0225, 32088.2109, -3887.99487>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_2_3 = CreateClientSideDynamicLight( < -12960.0225, 32088.2109, -3887.99487 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_2_3.SetLightExponent( 1.1 )
-			entity dlight_station_2_4 = CreateClientSideDynamicLight( <-13566.6006, 32487.2109, -3887.99487>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_2_4 = CreateClientSideDynamicLight( < -13566.6006, 32487.2109, -3887.99487 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_2_4.SetLightExponent( 1.1 )
-			entity dlight_station_2_5 = CreateClientSideDynamicLight( <-12352.8574, 32487.2109, -3887.99487>, angle, DLIGHT_LIGHTGREEN, brightness_station )
+			entity dlight_station_2_5 = CreateClientSideDynamicLight( < -12352.8574, 32487.2109, -3887.99487 >, angle, DLIGHT_LIGHTGREEN, brightness_station )
 			dlight_station_2_5.SetLightExponent( 1.1 )
 			break
+
 		default:
 			break
 	}
@@ -1957,83 +2090,82 @@ void function DynamicLight_Init()
 void function ServerCallback_SpawnOrModifyClientSideDynamicLight( vector pos, vector ang, int color, float brightness, float exponent, int id )
 {
 	// printw( "ServerCallback_SpawnOrModifyClientSideDynamicLight", color )
-	
+
 	vector vColor
 
-	switch( color )
+	switch ( color )
 	{
 		case 0:
 			vColor = DLIGHT_WHITE
-		break
-		
+			break
+
 		case 1:
 			vColor = DLIGHT_RED
-		break
+			break
 
 		case 2:
 			vColor = DLIGHT_GREEN
-		break
-		
+			break
+
 		case 3:
 			vColor = DLIGHT_BLUE
-		break
+			break
 
 		case 4:
 			vColor = DLIGHT_LIGHTBLUE
-		break
-		
+			break
+
 		case 5:
 			vColor = DLIGHT_YELLOW
-		break
+			break
 
 		case 6:
 			vColor = DLIGHT_PURPLE
-		break
-		
+			break
+
 		case 7:
 			vColor = DLIGHT_SEAGREEN
-		break
+			break
 
 		case 8:
 			vColor = DLIGHT_LIGHTGREEN
-		break
-		
+			break
+
 		case 9:
 			vColor = DLIGHT_RICH_BROWN
-		break		
+			break
 	}
 
-    bool foundExisting = false
+	bool foundExisting = false
 	entity light
-    foreach(index, LampData lamp in file.clientLightsFromServer)
-    {
-        if(lamp.id == id && IsValid( lamp.lamp ) )
-        {
+	foreach ( index, LampData lamp in file.clientLightsFromServer )
+	{
+		if ( lamp.id == id && IsValid( lamp.lamp ) )
+		{
 			foundExisting = true
 			light = lamp.lamp
 			light.SetLightRadius( brightness )
 			light.SetLightExponent( exponent )
 		}
-		
 	}
-	
-	if( !foundExisting )
+
+	if ( !foundExisting )
 	{
-		DeleteSpawnedClientSideDynamicLightsWithId( id ) //avoid duplications, just in case
+		DeleteSpawnedClientSideDynamicLightsWithId( id ) // avoid duplications, just in case
 		light = CreateClientSideDynamicLight( pos, ang, vColor, brightness )
 		light.SetLightExponent( exponent )
-		
+
 		LampData lamp
 		lamp.lamp = light
 		lamp.id = id
-		
+
 		file.clientLightsFromServer.append( lamp )
-		
 		// #if DEVELOPER
 		// if( IsValid( light ) )
-			// printw( "Spawned light on client", file.clientLightsFromServer.len(), light.GetOrigin() )
+		// printw( "Spawned light on client", file.clientLightsFromServer.len(), light.GetOrigin() )
 		// #endif
-	} else if( IsValid( light ) )
+	}
+	else if ( IsValid( light ) )
 	{
 		// #if DEVELOPER
 		// printw( "Modified existing light on client", file.clientLightsFromServer.len(), light.GetOrigin() )
@@ -2043,109 +2175,109 @@ void function ServerCallback_SpawnOrModifyClientSideDynamicLight( vector pos, ve
 
 void function DeleteSpawnedClientSideDynamicLightsWithId( int id )
 {
-	if( file.clientLightsFromServer.len() == 0 )
+	if ( file.clientLightsFromServer.len() == 0 )
 		return
-	
+
 	for ( int i = file.clientLightsFromServer.len() - 1; i >= 0; i-- )
 	{
-		LampData lamp = file.clientLightsFromServer[i]
-		
-		if( !IsValid( lamp.lamp ) )
+		LampData lamp = file.clientLightsFromServer[ i ]
+
+		if ( !IsValid( lamp.lamp ) )
 		{
 			file.clientLightsFromServer.remove( i )
 			continue
 		}
-		
-		if( lamp.id != id )
+
+		if ( lamp.id != id )
 			continue
-		
-		if( IsValid( lamp.lamp ) )
+
+		if ( IsValid( lamp.lamp ) )
 		{
 			lamp.lamp.Destroy()
 		}
-		
+
 		file.clientLightsFromServer.remove( i )
 	}
 }
 
 void function DebugSpawnedLightEntities()
 {
-	foreach( int i, LampData lamp in file.clientLightsFromServer )
-		printw( i+1, lamp.lamp, lamp.lamp.GetOrigin() )
+	foreach ( int i, LampData lamp in file.clientLightsFromServer )
+		printw( i + 1, lamp.lamp, lamp.lamp.GetOrigin() )
 }
-
 
 void function ServerCallback_DeleteSpawnedClientSideDynamicLights()
 {
-	foreach( lamp in file.clientLightsFromServer )
-		if( IsValid( lamp.lamp ) )
+	foreach ( lamp in file.clientLightsFromServer )
+		if ( IsValid( lamp.lamp ) )
 			lamp.lamp.Destroy()
-		
+
 	file.clientLightsFromServer.clear()
 }
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//#if 1
-//// todo(dw): stuff to help track down R5DEV-52085
-//const int MAX_SCRIPT_COLOR_CORRECTS = 16
-//table<int, string> TEMP_scriptColorCorrectionSlots = {}
-//table<string, int> TEMP_scriptColorCorrectionPathSlotMap = {}
-//int function ColorCorrection_Register_WRAPPER( string path, bool doMagicDeDuping = true )
-//{
-//	if ( doMagicDeDuping && path in TEMP_scriptColorCorrectionPathSlotMap )
-//	{
-//		//Warning
-//		printt( format( "Script color correction issue: %s is registering color correction \"%s\", which has already been registered. ColorCorrection_Register_WRAPPER caught this and de-duped them (which is technically incorrect, but we're low on CC budget).",
-//			FUNC_NAME( 1 ), path ) )
-//		return TEMP_scriptColorCorrectionPathSlotMap[path]
-//	}
+// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// #if 1
+// // todo(dw): stuff to help track down R5DEV-52085
+// const int MAX_SCRIPT_COLOR_CORRECTS = 16
+// table<int, string> TEMP_scriptColorCorrectionSlots = {}
+// table<string, int> TEMP_scriptColorCorrectionPathSlotMap = {}
+// int function ColorCorrection_Register_WRAPPER( string path, bool doMagicDeDuping = true )
+// {
+// 	if ( doMagicDeDuping && path in TEMP_scriptColorCorrectionPathSlotMap )
+// 	{
+// 		//Warning
+// 		printt( format( "Script color correction issue: %s is registering color correction \"%s\", which has already been
+// registered. ColorCorrection_Register_WRAPPER caught this and de-duped them (which is technically incorrect, but we're low on
+// CC budget).",
+// 			FUNC_NAME( 1 ), path ) )
+// 		return TEMP_scriptColorCorrectionPathSlotMap[path]
+// 	}
 //
-//	int slotIndex = ColorCorrection_Register( path )
-//	Assert( !(slotIndex in TEMP_scriptColorCorrectionSlots) )
-//	TEMP_scriptColorCorrectionSlots[slotIndex] <- path
+// 	int slotIndex = ColorCorrection_Register( path )
+// 	Assert( !(slotIndex in TEMP_scriptColorCorrectionSlots) )
+// 	TEMP_scriptColorCorrectionSlots[slotIndex] <- path
 //
-//	if ( TEMP_scriptColorCorrectionSlots.len() == MAX_SCRIPT_COLOR_CORRECTS - 3 )
-//	{
-//		string message = ""
-//		for ( int iterSlotIndex = 0; iterSlotIndex < MAX_SCRIPT_COLOR_CORRECTS; iterSlotIndex++ )
-//		{
-//			string slotPath = "free (or maybe phase shift)"
-//			if ( iterSlotIndex in TEMP_scriptColorCorrectionSlots )
-//				slotPath = TEMP_scriptColorCorrectionSlots[iterSlotIndex]
-//			string line = format( "script color correction slot %d: %s", iterSlotIndex, slotPath )
-//			printt( line )
-//			message += line + "\n"
-//		}
-//		Assert( false, "Too many script color corrections:\n" + message )
-//	}
+// 	if ( TEMP_scriptColorCorrectionSlots.len() == MAX_SCRIPT_COLOR_CORRECTS - 3 )
+// 	{
+// 		string message = ""
+// 		for ( int iterSlotIndex = 0; iterSlotIndex < MAX_SCRIPT_COLOR_CORRECTS; iterSlotIndex++ )
+// 		{
+// 			string slotPath = "free (or maybe phase shift)"
+// 			if ( iterSlotIndex in TEMP_scriptColorCorrectionSlots )
+// 				slotPath = TEMP_scriptColorCorrectionSlots[iterSlotIndex]
+// 			string line = format( "script color correction slot %d: %s", iterSlotIndex, slotPath )
+// 			printt( line )
+// 			message += line + "\n"
+// 		}
+// 		Assert( false, "Too many script color corrections:\n" + message )
+// 	}
 //
-//	if ( doMagicDeDuping )
-//		TEMP_scriptColorCorrectionPathSlotMap[path] <- slotIndex
+// 	if ( doMagicDeDuping )
+// 		TEMP_scriptColorCorrectionPathSlotMap[path] <- slotIndex
 //
-//	return slotIndex
-//}
-//void function ColorCorrection_Release_WRAPPER( int slotIndex )
-//{
-//	Assert( slotIndex in TEMP_scriptColorCorrectionSlots )
-//	delete TEMP_scriptColorCorrectionSlots[slotIndex]
-//	ColorCorrection_Release( slotIndex )
-//}
-//void function DumpScriptColorCorrections()
-//{
-//	for ( int slotIndex = 0; slotIndex < MAX_SCRIPT_COLOR_CORRECTS; slotIndex++ )
-//	{
-//		string slotPath = "free (or maybe phase shift)"
-//		if ( slotIndex in TEMP_scriptColorCorrectionSlots )
-//			slotPath = TEMP_scriptColorCorrectionSlots[slotIndex]
-//		printt( format( "script color correction slot %d: %s", slotIndex, slotPath ) )
-//	}
-//}
-//#endif
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 	return slotIndex
+// }
+// void function ColorCorrection_Release_WRAPPER( int slotIndex )
+// {
+// 	Assert( slotIndex in TEMP_scriptColorCorrectionSlots )
+// 	delete TEMP_scriptColorCorrectionSlots[slotIndex]
+// 	ColorCorrection_Release( slotIndex )
+// }
+// void function DumpScriptColorCorrections()
+// {
+// 	for ( int slotIndex = 0; slotIndex < MAX_SCRIPT_COLOR_CORRECTS; slotIndex++ )
+// 	{
+// 		string slotPath = "free (or maybe phase shift)"
+// 		if ( slotIndex in TEMP_scriptColorCorrectionSlots )
+// 			slotPath = TEMP_scriptColorCorrectionSlots[slotIndex]
+// 		printt( format( "script color correction slot %d: %s", slotIndex, slotPath ) )
+// 	}
+// }
+// #endif
+// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
-/////// mkos ///////
+// ///// mkos ///////
 
 table function GetPlayerPos( entity player = null )
 {
@@ -2161,23 +2293,23 @@ table function GetPlayerPos( entity player = null )
 
 // void function DEV_TestImg()
 // {
-	// entity player = GetLocalClientPlayer()
-	
-	// Dev_BuildWorldImageRUI
-	// ( 
-		// $"rui/flowstate_custom/mkos/1v1banner", 
-		// expect vector ( GetPlayerPos( player ).origin ),
-		// expect vector ( GetPlayerPos( player ).angles ),
-		// 800,
-		// 505
-	// )
+// entity player = GetLocalClientPlayer()
+
+// Dev_BuildWorldImageRUI
+// (
+// $"rui/flowstate_custom/mkos/1v1banner",
+// expect vector ( GetPlayerPos( player ).origin ),
+// expect vector ( GetPlayerPos( player ).angles ),
+// 800,
+// 505
+// )
 // }
 
 int function KeyNameToKeyCode( string keyName )
 {
-	if( keyName in keyNameToKeyCodeMap )
+	if ( keyName in keyNameToKeyCodeMap )
 		return keyNameToKeyCodeMap[ keyName ]
-		
+
 	return -1
 }
 
@@ -2186,16 +2318,16 @@ bool function IsSpectatorSpectatingPlayer( entity player )
 	return IsSpectator( GetLocalClientPlayer() ) && GetLocalViewPlayer() == player
 }
 
-bool function IsSafeString( string str, int strlen = -1, string pattern = "" ) 
+bool function IsSafeString( string str, int strlen = -1, string pattern = "" )
 {
-	if( empty( str ) )
+	if ( empty( str ) )
 		return true
-		
-	if( strlen != -1 && str.len() > strlen )
+
+	if ( strlen != -1 && str.len() > strlen )
 		return false
-	
-	if( pattern == "" )
+
+	if ( pattern == "" )
 		pattern = "^[A-Za-z0-9_ \\\\[/\\]\\(\\):;\\-*&^%$#@!+=?.|~`\"'<>\\{\\},]*$"
-	
+
 	return ( RegexpFindAll( str, pattern ).len() != 0 )
 }

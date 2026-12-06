@@ -29,10 +29,10 @@ void function InitCharacterQuipsPanel( var panel )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, CharacterQuipsPanel_OnShow )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, CharacterQuipsPanel_OnHide )
 
-	//AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_LEFT, false, "#TRIGGERS_CHANGE_LEGEND", "", CustomizeCharacterMenu_PrevButton_OnActivate )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_RIGHT, false, "", "", CustomizeCharacterMenu_NextButton_OnActivate )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_TRIGGER_LEFT, false, "", "", CustomizeCharacterMenu_PrevButton_OnActivate )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_TRIGGER_RIGHT, false, "", "", CustomizeCharacterMenu_NextButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_LEFT, false, "#TRIGGERS_CHANGE_LEGEND", "", CustomizeCharacterMenu_PrevButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_RIGHT, false, "", "", CustomizeCharacterMenu_NextButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_TRIGGER_LEFT, false, "", "", CustomizeCharacterMenu_PrevButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_TRIGGER_RIGHT, false, "", "", CustomizeCharacterMenu_NextButton_OnActivate )
 
 	AddCallback_OnTopLevelCustomizeContextChanged( panel, CharacterQuipsPanel_OnCustomizeContextChanged )
 
@@ -71,7 +71,7 @@ void function CharacterQuipsPanel_OnNavUp( var panel )
 	if ( activeIndex <= 0 )
 		return
 
-	QuipSectionButton_Activate( file.sections[activeIndex - 1].button )
+	QuipSectionButton_Activate( file.sections[ activeIndex - 1 ].button )
 }
 
 void function CharacterQuipsPanel_OnNavDown( var panel )
@@ -80,7 +80,7 @@ void function CharacterQuipsPanel_OnNavDown( var panel )
 	if ( activeIndex < 0 || activeIndex == QuipSections_GetCount() - 1 )
 		return
 
-	QuipSectionButton_Activate( file.sections[activeIndex + 1].button )
+	QuipSectionButton_Activate( file.sections[ activeIndex + 1 ].button )
 }
 
 int function QuipSections_GetActive()
@@ -157,7 +157,7 @@ void function CharacterQuipsPanel_OnCustomizeContextChanged( var panel )
 
 void function CharacterQuipsPanel_Update()
 {
-	QuipSectionButton_Activate( file.sections[file.activeSectionIndex].button )
+	QuipSectionButton_Activate( file.sections[ file.activeSectionIndex ].button )
 	UpdateNewnessCallbacks()
 
 	ItemFlavor character = GetTopLevelCustomizeContext()
@@ -179,8 +179,16 @@ void function UpdateNewnessCallbacks()
 	ClearNewnessCallbacks()
 
 	ItemFlavor character = GetTopLevelCustomizeContext()
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterIntroQuipSectionButton[character], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton0" ) )
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterKillQuipSectionButton[character], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton1" ) )
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterIntroQuipSectionButton[ character ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton0" )
+	)
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterKillQuipSectionButton[ character ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton1" )
+	)
 	file.lastNewnessCharacter = character
 }
 
@@ -189,7 +197,15 @@ void function ClearNewnessCallbacks()
 	if ( file.lastNewnessCharacter == null )
 		return
 
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterIntroQuipSectionButton[expect ItemFlavor( file.lastNewnessCharacter )], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton0" ) )
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterKillQuipSectionButton[expect ItemFlavor( file.lastNewnessCharacter )], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton1" ) )
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterIntroQuipSectionButton[ expect ItemFlavor( file.lastNewnessCharacter ) ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton0" )
+	)
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterKillQuipSectionButton[ expect ItemFlavor( file.lastNewnessCharacter ) ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton1" )
+	)
 	file.lastNewnessCharacter = null
 }

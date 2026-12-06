@@ -10,7 +10,6 @@ global function OnWeaponPrimaryAttack_weapon_defender_sustained
 //
 //
 
-
 int function OnAbilityStart_Defender_Sustained( entity weapon )
 {
 	return 1
@@ -18,7 +17,6 @@ int function OnAbilityStart_Defender_Sustained( entity weapon )
 
 void function OnAbilityEnd_Defender_Sustained( entity weapon )
 {
-
 }
 
 bool function OnAbilityChargeBegin_ChargeRifle_Sustained( entity weapon )
@@ -35,7 +33,6 @@ void function OnAbilityChargeEnd_ChargeRifle_Sustained( entity weapon )
 {
 	if ( !IsValid( weapon ) )
 		return
-
 	//
 }
 
@@ -56,7 +53,5 @@ int function FireDefenderSustained( entity weapon, WeaponPrimaryAttackParams att
 
 	return 1
 }
-
-
 
 #endif //

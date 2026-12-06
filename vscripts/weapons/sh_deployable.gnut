@@ -5,7 +5,7 @@ global function ThrowDeployable_Retail
 global function OnProjectileCollision_weapon_deployable
 global function OnProjectileCollision_weapon_deployable_crypto
 
-entity function ThrowDeployable( entity weapon, WeaponPrimaryAttackParams attackParams, float throwPower, void functionref(entity) deployFunc, vector ornull angularVelocity = null )
+entity function ThrowDeployable( entity weapon, WeaponPrimaryAttackParams attackParams, float throwPower, void functionref( entity ) deployFunc, vector ornull angularVelocity = null )
 {
 	#if CLIENT
 		if ( !weapon.ShouldPredictProjectiles() )
@@ -23,10 +23,10 @@ entity function ThrowDeployable( entity weapon, WeaponPrimaryAttackParams attack
 	vector angles = VectorToAngles( attackParams.dir )
 	vector velocity = GetDeployableThrowVelocity( player, angles, throwPower )
 	if ( angularVelocity == null )
-		angularVelocity = <600, 300, 0>
+		angularVelocity = < 600, 300, 0 >
 	expect vector( angularVelocity )
 
-	float fuseTime = 0.0	// infinite
+	float fuseTime = 0.0 // infinite
 
 	bool isPredicted = PROJECTILE_PREDICTED
 	if ( player.IsNPC() )
@@ -53,7 +53,7 @@ entity function ThrowDeployable( entity weapon, WeaponPrimaryAttackParams attack
 				deployable.AddToOtherEntitysRealms( player )
 			}
 
-			deployable.proj.savedAngles = <0, angles.y, 0>
+			deployable.proj.savedAngles = < 0, angles.y, 0 >
 			Grenade_Init( deployable, weapon )
 			thread OnProjectilePlanted( deployable, deployFunc )
 		}
@@ -62,11 +62,7 @@ entity function ThrowDeployable( entity weapon, WeaponPrimaryAttackParams attack
 	return deployable
 }
 
-entity function ThrowDeployable_Retail(
-entity weapon, WeaponPrimaryAttackParams attackParams, float throwPower,
-void functionref( entity, DeployableCollisionParams ) deployFunc,
-void functionref( entity, DeployableCollisionParams ) bounceFunc,
-vector ornull angularVelocity )
+entity function ThrowDeployable_Retail( entity weapon, WeaponPrimaryAttackParams attackParams, float throwPower, void functionref( entity, DeployableCollisionParams ) deployFunc, void functionref( entity, DeployableCollisionParams ) bounceFunc, vector ornull angularVelocity )
 {
 	#if CLIENT
 		if ( !weapon.ShouldPredictProjectiles() )
@@ -77,13 +73,13 @@ vector ornull angularVelocity )
 
 	vector attackPos = attackParams.pos
 
-	vector angles   = VectorToAngles( attackParams.dir )
+	vector angles = VectorToAngles( attackParams.dir )
 	vector velocity = GetDeployableThrowVelocity( weaponOwner, angles, throwPower )
 	if ( angularVelocity == null )
-		angularVelocity = <600, 300, 0>//<600, RandomFloatRange( -300, 300 ), 0>
+		angularVelocity = < 600, 300, 0 > // <600, RandomFloatRange( -300, 300 ), 0>
 	expect vector( angularVelocity )
 
-	float fuseTime = 0.0    // infinite
+	float fuseTime = 0.0 // infinite
 
 	bool isPredicted = PROJECTILE_PREDICTED
 	if ( weaponOwner.IsNPC() )
@@ -111,10 +107,10 @@ vector ornull angularVelocity )
 			}
 
 			projectile.proj.savedOrigin = projectile.GetOrigin()
-			projectile.proj.savedAngles = <0, angles.y, 0>
+			projectile.proj.savedAngles = < 0, angles.y, 0 >
 			projectile.proj.savedVel = projectile.GetVelocity()
 			Grenade_Init( projectile, weapon )
-			//thread OnProjectilePlanted( projectile, deployFunc )
+			// thread OnProjectilePlanted( projectile, deployFunc )
 		#endif
 		projectile.proj.deployFunc = deployFunc
 		projectile.proj.bounceFunc = bounceFunc
@@ -133,7 +129,7 @@ vector function GetDeployableThrowStartPos( entity player, vector baseStartPos )
 		return attackPos + ( attackDir * 50 )
 	}
 
-	vector attackPos = player.OffsetPositionFromView( baseStartPos, <50,0,0> )	// forward, right, up
+	vector attackPos = player.OffsetPositionFromView( baseStartPos, < 50, 0, 0 > ) // forward, right, up
 	return attackPos
 }
 
@@ -143,7 +139,7 @@ vector function GetDeployableThrowVelocity( entity player, vector baseAngles, fl
 
 	if ( throwPower != 1.0 )
 	{
-		baseAngles += <-8,0,0>
+		baseAngles += < -8, 0, 0 >
 		if ( baseAngles.x < 80 )
 			throwPower = GraphCapped( baseAngles.x, 0, 80, throwPower, throwPower * 3 )
 	}
@@ -156,51 +152,39 @@ vector function GetDeployableThrowVelocity( entity player, vector baseAngles, fl
 void function OnProjectileCollision_weapon_deployable( entity projectile, vector pos, vector normal, entity hitEnt, int hitbox, bool isCritical )
 {
 	#if SERVER
-	if ( projectile.proj.isPlanted )
-		return
+		if ( projectile.proj.isPlanted )
+			return
 
-	if ( projectile.proj.projectileBounceCount > 50 )
-		projectile.Destroy()
-	projectile.proj.projectileBounceCount++
+		if ( projectile.proj.projectileBounceCount > 50 )
+			projectile.Destroy()
+		projectile.proj.projectileBounceCount++
 	#endif
-	table collisionParams =
-	{
-		pos = pos,
-		normal = normal,
-		hitEnt = hitEnt,
-		hitbox = hitbox
-	}
+	table collisionParams = { pos = pos, normal = normal, hitEnt = hitEnt, hitbox = hitbox }
 
-	bool result = PlantStickyEntityThatBouncesOffWalls( projectile, collisionParams, 0.7, <90,0,0> )
+	bool result = PlantStickyEntityThatBouncesOffWalls( projectile, collisionParams, 0.7, < 90, 0, 0 > )
 }
 
 void function OnProjectileCollision_weapon_deployable_crypto( entity projectile, vector pos, vector normal, entity hitEnt, int hitbox, bool isCritical )
 {
 	#if SERVER
-	if ( projectile.proj.isPlanted )
-		return
+		if ( projectile.proj.isPlanted )
+			return
 
-	if ( projectile.proj.projectileBounceCount > 50 )
-		projectile.Destroy()
-	projectile.proj.projectileBounceCount++
+		if ( projectile.proj.projectileBounceCount > 50 )
+			projectile.Destroy()
+		projectile.proj.projectileBounceCount++
 	#endif
-	table collisionParams =
-	{
-		pos = pos,
-		normal = normal,
-		hitEnt = hitEnt,
-		hitbox = hitbox
-	}
+	table collisionParams = { pos = pos, normal = normal, hitEnt = hitEnt, hitbox = hitbox }
 
-	bool result = PlantStickyEntity( projectile, collisionParams, <0,0,0> )
+	bool result = PlantStickyEntity( projectile, collisionParams, < 0, 0, 0 > )
 }
 
 #if SERVER
-void function OnProjectilePlanted( entity projectile, void functionref(entity) deployFunc )
-{
-	projectile.EndSignal( "OnDestroy" )
-	projectile.WaitSignal( "Planted" )
-	projectile.proj.isPlanted = true
-	thread deployFunc( projectile )
-}
+	void function OnProjectilePlanted( entity projectile, void functionref( entity ) deployFunc )
+	{
+		projectile.EndSignal( "OnDestroy" )
+		projectile.WaitSignal( "Planted" )
+		projectile.proj.isPlanted = true
+		thread deployFunc( projectile )
+	}
 #endif

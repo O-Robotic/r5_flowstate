@@ -1,23 +1,22 @@
 global function ClRespawnselect_MP_Init
 
+// const IMAGE_SELECT_TITAN		= $"ui/menu/death_screen/ds_icon_titan"
+// const IMAGE_SELECT_PILOT		= $"ui/menu/death_screen/ds_icon_pilot"
+// const IMAGE_SELECT_FEMALE		= $"ui/menu/death_screen/ds_icon_pilot_female"
 
-//const IMAGE_SELECT_TITAN		= $"ui/menu/death_screen/ds_icon_titan"
-//const IMAGE_SELECT_PILOT		= $"ui/menu/death_screen/ds_icon_pilot"
-//const IMAGE_SELECT_FEMALE		= $"ui/menu/death_screen/ds_icon_pilot_female"
-
-//const IMAGE_SELECT_TITAN_HOVER	= $"ui/menu/death_screen/ds_icon_titan_hover"
-//const IMAGE_SELECT_PILOT_HOVER	= $"ui/menu/death_screen/ds_icon_pilot_hover"
-//const IMAGE_SELECT_FEMALE_HOVER	= $"ui/menu/death_screen/ds_icon_pilot_female_hover"
+// const IMAGE_SELECT_TITAN_HOVER	= $"ui/menu/death_screen/ds_icon_titan_hover"
+// const IMAGE_SELECT_PILOT_HOVER	= $"ui/menu/death_screen/ds_icon_pilot_hover"
+// const IMAGE_SELECT_FEMALE_HOVER	= $"ui/menu/death_screen/ds_icon_pilot_female_hover"
 
 const RESPAWN_SELECTIONS = 2
 const PRE_SHOW_WAIT = 1.5
 const RESPAWN_BUILTINS = 2
 const TITLE2_ENABLED = 0
 
-const SELECT_NONE 			= 0
-const SELECT_DEAD			= 1
-const SELECT_TITAN_PILOT 	= 2
-const SELECT_PREMATCH		= 4
+const SELECT_NONE = 0
+const SELECT_DEAD = 1
+const SELECT_TITAN_PILOT = 2
+const SELECT_PREMATCH = 4
 
 const SELECT_HUD_TITAN = 0
 const SELECT_HUD_PILOT = 1
@@ -37,17 +36,16 @@ struct
 	int spawnAsTitanBindStyleUsed = eTitanBindStyle.ENTER
 } file
 
-
 void function ClRespawnselect_MP_Init()
 {
-	return //disabled for R5R
-	
-    //PrecacheHUDMaterial( IMAGE_SELECT_TITAN )
-    //PrecacheHUDMaterial( IMAGE_SELECT_PILOT )
-    //PrecacheHUDMaterial( IMAGE_SELECT_FEMALE )
-    //PrecacheHUDMaterial( IMAGE_SELECT_TITAN_HOVER )
-    //PrecacheHUDMaterial( IMAGE_SELECT_PILOT_HOVER )
-    //PrecacheHUDMaterial( IMAGE_SELECT_FEMALE_HOVER )
+	return // disabled for R5R
+
+	// PrecacheHUDMaterial( IMAGE_SELECT_TITAN )
+	// PrecacheHUDMaterial( IMAGE_SELECT_PILOT )
+	// PrecacheHUDMaterial( IMAGE_SELECT_FEMALE )
+	// PrecacheHUDMaterial( IMAGE_SELECT_TITAN_HOVER )
+	// PrecacheHUDMaterial( IMAGE_SELECT_PILOT_HOVER )
+	// PrecacheHUDMaterial( IMAGE_SELECT_FEMALE_HOVER )
 
 	RegisterSignal( "TitanReadyPulse" )
 	RegisterSignal( "RefreshDelayed" )
@@ -95,9 +93,9 @@ void function UpdateRespawnSelectHud()
 
 	if ( RespawnSelect_ShouldShowRespawnAsPilot( player ) )
 	{
-		//RegisterRespawnCommands()
+		// RegisterRespawnCommands()
 		RuiSetBool( file.respawnHintRui, "isVisible", true )
-		RuiSetBool( file.respawnHintRui, "isTitanAvailable", false ) //RespawnSelect_ShouldShowResapwnAsTitan( player ) )
+		RuiSetBool( file.respawnHintRui, "isTitanAvailable", false ) // RespawnSelect_ShouldShowResapwnAsTitan( player ) )
 		RuiSetBool( file.respawnHintRui, "isTitanAlive", false ) // RespawnSelect_CanPlayerSpawnIntoTitan( player ) )
 		RuiSetGameTime( file.respawnHintRui, "nextSpawnTime", GetNextRespawnTime( player ) )
 		RuiSetString( file.respawnHintRui, "titanSpawnAsText", GetTitanSpawnAsText() )
@@ -105,14 +103,14 @@ void function UpdateRespawnSelectHud()
 	}
 	else if ( RespawnSelect_ShouldShowSkipReplay( player ) )
 	{
-		//RegisterRespawnCommands()
+		// RegisterRespawnCommands()
 		RuiSetBool( file.respawnHintRui, "isVisible", true )
 		RuiSetBool( file.respawnHintRui, "shouldShowSkipReplay", true )
 		RuiSetBool( file.respawnHintRui, "isTitanAvailable", false )
 	}
 	else
 	{
-		//DeregisterRespawnCommands()
+		// DeregisterRespawnCommands()
 		RuiSetBool( file.respawnHintRui, "isVisible", false )
 	}
 }
@@ -126,23 +124,25 @@ void function RegisterRespawnCommands()
 	file.spawnAsTitanBindStyleUsed = GetSpawnAsTitanBindStyle()
 
 	// RegisterConCommandTriggeredCallback( "spawn_as_pilot", 	PlayerPressed_RespawnPilot )
-	RegisterButtonPressedCallback( KEY_SPACE,				PlayerPressed_RespawnPilot )
-	RegisterButtonPressedCallback( BUTTON_X,				PlayerPressed_RespawnPilot )
+	RegisterButtonPressedCallback( KEY_SPACE, PlayerPressed_RespawnPilot )
+	RegisterButtonPressedCallback( BUTTON_X, PlayerPressed_RespawnPilot )
 
 	// RegisterConCommandTriggeredCallback( "spawn_as_titan", 	PlayerPressed_RespawnTitan )
-	RegisterButtonPressedCallback( BUTTON_Y,				PlayerPressed_RespawnTitan )
+	RegisterButtonPressedCallback( BUTTON_Y, PlayerPressed_RespawnTitan )
 
 	switch ( file.spawnAsTitanBindStyleUsed )
 	{
 		case eTitanBindStyle.RSHIFT:
-			RegisterButtonPressedCallback( KEY_RSHIFT,				PlayerPressed_RespawnTitan)
+			RegisterButtonPressedCallback( KEY_RSHIFT, PlayerPressed_RespawnTitan )
 			break
+
 		case eTitanBindStyle.LSHIFT:
-			RegisterButtonPressedCallback( KEY_LSHIFT,				PlayerPressed_RespawnTitan)
+			RegisterButtonPressedCallback( KEY_LSHIFT, PlayerPressed_RespawnTitan )
 			break
+
 		case eTitanBindStyle.ENTER:
 		default:
-			RegisterButtonPressedCallback( KEY_ENTER,				PlayerPressed_RespawnTitan)
+			RegisterButtonPressedCallback( KEY_ENTER, PlayerPressed_RespawnTitan )
 			break
 	}
 
@@ -155,23 +155,25 @@ void function DeregisterRespawnCommands()
 		return
 
 	// DeregisterConCommandTriggeredCallback( "spawn_as_pilot", PlayerPressed_RespawnPilot )
-	DeregisterButtonPressedCallback( KEY_SPACE,				PlayerPressed_RespawnPilot )
-	DeregisterButtonPressedCallback( BUTTON_X,				PlayerPressed_RespawnPilot )
+	DeregisterButtonPressedCallback( KEY_SPACE, PlayerPressed_RespawnPilot )
+	DeregisterButtonPressedCallback( BUTTON_X, PlayerPressed_RespawnPilot )
 
 	// DeregisterConCommandTriggeredCallback( "spawn_as_titan", PlayerPressed_RespawnTitan )
-	DeregisterButtonPressedCallback( BUTTON_Y,				PlayerPressed_RespawnTitan )
+	DeregisterButtonPressedCallback( BUTTON_Y, PlayerPressed_RespawnTitan )
 
 	switch ( file.spawnAsTitanBindStyleUsed )
 	{
 		case eTitanBindStyle.RSHIFT:
-			DeregisterButtonPressedCallback( KEY_RSHIFT,				PlayerPressed_RespawnTitan)
+			DeregisterButtonPressedCallback( KEY_RSHIFT, PlayerPressed_RespawnTitan )
 			break
+
 		case eTitanBindStyle.LSHIFT:
-			DeregisterButtonPressedCallback( KEY_LSHIFT,				PlayerPressed_RespawnTitan)
+			DeregisterButtonPressedCallback( KEY_LSHIFT, PlayerPressed_RespawnTitan )
 			break
+
 		case eTitanBindStyle.ENTER:
 		default:
-			DeregisterButtonPressedCallback( KEY_ENTER,				PlayerPressed_RespawnTitan)
+			DeregisterButtonPressedCallback( KEY_ENTER, PlayerPressed_RespawnTitan )
 			break
 	}
 	file.commandsRegistered = false
@@ -230,26 +232,26 @@ bool function RespawnSelect_ShouldShowRespawnAsPilot( entity player )
 {
 	if ( IsAlive( player ) && !IsWatchingKillReplay() )
 	{
-		//printt( "IsWatchingKillReplay()", IsWatchingKillReplay() )
-		//printt( "IsAlive( player )" )
+		// printt( "IsWatchingKillReplay()", IsWatchingKillReplay() )
+		// printt( "IsAlive( player )" )
 		return false
 	}
 
 	if ( IsPlayerEliminated( player ) )
 	{
-		//printt( "IsPlayerEliminated( player )" )
+		// printt( "IsPlayerEliminated( player )" )
 		return false
 	}
 
 	// if ( !IsRespawnAvailable( player ) )
 	// {
-		// printt( "!IsRespawnAvailable( player )" )
-		// return false
+	// printt( "!IsRespawnAvailable( player )" )
+	// return false
 	// }
 
 	if ( GetGameState() != eGameState.Playing && GetGameState() != eGameState.Epilogue && GetGameState() != eGameState.WinnerDetermined )
 	{
-		//printt( " GetGameState() != ...", GetGameState() )
+		// printt( " GetGameState() != ...", GetGameState() )
 		return false
 	}
 
@@ -260,13 +262,13 @@ bool function RespawnSelect_ShouldShowSkipReplay( entity player )
 {
 	if ( !IsWatchingKillReplay() )
 	{
-		//printt( "IsWatchingKillReplay()"  )
+		// printt( "IsWatchingKillReplay()"  )
 		return false
 	}
 
 	if ( !IsPlayerEliminated( player ) )
 	{
-		//printt( "PlayerEliminated( player )" )
+		// printt( "PlayerEliminated( player )" )
 		return false
 	}
 
@@ -274,7 +276,7 @@ bool function RespawnSelect_ShouldShowSkipReplay( entity player )
 
 	if ( gameState != eGameState.Playing && gameState != eGameState.Epilogue )
 	{
-		//printt( "Fail gamestate check" )
+		// printt( "Fail gamestate check" )
 		return false
 	}
 

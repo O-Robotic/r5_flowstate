@@ -16,7 +16,7 @@ void function DisableSunFlare()
 	array<entity> fxEnts = GetClientEntArrayBySignifier( "info_particle_system" )
 	foreach ( fxEnt in fxEnts )
 	{
-		if ( fxEnt.HasKey( "in_skybox" ) && fxEnt.GetValueForKey("in_skybox") == "0" )
+		if ( fxEnt.HasKey( "in_skybox" ) && fxEnt.GetValueForKey( "in_skybox" ) == "0" )
 			continue
 
 		fxEnt.Destroy()
@@ -25,7 +25,7 @@ void function DisableSunFlare()
 
 void function FS_ForceAdjustSunFlareParticleOnClient( int map )
 {
-	switch( map )
+	switch ( map )
 	{
 		case 0:
 			FS_ResetMapLighting()
@@ -39,14 +39,15 @@ void function FS_ForceAdjustSunFlareParticleOnClient( int map )
 			SetConVarString( "mat_sky_color", "1.0 1.0 1.0 1.0" )
 			SetConVarFloat( "mat_sun_scale", 3.0 )
 			SetConVarString( "mat_sun_color", "1.0 1.5 2.0 1.0" )
-		break
+			break
+
 		case 1:
 			FS_ResetMapLighting()
 
 			SetConVarFloat( "mat_sky_scale", 1.5 )
 			SetConVarFloat( "mat_sun_scale", 1.5 )
-		break
-		
+			break
+
 		case 2:
 			FS_ResetMapLighting()
 
@@ -62,29 +63,29 @@ void function FS_ForceAdjustSunFlareParticleOnClient( int map )
 			SetConVarFloat( "mat_sun_scale", 1 )
 			SetConVarString( "mat_sun_color", "1.0 1.0 1.0 1.0" )
 			SetConVarFloat( "mat_bloom_max_lighting_value", 0.2 )
-		break
+			break
 	}
 
 	array<entity> fxEnts = GetClientEntArrayBySignifier( "info_particle_system" )
 
 	foreach ( fxEnt in fxEnts )
 	{
-		if ( fxEnt.HasKey( "in_skybox" ) && fxEnt.GetValueForKey("in_skybox") != "1" )
+		if ( fxEnt.HasKey( "in_skybox" ) && fxEnt.GetValueForKey( "in_skybox" ) != "1" )
 			continue
-		
-		switch( map )
+
+		switch ( map )
 		{
 			case 0:
-				fxEnt.SetOrigin( <11131.6, 29370, -25563.6> + <0, 0, 110> )
-			break
+				fxEnt.SetOrigin( < 11131.6, 29370, -25563.6 > + < 0, 0, 110 > )
+				break
 
 			case 1:
-				fxEnt.SetOrigin( <10500, 28400, -25563.6> + <0, 0, 85>  )
-			break
+				fxEnt.SetOrigin( < 10500, 28400, -25563.6 > + < 0, 0, 85 > )
+				break
 
 			case 2:
-				fxEnt.SetOrigin( fxEnt.GetOrigin() + <0,1000,0>  )
-			break
+				fxEnt.SetOrigin( fxEnt.GetOrigin() + < 0, 1000, 0 > )
+				break
 		}
 	}
 }
@@ -100,6 +101,6 @@ void function FS_ResetMapLighting()
 	SetConVarToDefault( "mat_autoexposure_max_multiplier" )
 	SetConVarToDefault( "mat_autoexposure_max" )
 	SetConVarToDefault( "mat_bloom_max_lighting_value" )
-	//SetConVarToDefault( "jump_graceperiod" )
+	// SetConVarToDefault( "jump_graceperiod" )
 	SetConVarToDefault( "mat_envmap_scale" )
 }

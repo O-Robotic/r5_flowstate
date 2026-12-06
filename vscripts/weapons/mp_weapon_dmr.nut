@@ -6,9 +6,8 @@ global function OnWeaponActivate_weapon_dmr
 global function OnWeaponDeactivate_weapon_dmr
 
 #if CLIENT
-global function OnClientAnimEvent_weapon_dmr
+	global function OnClientAnimEvent_weapon_dmr
 #endif // #if CLIENT
-
 
 void function MpWeaponDmr_Init()
 {
@@ -37,26 +36,26 @@ void function OnWeaponDeactivate_weapon_dmr( entity weapon )
 }
 
 #if CLIENT
-void function OnClientAnimEvent_weapon_dmr( entity weapon, string name )
-{
-	GlobalClientEventHandler( weapon, name )
-
-	if ( name == "muzzle_flash" )
+	void function OnClientAnimEvent_weapon_dmr( entity weapon, string name )
 	{
-		if ( IsOwnerViewPlayerFullyADSed( weapon ) )
-			return
-		if ( !weapon.HasMod( "silencer" ) )
+		GlobalClientEventHandler( weapon, name )
+
+		if ( name == "muzzle_flash" )
 		{
-			weapon.PlayWeaponEffect( $"wpn_mflash_snp_hmn_smoke_side_FP", $"wpn_mflash_snp_hmn_smoke_side", "muzzle_flash_L" )
-			weapon.PlayWeaponEffect( $"wpn_mflash_snp_hmn_smoke_side_FP", $"wpn_mflash_snp_hmn_smoke_side", "muzzle_flash_R" )
+			if ( IsOwnerViewPlayerFullyADSed( weapon ) )
+				return
+			if ( !weapon.HasMod( "silencer" ) )
+			{
+				weapon.PlayWeaponEffect( $"wpn_mflash_snp_hmn_smoke_side_FP", $"wpn_mflash_snp_hmn_smoke_side", "muzzle_flash_L" )
+				weapon.PlayWeaponEffect( $"wpn_mflash_snp_hmn_smoke_side_FP", $"wpn_mflash_snp_hmn_smoke_side", "muzzle_flash_R" )
+			}
+		}
+
+		if ( name == "shell_eject" )
+		{
+			thread DelayedCasingsSound( weapon, 0.6 )
 		}
 	}
-
-	if ( name == "shell_eject" )
-	{
-		thread DelayedCasingsSound( weapon, 0.6 )
-	}
-}
 #endif // #if CLIENT
 
 void function DelayedCasingsSound( entity weapon, float delayTime )

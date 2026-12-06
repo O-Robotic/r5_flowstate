@@ -1,6 +1,6 @@
-//=========================================================
-//	customize_common.gnut
-//=========================================================
+// =========================================================
+// 	customize_common.gnut
+// =========================================================
 
 global function CustomizeCommon_Init
 
@@ -9,7 +9,7 @@ global function CustomizeButton_UnmarkForUpdating
 global function CustomizeButton_GetItemFlavor
 
 global function CustomizeMenus_GetCollectedString
-//global function CustomizeMenus_IsSelectedItemOwned
+// global function CustomizeMenus_IsSelectedItemOwned
 global function CustomizeMenus_IsFocusedItem
 global function CustomizeMenus_IsFocusedItemParentItemLocked
 global function CustomizeMenus_IsFocusedItemEquippable
@@ -38,30 +38,30 @@ global enum eItemCanEquipCanBuyStatus
 
 struct CustomizeButtonContext
 {
-	int                 index
-	var                 button
+	int index
+	var button
 	array<LoadoutEntry> loadoutEntries
-	ItemFlavor&         itemFlavor
-	bool                useShortName
-	//bool          showTooltip
+	ItemFlavor& itemFlavor
+	bool useShortName
+	// bool          showTooltip
 
-	void functionref( ItemFlavor )                               previewItemCb = null
-	int functionref( ItemFlavor )                                getItemCanEquipCanBuyStatusFunc = null
-	void functionref( ItemFlavor, var )                          customButtonUpdateFunc = null
+	void functionref( ItemFlavor ) previewItemCb = null
+	int functionref( ItemFlavor ) getItemCanEquipCanBuyStatusFunc = null
+	void functionref( ItemFlavor, var ) customButtonUpdateFunc = null
 	void functionref( ItemFlavor, void functionref() proceedCb ) confirmationFunc = null
 }
 
 struct FileStruct_LifetimeLevel
 {
 	table<var, CustomizeButtonContext> activeCustomizeButtons = {}
-	var                                actionButton = null
-	CustomizeButtonContext ornull      actionContext
+	var actionButton = null
+	CustomizeButtonContext ornull actionContext
 
 	bool isUnlockOperationActive = false
 }
 FileStruct_LifetimeLevel& fileLevel
 
-table< int, string > previewSoundMap = {
+table<int, string> previewSoundMap = {
 	[eItemType.character_skin] = "UI_Menu_LegendSkin_Preview",
 	[eItemType.character_execution] = "UI_Menu_Finisher_Preview",
 	[eItemType.gladiator_card_frame] = "UI_Menu_Banner_Preview",
@@ -73,7 +73,7 @@ table< int, string > previewSoundMap = {
 	[eItemType.weapon_skin] = "UI_Menu_WeaponSkin_Preview"
 }
 
-table< int, table< int, string > > equipSoundMap = {
+table<int, table<int, string> > equipSoundMap = {
 	[eItemType.character_skin] = {
 		[eQuality.COMMON] = "UI_Menu_LegenedSkin_Equip_Common",
 		[eQuality.RARE] = "UI_Menu_LegendSkin_Equip_Rare",
@@ -130,12 +130,11 @@ table< int, table< int, string > > equipSoundMap = {
 	}
 }
 
-
-////////////////////////
-////////////////////////
-//// Initialization ////
-////////////////////////
-////////////////////////
+// //////////////////////
+// //////////////////////
+// // Initialization ////
+// //////////////////////
+// //////////////////////
 void function CustomizeCommon_Init()
 {
 	FileStruct_LifetimeLevel newFileLevel
@@ -146,34 +145,24 @@ void function CustomizeCommon_Init()
 	AddUICallback_InputModeChanged( OnInputModeChanged )
 }
 
-
 void function OnInputModeChanged( bool controllerModeActive )
 {
 	UpdateActionButton()
 }
 
-
-//////////////////////////
-//////////////////////////
-//// Global functions ////
-//////////////////////////
-//////////////////////////
-void function CustomizeButton_UpdateAndMarkForUpdating( var button,
-		array<LoadoutEntry> loadoutEntries,
-		ItemFlavor itemFlavor,
-		void functionref( ItemFlavor ) previewItemCb,
-		int functionref( ItemFlavor ) getItemCanEquipCanBuyStatusFunc,
-		bool useShortName = false,
-		void functionref( ItemFlavor, var ) customButtonUpdateFunc = null,
-		void functionref( ItemFlavor, void functionref() ) confirmationFunc = null
-		)
+// ////////////////////////
+// ////////////////////////
+// // Global functions ////
+// ////////////////////////
+// ////////////////////////
+void function CustomizeButton_UpdateAndMarkForUpdating( var button, array<LoadoutEntry> loadoutEntries, ItemFlavor itemFlavor, void functionref( ItemFlavor ) previewItemCb, int functionref( ItemFlavor ) getItemCanEquipCanBuyStatusFunc, bool useShortName = false, void functionref( ItemFlavor, var ) customButtonUpdateFunc = null, void functionref( ItemFlavor, void functionref() ) confirmationFunc = null )
 {
-	Assert( !(button in fileLevel.activeCustomizeButtons) )
+	Assert( !( button in fileLevel.activeCustomizeButtons ) )
 	#if DEVELOPER
 		foreach ( var buttonIter, CustomizeButtonContext cbcIter in fileLevel.activeCustomizeButtons )
 		{
 			Assert( Hud_GetParent( button ) == Hud_GetParent( buttonIter ), "Customize buttons from different parents were active at the same time!" )
-			foreach( loadoutEntry in loadoutEntries )
+			foreach ( loadoutEntry in loadoutEntries )
 				Assert( cbcIter.loadoutEntries.contains( loadoutEntry ), "Customize buttons for different loadout entries were active at the same time!" )
 			break
 		}
@@ -185,12 +174,12 @@ void function CustomizeButton_UpdateAndMarkForUpdating( var button,
 	cbc.loadoutEntries = loadoutEntries
 	cbc.itemFlavor = itemFlavor
 	cbc.useShortName = useShortName
-	//cbc.showTooltip = showTooltip
+	// cbc.showTooltip = showTooltip
 	cbc.previewItemCb = previewItemCb
 	cbc.getItemCanEquipCanBuyStatusFunc = getItemCanEquipCanBuyStatusFunc
 	cbc.customButtonUpdateFunc = customButtonUpdateFunc
 	cbc.confirmationFunc = confirmationFunc
-	fileLevel.activeCustomizeButtons[button] <- cbc
+	fileLevel.activeCustomizeButtons[ button ] <- cbc
 
 	if ( fileLevel.activeCustomizeButtons.len() == 1 )
 	{
@@ -209,11 +198,11 @@ void function CustomizeButton_UnmarkForUpdating( var button )
 {
 	Assert( button in fileLevel.activeCustomizeButtons )
 
-	if(button in fileLevel.activeCustomizeButtons)
+	if ( button in fileLevel.activeCustomizeButtons )
 	{
-		CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[button]
+		CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[ button ]
 
-		delete fileLevel.activeCustomizeButtons[button]
+		delete fileLevel.activeCustomizeButtons[ button ]
 
 		if ( fileLevel.activeCustomizeButtons.len() == 0 )
 		{
@@ -229,10 +218,9 @@ void function CustomizeButton_UnmarkForUpdating( var button )
 
 ItemFlavor function CustomizeButton_GetItemFlavor( var button )
 {
-	CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[button]
+	CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[ button ]
 	return cbc.itemFlavor
 }
-
 
 string function CustomizeMenus_GetCollectedString( LoadoutEntry entry, array<ItemFlavor> itemList, bool ignoreDefaultItemForCount )
 {
@@ -248,25 +236,23 @@ string function CustomizeMenus_GetCollectedString( LoadoutEntry entry, array<Ite
 	return Localize( "#COLLECTED_ITEMS", owned, total )
 }
 
-
-//bool function CustomizeMenus_IsSelectedItemOwned()
-//{
-//	if ( !GRX_IsInventoryReady() )
-//		return false
+// bool function CustomizeMenus_IsSelectedItemOwned()
+// {
+// 	if ( !GRX_IsInventoryReady() )
+// 		return false
 //
-//	foreach( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
-//	{
-//		if ( Hud_IsSelected( button ) )
-//			return GRX_IsItemOwnedByPlayer( cbc.itemFlavor )
-//	}
+// 	foreach( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
+// 	{
+// 		if ( Hud_IsSelected( button ) )
+// 			return GRX_IsItemOwnedByPlayer( cbc.itemFlavor )
+// 	}
 //
-//	return false
-//}
-
+// 	return false
+// }
 
 bool function CustomizeMenus_IsFocusedItem()
 {
-	foreach( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
+	foreach ( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
 	{
 		if ( Hud_IsFocused( button ) )
 			return true
@@ -275,17 +261,16 @@ bool function CustomizeMenus_IsFocusedItem()
 	return false
 }
 
-
 bool function CustomizeMenus_IsFocusedItemEquippable()
 {
 	if ( !GRX_IsInventoryReady() )
 		return false
 
-	foreach( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
+	foreach ( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
 	{
 		if ( Hud_IsFocused( button ) )
 		{
-			//bool isOwned = GRX_IsItemOwnedByPlayer( cbc.itemFlavor )
+			// bool isOwned = GRX_IsItemOwnedByPlayer( cbc.itemFlavor )
 			bool isEquippable = false
 			foreach ( loadoutEntry in cbc.loadoutEntries )
 				isEquippable = isEquippable || IsItemFlavorUnlockedForLoadoutSlot( LocalClientEHI(), loadoutEntry, cbc.itemFlavor )
@@ -293,7 +278,7 @@ bool function CustomizeMenus_IsFocusedItemEquippable()
 			bool isEquipped = false
 			foreach ( loadoutEntry in cbc.loadoutEntries )
 			{
-				if ( isEquippable && (cbc.itemFlavor == LoadoutSlot_GetItemFlavor( LocalClientEHI(), loadoutEntry )) )
+				if ( isEquippable && ( cbc.itemFlavor == LoadoutSlot_GetItemFlavor( LocalClientEHI(), loadoutEntry ) ) )
 				{
 					isEquipped = true
 					break
@@ -306,13 +291,12 @@ bool function CustomizeMenus_IsFocusedItemEquippable()
 	return false
 }
 
-
 bool function CustomizeMenus_IsFocusedItemUnlocked()
 {
 	if ( !GRX_IsInventoryReady() )
 		return false
 
-	foreach( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
+	foreach ( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
 	{
 		if ( Hud_IsFocused( button ) )
 		{
@@ -327,13 +311,12 @@ bool function CustomizeMenus_IsFocusedItemUnlocked()
 	return false
 }
 
-
 bool function CustomizeMenus_IsFocusedItemLocked()
 {
 	if ( !GRX_IsInventoryReady() )
 		return false
 
-	foreach( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
+	foreach ( var button, CustomizeButtonContext cbc in fileLevel.activeCustomizeButtons )
 	{
 		if ( Hud_IsFocused( button ) )
 			return !GRX_IsItemOwnedByPlayer( cbc.itemFlavor )
@@ -341,7 +324,6 @@ bool function CustomizeMenus_IsFocusedItemLocked()
 
 	return false
 }
-
 
 bool function CustomizeMenus_IsFocusedItemParentItemLocked()
 {
@@ -353,7 +335,6 @@ bool function CustomizeMenus_IsFocusedItemParentItemLocked()
 
 	return false
 }
-
 
 bool function IsParentItemOwned( CustomizeButtonContext cbc )
 {
@@ -370,11 +351,13 @@ bool function IsParentItemOwned( CustomizeButtonContext cbc )
 	return true
 }
 
-
 void function CustomizeMenus_SetActionButton( var button )
 {
 	if ( button != null )
-		Assert( fileLevel.actionButton == null, "CustomizeMenus_SetActionButton() passed a non-null value when fileLevel.actionButton wasn't null. This likely means some script isn't clearing it when it should." )
+		Assert(
+			fileLevel.actionButton == null,
+			"CustomizeMenus_SetActionButton() passed a non-null value when fileLevel.actionButton wasn't null. This likely means some script isn't clearing it when it should."
+		)
 
 	if ( fileLevel.actionButton != null )
 		Hud_RemoveEventHandler( fileLevel.actionButton, UIE_CLICK, ActionButton_OnClick )
@@ -386,7 +369,6 @@ void function CustomizeMenus_SetActionButton( var button )
 
 	UpdateActionButton()
 }
-
 
 int function CanEquipCanBuyCharacterItemCheck( ItemFlavor unused )
 {
@@ -400,16 +382,14 @@ int function CanEquipCanBuyCharacterItemCheck( ItemFlavor unused )
 	return eItemCanEquipCanBuyStatus.CAN_EQUIP_CAN_BUY
 }
 
-
-
-///////////////////
-///////////////////
-//// Internals ////
-///////////////////
-///////////////////
+// /////////////////
+// /////////////////
+// // Internals ////
+// /////////////////
+// /////////////////
 void function CustomizeButton_OnClick( var button )
 {
-	CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[button]
+	CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[ button ]
 	CustomizeMenus_UpdateActionContext( button )
 	PlayPreviewSound( cbc.itemFlavor )
 	PreviewCustomizeButtonItem( cbc )
@@ -424,10 +404,9 @@ void function CustomizeButton_OnClick( var button )
 	}
 }
 
-
 void function CustomizeButton_OnRightClick( var button )
 {
-	CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[button]
+	CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[ button ]
 
 	if ( cbc.loadoutEntries.len() > 1 )
 	{
@@ -464,10 +443,9 @@ void function CustomizeButton_OnRightClick( var button )
 	CustomizeButton_OnRightOrDoubleClick( button )
 }
 
-
 void function CustomizeButton_OnRightOrDoubleClick( var button )
 {
-	CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[button]
+	CustomizeButtonContext cbc = fileLevel.activeCustomizeButtons[ button ]
 	CustomizeMenus_UpdateActionContext( button )
 
 	if ( cbc.getItemCanEquipCanBuyStatusFunc != null && cbc.getItemCanEquipCanBuyStatusFunc( cbc.itemFlavor ) == eItemCanEquipCanBuyStatus.CANNOT_EQUIP_CANNOT_BUY )
@@ -480,7 +458,6 @@ void function CustomizeButton_OnRightOrDoubleClick( var button )
 	EquipCustomizeButtonItemOrShowSlotPickerDialogOrShowUnlockDialog( cbc )
 }
 
-
 void function PreviewCustomizeButtonItem( CustomizeButtonContext cbc )
 {
 	Newness_IfNecessaryMarkItemFlavorAsNoLongerNewAndInformServer( cbc.itemFlavor )
@@ -492,7 +469,7 @@ void function PreviewCustomizeButtonItem( CustomizeButtonContext cbc )
 		return
 	}
 
-	foreach( var b, CustomizeButtonContext cbcIter in fileLevel.activeCustomizeButtons )
+	foreach ( var b, CustomizeButtonContext cbcIter in fileLevel.activeCustomizeButtons )
 		Hud_SetSelected( b, cbc == cbcIter )
 
 	if ( cbc.previewItemCb != null )
@@ -502,18 +479,15 @@ void function PreviewCustomizeButtonItem( CustomizeButtonContext cbc )
 	CustomizeMenus_UpdateActionContext( cbc.button )
 }
 
-
 void function EquipCustomizeButtonItemOrShowSlotPickerDialogOrShowUnlockDialog( CustomizeButtonContext cbc )
 {
 	PlayerClickedToEquipThing( cbc )
 }
 
-
 void function PlayerClickedToEquipThing( CustomizeButtonContext cbc )
 {
 	PlayerClickedToEquipThing_Part1_UnlockDialog( cbc )
 }
-
 
 void function PlayerClickedToEquipThing_Part1_UnlockDialog( CustomizeButtonContext cbc )
 {
@@ -530,47 +504,50 @@ void function PlayerClickedToEquipThing_Part1_UnlockDialog( CustomizeButtonConte
 			canEquipCanBuyStatus = eItemCanEquipCanBuyStatus.CANNOT_EQUIP_CANNOT_BUY
 	}
 
-	if ( canEquipCanBuyStatus == eItemCanEquipCanBuyStatus.CAN_EQUIP_CAN_BUY
-			|| canEquipCanBuyStatus == eItemCanEquipCanBuyStatus.CAN_EQUIP_CANNOT_BUY )
+	if ( canEquipCanBuyStatus == eItemCanEquipCanBuyStatus.CAN_EQUIP_CAN_BUY || canEquipCanBuyStatus == eItemCanEquipCanBuyStatus.CAN_EQUIP_CANNOT_BUY )
 	{
 		PlayerClickedToEquipThing_Part2_SlotPicker( cbc )
 		return
 	}
 
-	if ( canEquipCanBuyStatus == eItemCanEquipCanBuyStatus.CANNOT_EQUIP_CAN_BUY
-			&& ItemFlavor_GetGRXMode( cbc.itemFlavor ) != eItemFlavorGRXMode.NONE
-			&& !GRX_IsItemOwnedByPlayer( cbc.itemFlavor ) )
+	if (
+		canEquipCanBuyStatus == eItemCanEquipCanBuyStatus.CANNOT_EQUIP_CAN_BUY && ItemFlavor_GetGRXMode( cbc.itemFlavor ) != eItemFlavorGRXMode.NONE &&
+		!GRX_IsItemOwnedByPlayer( cbc.itemFlavor )
+	)
 	{
 		PurchaseDialogConfig pdc
 		pdc.flav = cbc.itemFlavor
 		pdc.quantity = 1
 		pdc.markAsNew = false
-		pdc.onPurchaseStartCallback = void function() : ( cbc ) {
-			fileLevel.isUnlockOperationActive = true
-			RuiSetBool( Hud_GetRui( cbc.button ), "isLoading", true )
-		}
-		pdc.onPurchaseResultCallback = void function( bool wasPurchaseSuccessful ) : ( cbc ) {
-			fileLevel.isUnlockOperationActive = false
-			RuiSetBool( Hud_GetRui( cbc.button ), "isLoading", false )
+		pdc.onPurchaseStartCallback =
+			void function() : ( cbc )
+			{
+				fileLevel.isUnlockOperationActive = true
+				RuiSetBool( Hud_GetRui( cbc.button ), "isLoading", true )
+			}
+		pdc.onPurchaseResultCallback =
+			void function( bool wasPurchaseSuccessful ) : ( cbc )
+			{
+				fileLevel.isUnlockOperationActive = false
+				RuiSetBool( Hud_GetRui( cbc.button ), "isLoading", false )
 
-			if ( !wasPurchaseSuccessful )
-				return // can't afford to craft, so don't show dialog
+				if ( !wasPurchaseSuccessful )
+					return // can't afford to craft, so don't show dialog
 
-			PlayerClickedToEquipThing_Part2_SlotPicker( cbc )
-		}
+				PlayerClickedToEquipThing_Part2_SlotPicker( cbc )
+			}
 		PurchaseDialog( pdc )
 		return
 	}
 
-	//Assert( canEquipCanBuyStatus == eItemCanEquipCanBuyStatus.CANNOT_EQUIP_CANNOT_BUY )
+	// Assert( canEquipCanBuyStatus == eItemCanEquipCanBuyStatus.CANNOT_EQUIP_CANNOT_BUY )
 
-	//foreach ( int unused, string previewSound in previewSoundMap )
-	//	StopUISoundByName( previewSound )
+	// foreach ( int unused, string previewSound in previewSoundMap )
+	// 	StopUISoundByName( previewSound )
 	EmitUISound( "UI_Menu_Deny" )
 
 	return
 }
-
 
 void function PlayerClickedToEquipThing_Part2_SlotPicker( CustomizeButtonContext cbc )
 {
@@ -580,38 +557,45 @@ void function PlayerClickedToEquipThing_Part2_SlotPicker( CustomizeButtonContext
 
 	if ( cbc.loadoutEntries.len() > 1 )
 	{
-		OpenSelectSlotDialog( cbc.loadoutEntries, cbc.itemFlavor, tlcc, void function( int slotIndex ) : ( cbc, tlcc ) {
-			PlayerClickedToEquipThing_Part3_ConfirmationDialog( cbc, tlcc, slotIndex )
-		} )
+		OpenSelectSlotDialog(
+			cbc.loadoutEntries,
+			cbc.itemFlavor,
+			tlcc,
+			void function( int slotIndex ) : ( cbc, tlcc )
+			{
+				PlayerClickedToEquipThing_Part3_ConfirmationDialog( cbc, tlcc, slotIndex )
+			}
+		)
 		return
 	}
 
 	PlayerClickedToEquipThing_Part3_ConfirmationDialog( cbc, tlcc, 0 )
 }
 
-
 void function PlayerClickedToEquipThing_Part3_ConfirmationDialog( CustomizeButtonContext cbc, ItemFlavor ornull tlcc, int slotIndex )
 {
 	if ( cbc.confirmationFunc != null )
 	{
-		cbc.confirmationFunc( cbc.itemFlavor, void function() : ( cbc, tlcc, slotIndex ) {
-			PlayerClickedToEquipThing_Part4_DoIt( cbc, tlcc, slotIndex )
-		} )
+		cbc.confirmationFunc(
+			cbc.itemFlavor,
+			void function() : ( cbc, tlcc, slotIndex )
+			{
+				PlayerClickedToEquipThing_Part4_DoIt( cbc, tlcc, slotIndex )
+			}
+		)
 		return
 	}
 
 	PlayerClickedToEquipThing_Part4_DoIt( cbc, tlcc, slotIndex )
 }
 
-
 void function PlayerClickedToEquipThing_Part4_DoIt( CustomizeButtonContext cbc, ItemFlavor ornull tlcc, int slotIndex )
 {
-	//PIN_Customization( tlcc, cbc.itemFlavor, slotIndex )
+	// PIN_Customization( tlcc, cbc.itemFlavor, slotIndex )
 
 	RequestSetItemFlavorLoadoutSlot_WithDuplicatePrevention( LocalClientEHI(), cbc.loadoutEntries, cbc.itemFlavor, slotIndex )
 	PlayEquipSound( cbc.itemFlavor )
 }
-
 
 void function PlayPreviewSound( ItemFlavor item )
 {
@@ -620,11 +604,10 @@ void function PlayPreviewSound( ItemFlavor item )
 	int itemType = ItemFlavor_GetType( item )
 
 	if ( itemType in previewSoundMap )
-		sound = previewSoundMap[itemType]
+		sound = previewSoundMap[ itemType ]
 
 	EmitUISound( sound )
 }
-
 
 void function PlayEquipSound( ItemFlavor item )
 {
@@ -633,7 +616,7 @@ void function PlayEquipSound( ItemFlavor item )
 	if ( ItemFlavor_HasQuality( item ) )
 	{
 		int itemType = ItemFlavor_GetType( item )
-		int tier     = ItemFlavor_GetQuality( item )
+		int tier = ItemFlavor_GetQuality( item )
 
 		if ( itemType in equipSoundMap && tier in equipSoundMap[ itemType ] )
 			sound = equipSoundMap[ itemType ][ tier ]
@@ -641,7 +624,6 @@ void function PlayEquipSound( ItemFlavor item )
 
 	EmitUISound( sound )
 }
-
 
 void function UpdateCustomizeItemButton( CustomizeButtonContext cbc, bool justAdded )
 {
@@ -661,13 +643,13 @@ void function UpdateCustomizeItemButton( CustomizeButtonContext cbc, bool justAd
 	RuiSetImage( rui, "sourceIcon", ItemFlavor_HasSourceTag( cbc.itemFlavor ) ? ItemFlavor_GetSourceIcon( cbc.itemFlavor ) : $"" )
 
 	// Tooltip
-	//if ( cbc.showTooltip )
-	//{
-	//	ToolTipData toolTipData
-	//	toolTipData.titleText = Localize( ItemFlavor_GetName( cbc.itemFlavor ) )
-	//	//toolTipData.descText = ""
-	//	Hud_SetToolTipData( cbc.button, toolTipData )
-	//}
+	// if ( cbc.showTooltip )
+	// {
+	// 	ToolTipData toolTipData
+	// 	toolTipData.titleText = Localize( ItemFlavor_GetName( cbc.itemFlavor ) )
+	// 	//toolTipData.descText = ""
+	// 	Hud_SetToolTipData( cbc.button, toolTipData )
+	// }
 
 	// Newness
 	// todo(dw): make new and locked mutually exclusive
@@ -701,13 +683,13 @@ void function UpdateCustomizeItemButton( CustomizeButtonContext cbc, bool justAd
 	{
 		foreach ( loadoutEntry in cbc.loadoutEntries )
 		{
-			if(ItemFlavor_GetType(cbc.itemFlavor) == eItemType.character_skin)
+			if ( ItemFlavor_GetType( cbc.itemFlavor ) == eItemType.character_skin )
 			{
-				int itemQuality = ItemFlavor_GetQuality(cbc.itemFlavor)
-				if(itemQuality == eQuality.COMMON || itemQuality == eQuality.FANMADE)
+				int itemQuality = ItemFlavor_GetQuality( cbc.itemFlavor )
+				if ( itemQuality == eQuality.COMMON || itemQuality == eQuality.FANMADE )
 					isOwned = true
 			}
-			else if(ItemFlavor_GetType(cbc.itemFlavor) == eItemType.gladiator_card_badge || ItemFlavor_GetType( cbc.itemFlavor ) == eItemType.character_execution)
+			else if ( ItemFlavor_GetType( cbc.itemFlavor ) == eItemType.gladiator_card_badge || ItemFlavor_GetType( cbc.itemFlavor ) == eItemType.character_execution )
 				isOwned = true
 			else
 				isOwned = isOwned || IsItemFlavorUnlockedForLoadoutSlot( LocalClientEHI(), loadoutEntry, cbc.itemFlavor, false )
@@ -715,13 +697,13 @@ void function UpdateCustomizeItemButton( CustomizeButtonContext cbc, bool justAd
 	}
 	else // GRX item
 	{
-		//if ( !GRX_AreOffersReady() || !GRX_IsInventoryReady() )
-		//{
-		//	// GRX is loading
-		//	Hud_SetEnabled( cbc.button, false )
-		//	RuiSetBool( rui, "isLoading", true )
-		//	return // don't update until loading is done
-		//}
+		// if ( !GRX_AreOffersReady() || !GRX_IsInventoryReady() )
+		// {
+		// 	// GRX is loading
+		// 	Hud_SetEnabled( cbc.button, false )
+		// 	RuiSetBool( rui, "isLoading", true )
+		// 	return // don't update until loading is done
+		// }
 
 		// GRX has loaded
 		Hud_SetEnabled( cbc.button, true )
@@ -733,19 +715,19 @@ void function UpdateCustomizeItemButton( CustomizeButtonContext cbc, bool justAd
 		if ( !isOwned )
 		{
 			ItemFlavorPurchasabilityInfo ifpi = GRX_GetItemPurchasabilityInfo( cbc.itemFlavor )
-			//Assert( ifpi.craftingOfferOrNull != null )
+			// Assert( ifpi.craftingOfferOrNull != null )
 			if ( ifpi.craftingOfferOrNull != null )
 			{
-				GRXScriptOffer offer = expect GRXScriptOffer(ifpi.craftingOfferOrNull)
+				GRXScriptOffer offer = expect GRXScriptOffer( ifpi.craftingOfferOrNull )
 				Assert( offer.prices.len() == 1 )
-				Assert( offer.prices[0].flavors[0] == GRX_CURRENCIES[GRX_CURRENCY_CRAFTING] )
+				Assert( offer.prices[ 0 ].flavors[ 0 ] == GRX_CURRENCIES[ GRX_CURRENCY_CRAFTING ] )
 
 				// How much does it cost?
-				int craftingPrice = offer.prices[0].quantities[0]
+				int craftingPrice = offer.prices[ 0 ].quantities[ 0 ]
 				RuiSetInt( rui, "craftingPrice", craftingPrice )
 
 				// Can we afford it?
-				RuiSetBool( rui, "canAfford", GRX_CanAfford( offer.prices[0], 1 ) )
+				RuiSetBool( rui, "canAfford", GRX_CanAfford( offer.prices[ 0 ], 1 ) )
 			}
 			else
 			{
@@ -756,12 +738,11 @@ void function UpdateCustomizeItemButton( CustomizeButtonContext cbc, bool justAd
 	}
 
 	Hud_SetLocked( cbc.button, !isOwned )
-	//RuiSetBool( rui, "isOwned", isOwned )
+	// RuiSetBool( rui, "isOwned", isOwned )
 
 	if ( cbc.customButtonUpdateFunc != null )
 		cbc.customButtonUpdateFunc( cbc.itemFlavor, rui )
 }
-
 
 void function UpdateAllCurrentCustomizeItemButtons()
 {
@@ -777,19 +758,17 @@ void function UpdateAllCurrentCustomizeItemButtons()
 	UpdateActionButton()
 }
 
-
 void function OnLoadoutSlotContentsChanged( EHI playerEHI, ItemFlavor contents )
 {
 	UpdateAllCurrentCustomizeItemButtons()
 	UpdateActionButton()
 }
 
-
 void function CustomizeMenus_UpdateActionContext( var button )
 {
 	if ( button in fileLevel.activeCustomizeButtons )
 	{
-		fileLevel.actionContext = fileLevel.activeCustomizeButtons[button]
+		fileLevel.actionContext = fileLevel.activeCustomizeButtons[ button ]
 	}
 	else
 	{
@@ -799,7 +778,7 @@ void function CustomizeMenus_UpdateActionContext( var button )
 			{
 				if ( Hud_IsSelected( b ) )
 				{
-					fileLevel.actionContext = fileLevel.activeCustomizeButtons[b]
+					fileLevel.actionContext = fileLevel.activeCustomizeButtons[ b ]
 					break
 				}
 			}
@@ -808,16 +787,14 @@ void function CustomizeMenus_UpdateActionContext( var button )
 		fileLevel.actionContext = null
 	}
 
-	//printt( "Set context:", ItemFlavor_GetHumanReadableRef( expect CustomizeButtonContext( fileLevel.actionContext ).itemFlavor ) )
+	// printt( "Set context:", ItemFlavor_GetHumanReadableRef( expect CustomizeButtonContext( fileLevel.actionContext ).itemFlavor ) )
 	UpdateActionButton()
 }
-
 
 CustomizeButtonContext ornull function GetActionContext()
 {
 	return fileLevel.actionContext
 }
-
 
 void function ActionButton_OnClick( var button )
 {
@@ -836,7 +813,6 @@ void function ActionButton_OnClick( var button )
 	EquipCustomizeButtonItemOrShowSlotPickerDialogOrShowUnlockDialog( cbc )
 }
 
-
 bool function IsItemInCBCEquipped( CustomizeButtonContext cbc )
 {
 	ItemFlavor item = cbc.itemFlavor
@@ -850,7 +826,6 @@ bool function IsItemInCBCEquipped( CustomizeButtonContext cbc )
 	}
 	return false
 }
-
 
 void function UpdateActionButton()
 {
@@ -868,9 +843,9 @@ void function UpdateActionButton()
 	ItemFlavor item = cbc.itemFlavor
 
 	bool isParentItemOwned = IsParentItemOwned( cbc )
-	bool isOwned           = GRX_IsItemOwnedByPlayer_AllowOutOfDateData( item )
-	bool isEquipped        = IsItemInCBCEquipped( cbc )
-	bool isVisible         = false//!isParentItemOwned || !isOwned || (isOwned && !isEquipped)
+	bool isOwned = GRX_IsItemOwnedByPlayer_AllowOutOfDateData( item )
+	bool isEquipped = IsItemInCBCEquipped( cbc )
+	bool isVisible = false // !isParentItemOwned || !isOwned || (isOwned && !isEquipped)
 
 	Hud_SetVisible( fileLevel.actionButton, isVisible )
 
@@ -889,7 +864,6 @@ void function UpdateActionButton()
 
 	HudElem_SetRuiArg( fileLevel.actionButton, "centerText", buttonText )
 }
-
 
 array<LoadoutEntry> function GetAppropriateLoadoutSlotsForItemFlavor( ItemFlavor itemFlav )
 {
@@ -955,12 +929,10 @@ array<LoadoutEntry> function GetAppropriateLoadoutSlotsForItemFlavor( ItemFlavor
 	return []
 }
 
-
 bool function IsItemFlavorInspectable( ItemFlavor itemFlav )
 {
 	return InspectItemTypePresentationSupported( itemFlav ) || ItemFlavor_GetType( itemFlav ) == eItemType.loadscreen
 }
-
 
 bool function IsItemFlavorEquippable( ItemFlavor itemFlav )
 {
@@ -973,36 +945,26 @@ bool function IsItemFlavorEquippable( ItemFlavor itemFlav )
 	return true
 }
 
-
 void function EquipItemFlavorInAppropriateLoadoutSlot( ItemFlavor itemFlav )
 {
 	Assert( IsItemFlavorEquippable( itemFlav ) )
 
-	RequestSetItemFlavorLoadoutSlot(
-		ToEHI( GetUIPlayer() ),
-		GetAppropriateLoadoutSlotsForItemFlavor( itemFlav )[ 0 ],
-		itemFlav )
+	RequestSetItemFlavorLoadoutSlot( ToEHI( GetUIPlayer() ), GetAppropriateLoadoutSlotsForItemFlavor( itemFlav )[ 0 ], itemFlav )
 }
-
 
 string function GetLocalizedItemFlavorDescriptionForOfferButton( ItemFlavor itemFlav, bool withQuality )
 {
 	ItemFlavor ornull associatedFlav = GetItemFlavorAssociatedCharacterOrWeapon( itemFlav )
 
-	string qualityName       = (withQuality && ItemFlavor_HasQuality( itemFlav )) ? ItemFlavor_GetQualityName( itemFlav ) : ""
+	string qualityName = ( withQuality && ItemFlavor_HasQuality( itemFlav ) ) ? ItemFlavor_GetQualityName( itemFlav ) : ""
 	string assocatedFlavName = associatedFlav != null ? ItemFlavor_GetShortName( expect ItemFlavor( associatedFlav ) ) : ""
-	string typeName          = ItemFlavor_GetTypeName( itemFlav )
-	return strip( Localize( "#OFFER_ITEM_DESC",
-		Localize( qualityName ),
-		Localize( assocatedFlavName ),
-		Localize( typeName )
-	) )
+	string typeName = ItemFlavor_GetTypeName( itemFlav )
+	return strip( Localize( "#OFFER_ITEM_DESC", Localize( qualityName ), Localize( assocatedFlavName ), Localize( typeName ) ) )
 }
-
 
 asset function CustomizeMenu_GetRewardButtonImage( ItemFlavor flavor )
 {
-	int itemType      = ItemFlavor_GetType( flavor )
+	int itemType = ItemFlavor_GetType( flavor )
 	asset buttonImage = $""
 
 	switch ( itemType )

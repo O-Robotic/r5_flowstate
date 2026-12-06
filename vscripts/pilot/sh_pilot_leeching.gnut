@@ -13,8 +13,8 @@ global function Leech_CanLeech
 	global function Leech_Allow
 #endif
 
-const PLAYER_LEECH_PROMPT_ACTIVE_DIST = 96  // distance at which player can leech
-const PLAYER_LEECH_PROMPT_REQ_DOT = 0.85  // vectordot to target required for player to leech
+const PLAYER_LEECH_PROMPT_ACTIVE_DIST = 96 // distance at which player can leech
+const PLAYER_LEECH_PROMPT_REQ_DOT = 0.85 // vectordot to target required for player to leech
 
 global struct LeechActionInfo
 {
@@ -54,9 +54,9 @@ struct
 
 void function PlayerLeechingShared_Init()
 {
-	//----------------------------------
+	// ----------------------------------
 	// Marvin leech anims
-	//----------------------------------
+	// ----------------------------------
 	LeechActionInfo marvin
 
 	marvin.playerAnimation1pStart = "ptpov_marvin_leech_start"
@@ -71,18 +71,18 @@ void function PlayerLeechingShared_Init()
 	marvin.targetAnimation3pIdle = "mv_leech_idle"
 	marvin.targetAnimation3pEnd = "mv_leech_end"
 
-	marvin.direction = <-1,0,0>
+	marvin.direction = < -1, 0, 0 >
 	marvin.leechAnimSet = "marvin"
 	marvin.isValid = true
 
 	file.allLeechActions.append( marvin )
 
-	//----------------------------------
+	// ----------------------------------
 	// Spectre leech anims
-	//----------------------------------
+	// ----------------------------------
 	LeechActionInfo spectre
 
-	//New anims, need to flip script to make it player relative, not target relative
+	// New anims, need to flip script to make it player relative, not target relative
 	spectre.playerAnimation1pStart = "ptpov_data_knife_spectre_leech_start"
 	spectre.playerAnimation1pIdle = "ptpov_data_knife_spectre_leech_idle"
 	spectre.playerAnimation1pEnd = "ptpov_data_knife_spectre_leech_end"
@@ -95,41 +95,39 @@ void function PlayerLeechingShared_Init()
 	spectre.targetAnimation3pIdle = "sp_data_knife_spectre_leech_idle"
 	spectre.targetAnimation3pEnd = "sp_data_knife_spectre_leech_end"
 
-	spectre.direction = <-1,0,0>
+	spectre.direction = < -1, 0, 0 >
 	spectre.leechAnimSet = "spectre"
 	spectre.isValid = true
 	// playerRelative = true
 
 	file.allLeechActions.append( spectre )
 
-
-	//----------------------------------
+	// ----------------------------------
 	// Reaper leech anims
-	//----------------------------------
+	// ----------------------------------
 	LeechActionInfo reaper
 
 	reaper.playerAnimation1pStart = "ptpov_sspec_attack_powerdown_hack"
-	reaper.playerAnimation1pIdle = "ptpov_sspec_attack_powerdown_hack" 	// TODO: Put in the real one when it is in - ptpov_sspec_attack_hack_idle
-	reaper.playerAnimation1pEnd = "ptpov_sspec_attack_powerdown_hack"		// TODO: Put in the real one when it is in - ptpov_sspec_attack_hack_cancel
+	reaper.playerAnimation1pIdle = "ptpov_sspec_attack_powerdown_hack" // TODO: Put in the real one when it is in - ptpov_sspec_attack_hack_idle
+	reaper.playerAnimation1pEnd = "ptpov_sspec_attack_powerdown_hack" // TODO: Put in the real one when it is in - ptpov_sspec_attack_hack_cancel
 
 	reaper.playerAnimation3pStart = "pt_sspec_attack_powerdown_hack"
-	reaper.playerAnimation3pIdle = "pt_sspec_attack_powerdown_hack"		// TODO: Put in the real one when it is in - pt_sspec_attack_hack_idle
-	reaper.playerAnimation3pEnd = "pt_sspec_attack_powerdown_hack"			// TODO: Put in the real one when it is in - pt_sspec_attack_hack_cancel
+	reaper.playerAnimation3pIdle = "pt_sspec_attack_powerdown_hack" // TODO: Put in the real one when it is in - pt_sspec_attack_hack_idle
+	reaper.playerAnimation3pEnd = "pt_sspec_attack_powerdown_hack" // TODO: Put in the real one when it is in - pt_sspec_attack_hack_cancel
 
 	reaper.targetAnimation3pStart = ""
 	reaper.targetAnimation3pIdle = ""
 	reaper.targetAnimation3pEnd = ""
 
-	reaper.direction = <-1,0,0>
+	reaper.direction = < -1, 0, 0 >
 	reaper.leechAnimSet = "super_spectre"
 	reaper.isValid = true
 
 	file.allLeechActions.append( reaper )
 
-
-	//----------------------------------
+	// ----------------------------------
 	// Drone leech anims
-	//----------------------------------
+	// ----------------------------------
 	LeechActionInfo drone
 
 	drone.playerAnimation1pStart = "ptpov_data_knife_drone_start"
@@ -144,20 +142,19 @@ void function PlayerLeechingShared_Init()
 	drone.targetAnimation3pIdle = ""
 	drone.targetAnimation3pEnd = ""
 
-	//drone.targetAnimation3pStart = "dk_data_knife_drone_start"
-	//drone.targetAnimation3pIdle = "dk_data_knife_drone_idle"
-	//drone.targetAnimation3pEnd = "dk_data_knife_drone_end"
+	// drone.targetAnimation3pStart = "dk_data_knife_drone_start"
+	// drone.targetAnimation3pIdle = "dk_data_knife_drone_idle"
+	// drone.targetAnimation3pEnd = "dk_data_knife_drone_end"
 
-	drone.direction = <-1,0,0>
+	drone.direction = < -1, 0, 0 >
 	drone.leechAnimSet = "flyingdrone"
 	drone.isValid = true
 
 	file.allLeechActions.append( drone )
 
-
-	//----------------------------------
+	// ----------------------------------
 	// Gunship leech anims
-	//----------------------------------
+	// ----------------------------------
 	LeechActionInfo gunship
 
 	gunship.playerAnimation1pStart = "ptpov_data_knife_drone_start"
@@ -172,17 +169,16 @@ void function PlayerLeechingShared_Init()
 	gunship.targetAnimation3pIdle = ""
 	gunship.targetAnimation3pEnd = ""
 
-	//gunship.targetAnimation3pStart = "dk_data_knife_drone_start"
-	//gunship.targetAnimation3pIdle = "dk_data_knife_drone_idle"
-	//gunship.targetAnimation3pEnd = "dk_data_knife_drone_end"
+	// gunship.targetAnimation3pStart = "dk_data_knife_drone_start"
+	// gunship.targetAnimation3pIdle = "dk_data_knife_drone_idle"
+	// gunship.targetAnimation3pEnd = "dk_data_knife_drone_end"
 
-	gunship.direction = <-1,0,0>
-	gunship.leechAnimSet = "vehicle"		// TODO: Change to "gunship" when we have gunship type
+	gunship.direction = < -1, 0, 0 >
+	gunship.leechAnimSet = "vehicle" // TODO: Change to "gunship" when we have gunship type
 	gunship.isValid = true
 
 	file.allLeechActions.append( gunship )
 }
-
 
 bool function CodeCallback_IsLeechable( entity player, entity target )
 {
@@ -207,7 +203,6 @@ bool function CodeCallback_IsLeechable( entity player, entity target )
 	return rv
 }
 
-
 bool function TargetHasLeechAction( entity target )
 {
 	if ( target.IsNPC() )
@@ -215,7 +210,6 @@ bool function TargetHasLeechAction( entity target )
 
 	return false
 }
-
 
 LeechActionInfo function FindLeechAction( entity player, entity target )
 {
@@ -234,11 +228,11 @@ LeechActionInfo function FindLeechAction( entity player, entity target )
 
 	vector absTargetToPlayerDir
 	if ( attackerPos == targetPos )
-		absTargetToPlayerDir = <1,0,0>
+		absTargetToPlayerDir = < 1, 0, 0 >
 	else
 		absTargetToPlayerDir = Normalize( attackerPos - targetPos )
 
-	vector relTargetToPlayerDir = CalcRelativeVector( <0, target.GetAngles().y, 0>, absTargetToPlayerDir )
+	vector relTargetToPlayerDir = CalcRelativeVector( < 0, target.GetAngles().y, 0 >, absTargetToPlayerDir )
 
 	LeechActionInfo bestAction = invalidAction
 	float bestDot = -2 // 0.25 Leech from either side
@@ -258,7 +252,7 @@ LeechActionInfo function FindLeechAction( entity player, entity target )
 
 	return bestAction
 }
-//////////////////////////////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////////////////////////////
 bool function PlayerCanLeechTarget( entity player, entity target )
 {
 	if ( !Leech_CanLeech( player ) )
@@ -266,15 +260,15 @@ bool function PlayerCanLeechTarget( entity player, entity target )
 
 	if ( !IsLeechable( target ) )
 	{
-//		printt( "target " + target + " is unleechable" )
+		// 		printt( "target " + target + " is unleechable" )
 		return false
 	}
 
 	if ( !IsAlive( target ) )
 		return false
 
-	//Disable leeching if either entity is not on ground (unless it's an air drone )
-	if ( !player.IsOnGround() && !LeechTargetIsAirborne( target ) ) //TODO: Long run probably want to do something more sophisticated like if player is in air, play animation relative to spectre.
+	// Disable leeching if either entity is not on ground (unless it's an air drone )
+	if ( !player.IsOnGround() && !LeechTargetIsAirborne( target ) ) // TODO: Long run probably want to do something more sophisticated like if player is in air, play animation relative to spectre.
 		return false
 
 	if ( !target.Anim_IsActive() && !target.IsOnGround() && !LeechTargetIsAirborne( target ) )
@@ -291,31 +285,30 @@ bool function Leech_CanLeech( entity player )
 	// This is an ugly hack since we are still using network vars.
 	// Should be fixed when we get a code flag
 	#if CLIENT
-	if ( !level.clientScriptInitialized )
-		return false
+		if ( !level.clientScriptInitialized )
+			return false
 	#endif
 
 	return player.GetPlayerNetBool( "playerAllowedToLeech" )
 }
 
 #if SERVER
-void function Leech_Disallow( entity player )
-{
-	player.SetPlayerNetBool( "playerAllowedToLeech", false )
-}
+	void function Leech_Disallow( entity player )
+	{
+		player.SetPlayerNetBool( "playerAllowedToLeech", false )
+	}
 
-void function Leech_Allow( entity player )
-{
-	player.SetPlayerNetBool( "playerAllowedToLeech", true )
-}
+	void function Leech_Allow( entity player )
+	{
+		player.SetPlayerNetBool( "playerAllowedToLeech", true )
+	}
 #endif
 
-
-//////////////////////////////////////////////////////////////////////////////////
-//Also copy pasted from melee scripts
+// ////////////////////////////////////////////////////////////////////////////////
+// Also copy pasted from melee scripts
 bool function CheckVerticallyCloseEnough( entity attacker, entity target )
 {
-	//Currently we don't care about air drones because hacking is only available when rodeoing
+	// Currently we don't care about air drones because hacking is only available when rodeoing
 	if ( LeechTargetIsAirborne( target ) )
 		return true
 
@@ -327,15 +320,15 @@ bool function CheckVerticallyCloseEnough( entity attacker, entity target )
 	Assert( attacker.IsHuman() )
 	float halfHeight = 30.0
 
-	//printt( "vertical distance: " + verticalDistance )
+	// printt( "vertical distance: " + verticalDistance )
 	return verticalDistance < halfHeight
 }
-//////////////////////////////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////////////////////////////
 bool function LeechTargetIsAirborne( entity npc )
 {
 	return npc.AISetting_MaxFlyingSpeed() > 0
 }
-//////////////////////////////////////////////////////////////////////////////////
+// ////////////////////////////////////////////////////////////////////////////////
 bool function IsLeechable( entity ent )
 {
 	if ( !IsValid_ThisFrame( ent ) )
@@ -346,7 +339,7 @@ bool function IsLeechable( entity ent )
 
 	return Leech_IsLeechable( ent )
 }
-///////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////
 string function GetTagForDataknife( entity target )
 {
 	string tag = target.AISetting_LeechDataKnifeTag()
@@ -359,23 +352,22 @@ string function GetTagForDataknife( entity target )
 
 	return tag
 }
-///////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////////
 // Run after successful leech
 #if SERVER
-void function OnNPCLeeched( entity npc, entity player )
-{
-	if ( !IsServer() )
-		return
+	void function OnNPCLeeched( entity npc, entity player )
+	{
+		if ( !IsServer() )
+			return
 
-	if ( !IsValid( npc ) )
-		return
-
-	// DEPRECATED- there aren't any enemy types that are using the "onLeechFuncName" setting -slayback
-	/*
+		if ( !IsValid( npc ) )
+			return
+		// DEPRECATED- there aren't any enemy types that are using the "onLeechFuncName" setting -slayback
+		/*
 	void functionref(entity, entity) onLeechFunc = npc.AISetting_OnLeechFunc()
 
 	if ( onLeechFunc )
 		onLeechFunc( npc, player )
-	*/
-}
+*/
+	}
 #endif //SERVER

@@ -10,20 +10,18 @@ struct
 {
 	var panel
 	var keyBindingPanel
-	//var itemDescriptionBox
+	// var itemDescriptionBox
 
 	table<var, string> buttonTitles
 	table<var, string> buttonDescriptions
-	table <string, table<string, var > > textEntryFields
-	
+	table<string, table<string, var> > textEntryFields
+
 	var detailsPanel
 	var keyBindMessage
 	int messageUpdateID = -1
 
-	array<ConVarData>    conVarDataList
+	array<ConVarData> conVarDataList
 } file
-
-
 
 void function InitControlsPCPanelForCode( var panel )
 {
@@ -35,12 +33,11 @@ void function InitControlsPCPanelForCode( var panel )
 	Hud_SetSize( file.keyBindingPanel, elementSize.width, elementSize.height )
 	Hud_Hide( file.keyBindingPanel )
 	//
-	//// reset first in case we reset the UI. don't want to double register
+	// // reset first in case we reset the UI. don't want to double register
 	KeyBindings_ClearTappedHeldPairs( file.keyBindingPanel )
 	KeyBindings_AddTappedHeldPair( file.keyBindingPanel, "weaponSelectOrdnance", "+strafe" )
 	KeyBindings_AddTappedHeldPair( file.keyBindingPanel, "+scriptCommand4", "+scriptCommand2" )
 }
-
 
 void function InitControlsPCPanel( var panel )
 {
@@ -52,17 +49,42 @@ void function InitControlsPCPanel( var panel )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, OnControlsPCPanel_Show )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, OnControlsPCPanel_Hide )
 
-	//file.itemDescriptionBox = Hud_GetChild( panel, "LblMenuItemDescription" )
+	// file.itemDescriptionBox = Hud_GetChild( panel, "LblMenuItemDescription" )
 
-	SetupSettingsSlider( Hud_GetChild( file.keyBindingPanel, "SldMouseSensitivity" ), "#MOUSE_SENSITIVITY", "#MOUSE_KEYBOARD_MENU_SENSITIVITY_DESC", $"rui/menu/settings/settings_pc" )
+	SetupSettingsSlider(
+		Hud_GetChild( file.keyBindingPanel, "SldMouseSensitivity" ),
+		"#MOUSE_SENSITIVITY",
+		"#MOUSE_KEYBOARD_MENU_SENSITIVITY_DESC",
+		$"rui/menu/settings/settings_pc"
+	)
 	SetupTextField( "mouse_sensitivity", "TextEntryMouseSensitivity" )
 
-	var button = SetupSettingsButton( Hud_GetChild( file.keyBindingPanel, "BtnLookSensitivityMenu" ), "#MENU_MOUSE_SENSITIVITY_ZOOM", "#MOUSE_KEYBOARD_MENU_SENSITIVITY_ZOOM_DESC", $"rui/menu/settings/settings_pc" )
+	var button = SetupSettingsButton(
+		Hud_GetChild( file.keyBindingPanel, "BtnLookSensitivityMenu" ),
+		"#MENU_MOUSE_SENSITIVITY_ZOOM",
+		"#MOUSE_KEYBOARD_MENU_SENSITIVITY_ZOOM_DESC",
+		$"rui/menu/settings/settings_pc"
+	)
 	AddButtonEventHandler( button, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "ControlsAdvancedLookMenuPC" ) ) )
 
-	SetupSettingsButton( Hud_GetChild( file.keyBindingPanel, "SwchMouseAcceleration" ), "#MOUSE_ACCELERATION", "#MOUSE_KEYBOARD_MENU_ACCELERATION_DESC", $"rui/menu/settings/settings_pc" )
-	SetupSettingsButton( Hud_GetChild( file.keyBindingPanel, "SwchMouseInvertY" ), "#MOUSE_INVERT", "#MOUSE_KEYBOARD_MENU_INVERT_DESC", $"rui/menu/settings/settings_pc" )
-	SetupSettingsButton( Hud_GetChild( file.keyBindingPanel, "SwchLightingEffects" ), "#LIGHTING_EFFECTS", "#MOUSE_KEYBOARD_MENU_LIGHTING_DESC", $"rui/menu/settings/settings_pc" )
+	SetupSettingsButton(
+		Hud_GetChild( file.keyBindingPanel, "SwchMouseAcceleration" ),
+		"#MOUSE_ACCELERATION",
+		"#MOUSE_KEYBOARD_MENU_ACCELERATION_DESC",
+		$"rui/menu/settings/settings_pc"
+	)
+	SetupSettingsButton(
+		Hud_GetChild( file.keyBindingPanel, "SwchMouseInvertY" ),
+		"#MOUSE_INVERT",
+		"#MOUSE_KEYBOARD_MENU_INVERT_DESC",
+		$"rui/menu/settings/settings_pc"
+	)
+	SetupSettingsButton(
+		Hud_GetChild( file.keyBindingPanel, "SwchLightingEffects" ),
+		"#LIGHTING_EFFECTS",
+		"#MOUSE_KEYBOARD_MENU_LIGHTING_DESC",
+		$"rui/menu/settings/settings_pc"
+	)
 
 	ScrollPanel_InitPanel( panel )
 	ScrollPanel_InitScrollBar( panel, Hud_GetChild( panel, "ScrollBar" ) )
@@ -77,13 +99,12 @@ void function InitControlsPCPanel( var panel )
 	file.conVarDataList.append( CreateSettingsConVarData( "m_invert_pitch", eConVarType.INT ) )
 }
 
-
 void function OnControlsPCPanel_Show( var panel )
 {
 	ScrollPanel_SetActive( panel, true )
 	Hud_Show( file.keyBindingPanel )
 	KeyBindings_FillInCurrent( file.keyBindingPanel )
-	
+
 	LoadPrecision()
 }
 
@@ -97,7 +118,6 @@ void function OnControlsPCPanel_Hide( var panel )
 
 	RunClientScript( "UpdateWeaponStatusOnBindingChange" )
 }
-
 
 void function OpenConfirmRestoreMouseKeyboardDefaultsDialog( var button )
 {
@@ -123,27 +143,27 @@ void function OnConfirmDialogResult( int result )
 
 void function SetupTextField( string convarName, string textField )
 {
-	if( convarName == "" || textField == "" )
-		mAssert( false, "Missing entry in %s()", FUNC_NAME() )	
-	
-	if( !( textField in file.textEntryFields ) )
+	if ( convarName == "" || textField == "" )
+		mAssert( false, "Missing entry in %s()", FUNC_NAME() )
+
+	if ( !( textField in file.textEntryFields ) )
 		file.textEntryFields[ textField ] <- {}
-		
-	if( convarName in file.textEntryFields[ textField ] )
+
+	if ( convarName in file.textEntryFields[ textField ] )
 		mAssert( false, "file.textEntryFields already contains \"%s\"", convarName )
-		
+
 	file.textEntryFields[ textField ][ convarName ] <- Hud_GetChild( file.keyBindingPanel, textField )
 }
 
 void function LoadPrecision()
 {
-	foreach( string textField, table<string,var> conVarTbl in file.textEntryFields )
+	foreach ( string textField, table<string, var> conVarTbl in file.textEntryFields )
 	{
-		foreach( string convarName, var element in conVarTbl )
+		foreach ( string convarName, var element in conVarTbl )
 		{
-			//Warning( "" + GetConVarFloat( convarName ) )
+			// Warning( "" + GetConVarFloat( convarName ) )
 			string value = truncate( string( GetConVarFloat( convarName ) ), 10 )
-			//printw( "setting element for convar", convarName, "to:", value )
+			// printw( "setting element for convar", convarName, "to:", value )
 			Hud_SetText( element, value )
 		}
 	}

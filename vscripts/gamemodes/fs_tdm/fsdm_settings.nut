@@ -1,9 +1,8 @@
-//So ideally, don't change this if you don't want prediction to be fucked. Open a PR on Flowstate repo if you have feedback for these vars <3 Cafe
-global const table TRUE_TF2_SETTINGS = 
-{
-	//["acceleration"] = 10.0,
+// So ideally, don't change this if you don't want prediction to be fucked. Open a PR on Flowstate repo if you have feedback for these vars <3 Cafe
+global const table TRUE_TF2_SETTINGS = {
+	// ["acceleration"] = 10.0,
 	["airacceleration"] = 500.0,
-	//["airspeed"] = 60,
+	// ["airspeed"] = 60,
 	["antiMultiJumpHeightFrac"] = 1.0,
 	["automantle"] = 1.0,
 	["automantle_enable"] = 1.0,
@@ -75,13 +74,12 @@ global const table TRUE_TF2_SETTINGS =
 	["zipline_use_range"] = 120.0
 }
 
-global const table TRUE_TF2_SETTINGS_HIGH_AIRACCEL = 
-{
-	//["acceleration"] = 10.0,
-	["airacceleration"] = 9000.0, //increase air accel
-	//["airspeed"] = 60.0,
+global const table TRUE_TF2_SETTINGS_HIGH_AIRACCEL = {
+	// ["acceleration"] = 10.0,
+	["airacceleration"] = 9000.0, // increase air accel
+	// ["airspeed"] = 60.0,
 	["antiMultiJumpHeightFrac"] = 1.0,
-	["automantle"] = 0.0, //disable auto mantle
+	["automantle"] = 0.0, // disable auto mantle
 	["automantle_enable"] = 0.0,
 	["doublejump"] = 1.0,
 	["gravityscale"] = 0.75,
@@ -149,17 +147,16 @@ global const table TRUE_TF2_SETTINGS_HIGH_AIRACCEL =
 	["wallrun_upWallBoost"] = 250.0,
 	["wallrun_hangTimeLimit"] = 25.0,
 	["zipline_use_range"] = 120.0,
-	["grapple_accel_human"] = 1800.0, //buff grapple
-	["grapple_decel_human"] = 200.0, //buff grapple
-	["grapple_speedRampMin_human"] = 400.0, //buff grapple
-	["grapple_speedRampTime_human"] = 1.0 //buff grapple
+	["grapple_accel_human"] = 1800.0, // buff grapple
+	["grapple_decel_human"] = 200.0, // buff grapple
+	["grapple_speedRampMin_human"] = 400.0, // buff grapple
+	["grapple_speedRampTime_human"] = 1.0 // buff grapple
 }
 
-global const table TRUE_TF2_SETTINGS_LOW_GRAV = 
-{
-	//["acceleration"] = 10,
+global const table TRUE_TF2_SETTINGS_LOW_GRAV = {
+	// ["acceleration"] = 10,
 	["airacceleration"] = 500.0,
-	//["airspeed"] = 60.0,
+	// ["airspeed"] = 60.0,
 	["antiMultiJumpHeightFrac"] = 1.0,
 	["automantle"] = 1.0,
 	["automantle_enable"] = 1.0,
@@ -231,8 +228,7 @@ global const table TRUE_TF2_SETTINGS_LOW_GRAV =
 	["zipline_use_range"] = 120.0
 }
 
-global const table CSGO_MOVEMENT = 
-{
+global const table CSGO_MOVEMENT = {
 	["acceleration"] = 550.0,
 	["airacceleration"] = 225.0,
 	["airspeed"] = 30.0,
@@ -255,8 +251,7 @@ global const table CSGO_MOVEMENT =
 	["wallrun"] = 0.0
 }
 
-global const table CSGO_MOVEMENT_HIGH_AIRACCEL = 
-{
+global const table CSGO_MOVEMENT_HIGH_AIRACCEL = {
 	["acceleration"] = 550.0,
 	["airacceleration"] = 9000.0,
 	["airspeed"] = 30.0,
@@ -279,16 +274,9 @@ global const table CSGO_MOVEMENT_HIGH_AIRACCEL =
 	["wallrun"] = 0.0
 }
 
-global const table SURF_SETTINGS = 
-{
-	["airacceleration"] = 6000.0,
-	["acceleration"] = 550.0,
-	["landslowdownduration"] = 0.0,
-	["airspeed"] = 60.0
-}
+global const table SURF_SETTINGS = { ["airacceleration"] = 6000.0, ["acceleration"] = 550.0, ["landslowdownduration"] = 0.0, ["airspeed"] = 60.0 }
 
-global const table HL1_MOVEMENT = 
-{
+global const table HL1_MOVEMENT = {
 	["acceleration"] = 550.0,
 	["airacceleration"] = 1200.0,
 	["airspeed"] = 30.0,
@@ -310,19 +298,18 @@ global const table HL1_MOVEMENT =
 	["wallrun"] = 0.0
 }
 
-global const table HALO_MOVEMENT_NEW = 
-{
+global const table HALO_MOVEMENT_NEW = {
 	["antiMultiJumpHeightFrac"] = 1.0,
-	
+
 	["automantle"] = 0.0,
 	["automantle_enable"] = 0.0,
 	["climbEnabled"] = 0.0,
 	["climbheight"] = 0.0,
-	
+
 	["gravityscale"] = 0.7,
 	["jumpheight"] = 75.0,
 	["landslowdownduration"] = 0.0,
-	
+
 	["player_slideBoostEnabled"] = 1.0,
 	["slideRequiredStartSpeed"] = 200.0,
 	["slideRequiredStartSpeedAir"] = 9999999.0,
@@ -332,8 +319,7 @@ global const table HALO_MOVEMENT_NEW =
 	["wallrun"] = 0.0
 }
 
-global const table HALO_MOVEMENT = 
-{
+global const table HALO_MOVEMENT = {
 	["acceleration"] = 550.0,
 	["airStrafeAcceleration"] = 0.0,
 	["airStrafeEnabled"] = 0.0,
@@ -370,24 +356,22 @@ global const table HALO_MOVEMENT =
 	["wallrun"] = 0.0
 }
 
-global const table SUPERGLIDE_BOOST_SETTINGS = 
-{
+global const table SUPERGLIDE_BOOST_SETTINGS = {
 	["airacceleration"] = 1000.0,
 	["player_slideBoostEnabled"] = 1.0,
 	["player_slideBoostCooldown"] = 0.01,
 	["slideRequiredStartSpeedAir"] = 0.01,
-	["slideRequiredStartSpeed"]= 0.01,
+	["slideRequiredStartSpeed"] = 0.01,
 	["slideSpeedBoostCap"] = 2500.0,
 	["slideSpeedBoost"] = 2500.0
 }
 
-global const table INSTAGIB_PLAYER_SETTINGS = 
-{
+global const table INSTAGIB_PLAYER_SETTINGS = {
 	["acceleration"] = 550.0,
 	["airacceleration"] = 1000.0,
 	["airspeed"] = 150.0,
 	["automantle_enable"] = 1.0,
-	/*["doublejump"] = 0.0,*/
+	/* ["doublejump"] = 0.0, */
 	["gravityscale"] = 0.85,
 	["impactSpeed"] = 380.0,
 	["jumpheight"] = 120.0,
@@ -413,12 +397,11 @@ global const table INSTAGIB_PLAYER_SETTINGS =
 	["antiMultiJumpHeightFrac"] = 1.0
 }
 
-global const table HAVEFUN_PLAYER_SETTINGS = 
-{
+global const table HAVEFUN_PLAYER_SETTINGS = {
 	["airacceleration"] = 3000.0,
 	["airspeed"] = 1000.0,
 	["automantle_enable"] = 1.0,
-	/*["doublejump"] = 0.0,*/
+	/* ["doublejump"] = 0.0, */
 	["gravityscale"] = 0.35,
 	["impactSpeed"] = 380.0,
 	["jumpheight"] = 1000.0,

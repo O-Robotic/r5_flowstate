@@ -6,34 +6,13 @@ global function UpdateBlacklistedWeaponMenuMods
 
 const MAX_ATTACHMENT_ITEMS = 12
 
-const array<string> ModsButtons = [ 
-	"Optic", 
-	"Barrel", 
-	"Magazine", 
-	"Stock", 
-	"Bolt", 
-	"HopUp" 
-]
+const array<string> ModsButtons = [ "Optic", "Barrel", "Magazine", "Stock", "Bolt", "HopUp" ]
 
-const array<string> catanames = [ 
-	"OpticCata", 
-	"BarrelCata", 
-	"MagsCata", 
-	"StocksCata", 
-	"BoltsCata", 
-	"HopUpCata" 
-]
+const array<string> catanames = [ "OpticCata", "BarrelCata", "MagsCata", "StocksCata", "BoltsCata", "HopUpCata" ]
 
-const array<string> ButtonNames = [
-    "OpticsButton",
-    "BarrelButton",
-    "MagazineButton",
-    "StockButton",
-    "BoltButton",
-    "HopupButton"
-]
+const array<string> ButtonNames = [ "OpticsButton", "BarrelButton", "MagazineButton", "StockButton", "BoltButton", "HopupButton" ]
 
-table <string, string> ModToName = {
+table<string, string> ModToName = {
 	["optic_cq_hcog_classic"] = "x1 HCOG Classic",
 	["optic_cq_hcog_bruiser"] = "x2 HCOG Bruiser",
 	["optic_cq_holosight"] = "x1 Holosight",
@@ -127,22 +106,22 @@ struct
 	int hopup = 0
 } modcount
 
-//Opens vote menu
+// Opens vote menu
 void function OpenWeaponModsMenu()
 {
-	if(GetActiveMenu() != file.menu)
+	if ( GetActiveMenu() != file.menu )
 		file.OpenButtonName = ""
 
 	CloseAllMenus()
 	AdvanceMenu( file.menu )
 }
 
-void function UpdateBlacklistedWeaponMenuMods(string mods)
+void function UpdateBlacklistedWeaponMenuMods( string mods )
 {
 	file.blacklistedmods = split( mods, " " )
 }
 
-void function SetCurrentModsMenuWeapon(string weaponclassname, string mods)
+void function SetCurrentModsMenuWeapon( string weaponclassname, string mods )
 {
 	file.weaponclassname = weaponclassname
 
@@ -154,28 +133,28 @@ void function SetCurrentModsMenuWeapon(string weaponclassname, string mods)
 	selectedMods.hopup = ""
 
 	array<string> splitmods = split( mods, " " )
-	foreach(string mod in splitmods)
+	foreach ( string mod in splitmods )
 	{
-		if(mod.find( "optic" ) > -1)
+		if ( mod.find( "optic" ) > -1 )
 			selectedMods.optic = mod
 
-		if(mod.find( "barrel" ) > -1)
+		if ( mod.find( "barrel" ) > -1 )
 			selectedMods.barrel = mod
 
-		if(mod.find( "_mag_" ) > -1)
+		if ( mod.find( "_mag_" ) > -1 )
 			selectedMods.magazine = mod
 
-		if(mod.find( "stock" ) > -1)
+		if ( mod.find( "stock" ) > -1 )
 			selectedMods.stock = mod
 
-		if(mod.find( "shotgun_bolt" ) > -1)
+		if ( mod.find( "shotgun_bolt" ) > -1 )
 			selectedMods.bolt = mod
 
-		if(mod.find( "hopup" ) > -1)
+		if ( mod.find( "hopup" ) > -1 )
 			selectedMods.hopup = mod
 	}
 }
-//Inits vote menu
+// Inits vote menu
 void function InitWeaponModsMenu( var newMenuArg )
 {
 	var menu = GetMenu( "WeaponMods" )
@@ -184,38 +163,38 @@ void function InitWeaponModsMenu( var newMenuArg )
 	AddMenuEventHandler( menu, eUIEvent.MENU_OPEN, OnWeaponsMenuOpen )
 	AddMenuEventHandler( menu, eUIEvent.MENU_CLOSE, OnWeaponsMenuClose )
 
-	table<string, void functionref( var ) > ButtonNameToFunction = {
-		[ButtonNames[0]] = OpticButtonPressed,
-		[ButtonNames[1]] = BarrelButtonPressed,
-		[ButtonNames[2]] = MagazineButtonPressed,
-		[ButtonNames[3]] = StockButtonPressed,
-		[ButtonNames[4]] = BoltButtonPressed,
-		[ButtonNames[5]] = HopupButtonPressed
+	table<string, void functionref( var )> ButtonNameToFunction = {
+		[ButtonNames[ 0 ]] = OpticButtonPressed,
+		[ButtonNames[ 1 ]] = BarrelButtonPressed,
+		[ButtonNames[ 2 ]] = MagazineButtonPressed,
+		[ButtonNames[ 3 ]] = StockButtonPressed,
+		[ButtonNames[ 4 ]] = BoltButtonPressed,
+		[ButtonNames[ 5 ]] = HopupButtonPressed
 	}
 
-	foreach(name in ButtonNames)
+	foreach ( name in ButtonNames )
 	{
-        foreach ( button in GetElementsByClassname( file.menu, name ) )
+		foreach ( button in GetElementsByClassname( file.menu, name ) )
 		{
-            Hud_AddEventHandler( button, UIE_CLICK, ButtonNameToFunction[name] )
+			Hud_AddEventHandler( button, UIE_CLICK, ButtonNameToFunction[ name ] )
 			Hud_SetVisible( button, false )
 		}
 	}
 
-	foreach( button in GetElementsByClassname( file.menu, "CataButton" ) )
+	foreach ( button in GetElementsByClassname( file.menu, "CataButton" ) )
 		Hud_AddEventHandler( button, UIE_CLICK, CataPressed )
 }
 
 void function OnWeaponsMenuClose()
 {
-	RunClientScript("CL_OnCloseWeaponModsMenu")
+	RunClientScript( "CL_OnCloseWeaponModsMenu" )
 }
 
-void function CataPressed(var button)
+void function CataPressed( var button )
 {
 	int id = Hud_GetScriptID( button ).tointeger()
 
-	table<int, int > ButtonToCount= {
+	table<int, int> ButtonToCount = {
 		[0] = modcount.optic,
 		[1] = modcount.barrel,
 		[2] = modcount.magazine,
@@ -224,77 +203,77 @@ void function CataPressed(var button)
 		[5] = modcount.hopup
 	}
 
-	foreach(name in ButtonNames)
-        foreach ( buttons in GetElementsByClassname( file.menu, name ) )
+	foreach ( name in ButtonNames )
+		foreach ( buttons in GetElementsByClassname( file.menu, name ) )
 			Hud_SetVisible( buttons, false )
 
-	foreach( int i, buttons in GetElementsByClassname( file.menu, ButtonNames[id] ) )
+	foreach ( int i, buttons in GetElementsByClassname( file.menu, ButtonNames[ id ] ) )
 	{
 		Hud_SetVisible( buttons, true )
-		if(i > ButtonToCount[id])
+		if ( i > ButtonToCount[ id ] )
 			Hud_SetVisible( buttons, false )
 	}
 
-	file.OpenButtonName = ButtonNames[id]
+	file.OpenButtonName = ButtonNames[ id ]
 }
 
 void function HopupButtonPressed( var button )
 {
 	int id = Hud_GetScriptID( button ).tointeger()
-	if(weaponHopup[id] == selectedMods.hopup)
+	if ( weaponHopup[ id ] == selectedMods.hopup )
 		selectedMods.hopup = ""
 	else
-		selectedMods.hopup = weaponHopup[id]
+		selectedMods.hopup = weaponHopup[ id ]
 	SendWeaponMods()
 }
 
 void function BoltButtonPressed( var button )
 {
 	int id = Hud_GetScriptID( button ).tointeger()
-	if(weaponBolts[id] == selectedMods.bolt)
+	if ( weaponBolts[ id ] == selectedMods.bolt )
 		selectedMods.bolt = ""
 	else
-		selectedMods.bolt = weaponBolts[id]
+		selectedMods.bolt = weaponBolts[ id ]
 	SendWeaponMods()
 }
 
 void function StockButtonPressed( var button )
 {
 	int id = Hud_GetScriptID( button ).tointeger()
-	if(weaponStocks[id] == selectedMods.stock)
+	if ( weaponStocks[ id ] == selectedMods.stock )
 		selectedMods.stock = ""
 	else
-		selectedMods.stock = weaponStocks[id]
+		selectedMods.stock = weaponStocks[ id ]
 	SendWeaponMods()
 }
 
 void function MagazineButtonPressed( var button )
 {
 	int id = Hud_GetScriptID( button ).tointeger()
-	if(weaponMagazines[id] == selectedMods.magazine)
+	if ( weaponMagazines[ id ] == selectedMods.magazine )
 		selectedMods.magazine = ""
 	else
-		selectedMods.magazine = weaponMagazines[id]
+		selectedMods.magazine = weaponMagazines[ id ]
 	SendWeaponMods()
 }
 
 void function BarrelButtonPressed( var button )
 {
 	int id = Hud_GetScriptID( button ).tointeger()
-	if(weaponBarrels[id] == selectedMods.barrel)
+	if ( weaponBarrels[ id ] == selectedMods.barrel )
 		selectedMods.barrel = ""
 	else
-		selectedMods.barrel = weaponBarrels[id]
+		selectedMods.barrel = weaponBarrels[ id ]
 	SendWeaponMods()
 }
 
 void function OpticButtonPressed( var button )
 {
 	int id = Hud_GetScriptID( button ).tointeger()
-	if(weaponOptics[id] == selectedMods.optic)
+	if ( weaponOptics[ id ] == selectedMods.optic )
 		selectedMods.optic = ""
 	else
-		selectedMods.optic = weaponOptics[id]
+		selectedMods.optic = weaponOptics[ id ]
 	SendWeaponMods()
 }
 
@@ -303,7 +282,7 @@ void function SendWeaponMods()
 	string WeaponMods = ""
 
 	WeaponMods += selectedMods.optic + " "
-	WeaponMods += selectedMods.barrel + " " 
+	WeaponMods += selectedMods.barrel + " "
 	WeaponMods += selectedMods.magazine + " "
 	WeaponMods += selectedMods.stock + " "
 	WeaponMods += selectedMods.bolt + " "
@@ -317,7 +296,7 @@ void function OnWeaponsMenuOpen()
 	HideAllButtons()
 	SetupModCatagorys()
 
-	table<int, string > ButtonToSelected = {
+	table<int, string> ButtonToSelected = {
 		[0] = selectedMods.optic,
 		[1] = selectedMods.barrel,
 		[2] = selectedMods.magazine,
@@ -327,58 +306,65 @@ void function OnWeaponsMenuOpen()
 	}
 
 	array<array<string> > allWeaponMods = [ weaponOptics, weaponBarrels, weaponMagazines, weaponStocks, weaponBolts, weaponHopup ]
-	foreach(int i, array<string> modsarray in allWeaponMods)
+	foreach ( int i, array<string> modsarray in allWeaponMods )
 	{
-		foreach(int j, string mod in modsarray)
+		foreach ( int j, string mod in modsarray )
 		{
-			if(j > MAX_ATTACHMENT_ITEMS)
+			if ( j > MAX_ATTACHMENT_ITEMS )
 				break
-				
-			if(file.OpenButtonName == ButtonNames[i])
-				Hud_SetVisible( Hud_GetChild( file.menu, ModsButtons[i] + j ), true )
 
-			if(SURVIVAL_Loot_IsRefValid( mod ))
+			if ( file.OpenButtonName == ButtonNames[ i ] )
+				Hud_SetVisible( Hud_GetChild( file.menu, ModsButtons[ i ] + j ), true )
+
+			if ( SURVIVAL_Loot_IsRefValid( mod ) )
 			{
 				LootData data = SURVIVAL_Loot_GetLootDataByRef( mod )
-				RuiSetImage( Hud_GetRui(Hud_GetChild( file.menu, ModsButtons[i] + j )), "iconImage", data.hudIcon )
-				RuiSetInt( Hud_GetRui(Hud_GetChild( file.menu, ModsButtons[i] + j )), "lootTier", data.tier )
+				RuiSetImage( Hud_GetRui( Hud_GetChild( file.menu, ModsButtons[ i ] + j ) ), "iconImage", data.hudIcon )
+				RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, ModsButtons[ i ] + j ) ), "lootTier", data.tier )
 			}
 			else
 			{
-				switch(mod)
+				switch ( mod )
 				{
 					case "hopup_headshot_dmg":
-						RuiSetImage( Hud_GetRui(Hud_GetChild( file.menu, ModsButtons[i] + j )), "iconImage", $"rui/pilot_loadout/mods/empty_hopup_skullpiercer" )
-						RuiSetInt( Hud_GetRui(Hud_GetChild( file.menu, ModsButtons[i] + j )), "lootTier", 4 )
+						RuiSetImage( Hud_GetRui( Hud_GetChild( file.menu, ModsButtons[ i ] + j ) ), "iconImage", $"rui/pilot_loadout/mods/empty_hopup_skullpiercer" )
+						RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, ModsButtons[ i ] + j ) ), "lootTier", 4 )
 						break
+
 					case "energy_mag_l4":
-						RuiSetImage( Hud_GetRui(Hud_GetChild( file.menu, ModsButtons[i] + j )), "iconImage", $"rui/pilot_loadout/mods/energy_mag" )
-						RuiSetInt( Hud_GetRui(Hud_GetChild( file.menu, ModsButtons[i] + j )), "lootTier", 4 )
+						RuiSetImage( Hud_GetRui( Hud_GetChild( file.menu, ModsButtons[ i ] + j ) ), "iconImage", $"rui/pilot_loadout/mods/energy_mag" )
+						RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, ModsButtons[ i ] + j ) ), "lootTier", 4 )
 						break
+
 					default:
-						RuiSetImage( Hud_GetRui(Hud_GetChild( file.menu, ModsButtons[i] + j )), "iconImage", $"rui/pilot_loadout/mods/empty_hopup" )
-						RuiSetInt( Hud_GetRui(Hud_GetChild( file.menu, ModsButtons[i] + j )), "lootTier", 4 )
+						RuiSetImage( Hud_GetRui( Hud_GetChild( file.menu, ModsButtons[ i ] + j ) ), "iconImage", $"rui/pilot_loadout/mods/empty_hopup" )
+						RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, ModsButtons[ i ] + j ) ), "lootTier", 4 )
 						break
 				}
 			}
 
-			switch(i)
+			switch ( i )
 			{
 				case 0:
 					modcount.optic = j
 					break
+
 				case 1:
 					modcount.barrel = j
 					break
+
 				case 2:
 					modcount.magazine = j
 					break
+
 				case 3:
 					modcount.stock = j
 					break
+
 				case 4:
 					modcount.bolt = j
 					break
+
 				case 5:
 					modcount.hopup = j
 					break
@@ -389,10 +375,18 @@ void function OnWeaponsMenuOpen()
 
 void function HideAllButtons()
 {
-	array<array<var> > allbuttons = [ GetElementsByClassname( file.menu, "CataButton" ), GetElementsByClassname( file.menu, "OpticsButton" ), GetElementsByClassname( file.menu, "BarrelButton" ), GetElementsByClassname( file.menu, "MagazineButton" ), GetElementsByClassname( file.menu, "StockButton" ), GetElementsByClassname( file.menu, "BoltButton" ), GetElementsByClassname( file.menu, "HopUpButton" )]
-	
-	foreach(array<var> buttons in allbuttons)
-		foreach(var button in buttons)
+	array<array<var> > allbuttons = [
+		GetElementsByClassname( file.menu, "CataButton" ),
+		GetElementsByClassname( file.menu, "OpticsButton" ),
+		GetElementsByClassname( file.menu, "BarrelButton" ),
+		GetElementsByClassname( file.menu, "MagazineButton" ),
+		GetElementsByClassname( file.menu, "StockButton" ),
+		GetElementsByClassname( file.menu, "BoltButton" ),
+		GetElementsByClassname( file.menu, "HopUpButton" )
+	]
+
+	foreach ( array<var> buttons in allbuttons )
+		foreach ( var button in buttons )
 			Hud_SetVisible( button, false )
 }
 
@@ -406,57 +400,57 @@ void function SetupModCatagorys()
 	weaponHopup.clear()
 
 	array<string> weaponMods = GetWeaponMods_Global( file.weaponclassname )
-	foreach(string mod in weaponMods)
+	foreach ( string mod in weaponMods )
 	{
-		if(mod.find( "optic" ) > -1)
+		if ( mod.find( "optic" ) > -1 )
 			weaponOptics.append( mod )
 
-		if(mod.find( "barrel" ) > -1)
+		if ( mod.find( "barrel" ) > -1 )
 			weaponBarrels.append( mod )
 
-		if(mod.find( "_mag_" ) > -1 && mod.find( "sniper_mag" ) == -1)
+		if ( mod.find( "_mag_" ) > -1 && mod.find( "sniper_mag" ) == -1 )
 			weaponMagazines.append( mod )
 
-		if(mod.find( "stock" ) > -1)
+		if ( mod.find( "stock" ) > -1 )
 			weaponStocks.append( mod )
 
-		if(mod.find( "shotgun_bolt" ) > -1 && mod.find( "_double_tap" ) == -1)
+		if ( mod.find( "shotgun_bolt" ) > -1 && mod.find( "_double_tap" ) == -1 )
 			weaponBolts.append( mod )
 
-		if(mod.find( "hopup" ) > -1)
+		if ( mod.find( "hopup" ) > -1 )
 			weaponHopup.append( mod )
 	}
 
-	//weird bug with eva8 where lvl 3 bolt is not in the list
-	if(weaponBolts.len() > 0)
+	// weird bug with eva8 where lvl 3 bolt is not in the list
+	if ( weaponBolts.len() > 0 )
 	{
 		bool lvl3boltinarry = false
-		foreach(string mod in weaponBolts)
-			if(mod.find( "shotgun_bolt_l3" ) > -1)
+		foreach ( string mod in weaponBolts )
+			if ( mod.find( "shotgun_bolt_l3" ) > -1 )
 				lvl3boltinarry = true
-	
-		if(!lvl3boltinarry)
+
+		if ( !lvl3boltinarry )
 			weaponBolts.append( "shotgun_bolt_l3" )
 	}
 
-	//Remove Blacklisted Items
+	// Remove Blacklisted Items
 	array<array<string> > allWeaponMods = [ weaponOptics, weaponBarrels, weaponMagazines, weaponStocks, weaponBolts, weaponHopup ]
-	foreach(array<string> modsarray in allWeaponMods)
-		foreach(int i, string mod in modsarray)
-			foreach(string blacklistedmod in file.blacklistedmods)
-				if(blacklistedmod.find( mod ) > -1)
-					modsarray.remove(i)
+	foreach ( array<string> modsarray in allWeaponMods )
+		foreach ( int i, string mod in modsarray )
+			foreach ( string blacklistedmod in file.blacklistedmods )
+				if ( blacklistedmod.find( mod ) > -1 )
+					modsarray.remove( i )
 
 	table<string, array<string> > CatagoryToArray = {
-		[catanames[0]] = weaponOptics,
-		[catanames[1]] = weaponBarrels,
-		[catanames[2]] = weaponMagazines,
-		[catanames[3]] = weaponStocks,
-		[catanames[4]] = weaponBolts,
-		[catanames[5]] = weaponHopup
+		[catanames[ 0 ]] = weaponOptics,
+		[catanames[ 1 ]] = weaponBarrels,
+		[catanames[ 2 ]] = weaponMagazines,
+		[catanames[ 3 ]] = weaponStocks,
+		[catanames[ 4 ]] = weaponBolts,
+		[catanames[ 5 ]] = weaponHopup
 	}
 
-	table<int, string > ButtonToSelected = {
+	table<int, string> ButtonToSelected = {
 		[0] = selectedMods.optic,
 		[1] = selectedMods.barrel,
 		[2] = selectedMods.magazine,
@@ -468,30 +462,33 @@ void function SetupModCatagorys()
 	int bgwidth = 0
 	int bgheight = 0
 	var previousPanelForPinning
-	foreach(int i, string cata in catanames)
+	foreach ( int i, string cata in catanames )
 	{
-		if(CatagoryToArray[cata].len() == 0)
+		if ( CatagoryToArray[ cata ].len() == 0 )
 			continue
-		
+
 		var button = Hud_GetChild( file.menu, cata )
 		Hud_SetVisible( button, true )
 
-		RuiSetImage( Hud_GetRui(button), "iconImage", $"" )	
-		RuiSetInt( Hud_GetRui(button), "lootTier", 0 )
-		
-		SetupEquipedWeaponMods(i, button)
+		RuiSetImage( Hud_GetRui( button ), "iconImage", $"" )
+		RuiSetInt( Hud_GetRui( button ), "lootTier", 0 )
 
-		if(i == 0) {
-			bgwidth += Hud_GetWidth(button)
+		SetupEquipedWeaponMods( i, button )
+
+		if ( i == 0 )
+		{
+			bgwidth += Hud_GetWidth( button )
 			Hud_SetY( button, -10 )
 			Hud_SetX( button, -10 )
-		} else  {
-			bgwidth += Hud_GetWidth(button) + 15
+		}
+		else
+		{
+			bgwidth += Hud_GetWidth( button ) + 15
 			Hud_SetPinSibling( button, Hud_GetHudName( previousPanelForPinning ) )
-			Hud_SetX( button, -(Hud_GetWidth(previousPanelForPinning)) - 15 )
+			Hud_SetX( button, -( Hud_GetWidth( previousPanelForPinning ) ) - 15 )
 		}
 
-		bgheight = Hud_GetHeight(button)
+		bgheight = Hud_GetHeight( button )
 		previousPanelForPinning = button
 	}
 
@@ -501,77 +498,86 @@ void function SetupModCatagorys()
 	Hud_SetHeight( Hud_GetChild( file.menu, "ModsBG" ), bgheight )
 }
 
-void function SetupEquipedWeaponMods(int i, var button)
+void function SetupEquipedWeaponMods( int i, var button )
 {
-	switch(i)
+	switch ( i )
 	{
 		case 0:
-			RuiSetImage( Hud_GetRui(button), "iconImage", emptyAttachmenttoImage["sight"] )
-			RuiSetInt( Hud_GetRui(button), "lootTier", 0 )
+			RuiSetImage( Hud_GetRui( button ), "iconImage", emptyAttachmenttoImage[ "sight" ] )
+			RuiSetInt( Hud_GetRui( button ), "lootTier", 0 )
 
-			if(selectedMods.optic != "") {
+			if ( selectedMods.optic != "" )
+			{
 				LootData data = SURVIVAL_Loot_GetLootDataByRef( selectedMods.optic )
-				RuiSetImage( Hud_GetRui(button), "iconImage", data.hudIcon )
-				RuiSetInt( Hud_GetRui(button), "lootTier", data.tier )
+				RuiSetImage( Hud_GetRui( button ), "iconImage", data.hudIcon )
+				RuiSetInt( Hud_GetRui( button ), "lootTier", data.tier )
 			}
 			break
-		case 1:
-			RuiSetImage( Hud_GetRui(button), "iconImage", emptyAttachmenttoImage["barrel"] )
-			RuiSetInt( Hud_GetRui(button), "lootTier", 0 )
 
-			if(selectedMods.barrel != "") {
+		case 1:
+			RuiSetImage( Hud_GetRui( button ), "iconImage", emptyAttachmenttoImage[ "barrel" ] )
+			RuiSetInt( Hud_GetRui( button ), "lootTier", 0 )
+
+			if ( selectedMods.barrel != "" )
+			{
 				LootData data = SURVIVAL_Loot_GetLootDataByRef( selectedMods.barrel )
-				RuiSetImage( Hud_GetRui(button), "iconImage", data.hudIcon )
-				RuiSetInt( Hud_GetRui(button), "lootTier", data.tier )
+				RuiSetImage( Hud_GetRui( button ), "iconImage", data.hudIcon )
+				RuiSetInt( Hud_GetRui( button ), "lootTier", data.tier )
 			}
 			break
+
 		case 2:
 			string ammoType = GetWeaponInfoFileKeyField_GlobalString( file.weaponclassname, "ammo_pool_type" )
 			asset ammoTypeAsset = $""
-			switch(ammoType)
+			switch ( ammoType )
 			{
 				case "bullet":
-					ammoTypeAsset = emptyAttachmenttoImage["lightmag"]
+					ammoTypeAsset = emptyAttachmenttoImage[ "lightmag" ]
 					break
+
 				case "highcal":
-					ammoTypeAsset = emptyAttachmenttoImage["heavymag"]
+					ammoTypeAsset = emptyAttachmenttoImage[ "heavymag" ]
 					break
+
 				case "special":
-					ammoTypeAsset = emptyAttachmenttoImage["energymag"]
+					ammoTypeAsset = emptyAttachmenttoImage[ "energymag" ]
 					break
 			}
 
-			RuiSetImage( Hud_GetRui(button), "iconImage", ammoTypeAsset )
-			RuiSetInt( Hud_GetRui(button), "lootTier", 0 )
+			RuiSetImage( Hud_GetRui( button ), "iconImage", ammoTypeAsset )
+			RuiSetInt( Hud_GetRui( button ), "lootTier", 0 )
 
-			if(selectedMods.magazine != "") {
-				if(SURVIVAL_Loot_IsRefValid( selectedMods.magazine ))
+			if ( selectedMods.magazine != "" )
+			{
+				if ( SURVIVAL_Loot_IsRefValid( selectedMods.magazine ) )
 				{
 					LootData data = SURVIVAL_Loot_GetLootDataByRef( selectedMods.magazine )
-					RuiSetImage( Hud_GetRui(button), "iconImage", data.hudIcon )
-					RuiSetInt( Hud_GetRui(button), "lootTier", data.tier )
+					RuiSetImage( Hud_GetRui( button ), "iconImage", data.hudIcon )
+					RuiSetInt( Hud_GetRui( button ), "lootTier", data.tier )
 				}
 				else
 				{
-					switch(selectedMods.magazine)
+					switch ( selectedMods.magazine )
 					{
 						case "energy_mag_l4":
-							RuiSetImage( Hud_GetRui(button), "iconImage", $"rui/pilot_loadout/mods/energy_mag" )
-							RuiSetInt( Hud_GetRui(button), "lootTier", 4 )
+							RuiSetImage( Hud_GetRui( button ), "iconImage", $"rui/pilot_loadout/mods/energy_mag" )
+							RuiSetInt( Hud_GetRui( button ), "lootTier", 4 )
 							break
+
 						default:
-							RuiSetImage( Hud_GetRui(button), "iconImage", $"rui/pilot_loadout/mods/empty_mag_straight" )
-							RuiSetInt( Hud_GetRui(button), "lootTier", 4 )
+							RuiSetImage( Hud_GetRui( button ), "iconImage", $"rui/pilot_loadout/mods/empty_mag_straight" )
+							RuiSetInt( Hud_GetRui( button ), "lootTier", 4 )
 							break
 					}
 				}
 			}
 			break
-		case 3:
-			RuiSetImage( Hud_GetRui(button), "iconImage", emptyAttachmenttoImage["stock_tactical"] )
-			RuiSetInt( Hud_GetRui(button), "lootTier", 0 )
 
-			switch(file.weaponclassname)
+		case 3:
+			RuiSetImage( Hud_GetRui( button ), "iconImage", emptyAttachmenttoImage[ "stock_tactical" ] )
+			RuiSetInt( Hud_GetRui( button ), "lootTier", 0 )
+
+			switch ( file.weaponclassname )
 			{
 				case "mp_weapon_doubletake":
 				case "mp_weapon_dmr":
@@ -579,47 +585,53 @@ void function SetupEquipedWeaponMods(int i, var button)
 				case "mp_weapon_sentinel":
 				case "mp_weapon_defender":
 				case "mp_weapon_g2":
-				RuiSetImage( Hud_GetRui(button), "iconImage", emptyAttachmenttoImage["stock_sniper"] )
+					RuiSetImage( Hud_GetRui( button ), "iconImage", emptyAttachmenttoImage[ "stock_sniper" ] )
 			}
 
-			if(selectedMods.stock != "") {
+			if ( selectedMods.stock != "" )
+			{
 				LootData data = SURVIVAL_Loot_GetLootDataByRef( selectedMods.stock )
-				RuiSetImage( Hud_GetRui(button), "iconImage", data.hudIcon )
-				RuiSetInt( Hud_GetRui(button), "lootTier", data.tier )
+				RuiSetImage( Hud_GetRui( button ), "iconImage", data.hudIcon )
+				RuiSetInt( Hud_GetRui( button ), "lootTier", data.tier )
 			}
 			break
+
 		case 4:
-			RuiSetImage( Hud_GetRui(button), "iconImage", emptyAttachmenttoImage["bolt"] )
-			RuiSetInt( Hud_GetRui(button), "lootTier", 0 )
+			RuiSetImage( Hud_GetRui( button ), "iconImage", emptyAttachmenttoImage[ "bolt" ] )
+			RuiSetInt( Hud_GetRui( button ), "lootTier", 0 )
 
-			if(selectedMods.bolt != "") {
+			if ( selectedMods.bolt != "" )
+			{
 				LootData data = SURVIVAL_Loot_GetLootDataByRef( selectedMods.bolt )
-				RuiSetImage( Hud_GetRui(button), "iconImage", data.hudIcon )
-				RuiSetInt( Hud_GetRui(button), "lootTier", data.tier )
+				RuiSetImage( Hud_GetRui( button ), "iconImage", data.hudIcon )
+				RuiSetInt( Hud_GetRui( button ), "lootTier", data.tier )
 			}
 			break
-		case 5:
-			RuiSetImage( Hud_GetRui(button), "iconImage", emptyAttachmenttoImage["hopup"] )
-			RuiSetInt( Hud_GetRui(button), "lootTier", 0 )
 
-			if(selectedMods.hopup != "") {
-				if(SURVIVAL_Loot_IsRefValid( selectedMods.hopup ))
+		case 5:
+			RuiSetImage( Hud_GetRui( button ), "iconImage", emptyAttachmenttoImage[ "hopup" ] )
+			RuiSetInt( Hud_GetRui( button ), "lootTier", 0 )
+
+			if ( selectedMods.hopup != "" )
+			{
+				if ( SURVIVAL_Loot_IsRefValid( selectedMods.hopup ) )
 				{
 					LootData data = SURVIVAL_Loot_GetLootDataByRef( selectedMods.hopup )
-					RuiSetImage( Hud_GetRui(button), "iconImage", data.hudIcon )
-					RuiSetInt( Hud_GetRui(button), "lootTier", data.tier )
+					RuiSetImage( Hud_GetRui( button ), "iconImage", data.hudIcon )
+					RuiSetInt( Hud_GetRui( button ), "lootTier", data.tier )
 				}
 				else
 				{
-					switch(selectedMods.hopup)
+					switch ( selectedMods.hopup )
 					{
 						case "hopup_headshot_dmg":
-							RuiSetImage( Hud_GetRui(button), "iconImage", $"rui/pilot_loadout/mods/empty_hopup_skullpiercer" )
-							RuiSetInt( Hud_GetRui(button), "lootTier", 4 )
+							RuiSetImage( Hud_GetRui( button ), "iconImage", $"rui/pilot_loadout/mods/empty_hopup_skullpiercer" )
+							RuiSetInt( Hud_GetRui( button ), "lootTier", 4 )
 							break
+
 						default:
-							RuiSetImage( Hud_GetRui(button), "iconImage", $"rui/pilot_loadout/mods/empty_hopup" )
-							RuiSetInt( Hud_GetRui(button), "lootTier", 4 )
+							RuiSetImage( Hud_GetRui( button ), "iconImage", $"rui/pilot_loadout/mods/empty_hopup" )
+							RuiSetInt( Hud_GetRui( button ), "lootTier", 4 )
 							break
 					}
 				}

@@ -5,7 +5,7 @@ global function OnWeaponChargeLevelIncreased_weapon_energy_shotgun
 global function OnWeaponChargeEnd_weapon_energy_shotgun
 
 #if SERVER
-global function OnWeaponNpcPrimaryAttack_weapon_energy_shotgun
+	global function OnWeaponNpcPrimaryAttack_weapon_energy_shotgun
 #endif
 
 struct
@@ -23,18 +23,18 @@ void function OnWeaponDeactivate_weapon_energy_shotgun( entity weapon )
 	OnWeaponDeactivate_ReactiveKillEffects( weapon )
 }
 
-var function OnWeaponPrimaryAttack_weapon_energy_shotgun( entity weapon, WeaponPrimaryAttackParams attackParams)
+var function OnWeaponPrimaryAttack_weapon_energy_shotgun( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
 	bool playerFired = true
 	return Fire_EnergyShotgun( weapon, attackParams, playerFired )
 }
 
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_weapon_energy_shotgun( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	bool playerFired = false
-	return Fire_EnergyShotgun( weapon, attackParams, playerFired )
-}
+	var function OnWeaponNpcPrimaryAttack_weapon_energy_shotgun( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		bool playerFired = false
+		return Fire_EnergyShotgun( weapon, attackParams, playerFired )
+	}
 #endif
 
 int function Fire_EnergyShotgun( entity weapon, WeaponPrimaryAttackParams attackParams, bool playerFired )

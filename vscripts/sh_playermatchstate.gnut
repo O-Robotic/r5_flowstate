@@ -1,14 +1,13 @@
-
 global function PlayerMatchState_RegisterNetworking
 global function PlayerMatchState_GetFor
 global function AddCallback_OnPlayerMatchStateChanged
 
 #if SERVER
-global function PlayerMatchState_Set
+	global function PlayerMatchState_Set
 #endif // SERVER
 
 #if CLIENT
-global function PlayerMatchState_RuiTrackInt
+	global function PlayerMatchState_RuiTrackInt
 #endif // CLIENT
 
 const string NV_PLAYERMATCHSTATE = "nv_PlayerMatchState"
@@ -26,7 +25,6 @@ struct
 {
 	array<void functionref( entity, int, int )> s_playerMatchStateChangedCallbacks
 } file
-
 
 void function PlayerMatchState_RegisterNetworking()
 {
@@ -50,27 +48,27 @@ int function PlayerMatchState_GetFor( entity player )
 }
 
 #if SERVER
-void function PlayerMatchState_Set( entity player, int playerMatchState )
-{
-	int oldValue = player.GetPlayerNetInt( NV_PLAYERMATCHSTATE )
-	player.SetPlayerNetInt( NV_PLAYERMATCHSTATE, playerMatchState )
-	foreach ( void functionref( entity, int, int ) func in file.s_playerMatchStateChangedCallbacks )
-		func( player, oldValue, playerMatchState )
-}
+	void function PlayerMatchState_Set( entity player, int playerMatchState )
+	{
+		int oldValue = player.GetPlayerNetInt( NV_PLAYERMATCHSTATE )
+		player.SetPlayerNetInt( NV_PLAYERMATCHSTATE, playerMatchState )
+		foreach ( void functionref( entity, int, int ) func in file.s_playerMatchStateChangedCallbacks )
+			func( player, oldValue, playerMatchState )
+	}
 #endif // SERVER
 
 #if CLIENT
-void function OnPlayerMatchStateChanged( entity player, int oldValue, int newValue, bool actuallyChanged )
-{
-	if ( !actuallyChanged )
-		return
+	void function OnPlayerMatchStateChanged( entity player, int oldValue, int newValue, bool actuallyChanged )
+	{
+		if ( !actuallyChanged )
+			return
 
-	foreach ( void functionref( entity, int, int ) func in file.s_playerMatchStateChangedCallbacks )
-		func( player, oldValue, newValue )
-}
+		foreach ( void functionref( entity, int, int ) func in file.s_playerMatchStateChangedCallbacks )
+			func( player, oldValue, newValue )
+	}
 
-void function PlayerMatchState_RuiTrackInt( var rui, string argName, entity player )
-{
-	RuiTrackInt( rui, argName, player, RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( NV_PLAYERMATCHSTATE ) )
-}
+	void function PlayerMatchState_RuiTrackInt( var rui, string argName, entity player )
+	{
+		RuiTrackInt( rui, argName, player, RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( NV_PLAYERMATCHSTATE ) )
+	}
 #endif // CLIENT

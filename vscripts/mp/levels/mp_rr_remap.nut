@@ -1,4 +1,3 @@
-
 global function ReMapLive_Init
 
 // Generated with Unity ReMap Editor Version 1.1.0
@@ -6,5 +5,4 @@ global function ReMapLive_Init
 
 void function ReMapLive_Init()
 {
-
 }

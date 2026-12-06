@@ -1,6 +1,5 @@
 untyped
 
-
 global function MenuUtility_Init
 
 global function GetElem
@@ -37,8 +36,7 @@ const STICK_DEFLECTION_DEBOUNCE = 0.3
 
 const MAX_DOTS_ON_GRAPH = 10
 
-const table<asset> mapImages =
-{
+const table<asset> mapImages = {
 	mp_forwardbase_kodai = $"loadscreens/mp_forwardbase_kodai_lobby",
 	mp_grave = $"loadscreens/mp_grave_lobby",
 	mp_homestead = $"loadscreens/mp_homestead_lobby",
@@ -72,7 +70,6 @@ void function MenuUtility_Init()
 	RegisterSignal( "StopLoopUISound" )
 }
 
-
 var function GetElem( var menu, string name )
 {
 	array<var> elems = GetElementsByClassname( menu, name )
@@ -85,13 +82,12 @@ var function GetElem( var menu, string name )
 	else
 	{
 		Assert( elems.len() == 1, "Tried to use GetElem for 1 elem but " + string( elems.len() ) + " were found" )
-		elem = elems[0]
+		elem = elems[ 0 ]
 	}
 	Assert( elem != null, "Could not find elem with name " + name + " on menu " + menu )
 
 	return elem
 }
-
 
 void function FlashElement( var menu, var element, int numberFlashes = 4, float speedScale = 1.0, int maxAlpha = 255, float delay = 0.0 )
 {
@@ -122,7 +118,7 @@ void function FlashElement( var menu, var element, int numberFlashes = 4, float 
 		wait flashInTime
 
 		if ( numberFlashes == 0 )
-			flashOutTime = 1.0    // slower fadeout on last flash
+			flashOutTime = 1.0 // slower fadeout on last flash
 
 		Hud_FadeOverTime( element, 25, flashOutTime )
 		numberFlashes--
@@ -135,7 +131,6 @@ void function FlashElement( var menu, var element, int numberFlashes = 4, float 
 	wait flashInTime
 }
 
-
 void function FancyLabelFadeIn( var menu, var label, int xOffset = 0, int yOffset = 300, bool flicker = true, float duration = 0.15, bool isPanel = false, float delay = 0.0, string soundAlias = "", bool returnToBase = true )
 {
 	EndSignal( menu, "StopMenuAnimation" )
@@ -147,10 +142,9 @@ void function FancyLabelFadeIn( var menu, var label, int xOffset = 0, int yOffse
 		{
 			Hud_ReturnToBasePos( label )
 			Hud_Show( label )
-			
-			if( returnToBase )
+
+			if ( returnToBase )
 				Hud_ReturnToBaseColor( label )
-	
 		}
 	)
 
@@ -183,7 +177,6 @@ void function FancyLabelFadeIn( var menu, var label, int xOffset = 0, int yOffse
 		wait duration - 0.2
 }
 
-
 void function FancyLabelFadeOut( var menu, var label, int xOffset = 0, int yOffset = -300, float duration = 0.15, bool isPanel = false )
 {
 	EndSignal( menu, "StopMenuAnimation" )
@@ -207,7 +200,6 @@ void function FancyLabelFadeOut( var menu, var label, int xOffset = 0, int yOffs
 	Hud_MoveOverTime( label, currentPos.x + xOffset, currentPos.y + yOffset, duration )
 	wait duration
 }
-
 
 void function SetTextCountUp( var menu, var label, value, string tickAlias = "", float delay = 0.2, string formatString = "", float duration = 0.5, string locString = "", startValue = 0 )
 {
@@ -242,8 +234,8 @@ void function SetTextCountUp( var menu, var label, value, string tickAlias = "",
 		wait delay
 
 	float currentTime = Time()
-	float startTime   = currentTime
-	float endTime     = Time() + duration
+	float startTime = currentTime
+	float endTime = Time() + duration
 
 	if ( tickAlias != "" )
 		thread LoopSoundForDuration( menu, tickAlias, duration )
@@ -266,7 +258,6 @@ void function SetTextCountUp( var menu, var label, value, string tickAlias = "",
 	}
 }
 
-
 void function LoopSoundForDuration( var menu, string alias, float duration )
 {
 	table signaler
@@ -281,14 +272,12 @@ void function LoopSoundForDuration( var menu, string alias, float duration )
 	}
 }
 
-
 void function StopSoundDelayed( table signaler, string alias, float delay )
 {
 	wait delay
 	Signal( signaler, "StopLoopUISound" )
 	StopUISound( alias )
 }
-
 
 void function SetPanelAlphaOverTime( var panel, int alpha, float duration )
 {
@@ -309,14 +298,12 @@ void function SetPanelAlphaOverTime( var panel, int alpha, float duration )
 	Hud_SetPanelAlpha( panel, alpha )
 }
 
-
 void function SetImagesByClassname( var menu, string className, asset filename )
 {
 	array<var> images = GetElementsByClassname( menu, className )
 	foreach ( img in images )
 		Hud_SetImage( img, filename )
 }
-
 
 void function ShowElementsByClassname( var menu, string className )
 {
@@ -325,7 +312,6 @@ void function ShowElementsByClassname( var menu, string className )
 		Hud_Show( elem )
 }
 
-
 void function HideElementsByClassname( var menu, string className )
 {
 	array<var> elements = GetElementsByClassname( menu, className )
@@ -333,14 +319,12 @@ void function HideElementsByClassname( var menu, string className )
 		Hud_Hide( elem )
 }
 
-
 void function SetElementsTextByClassname( var menu, string className, string text )
 {
 	array<var> elements = GetElementsByClassname( menu, className )
 	foreach ( element in elements )
 		Hud_SetText( element, text )
 }
-
 
 void function PulsateElem( var menu, var element, int startAlpha = 255, int endAlpha = 50, float rate = 1.0 )
 {
@@ -362,14 +346,13 @@ void function PulsateElem( var menu, var element, int startAlpha = 255, int endA
 	}
 }
 
-
 void function PlotPointsOnGraph( var menu, int maxPoints, string dotNames, string lineNames, values, graphBounds = null )
 {
 	int pointCount = minint( maxPoints, expect int( values.len() ) )
 	Assert( pointCount >= 2 )
 
-	//printt( "Plotting graph with", pointCount, "points:" )
-	//PrintTable( values )
+	// printt( "Plotting graph with", pointCount, "points:" )
+	// PrintTable( values )
 
 	// Get the dot elems
 	array<var> dots
@@ -382,15 +365,15 @@ void function PlotPointsOnGraph( var menu, int maxPoints, string dotNames, strin
 
 	// Calculate bounds
 	// Assumes dot 0 is at bottom left, and dot 1 is at top right. If not, your bounds of the graph will be wrong
-	int graphWidth = REPLACEHud_GetBasePos( dots[1] ).x - REPLACEHud_GetBasePos( dots[0] ).x
-	int graphHeight = REPLACEHud_GetBasePos( dots[0] ).y - REPLACEHud_GetBasePos( dots[1] ).y
-	UIPos graphOrigin = REPLACEHud_GetBasePos( dots[0] )
-	graphOrigin.x += int( Hud_GetBaseWidth( dots[0] ) * 0.5 )
-	graphOrigin.y += int( Hud_GetBaseHeight( dots[0] ) * 0.5 )
+	int graphWidth = REPLACEHud_GetBasePos( dots[ 1 ] ).x - REPLACEHud_GetBasePos( dots[ 0 ] ).x
+	int graphHeight = REPLACEHud_GetBasePos( dots[ 0 ] ).y - REPLACEHud_GetBasePos( dots[ 1 ] ).y
+	UIPos graphOrigin = REPLACEHud_GetBasePos( dots[ 0 ] )
+	graphOrigin.x += int( Hud_GetBaseWidth( dots[ 0 ] ) * 0.5 )
+	graphOrigin.y += int( Hud_GetBaseHeight( dots[ 0 ] ) * 0.5 )
 	float dotSpacing = graphWidth / float( pointCount - 1 )
 
-	//printt( "graphWidth:", graphWidth )
-	//printt( "dotSpacing:", dotSpacing )
+	// printt( "graphWidth:", graphWidth )
+	// printt( "dotSpacing:", dotSpacing )
 
 	// Calculate min/max for the graph
 	/*
@@ -406,35 +389,35 @@ void function PlotPointsOnGraph( var menu, int maxPoints, string dotNames, strin
 		}
 		graphBounds[1] += graphBounds[1] * 0.1
 	}
-	*/
+*/
 
 	/*
 	var maxLabel = GetElem( menu, "Graph" + graphIndex + "ValueMax" )
 	string maxValueString = format( "%.1f", graphMax )
 	Hud_SetText( maxLabel, maxValueString )
-	*/
+*/
 
 	// Plot the dots
-	array<float[2]> dotPositions
+	array<float[ 2 ]> dotPositions
 	for ( int i = 0; i < maxPoints; i++ )
 	{
-		var dot = dots[i]
+		var dot = dots[ i ]
 		if ( i >= pointCount )
 		{
 			Hud_Hide( dot )
 			continue
 		}
 
-		float dotOffset = GraphCapped( values[i], graphBounds[0], graphBounds[1], 0, graphHeight )
+		float dotOffset = GraphCapped( values[ i ], graphBounds[ 0 ], graphBounds[ 1 ], 0, graphHeight )
 
-		int posX = graphOrigin.x - int( (Hud_GetBaseWidth( dot ) * 0.5) + (dotSpacing * i) )
-		int posY = graphOrigin.y - int( (Hud_GetBaseHeight( dot ) * 0.5) - dotOffset )
+		int posX = graphOrigin.x - int( ( Hud_GetBaseWidth( dot ) * 0.5 ) + ( dotSpacing * i ) )
+		int posY = graphOrigin.y - int( ( Hud_GetBaseHeight( dot ) * 0.5 ) - dotOffset )
 		Hud_SetPos( dot, posX, posY )
 		Hud_Show( dot )
 
-		float[2] dotPosition
-		dotPosition[0] = posX + (Hud_GetBaseWidth( dot ) * 0.5)
-		dotPosition[1] = posY + (Hud_GetBaseHeight( dot ) * 0.5)
+		float[ 2 ] dotPosition
+		dotPosition[ 0 ] = posX + ( Hud_GetBaseWidth( dot ) * 0.5 )
+		dotPosition[ 1 ] = posY + ( Hud_GetBaseHeight( dot ) * 0.5 )
 		dotPositions.append( dotPosition )
 	}
 
@@ -454,12 +437,12 @@ void function PlotPointsOnGraph( var menu, int maxPoints, string dotNames, strin
 	int posY = expect int( graphOrigin[1] ) - int( ( Hud_GetBaseHeight( dottedLine ) * 0.5 ) - dottedLineOffset )
 	Hud_SetPos( dottedLine, posX, posY )
 	Hud_Show( dottedLine )
-	*/
+*/
 
 	// Connect the dots with lines
 	for ( int i = 1; i < maxPoints; i++ )
 	{
-		var line = lines[i]
+		var line = lines[ i ]
 
 		if ( i >= pointCount )
 		{
@@ -468,20 +451,20 @@ void function PlotPointsOnGraph( var menu, int maxPoints, string dotNames, strin
 		}
 
 		// Get angle from previous dot to this dot
-		float[2] startPos = dotPositions[i-1]
-		float[2] endPos = dotPositions[i]
-		float offsetX = endPos[0] - startPos[0]
-		float offsetY = endPos[1] - startPos[1]
+		float[ 2 ] startPos = dotPositions[ i - 1 ]
+		float[ 2 ] endPos = dotPositions[ i ]
+		float offsetX = endPos[ 0 ] - startPos[ 0 ]
+		float offsetY = endPos[ 1 ] - startPos[ 1 ]
 		float angle = atan( offsetX / offsetY ) * ( 180 / PI )
 
 		// Get line length
 		float length = sqrt( offsetX * offsetX + offsetY * offsetY )
 
 		// Calculate where the line should be positioned
-		int posX = int( endPos[0] - ( offsetX / 2.0 ) - ( length / 2.0 ) )
-		int posY = int( endPos[1] - ( offsetY / 2.0 ) - ( Hud_GetBaseHeight( line ) / 2.0 ) )
+		int posX = int( endPos[ 0 ] - ( offsetX / 2.0 ) - ( length / 2.0 ) )
+		int posY = int( endPos[ 1 ] - ( offsetY / 2.0 ) - ( Hud_GetBaseHeight( line ) / 2.0 ) )
 
-		//Hud_SetHeight( line, 2.0 )
+		// Hud_SetHeight( line, 2.0 )
 		Hud_SetWidth( line, int( length ) )
 		Hud_SetRotation( line, angle + 90.0 )
 		Hud_SetPos( line, posX, posY )
@@ -492,15 +475,15 @@ void function PlotPointsOnGraph( var menu, int maxPoints, string dotNames, strin
 // TODO: PlotPointsOnGraph() should be generalized enough to get rid of this version
 void function PlotKDPointsOnGraph( var menu, int graphIndex, array<float> values, float dottedAverage )
 {
-	//printt( "values:" )
-	//PrintTable( values )
+	// printt( "values:" )
+	// PrintTable( values )
 
 	var background = GetElem( menu, "KDRatioLast10Graph" + graphIndex )
 	int graphHeight = Hud_GetBaseHeight( background )
 	UIPos graphOrigin = REPLACEHud_GetAbsPos( background )
 	graphOrigin.y += graphHeight
 	float dotSpacing = Hud_GetBaseWidth( background ) / 9.0
-	array<float[2]> dotPositions
+	array<float[ 2 ]> dotPositions
 
 	// Calculate min/max for the graph
 	float graphMin = 0.0
@@ -527,15 +510,15 @@ void function PlotKDPointsOnGraph( var menu, int graphIndex, array<float> values
 			continue
 		}
 
-		float dotOffset = GraphCapped( values[i], graphMin, graphMax, 0, graphHeight )
+		float dotOffset = GraphCapped( values[ i ], graphMin, graphMax, 0, graphHeight )
 		int posX = int( graphOrigin.x - ( Hud_GetBaseWidth( dot ) * 0.5 ) + ( dotSpacing * i ) )
 		int posY = int( graphOrigin.y - ( Hud_GetBaseHeight( dot ) * 0.5 ) - dotOffset )
 		Hud_SetPos( dot, posX, posY )
 		Hud_Show( dot )
 
-		float[2] dotPosition
-		dotPosition[0] = posX + ( Hud_GetBaseWidth( dot ) * 0.5 )
-		dotPosition[1] = posY + ( Hud_GetBaseHeight( dot ) * 0.5 )
+		float[ 2 ] dotPosition
+		dotPosition[ 0 ] = posX + ( Hud_GetBaseWidth( dot ) * 0.5 )
+		dotPosition[ 1 ] = posY + ( Hud_GetBaseHeight( dot ) * 0.5 )
 		dotPositions.append( dotPosition )
 	}
 
@@ -571,20 +554,20 @@ void function PlotKDPointsOnGraph( var menu, int graphIndex, array<float> values
 		}
 
 		// Get angle from previous dot to this dot
-		float[2] startPos = dotPositions[i - 1]
-		float[2] endPos = dotPositions[i]
-		float offsetX = endPos[0] - startPos[0]
-		float offsetY = endPos[1] - startPos[1]
-		float angle = atan( offsetX / offsetY ) * (180 / PI)
+		float[ 2 ] startPos = dotPositions[ i - 1 ]
+		float[ 2 ] endPos = dotPositions[ i ]
+		float offsetX = endPos[ 0 ] - startPos[ 0 ]
+		float offsetY = endPos[ 1 ] - startPos[ 1 ]
+		float angle = atan( offsetX / offsetY ) * ( 180 / PI )
 
 		// Get line length
 		float length = sqrt( offsetX * offsetX + offsetY * offsetY )
 
 		// Calculate where the line should be positioned
-		int posX = int( endPos[0] - (offsetX / 2.0) - (length / 2.0) )
-		int posY = int( endPos[1] - (offsetY / 2.0) - (Hud_GetBaseHeight( line ) / 2.0) )
+		int posX = int( endPos[ 0 ] - ( offsetX / 2.0 ) - ( length / 2.0 ) )
+		int posY = int( endPos[ 1 ] - ( offsetY / 2.0 ) - ( Hud_GetBaseHeight( line ) / 2.0 ) )
 
-		//Hud_SetHeight( line, 2.0 )
+		// Hud_SetHeight( line, 2.0 )
 		Hud_SetWidth( line, int( length ) )
 		Hud_SetRotation( line, angle + 90.0 )
 		Hud_SetPos( line, posX, posY )
@@ -592,20 +575,17 @@ void function PlotKDPointsOnGraph( var menu, int graphIndex, array<float> values
 	}
 }
 
-
 float function GetXScale()
 {
 	float xScale = float( GetMenu( "MainMenu" ).GetWidth() ) / 1920.0
 	return xScale
 }
 
-
 float function GetYScale()
 {
 	float yScale = float( GetMenu( "MainMenu" ).GetHeight() ) / 1080.0
 	return yScale
 }
-
 
 void function RHud_SetText( var element, string text )
 {
@@ -623,16 +603,14 @@ void function ButtonsSetSelected( array<var> buttons, bool selected )
 	}
 }
 
-
 void function Hud_SetKeyValue( var element, string keyName, var value )
 {
-	element.s[keyName] <- value
+	element.s[ keyName ] <- value
 }
-
 
 var function Hud_GetValueForKey( var element, string keyName )
 {
-	return element.s[keyName]
+	return element.s[ keyName ]
 }
 
 bool function TEMP_CursorInElementBounds( var element )
@@ -665,7 +643,7 @@ bool function PointInBounds( vector point, UIPos pos, UISize size )
 asset function GetMapImageForMapName( string mapName )
 {
 	if ( mapName in mapImages )
-		return mapImages[mapName]
+		return mapImages[ mapName ]
 
 	return $""
 }

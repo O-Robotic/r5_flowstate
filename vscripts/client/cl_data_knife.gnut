@@ -7,10 +7,10 @@ global function CreateFirstPersonDataKnife
 global function CreateThirdPersonDataKnife
 global function DataKnifePopsOpen
 
-const DATA_KNIFE_TOPO_TAG_HIDE 	= "tag_origin0"
-const DATA_KNIFE_TOPO_TAG_0 	= "tag_origin1"
-const DATA_KNIFE_TOPO_TAG_1 	= "tag_origin2"
-const DATA_KNIFE_TOPO_TAG_2 	= "tag_origin3"
+const DATA_KNIFE_TOPO_TAG_HIDE = "tag_origin0"
+const DATA_KNIFE_TOPO_TAG_0 = "tag_origin1"
+const DATA_KNIFE_TOPO_TAG_1 = "tag_origin2"
+const DATA_KNIFE_TOPO_TAG_2 = "tag_origin3"
 
 const asset DATA_KNIFE_RUI_0 = $"ui/dataknife_lower_panel.rpak"
 const asset DATA_KNIFE_RUI_1 = $"ui/dataknife_middle_panel.rpak"
@@ -18,40 +18,41 @@ const asset DATA_KNIFE_RUI_2 = $"ui/dataknife_upper_panel.rpak"
 
 // displays scale as they move, this defines the sizes that are used
 // - size is in world units, aka inches
-const float DATA_KNIFE_TOPO_SIZE_TOP 		= 1.75
-const float DATA_KNIFE_TOPO_SIZE_MIDDLE 	= 1.55
-const float DATA_KNIFE_TOPO_SIZE_BOTTOM 	= 1.35
-const float DATA_KNIFE_TOPO_SIZE_HIDE 		= 1.15
+const float DATA_KNIFE_TOPO_SIZE_TOP = 1.75
+const float DATA_KNIFE_TOPO_SIZE_MIDDLE = 1.55
+const float DATA_KNIFE_TOPO_SIZE_BOTTOM = 1.35
+const float DATA_KNIFE_TOPO_SIZE_HIDE = 1.15
 
 // these values are a fraction of the total hack time
-const float TOPO_SLIDE_OUT_TIME_FRAC 	= 0.09  	// time for panels to slide out when hack starts
-const float TOPO_LOCK_IN_TIME_FRAC 		= 0.037  	// time for each slide move as hack completes and knife panels slide back together
-const float TOPO_PRE_SLIDE_IN_TIME_FRAC = 0.02   	// wait time after done hacking, before panels slide back into the handle
-const float TOPO_SLIDE_IN_TIME_FRAC 	= 0.035 	// time for panels to slide in when done hacking
+const float TOPO_SLIDE_OUT_TIME_FRAC = 0.09 // time for panels to slide out when hack starts
+const float TOPO_LOCK_IN_TIME_FRAC = 0.037 // time for each slide move as hack completes and knife panels slide back together
+const float TOPO_PRE_SLIDE_IN_TIME_FRAC = 0.02 // wait time after done hacking, before panels slide back into the handle
+const float TOPO_SLIDE_IN_TIME_FRAC = 0.035 // time for panels to slide in when done hacking
 
 const string SIGNAL_DATAKNIFECANCEL = "DataKnifeCancel"
 
 struct DataKnifeTopoInfo
 {
-	bool 	isInited = false
+	bool isInited = false
 
-	var 	topo
-	var 	rui
+	var topo
+	var rui
 
-	string 	attachName
-	int 	attachID
-	string 	targetAttachName  = ""
-	int 	targetAttachID    = -1
-	float 	targetMoveEndTime = -1
+	string attachName
+	int attachID
+	string targetAttachName = ""
+	int targetAttachID = -1
+	float targetMoveEndTime = -1
 }
 
-struct {
+struct
+{
 	DataKnifeTopoInfo& knifeTopo0
 	DataKnifeTopoInfo& knifeTopo1
 	DataKnifeTopoInfo& knifeTopo2
 	array<DataKnifeTopoInfo> dataKnifeTopologies = []
 
-	table<string,float> dataKnifeTopoSizes = {}
+	table<string, float> dataKnifeTopoSizes = {}
 } file
 
 void function ClDataKnife_Init()
@@ -63,14 +64,14 @@ void function ClDataKnife_Init()
 	AddCreateCallback( "predicted_first_person_proxy", DataKnife_SetupFirstPersonProxyEvents )
 
 	file.dataKnifeTopoSizes[ DATA_KNIFE_TOPO_TAG_HIDE ] <- DATA_KNIFE_TOPO_SIZE_HIDE
-	file.dataKnifeTopoSizes[ DATA_KNIFE_TOPO_TAG_0 ] 	<- DATA_KNIFE_TOPO_SIZE_BOTTOM
-	file.dataKnifeTopoSizes[ DATA_KNIFE_TOPO_TAG_1 ] 	<- DATA_KNIFE_TOPO_SIZE_MIDDLE
-	file.dataKnifeTopoSizes[ DATA_KNIFE_TOPO_TAG_2 ] 	<- DATA_KNIFE_TOPO_SIZE_TOP
+	file.dataKnifeTopoSizes[ DATA_KNIFE_TOPO_TAG_0 ] <- DATA_KNIFE_TOPO_SIZE_BOTTOM
+	file.dataKnifeTopoSizes[ DATA_KNIFE_TOPO_TAG_1 ] <- DATA_KNIFE_TOPO_SIZE_MIDDLE
+	file.dataKnifeTopoSizes[ DATA_KNIFE_TOPO_TAG_2 ] <- DATA_KNIFE_TOPO_SIZE_TOP
 }
 
 void function DataKnife_SetupFirstPersonProxyEvents( entity firstPersonProxy )
 {
-	AddAnimEvent( firstPersonProxy, "create_dataknife", CreateThirdPersonDataKnife ) //callback for leeching entities that don't have their own leeching anims, like drones and air ships
+	AddAnimEvent( firstPersonProxy, "create_dataknife", CreateThirdPersonDataKnife ) // callback for leeching entities that don't have their own leeching anims, like drones and air ships
 	AddAnimEvent( firstPersonProxy, "knife_popout", DataKnifePopsOpen )
 }
 
@@ -92,7 +93,7 @@ void function LeechStart( float time = -1 )
 	array<float> stageDurations
 
 	// DEPRECATED
-	//stageDurations = LeechStart_GetSemiRandomStageDurations( time )
+	// stageDurations = LeechStart_GetSemiRandomStageDurations( time )
 
 	// trying consistent stage durations - maybe keep?
 	stageDurations.append( time * 0.5 )
@@ -140,24 +141,24 @@ void function DataKnife_HackRUIs_Main( entity knife, float hackDuration, array<f
 	foreach ( dur in stageDurations )
 	{
 		float stagePercentOfTotalHack = dur / hackDuration
-		float slideDuration = (totalSlideTime * stagePercentOfTotalHack)
+		float slideDuration = ( totalSlideTime * stagePercentOfTotalHack )
 		slideDurations.append( slideDuration )
 	}
 
-	//printt( "----- slide durations: -----" )
-	//printt( "( total slide time:", totalSlideTime, ")" )
-	//foreach ( dur in slideDurations )
-	//	printt( dur )
+	// printt( "----- slide durations: -----" )
+	// printt( "( total slide time:", totalSlideTime, ")" )
+	// foreach ( dur in slideDurations )
+	// 	printt( dur )
 
-	table<string,bool> e = {}
+	table<string, bool> e = {}
 	e.success <- false
 
-	//printt( "HACK START!" )
+	// printt( "HACK START!" )
 
 	EmitSoundOnEntity( player, "dataknife_hologram_appear" )
 
 	OnThreadEnd(
-	function() : ( player, knife, hackDuration, e )
+		function() : ( player, knife, hackDuration, e )
 		{
 			if ( !IsValid( player ) )
 				return
@@ -166,11 +167,11 @@ void function DataKnife_HackRUIs_Main( entity knife, float hackDuration, array<f
 
 			if ( e.success )
 			{
-				//printt( "HACK COMPLETE" )
+				// printt( "HACK COMPLETE" )
 			}
 			else
 			{
-				//printt( "HACK CANCELED" )
+				// printt( "HACK CANCELED" )
 
 				// tell RUIs that we canceled the hack
 				foreach ( topo in file.dataKnifeTopologies )
@@ -190,9 +191,9 @@ void function DataKnife_HackRUIs_Main( entity knife, float hackDuration, array<f
 	var knifeRui2 = DataKnife_Topology_CreateRUI( file.knifeTopo2, DATA_KNIFE_RUI_2, 2, hackDuration )
 
 	// slide topos up
-	DataKnife_SetTopoTargetAttach( file.knifeTopo0, DATA_KNIFE_TOPO_TAG_0, slideDurations[2] )
-	DataKnife_SetTopoTargetAttach( file.knifeTopo1, DATA_KNIFE_TOPO_TAG_1, slideDurations[1] )
-	DataKnife_SetTopoTargetAttach( file.knifeTopo2, DATA_KNIFE_TOPO_TAG_2, slideDurations[0] )
+	DataKnife_SetTopoTargetAttach( file.knifeTopo0, DATA_KNIFE_TOPO_TAG_0, slideDurations[ 2 ] )
+	DataKnife_SetTopoTargetAttach( file.knifeTopo1, DATA_KNIFE_TOPO_TAG_1, slideDurations[ 1 ] )
+	DataKnife_SetTopoTargetAttach( file.knifeTopo2, DATA_KNIFE_TOPO_TAG_2, slideDurations[ 0 ] )
 
 	foreach ( dur in stageDurations )
 	{
@@ -204,9 +205,9 @@ void function DataKnife_HackRUIs_Main( entity knife, float hackDuration, array<f
 			RuiSetFloat( topo.rui, "stageDuration", stageTime )
 		}
 
-		//printt( "STAGE START! waiting:", stageTime )
+		// printt( "STAGE START! waiting:", stageTime )
 		wait stageTime
-		//printt( "STAGE DONE! waited:", stageTime )
+		// printt( "STAGE DONE! waited:", stageTime )
 	}
 
 	e.success = true
@@ -223,13 +224,13 @@ void function DataKnife_HackRUIs_LockInOverTime( entity knife, float hackDuratio
 	float topoLockInTime = hackDuration * TOPO_LOCK_IN_TIME_FRAC
 
 	// wait until first stage is ready to start moving down
-	wait( stageDurations[0] )
+	wait ( stageDurations[ 0 ] )
 
 	// slide top topo down to middle
 	DataKnife_SetTopoTargetAttach( file.knifeTopo2, DATA_KNIFE_TOPO_TAG_1, topoLockInTime )
 
 	// wait until second stage is ready to start moving down
-	wait( stageDurations[1] )
+	wait ( stageDurations[ 1 ] )
 
 	// slide top and middle topos down to bottom
 	DataKnife_SetTopoTargetAttach( file.knifeTopo2, DATA_KNIFE_TOPO_TAG_0, topoLockInTime )
@@ -272,13 +273,13 @@ void function DataKnifeHackProgressSounds( array<float> stageDurations )
 
 	EmitSoundOnEntity( player, beepLoop )
 
-	wait stageDurations[0]
+	wait stageDurations[ 0 ]
 	EmitSoundOnEntity( player, "dataknife_ring1" )
 
-	wait stageDurations[1]
+	wait stageDurations[ 1 ]
 	EmitSoundOnEntity( player, "dataknife_ring2" )
 
-	wait stageDurations[2]
+	wait stageDurations[ 2 ]
 }
 
 void function CreateFirstPersonDataKnife( entity panel )
@@ -295,9 +296,9 @@ void function CreateFirstPersonDataKnife( entity panel )
 
 void function CreateThirdPersonDataKnife( entity ent )
 {
-	//------------------------------------------------------------
+	// ------------------------------------------------------------
 	// Spawning the knife for a hacked NPC or the player's viewmodel
-	//------------------------------------------------------------
+	// ------------------------------------------------------------
 	bool entityIsPlayerProxy = false
 	if ( ent.GetNetworkedClassName() == "first_person_proxy" || ent.GetNetworkedClassName() == "predicted_person_proxy" )
 		entityIsPlayerProxy = true
@@ -321,13 +322,12 @@ void function CreateThirdPersonDataKnife( entity ent )
 
 void function PlayerGetsKnifeUntilLosesParent( entity player, entity parentEnt )
 {
-	entity viewModel = player.GetFirstPersonProxy()  //JFS: Defensive fix for player not having view models sometimes
+	entity viewModel = player.GetFirstPersonProxy() // JFS: Defensive fix for player not having view models sometimes
 	if ( !IsValid( viewModel ) )
 		return
 
 	if ( !EntHasModelSet( viewModel ) )
 		return
-
 
 	Signal( player, "PlayerGetsKnifeUntilLosesParent" )
 	EndSignal( player, "PlayerGetsKnifeUntilLosesParent" )
@@ -338,15 +338,15 @@ void function PlayerGetsKnifeUntilLosesParent( entity player, entity parentEnt )
 	else if ( parentEnt == player )
 		leechedEntity = null
 
-	string knifeTag = "PROPGUN"  // control panels still use PROPGUN, all others are using KNIFE
+	string knifeTag = "PROPGUN" // control panels still use PROPGUN, all others are using KNIFE
 	if ( IsValid( leechedEntity ) && leechedEntity.IsNPC() )
 		knifeTag = GetTagForDataknife( leechedEntity )
 
-	//-----------------------------
+	// -----------------------------
 	// Spawn dataknife
-	//-----------------------------
+	// -----------------------------
 	asset model = DATA_KNIFE_MODEL
-	entity knife = CreatePropDynamic( model, <0,0,0>, <0,0,0> )
+	entity knife = CreatePropDynamic( model, < 0, 0, 0 >, < 0, 0, 0 > )
 	knife.SetParent( player.GetFirstPersonProxy(), knifeTag, false, 0.0 )
 
 	player.p.knife = knife
@@ -354,7 +354,7 @@ void function PlayerGetsKnifeUntilLosesParent( entity player, entity parentEnt )
 	DataKnife_CreateRUITopologies( knife )
 
 	OnThreadEnd(
-		function () : ( player, knife )
+		function() : ( player, knife )
 		{
 			if ( IsValid( knife ) )
 			{
@@ -372,7 +372,7 @@ void function PlayerGetsKnifeUntilLosesParent( entity player, entity parentEnt )
 
 	if ( parentEnt == player )
 	{
-		for ( ;; )
+		for ( ; ; )
 		{
 			if ( !player.Anim_IsActive() )
 				break
@@ -381,7 +381,7 @@ void function PlayerGetsKnifeUntilLosesParent( entity player, entity parentEnt )
 	}
 	else
 	{
-		for ( ;; )
+		for ( ; ; )
 		{
 			if ( player.GetParent() != parentEnt )
 				break
@@ -395,22 +395,22 @@ void function DataKnifePopsOpen( entity ent )
 	entity player = GetLocalViewPlayer()
 	entity parentEnt = player.GetParent()
 
-	//------------------------------------------------------------
+	// ------------------------------------------------------------
 	// Spawning the knife for a hacked NPC or the player's viewmodel
-	//------------------------------------------------------------
+	// ------------------------------------------------------------
 	bool entityIsPlayerProxy = false
 	if ( ent.GetNetworkedClassName() == "first_person_proxy" || ent.GetNetworkedClassName() == "predicted_person_proxy" )
 		entityIsPlayerProxy = true
 
-	//-----------------------------------------------------------------
+	// -----------------------------------------------------------------
 	// Make sure we are parented, unless the entity is the player viewmodel
-	//-----------------------------------------------------------------
+	// -----------------------------------------------------------------
 	if ( ent != parentEnt && !entityIsPlayerProxy )
 		return
 
-	//-----------------------
+	// -----------------------
 	// Data knife pops open
-	//-----------------------
+	// -----------------------
 	if ( IsValid( player.p.knife ) )
 	{
 		player.p.knife.Anim_Play( "data_knife_console_leech_start" )
@@ -426,7 +426,7 @@ void function DataKnife_CreateRUITopologies( entity knife )
 	file.knifeTopo0 = DataKnife_CreateRUITopology( knife, DATA_KNIFE_TOPO_TAG_HIDE )
 	file.knifeTopo1 = DataKnife_CreateRUITopology( knife, DATA_KNIFE_TOPO_TAG_HIDE )
 	file.knifeTopo2 = DataKnife_CreateRUITopology( knife, DATA_KNIFE_TOPO_TAG_HIDE )
-	//RuiTopology_SetParent( topo, knife, attachName )  // does not work
+	// RuiTopology_SetParent( topo, knife, attachName )  // does not work
 
 	foreach ( topoInfo in file.dataKnifeTopologies )
 		thread DataKnife_TopoPositionThink( knife, topoInfo )
@@ -434,9 +434,9 @@ void function DataKnife_CreateRUITopologies( entity knife )
 
 DataKnifeTopoInfo function DataKnife_CreateRUITopology( entity knife, string attachName )
 {
-	int attachID 	= knife.LookupAttachment( attachName )
-	vector org 		= knife.GetAttachmentOrigin( attachID )
-	vector ang 		= knife.GetAttachmentAngles( attachID )
+	int attachID = knife.LookupAttachment( attachName )
+	vector org = knife.GetAttachmentOrigin( attachID )
+	vector ang = knife.GetAttachmentAngles( attachID )
 
 	float topoSize = DataKnife_GetTopoSizeForAttachName( attachName )
 	org = DataKnife_GetAdjustedTopoOriginForSize( org, ang, topoSize )
@@ -445,9 +445,9 @@ DataKnifeTopoInfo function DataKnife_CreateRUITopology( entity knife, string att
 	vector right = DataKnife_GetTopoRightVectorForSize( ang, topoSize )
 	vector down = DataKnife_GetTopoDownVectorForSize( ang, topoSize )
 
-	//DebugDrawAngles( org, ang, 10 )
-	//DebugDrawAngles( org + right, ang, 10 )
-	//DebugDrawAngles( org + down, ang, 10 )
+	// DebugDrawAngles( org, ang, 10 )
+	// DebugDrawAngles( org + right, ang, 10 )
+	// DebugDrawAngles( org + down, ang, 10 )
 
 	bool doClipping = false
 	var topo = RuiTopology_CreatePlane( org, right, down, doClipping )
@@ -502,7 +502,7 @@ void function DataKnife_TopoPositionThink( entity knife, DataKnifeTopoInfo topoI
 		vector attachOrg = knife.GetAttachmentOrigin( topoInfo.attachID )
 		vector attachAng = knife.GetAttachmentAngles( topoInfo.attachID )
 
-		//DebugDrawAngles( attachOrg, attachAng, 0.019 )  // for debugging topo position vs actual tag position
+		// DebugDrawAngles( attachOrg, attachAng, 0.019 )  // for debugging topo position vs actual tag position
 
 		// raw attach point is the default
 		updateOrg = attachOrg
@@ -550,7 +550,7 @@ void function DataKnife_TopoPositionThink( entity knife, DataKnifeTopoInfo topoI
 				printt( "attachOrg:", attachOrg )
 				printt( "targetOrg:", targetOrg )
 			}
-			*/
+*/
 
 			if ( timeLeft <= 0.0 )
 			{
@@ -595,7 +595,6 @@ void function DataKnife_TopoPositionThink( entity knife, DataKnifeTopoInfo topoI
 	}
 }
 
-
 float function DataKnife_GetTopoSizeForAttachName( string attachName )
 {
 	return file.dataKnifeTopoSizes[ attachName ]
@@ -606,21 +605,21 @@ vector function DataKnife_GetAdjustedTopoOriginForSize( vector centerOrigin, vec
 	vector newOrg = centerOrigin
 
 	// adjust so the RUI is drawn with centerOrigin as its center point
-	newOrg += AnglesToRight( attachAngles ) * (topoSize * 0.5)
-	newOrg += AnglesToUp( attachAngles ) * (topoSize * 0.5)
+	newOrg += AnglesToRight( attachAngles ) * ( topoSize * 0.5 )
+	newOrg += AnglesToUp( attachAngles ) * ( topoSize * 0.5 )
 
 	return newOrg
 }
 
 vector function DataKnife_GetTopoRightVectorForSize( vector attachAngles, float topoSize )
 {
-	vector right = (AnglesToRight( attachAngles ) * -1) * topoSize
+	vector right = ( AnglesToRight( attachAngles ) * -1 ) * topoSize
 	return right
 }
 
 vector function DataKnife_GetTopoDownVectorForSize( vector attachAngles, float topoSize )
 {
-	vector down = (AnglesToUp( attachAngles ) * -1) * topoSize
+	vector down = ( AnglesToUp( attachAngles ) * -1 ) * topoSize
 	return down
 }
 
@@ -668,7 +667,6 @@ void function DataKnife_Topology_DestroyRUI( DataKnifeTopoInfo topoInfo )
 		topoInfo.topo = null
 	}
 }
-
 
 /* DEPRECATED
 array<float> function LeechStart_GetSemiRandomStageDurations( float time = -1 )

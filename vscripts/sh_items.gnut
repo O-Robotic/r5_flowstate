@@ -30,15 +30,15 @@ global function ItemFlavor_GetType
 global function ItemFlavor_GetAsset
 global function ItemFlavor_GetSettingsBlock
 #if CLIENT || UI
-global function ItemFlavor_GetTypeName
-global function ItemFlavor_GetLongName
-global function ItemFlavor_GetShortName
-global function ItemFlavor_GetLongDescription
-global function ItemFlavor_GetShortDescription
-global function ItemFlavor_GetIcon
-global function ItemFlavor_HasSourceTag
-global function ItemFlavor_GetSourceIcon
-global function TEMP_IsItemFlavorEquippable
+	global function ItemFlavor_GetTypeName
+	global function ItemFlavor_GetLongName
+	global function ItemFlavor_GetShortName
+	global function ItemFlavor_GetLongDescription
+	global function ItemFlavor_GetShortDescription
+	global function ItemFlavor_GetIcon
+	global function ItemFlavor_HasSourceTag
+	global function ItemFlavor_GetSourceIcon
+	global function TEMP_IsItemFlavorEquippable
 #endif
 global function ItemFlavor_GetPlaylistOpinion
 global function ItemFlavor_IsAvailableInPlaylist
@@ -66,7 +66,6 @@ global function ItemFlavorBag_GetSingleOutputItemFlavor_Assert
 global function DEV_DescribeItemFlavorBag
 //
 
-
 global function ItemFlavor_HasUnlockFunc
 global function ItemFlavor_PassesUnlockFunc
 global function ItemFlavor_GetUnlockFuncKey
@@ -79,11 +78,11 @@ global function ItemFlavor_GetEntitlement
 
 global function ItemQuality_GetQualityName
 
-//global function ItemFlavorTags
+// global function ItemFlavorTags
 
 global function IsItemFlavorRegistrationFinished
 
-//global function SetItemFlavorOfTypeEquipCallback
+// global function SetItemFlavorOfTypeEquipCallback
 
 global function PlayerHasFoundersPack
 global function PlayerHasStarterPack
@@ -95,23 +94,21 @@ global function DEV_AreAnyItemflavorsDisabledByPlaylist
 global function DEV_DescItemFlavor
 
 #if CLIENT
-global function ServerToClient_ItemFlavorConsistencyCheckFailed
+	global function ServerToClient_ItemFlavorConsistencyCheckFailed
 #endif
-#if ASSERTING && UI 
-global function ClientToUI_ItemFlavorConsistencyCheckFailed
+#if ASSERTING && UI
+	global function ClientToUI_ItemFlavorConsistencyCheckFailed
 #endif
 
 global function GetItemFlavorPlaylistOpinion
 
 global const bool DEBUG_ITEM_FLAVOR_REGISTRATION = false
 
-
-
-//////////////////////
-//////////////////////
-//// Global Types ////
-//////////////////////
-//////////////////////
+// ////////////////////
+// ////////////////////
+// // Global Types ////
+// ////////////////////
+// ////////////////////
 global enum eItemType
 {
 	// These should be one-to-one mapped with bakery settings asset schemas (code_root.rson)
@@ -134,10 +131,10 @@ global enum eItemType
 	skydive_trail,
 	weapon_category,
 	character,
-	//pilot_ability,
-	//pilot_passive,
+	// pilot_ability,
+	// pilot_passive,
 
-	//player_stat,
+	// player_stat,
 
 	// MP account items
 	grx_sentinel,
@@ -152,13 +149,13 @@ global enum eItemType
 	character_execution,
 	#if(false)
 
-#endif
+	#endif
 	weapon_charm,
 	weapon_skin,
 	melee_skin,
 	#if(false)
 
-#endif
+	#endif
 
 	gladiator_card_stance,
 	gladiator_card_frame,
@@ -171,16 +168,16 @@ global enum eItemType
 
 	// MP loot items
 	__loot_start,
-	//loot, // This is not just a base class. It can be used for generic loot that doesn't need special bakery parameters.
-	//loot_ordnance,
+	// loot, // This is not just a base class. It can be used for generic loot that doesn't need special bakery parameters.
+	// loot_ordnance,
 	loot_main_weapon,
-	//loot_weapon_mod,
-	//loot_ammo,
-	//loot_armor,
-	//loot_backpack,
-	//loot_healthpack,
-	//loot_jumpkit,
-	//loot_recharge,
+	// loot_weapon_mod,
+	// loot_ammo,
+	// loot_armor,
+	// loot_backpack,
+	// loot_healthpack,
+	// loot_jumpkit,
+	// loot_recharge,
 	__loot_end,
 
 	COUNT
@@ -196,21 +193,21 @@ table<int, string> itemTypeNameMap = {
 	[eItemType.character_skin] = "#itemtype_character_skin_NAME",
 	[eItemType.character_execution] = "#itemtype_character_execution_NAME",
 	[eItemType.music_pack] = "#itemtype_music_pack_NAME",
-	[eItemType.loadscreen] = "#itemtype_loadscreen_NAME"
-#if(false)
+	[eItemType.loadscreen] = "#itemtype_loadscreen_NAME"#if(false)
 
-#endif
-, [eItemType.weapon_skin] = "#itemtype_weapon_skin_NAME"
-, [eItemType.weapon_charm] = "#itemtype_weapon_charm_NAME"
-, [eItemType.melee_skin] = "#itemtype_melee_skin_NAME",
-[eItemType.gladiator_card_stance] = "#itemtype_gladiator_card_stance_NAME",
-[eItemType.gladiator_card_frame] = "#itemtype_gladiator_card_frame_NAME",
-[eItemType.gladiator_card_intro_quip] = "#itemtype_gladiator_card_intro_quip_NAME",
-[eItemType.gladiator_card_kill_quip] = "#itemtype_gladiator_card_kill_quip_NAME",
-[eItemType.gladiator_card_stat_tracker] = "#itemtype_gladiator_card_stat_tracker_NAME",
-[eItemType.gladiator_card_badge] = "#itemtype_gladiator_card_badge_NAME",
-[eItemType.loot_main_weapon] = "#itemtype_loot_main_weapon_NAME",
-[eItemType.battlepass_purchased_xp] = "#itemtype_battlepass_purchased_xp_NAME",
+	#endif
+	,
+	[eItemType.weapon_skin] = "#itemtype_weapon_skin_NAME",
+	[eItemType.weapon_charm] = "#itemtype_weapon_charm_NAME",
+	[eItemType.melee_skin] = "#itemtype_melee_skin_NAME",
+	[eItemType.gladiator_card_stance] = "#itemtype_gladiator_card_stance_NAME",
+	[eItemType.gladiator_card_frame] = "#itemtype_gladiator_card_frame_NAME",
+	[eItemType.gladiator_card_intro_quip] = "#itemtype_gladiator_card_intro_quip_NAME",
+	[eItemType.gladiator_card_kill_quip] = "#itemtype_gladiator_card_kill_quip_NAME",
+	[eItemType.gladiator_card_stat_tracker] = "#itemtype_gladiator_card_stat_tracker_NAME",
+	[eItemType.gladiator_card_badge] = "#itemtype_gladiator_card_badge_NAME",
+	[eItemType.loot_main_weapon] = "#itemtype_loot_main_weapon_NAME",
+	[eItemType.battlepass_purchased_xp] = "#itemtype_battlepass_purchased_xp_NAME",
 }
 
 global enum eItemFlavorPlaylistOpinion
@@ -224,16 +221,16 @@ global enum eItemFlavorPlaylistOpinion
 
 global struct ItemFlavor
 {
-	SettingsAssetGUID        _____INTERNAL_guid = -1 // the GUID is the canonical ref
-	int                      _____INTERNAL_index = -1 // use ItemFlavor_GetNetworkIndex( flavor ) (zero is never used)
-	int                      _____INTERNAL_typeIndex = -1 // use ItemFlavor_GetType( flavor )
-	string                   _____INTERNAL_humanReadableRef = "~INVALID~" // use ItemFlavor_GetRef( flavor )
-	asset                    _____INTERNAL_settingsAsset // use ItemFlavor_GetAsset( flavor )
-	table<ItemFlavor, bool>  _____INTERNAL_tagMap // use ItemFlavor_HasTag, or GetItemFlavorsWithTags, or IsValidItemStackForContainer
-	int                      _____INTERNAL_grxMode = -1 // used by sh_grx.gnut
-	array<int> ornull        _____INTERNAL_grxOwnershipTargettedBy = null // used by sh_grx.gnut
-	int                      _____INTERNAL_grxIndex = -1 // used by sh_grx.gnut
-	int                      _____INTERNAL_playlistOpinion = eItemFlavorPlaylistOpinion.NONE
+	SettingsAssetGUID _____INTERNAL_guid = -1 // the GUID is the canonical ref
+	int _____INTERNAL_index = -1 // use ItemFlavor_GetNetworkIndex( flavor ) (zero is never used)
+	int _____INTERNAL_typeIndex = -1 // use ItemFlavor_GetType( flavor )
+	string _____INTERNAL_humanReadableRef = "~INVALID~" // use ItemFlavor_GetRef( flavor )
+	asset _____INTERNAL_settingsAsset // use ItemFlavor_GetAsset( flavor )
+	table<ItemFlavor, bool> _____INTERNAL_tagMap // use ItemFlavor_HasTag, or GetItemFlavorsWithTags, or IsValidItemStackForContainer
+	int _____INTERNAL_grxMode = -1 // used by sh_grx.gnut
+	array<int> ornull _____INTERNAL_grxOwnershipTargettedBy = null // used by sh_grx.gnut
+	int _____INTERNAL_grxIndex = -1 // used by sh_grx.gnut
+	int _____INTERNAL_playlistOpinion = eItemFlavorPlaylistOpinion.NONE
 
 	ItemFlavor ornull _____INTERNAL_noCopyCheck = null
 }
@@ -244,17 +241,16 @@ global typedef OnAllItemFlavorsRegisteredCallbackType void functionref()
 
 global struct ItemFlavorBag
 {
-	array<ItemFlavor>     flavors
-	array<int>            quantities
-	int                   associatedError = -1
+	array<ItemFlavor> flavors
+	array<int> quantities
+	int associatedError = -1
 }
 
-
-///////////////////////
-///////////////////////
-//// Private Types ////
-///////////////////////
-///////////////////////
+// /////////////////////
+// /////////////////////
+// // Private Types ////
+// /////////////////////
+// /////////////////////
 
 struct ItemTypeInfo
 {
@@ -263,17 +259,17 @@ struct ItemTypeInfo
 
 struct FileStruct_LifetimeLevel
 {
-	array<ItemTypeInfo>                   itemTypeInfoList
-	table<string, ItemFlavor>             refItemFlavorMap
-	table<string, ItemFlavor>             assetPathItemFlavorMap
-	array<ItemFlavor>                     itemFlavorList // order must match between server/client/ui
-	table<SettingsAssetGUID, ItemFlavor>  guidItemFlavorMap
+	array<ItemTypeInfo> itemTypeInfoList
+	table<string, ItemFlavor> refItemFlavorMap
+	table<string, ItemFlavor> assetPathItemFlavorMap
+	array<ItemFlavor> itemFlavorList // order must match between server/client/ui
+	table<SettingsAssetGUID, ItemFlavor> guidItemFlavorMap
 	table<ItemFlavor, array<ItemFlavor> > tagFlavorListMap
-	bool                                  DEV_areAnyItemflavorsDisabledByPlaylist = false
+	bool DEV_areAnyItemflavorsDisabledByPlaylist = false
 
-	array<RegisterItemFlavorsCallbackType>                 registerRootItemFlavorsCallbacks
+	array<RegisterItemFlavorsCallbackType> registerRootItemFlavorsCallbacks
 	table<int, array<OnItemFlavorRegisteredCallbackType> > itemTypeOnItemFlavorRegisteredCallbackListMap
-	array<OnAllItemFlavorsRegisteredCallbackType>          onAllItemFlavorsRegisteredCallbacks
+	array<OnAllItemFlavorsRegisteredCallbackType> onAllItemFlavorsRegisteredCallbacks
 
 	bool isItemRegistrationFinished = false
 
@@ -282,18 +278,18 @@ struct FileStruct_LifetimeLevel
 	#endif
 
 	#if(ASSERTING)
-		array<string> ASSERTING_crossVMCheckStringArr = []
-		int           ASSERTING_crossVMCheckHash = 0
+	array<string> ASSERTING_crossVMCheckStringArr = []
+	int ASSERTING_crossVMCheckHash = 0
 	#endif
 }
 FileStruct_LifetimeLevel& fileLevel
 
 struct
 {
-	table<string, bool functionref(entity player)> unlockFuncs
+	table<string, bool functionref( entity player )> unlockFuncs
 } file
 
-//global const array< string > HIDDEN_CHARACTER_REFS = [ "character_dummie", "character_random", "SAID01897196488", "SAID00996325304" ]
+// global const array< string > HIDDEN_CHARACTER_REFS = [ "character_dummie", "character_random", "SAID01897196488", "SAID00996325304" ]
 
 global const string GUID_SAMPLE_STRING = "SAID00000000123"
 const string GUID_FORMAT_STRING = "SAID%011d"
@@ -301,11 +297,11 @@ const string GUID_PREFIX = "SAID"
 
 const string PLAYLIST_AVAILABILITY_META_DATA_KEY = "playlist_availability"
 
-/////////////////////////
-/////////////////////////
-//// Initialiszation ////
-/////////////////////////
-/////////////////////////
+// ///////////////////////
+// ///////////////////////
+// // Initialiszation ////
+// ///////////////////////
+// ///////////////////////
 void function ShItems_LevelInit_Begin()
 {
 	FileStruct_LifetimeLevel newFileLevel
@@ -323,28 +319,28 @@ void function ShItems_LevelInit_Begin()
 		fileLevel.itemTypeInfoList.append( typeInfo )
 	}
 
-	file.unlockFuncs["founders_pack"] <- PlayerHasFoundersPack
-	file.unlockFuncs["starters_pack"] <- PlayerHasStarterPack
-	file.unlockFuncs["ps_plus"] <- PlayerHadPSPlus
-	file.unlockFuncs["psplus02"] <- PlayerHasEntitlement_PSPLUS_PACK_02
-	file.unlockFuncs["psplus03"] <- PlayerHasEntitlement_PSPLUS_PACK_03
-	file.unlockFuncs["psplus04"] <- PlayerHasEntitlement_PSPLUS_PACK_04
-	file.unlockFuncs["origin_access_on_pc"] <- PlayerHadOriginAccessOnPC
-	file.unlockFuncs["ea_access_on_xbox"] <- PlayerHadEAAccessOnXbox
+	file.unlockFuncs[ "founders_pack" ] <- PlayerHasFoundersPack
+	file.unlockFuncs[ "starters_pack" ] <- PlayerHasStarterPack
+	file.unlockFuncs[ "ps_plus" ] <- PlayerHadPSPlus
+	file.unlockFuncs[ "psplus02" ] <- PlayerHasEntitlement_PSPLUS_PACK_02
+	file.unlockFuncs[ "psplus03" ] <- PlayerHasEntitlement_PSPLUS_PACK_03
+	file.unlockFuncs[ "psplus04" ] <- PlayerHasEntitlement_PSPLUS_PACK_04
+	file.unlockFuncs[ "origin_access_on_pc" ] <- PlayerHadOriginAccessOnPC
+	file.unlockFuncs[ "ea_access_on_xbox" ] <- PlayerHadEAAccessOnXbox
 }
 
 void function ShItems_LevelInit_Finish()
 {
 	RegisterTags()
 
-	foreach( RegisterItemFlavorsCallbackType cb in fileLevel.registerRootItemFlavorsCallbacks )
+	foreach ( RegisterItemFlavorsCallbackType cb in fileLevel.registerRootItemFlavorsCallbacks )
 		cb()
 
 	const int CODE_ROOT_RSON_2500_ITEM_SETTINGS_ROOT_TAG_FIELD_COUNT = 5
-	foreach( ItemFlavor flavor in fileLevel.itemFlavorList )
+	foreach ( ItemFlavor flavor in fileLevel.itemFlavorList )
 	{
 		#if(ASSERTING)
-			fileLevel.ASSERTING_crossVMCheckStringArr.append( string(flavor._____INTERNAL_settingsAsset) )
+		fileLevel.ASSERTING_crossVMCheckStringArr.append( string( flavor._____INTERNAL_settingsAsset ) )
 		#endif
 
 		if ( ItemFlavor_GetType( flavor ) == eItemType.tagonly )
@@ -353,16 +349,16 @@ void function ShItems_LevelInit_Finish()
 		if ( ItemFlavor_GetAsset( flavor ) == $"" )
 			continue
 
-		foreach( ItemFlavor tag in RegisterReferencedItemFlavorsFromArray( flavor, "tags", "flavor" ) )
+		foreach ( ItemFlavor tag in RegisterReferencedItemFlavorsFromArray( flavor, "tags", "flavor" ) )
 		{
-			flavor._____INTERNAL_tagMap[tag] <- true
-			fileLevel.tagFlavorListMap[tag].append( flavor )
+			flavor._____INTERNAL_tagMap[ tag ] <- true
+			fileLevel.tagFlavorListMap[ tag ].append( flavor )
 		}
 	}
 
 	fileLevel.isItemRegistrationFinished = true
 
-	foreach( OnAllItemFlavorsRegisteredCallbackType cb in fileLevel.onAllItemFlavorsRegisteredCallbacks )
+	foreach ( OnAllItemFlavorsRegisteredCallbackType cb in fileLevel.onAllItemFlavorsRegisteredCallbacks )
 		cb()
 
 	#if SERVER || CLIENT
@@ -373,59 +369,60 @@ void function ShItems_LevelInit_Finish()
 	#endif
 }
 
-
 #if ASSERTING
-void function DoItemFlavorCrossVMCheck()
-{
-	//
-	//
+	void function DoItemFlavorCrossVMCheck()
+	{
+		//
+		//
 
-	string crossVMCheckString = fileLevel.ASSERTING_crossVMCheckStringArr.join( ", " )
-	//
-	int crossVMCheckHash = StringHash( crossVMCheckString )
-	fileLevel.ASSERTING_crossVMCheckHash = crossVMCheckHash
+		string crossVMCheckString = fileLevel.ASSERTING_crossVMCheckStringArr.join( ", " )
+		//
+		int crossVMCheckHash = StringHash( crossVMCheckString )
+		fileLevel.ASSERTING_crossVMCheckHash = crossVMCheckHash
 
-	#if SERVER
+		#if SERVER
 
-	#elseif CLIENT
-		thread (void function() {
-			WaitForLocalClientEHI()
-			GetLocalClientPlayer().ClientCommand( format( "itemflavors_consistency CL %d", fileLevel.ASSERTING_crossVMCheckHash ) )
-		})()
-	#elseif UI
-		ClientCommand( format( "itemflavors_consistency UI %d", fileLevel.ASSERTING_crossVMCheckHash ) )
-	#endif
-}
+		#elseif CLIENT
+			thread (
+				void function()
+				{
+					WaitForLocalClientEHI()
+					GetLocalClientPlayer().ClientCommand( format( "itemflavors_consistency CL %d", fileLevel.ASSERTING_crossVMCheckHash ) )
+				}
+			)()
+		#elseif UI
+			ClientCommand( format( "itemflavors_consistency UI %d", fileLevel.ASSERTING_crossVMCheckHash ) )
+		#endif
+	}
 #endif
 
 #if CLIENT
-void function ServerToClient_ItemFlavorConsistencyCheckFailed( bool isUI, int serverHash )
-{
-	#if ASSERTING
-		if ( isUI )
-		{
-			RunUIScript( "ClientToUI_ItemFlavorConsistencyCheckFailed", serverHash )
-			return
-		}
+	void function ServerToClient_ItemFlavorConsistencyCheckFailed( bool isUI, int serverHash )
+	{
+		#if ASSERTING
+			if ( isUI )
+			{
+				RunUIScript( "ClientToUI_ItemFlavorConsistencyCheckFailed", serverHash )
+				return
+			}
 
+			//
+			//
+
+			Assert( false, format( "Item flavor consistency check failed: SV=%d, CL=%d", serverHash, fileLevel.ASSERTING_crossVMCheckHash ) )
+		#endif
+	}
+#endif
+
+#if ASSERTING && UI
+	void function ClientToUI_ItemFlavorConsistencyCheckFailed( int serverHash )
+	{
 		//
 		//
 
-		Assert( false, format( "Item flavor consistency check failed: SV=%d, CL=%d", serverHash, fileLevel.ASSERTING_crossVMCheckHash ) )
-	#endif
-}
+		Assert( false, format( "Item flavor consistency check failed: SV=%d, UI=%d", serverHash, fileLevel.ASSERTING_crossVMCheckHash ) )
+	}
 #endif
-
-#if ASSERTING && UI 
-void function ClientToUI_ItemFlavorConsistencyCheckFailed( int serverHash )
-{
-	//
-	//
-
-	Assert( false, format( "Item flavor consistency check failed: SV=%d, UI=%d", serverHash, fileLevel.ASSERTING_crossVMCheckHash ) )
-}
-#endif
-
 
 bool function IsItemFlavorRegistrationFinished()
 {
@@ -433,28 +430,28 @@ bool function IsItemFlavorRegistrationFinished()
 }
 
 const table<asset, asset> sourceTagToIcon = {
-	[ $"settings/itemflav/tag/source_origin_access.rpak" ] = $"rui/menu/buttons/source_origin_access",
-	[ $"settings/itemflav/tag/source_ea_access.rpak" ] = $"rui/menu/buttons/source_ea_access",
-	[ $"settings/itemflav/tag/source_playstation_plus.rpak" ] = $"rui/menu/buttons/source_playstation_plus",
-	[ $"settings/itemflav/tag/source_valentines_day.rpak" ] = $"rui/menu/buttons/source_valentines_day",
-	[ $"settings/itemflav/tag/source_battlepass_season01.rpak" ] = $"rui/menu/buttons/source_battlepass_season01",
-	[ $"settings/itemflav/tag/source_battlepass_season02.rpak" ] = $"rui/menu/buttons/source_battlepass_season02",
-	[ $"settings/itemflav/tag/source_battlepass_season03.rpak" ] = $"rui/menu/buttons/source_battlepass_season03",
-	[ $"settings/itemflav/tag/source_beasthunter_event.rpak" ] = $"rui/menu/buttons/source_beasthunter_event",
-	[ $"settings/itemflav/tag/source_season02_event01.rpak" ] = $"rui/menu/buttons/source_season02_event01",
-	[ $"settings/itemflav/tag/source_season02_event02.rpak" ] = $"rui/menu/buttons/source_season02_event02",
-	[ $"settings/itemflav/tag/source_s03e01.rpak" ] = $"rui/events/s03e01/item_source_icon",
-	[ $"settings/itemflav/tag/source_s03e01a.rpak" ] = $"rui/events/s03e01a/item_source_icon",
-	[ $"settings/itemflav/tag/source_s03e02.rpak" ] = $"rui/events/s03e02/item_source_icon",
-	[ $"settings/itemflav/tag/source_s03e03.rpak" ] = $"rui/events/s03e02/item_source_icon",
-	[ $"settings/itemflav/tag/source_s04e01.rpak" ] = $"rui/events/s04e01/item_source_icon",
-	[ $"settings/itemflav/tag/source_s04e02.rpak" ] = $"rui/events/s04e02/item_source_icon",
-	[ $"settings/itemflav/tag/source_battlepass_season04.rpak" ] = $"rui/events/s04bp/item_source_icon",
-	[ $"settings/itemflav/tag/source_r5reloaded_custom.rpak" ] = $"rui/custom/sdk/item_source_icon",
+	[$"settings/itemflav/tag/source_origin_access.rpak"] = $"rui/menu/buttons/source_origin_access",
+	[$"settings/itemflav/tag/source_ea_access.rpak"] = $"rui/menu/buttons/source_ea_access",
+	[$"settings/itemflav/tag/source_playstation_plus.rpak"] = $"rui/menu/buttons/source_playstation_plus",
+	[$"settings/itemflav/tag/source_valentines_day.rpak"] = $"rui/menu/buttons/source_valentines_day",
+	[$"settings/itemflav/tag/source_battlepass_season01.rpak"] = $"rui/menu/buttons/source_battlepass_season01",
+	[$"settings/itemflav/tag/source_battlepass_season02.rpak"] = $"rui/menu/buttons/source_battlepass_season02",
+	[$"settings/itemflav/tag/source_battlepass_season03.rpak"] = $"rui/menu/buttons/source_battlepass_season03",
+	[$"settings/itemflav/tag/source_beasthunter_event.rpak"] = $"rui/menu/buttons/source_beasthunter_event",
+	[$"settings/itemflav/tag/source_season02_event01.rpak"] = $"rui/menu/buttons/source_season02_event01",
+	[$"settings/itemflav/tag/source_season02_event02.rpak"] = $"rui/menu/buttons/source_season02_event02",
+	[$"settings/itemflav/tag/source_s03e01.rpak"] = $"rui/events/s03e01/item_source_icon",
+	[$"settings/itemflav/tag/source_s03e01a.rpak"] = $"rui/events/s03e01a/item_source_icon",
+	[$"settings/itemflav/tag/source_s03e02.rpak"] = $"rui/events/s03e02/item_source_icon",
+	[$"settings/itemflav/tag/source_s03e03.rpak"] = $"rui/events/s03e02/item_source_icon",
+	[$"settings/itemflav/tag/source_s04e01.rpak"] = $"rui/events/s04e01/item_source_icon",
+	[$"settings/itemflav/tag/source_s04e02.rpak"] = $"rui/events/s04e02/item_source_icon",
+	[$"settings/itemflav/tag/source_battlepass_season04.rpak"] = $"rui/events/s04bp/item_source_icon",
+	[$"settings/itemflav/tag/source_r5reloaded_custom.rpak"] = $"rui/custom/sdk/item_source_icon",
 	//
-	[ $"settings/itemflav/tag/source_retail01.rpak" ] = $"rui/menu/buttons/source_retail01",
-	[ $"settings/itemflav/tag/source_retail02.rpak" ] = $"rui/menu/buttons/source_retail02",
-	[ $"settings/itemflav/tag/source_credits.rpak" ] = $"rui/menu/buttons/source_credits"
+	[$"settings/itemflav/tag/source_retail01.rpak"] = $"rui/menu/buttons/source_retail01",
+	[$"settings/itemflav/tag/source_retail02.rpak"] = $"rui/menu/buttons/source_retail02",
+	[$"settings/itemflav/tag/source_credits.rpak"] = $"rui/menu/buttons/source_credits"
 }
 
 void function RegisterTags()
@@ -466,7 +463,7 @@ void function RegisterTags()
 array<asset> function GetBaseItemFlavorsFromArray( string arrayFieldName )
 {
 	var parentBlock = GetSettingsBlockForAsset( $"settings/base_itemflavors.rpak" )
-	var arrField    = GetSettingsBlockArray( parentBlock, arrayFieldName )
+	var arrField = GetSettingsBlockArray( parentBlock, arrayFieldName )
 	array<asset> validAssets
 
 	foreach ( var entryBlock in IterateSettingsArray( arrField ) )
@@ -479,35 +476,32 @@ array<asset> function GetBaseItemFlavorsFromArray( string arrayFieldName )
 	return validAssets
 }
 
-
-//////////////////////////
-//////////////////////////
-//// Global functions ////
-//////////////////////////
-//////////////////////////
+// ////////////////////////
+// ////////////////////////
+// // Global functions ////
+// ////////////////////////
+// ////////////////////////
 void function AddCallback_RegisterRootItemFlavors( RegisterItemFlavorsCallbackType cb )
 {
 	#if DEVELOPER
-	Assert( !fileLevel.DEV_hasItemRegistrationStarted )
+		Assert( !fileLevel.DEV_hasItemRegistrationStarted )
 	#endif
 	Assert( !fileLevel.registerRootItemFlavorsCallbacks.contains( cb ), "Callback already registered" )
 	fileLevel.registerRootItemFlavorsCallbacks.append( cb )
 }
 
-
 void function AddCallback_OnItemFlavorRegistered( int itemType, OnItemFlavorRegisteredCallbackType cb )
 {
 	#if DEVELOPER
-	Assert( !fileLevel.DEV_hasItemRegistrationStarted )
+		Assert( !fileLevel.DEV_hasItemRegistrationStarted )
 	#endif
 
-	if ( !(itemType in fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap) )
-		fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap[itemType] <- []
+	if ( !( itemType in fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap ) )
+		fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap[ itemType ] <- []
 
-	Assert( !fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap[itemType].contains( cb ), "Callback already registered" )
-	fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap[itemType].append( cb )
+	Assert( !fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap[ itemType ].contains( cb ), "Callback already registered" )
+	fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap[ itemType ].append( cb )
 }
-
 
 void function AddCallbackOrMaybeCallNow_OnAllItemFlavorsRegistered( OnAllItemFlavorsRegisteredCallbackType cb )
 {
@@ -520,15 +514,13 @@ void function AddCallbackOrMaybeCallNow_OnAllItemFlavorsRegistered( OnAllItemFla
 		cb()
 }
 
-
 bool function IsValidItemFlavorGUID( SettingsAssetGUID guid, int validationBehavior = eValidation.DONT_ASSERT )
 {
-	bool good = (guid in fileLevel.guidItemFlavorMap)
+	bool good = ( guid in fileLevel.guidItemFlavorMap )
 
 	Assert( good || validationBehavior != eValidation.ASSERT, "Unknown item flavor guid: " + guid )
 	return good
 }
-
 
 ItemFlavor function GetItemFlavorByGUID( SettingsAssetGUID guid )
 {
@@ -537,10 +529,9 @@ ItemFlavor function GetItemFlavorByGUID( SettingsAssetGUID guid )
 	return fileLevel.guidItemFlavorMap[ guid ]
 }
 
-
 SettingsAssetGUID function ConvertItemFlavorGUIDStringToGUID( string guidString )
 {
-	if ( guidString.len() != ("SAID00000000123").len() )
+	if ( guidString.len() != ( "SAID00000000123" ).len() )
 		return 0
 
 	if ( guidString.slice( 0, 4 ).toupper() != "SAID" )
@@ -548,7 +539,6 @@ SettingsAssetGUID function ConvertItemFlavorGUIDStringToGUID( string guidString 
 
 	return int( guidString.slice( 4 ) )
 }
-
 
 ItemFlavor ornull function GetItemFlavorOrNullByGUID( SettingsAssetGUID guid, int expectedItemType = eItemType.INVALID )
 {
@@ -563,15 +553,13 @@ ItemFlavor ornull function GetItemFlavorOrNullByGUID( SettingsAssetGUID guid, in
 	return flav
 }
 
-
 bool function IsValidItemFlavorHumanReadableRef( string ref, int validationBehavior = eValidation.DONT_ASSERT )
 {
-	bool good = (ref in fileLevel.refItemFlavorMap)
+	bool good = ( ref in fileLevel.refItemFlavorMap )
 
 	Assert( good || validationBehavior != eValidation.ASSERT, "Unknown item flavor ref: " + ref )
 	return good
 }
-
 
 ItemFlavor function GetItemFlavorByHumanReadableRef( string ref )
 {
@@ -580,15 +568,16 @@ ItemFlavor function GetItemFlavorByHumanReadableRef( string ref )
 	return fileLevel.refItemFlavorMap[ ref ]
 }
 
-
 bool function IsValidItemFlavorNetworkIndex_DEPRECATED( int index, int validationBehavior = eValidation.DONT_ASSERT )
 {
-	bool good = ((index - 1) in fileLevel.itemFlavorList)
+	bool good = ( ( index - 1 ) in fileLevel.itemFlavorList )
 
-	Assert( good || validationBehavior != eValidation.ASSERT, "Unknown item flavor network index: " + index + " (valid range is 1-" + fileLevel.itemFlavorList.len() + ")" )
+	Assert(
+		good || validationBehavior != eValidation.ASSERT,
+		"Unknown item flavor network index: " + index + " (valid range is 1-" + fileLevel.itemFlavorList.len() + ")"
+	)
 	return good
 }
-
 
 ItemFlavor function GetItemFlavorByNetworkIndex_DEPRECATED( int index )
 {
@@ -597,39 +586,35 @@ ItemFlavor function GetItemFlavorByNetworkIndex_DEPRECATED( int index )
 	return fileLevel.itemFlavorList[ index - 1 ]
 }
 
-
 bool function IsValidItemFlavorSettingsAsset( asset itemAsset, int validationBehavior = eValidation.DONT_ASSERT )
 {
-	bool good = (string(itemAsset) in fileLevel.assetPathItemFlavorMap)
+	bool good = ( string( itemAsset ) in fileLevel.assetPathItemFlavorMap )
 
 	Assert( good || validationBehavior != eValidation.ASSERT, "Bad item settings asset: " + itemAsset )
 	return good
 }
 
-
 ItemFlavor function GetItemFlavorByAsset( asset itemAsset )
 {
 	Assert( IsValidItemFlavorSettingsAsset( itemAsset, eValidation.ASSERT ) )
 
-	return fileLevel.assetPathItemFlavorMap[ string(itemAsset) ]
+	return fileLevel.assetPathItemFlavorMap[ string( itemAsset ) ]
 }
-
 
 bool function IsValidItemFlavorType( int typeIndex, int validationBehavior = eValidation.DONT_ASSERT )
 {
-	bool good = (typeIndex > eItemType.INVALID && typeIndex < eItemType.COUNT && typeIndex != eItemType.__loot_start && typeIndex != eItemType.__loot_end)
+	bool good = ( typeIndex > eItemType.INVALID && typeIndex < eItemType.COUNT && typeIndex != eItemType.__loot_start && typeIndex != eItemType.__loot_end )
 
 	Assert( good || validationBehavior != eValidation.ASSERT, "Invalid item type index: " + typeIndex )
 	return good
 }
 
-
-//array<ItemFlavor> function GetItemFlavorListByType( int typeIndex )
-//{
-//	IsValidItemFlavorType( typeIndex, eValidation.ASSERT )
+// array<ItemFlavor> function GetItemFlavorListByType( int typeIndex )
+// {
+// 	IsValidItemFlavorType( typeIndex, eValidation.ASSERT )
 //
-//	return fileLevel.itemTypeInfoList[flavor._____INTERNAL_typeIndex].itemFlavorList
-//}
+// 	return fileLevel.itemTypeInfoList[flavor._____INTERNAL_typeIndex].itemFlavorList
+// }
 
 array<ItemFlavor> function GetAllItemFlavors()
 {
@@ -637,25 +622,23 @@ array<ItemFlavor> function GetAllItemFlavors()
 	return fileLevel.itemFlavorList // todo(dw): we really need const as part of the type in our language!
 }
 
-
 array<ItemFlavor> function GetAllItemFlavorsOfType( int typeIndex )
 {
 	Assert( fileLevel.isItemRegistrationFinished )
 	IsValidItemFlavorType( typeIndex, eValidation.ASSERT )
 
-	return fileLevel.itemTypeInfoList[typeIndex].itemFlavorList
+	return fileLevel.itemTypeInfoList[ typeIndex ].itemFlavorList
 }
-
 
 array<ItemFlavor> function GetItemFlavorsWithTags( array<ItemFlavor> tagList )
 {
 	Assert( fileLevel.isItemRegistrationFinished )
 	array<ItemFlavor> itemFlavorList = []
-	foreach( ItemFlavor tagFlavor in tagList )
+	foreach ( ItemFlavor tagFlavor in tagList )
 	{
 		Assert( ItemFlavor_GetType( tagFlavor ) == eItemType.tagonly )
 
-		foreach( ItemFlavor itemFlavor in fileLevel.tagFlavorListMap[tagFlavor] )
+		foreach ( ItemFlavor itemFlavor in fileLevel.tagFlavorListMap[ tagFlavor ] )
 		{
 			itemFlavorList.append( itemFlavor )
 		}
@@ -664,21 +647,18 @@ array<ItemFlavor> function GetItemFlavorsWithTags( array<ItemFlavor> tagList )
 	return itemFlavorList
 }
 
-
 bool function IsItemFlavorStructValid( ItemFlavor flavor, int validationBehavior = eValidation.DONT_ASSERT )
 {
 	Assert( validationBehavior != eValidation.ASSERT || flavor._____INTERNAL_index != -1, "ItemFlavor struct was not initialized!" )
 	Assert( validationBehavior != eValidation.ASSERT || flavor._____INTERNAL_noCopyCheck == flavor, "ItemFlavor struct was copied!" )
-	return (flavor._____INTERNAL_index != -1 && flavor._____INTERNAL_noCopyCheck == flavor)
+	return ( flavor._____INTERNAL_index != -1 && flavor._____INTERNAL_noCopyCheck == flavor )
 }
-
 
 SettingsAssetGUID function ItemFlavor_GetGUID( ItemFlavor flavor )
 {
 	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
 	return flavor._____INTERNAL_guid
 }
-
 
 string function ItemFlavor_GetGUIDString( ItemFlavor flavor )
 {
@@ -688,13 +668,11 @@ string function ItemFlavor_GetGUIDString( ItemFlavor flavor )
 	return format( "SAID%011d", flavor._____INTERNAL_guid )
 }
 
-
 string function ItemFlavor_GetHumanReadableRef( ItemFlavor flavor )
 {
 	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
 	return flavor._____INTERNAL_humanReadableRef
 }
-
 
 int function ItemFlavor_GetNetworkIndex_DEPRECATED( ItemFlavor flavor )
 {
@@ -702,13 +680,11 @@ int function ItemFlavor_GetNetworkIndex_DEPRECATED( ItemFlavor flavor )
 	return flavor._____INTERNAL_index
 }
 
-
 int function ItemFlavor_GetType( ItemFlavor flavor )
 {
 	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
 	return flavor._____INTERNAL_typeIndex
 }
-
 
 asset function ItemFlavor_GetAsset( ItemFlavor flavor )
 {
@@ -723,136 +699,128 @@ var function ItemFlavor_GetSettingsBlock( ItemFlavor flavor )
 }
 
 #if CLIENT || UI
-string function ItemFlavor_GetTypeName( ItemFlavor flavor )
-{
-	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
-
-	//
-	if ( !(flavor._____INTERNAL_typeIndex in itemTypeNameMap) )
-		return format( "%s !UNLOCALIZED!", DEV_GetEnumStringSafe( "eItemType", flavor._____INTERNAL_typeIndex ) )
-	return itemTypeNameMap[flavor._____INTERNAL_typeIndex]
-}
-#endif
-
-
-#if CLIENT || UI
-string function ItemFlavor_GetLongName( ItemFlavor flavor )
-{
-	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
-
-	string localizationKey = GetGlobalSettingsString( flavor._____INTERNAL_settingsAsset, "localizationKey_NAME" )
-	#if DEVELOPER
-		if ( localizationKey == "" )
-			localizationKey = format( "%s !UNLOCALIZED!", ItemFlavor_GetHumanReadableRef( flavor ) )
-		else if ( localizationKey.slice( 0, 1 ) != "#" )
-			localizationKey = format( "%s !UNLOCALIZED!", localizationKey )
-	#endif
-	return localizationKey
-}
-#endif
-
-
-#if CLIENT || UI
-string function ItemFlavor_GetShortName( ItemFlavor flavor )
-{
-	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
-
-	string localizationKey = GetGlobalSettingsString( flavor._____INTERNAL_settingsAsset, "localizationKey_NAME_SHORT" )
-	#if DEVELOPER
-		if ( localizationKey == "" )
-			localizationKey = format( "%s !UNLOCALIZED!", ItemFlavor_GetHumanReadableRef( flavor ) )
-		else if ( localizationKey.slice( 0, 1 ) != "#" )
-			localizationKey = format( "%s !UNLOCALIZED!", localizationKey )
-	#endif
-	return localizationKey
-}
-#endif
-
-
-#if CLIENT || UI
-string function ItemFlavor_GetLongDescription( ItemFlavor flavor )
-{
-	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
-
-	string localizationKey = GetGlobalSettingsString( flavor._____INTERNAL_settingsAsset, "localizationKey_DESCRIPTION_LONG" )
-	#if DEVELOPER
-		if ( localizationKey == "" )
-			localizationKey = format( "%s !UNLOCALIZED!", ItemFlavor_GetHumanReadableRef( flavor ) )
-		else if ( localizationKey.slice( 0, 1 ) != "#" )
-			localizationKey = format( "%s !UNLOCALIZED!", localizationKey )
-	#endif
-	return localizationKey
-}
-#endif
-
-
-#if CLIENT || UI
-string function ItemFlavor_GetShortDescription( ItemFlavor flavor )
-{
-	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
-
-	string localizationKey = GetGlobalSettingsString( flavor._____INTERNAL_settingsAsset, "localizationKey_DESCRIPTION_SHORT" )
-	#if DEVELOPER
-		if ( localizationKey == "" )
-			localizationKey = format( "%s !UNLOCALIZED!", ItemFlavor_GetHumanReadableRef( flavor ) )
-		else if ( localizationKey.slice( 0, 1 ) != "#" )
-			localizationKey = format( "%s !UNLOCALIZED!", localizationKey )
-	#endif
-	return localizationKey
-}
-#endif
-
-
-#if CLIENT || UI
-asset function ItemFlavor_GetIcon( ItemFlavor flavor )
-{
-	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
-	return GetGlobalSettingsAsset( flavor._____INTERNAL_settingsAsset, "icon" )
-}
-#endif
-
-
-#if CLIENT || UI 
-bool function ItemFlavor_HasSourceTag( ItemFlavor flavor )
-{
-	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
-
-	bool found = false
-	foreach ( sourceTag, icon in sourceTagToIcon )
+	string function ItemFlavor_GetTypeName( ItemFlavor flavor )
 	{
-		if ( ItemFlavor_HasTag( flavor, GetItemFlavorByAsset( sourceTag ) ) )
+		Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
+
+		//
+		if ( !( flavor._____INTERNAL_typeIndex in itemTypeNameMap ) )
+			return format( "%s !UNLOCALIZED!", DEV_GetEnumStringSafe( "eItemType", flavor._____INTERNAL_typeIndex ) )
+		return itemTypeNameMap[ flavor._____INTERNAL_typeIndex ]
+	}
+#endif
+
+#if CLIENT || UI
+	string function ItemFlavor_GetLongName( ItemFlavor flavor )
+	{
+		Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
+
+		string localizationKey = GetGlobalSettingsString( flavor._____INTERNAL_settingsAsset, "localizationKey_NAME" )
+		#if DEVELOPER
+			if ( localizationKey == "" )
+				localizationKey = format( "%s !UNLOCALIZED!", ItemFlavor_GetHumanReadableRef( flavor ) )
+			else if ( localizationKey.slice( 0, 1 ) != "#" )
+				localizationKey = format( "%s !UNLOCALIZED!", localizationKey )
+		#endif
+		return localizationKey
+	}
+#endif
+
+#if CLIENT || UI
+	string function ItemFlavor_GetShortName( ItemFlavor flavor )
+	{
+		Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
+
+		string localizationKey = GetGlobalSettingsString( flavor._____INTERNAL_settingsAsset, "localizationKey_NAME_SHORT" )
+		#if DEVELOPER
+			if ( localizationKey == "" )
+				localizationKey = format( "%s !UNLOCALIZED!", ItemFlavor_GetHumanReadableRef( flavor ) )
+			else if ( localizationKey.slice( 0, 1 ) != "#" )
+				localizationKey = format( "%s !UNLOCALIZED!", localizationKey )
+		#endif
+		return localizationKey
+	}
+#endif
+
+#if CLIENT || UI
+	string function ItemFlavor_GetLongDescription( ItemFlavor flavor )
+	{
+		Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
+
+		string localizationKey = GetGlobalSettingsString( flavor._____INTERNAL_settingsAsset, "localizationKey_DESCRIPTION_LONG" )
+		#if DEVELOPER
+			if ( localizationKey == "" )
+				localizationKey = format( "%s !UNLOCALIZED!", ItemFlavor_GetHumanReadableRef( flavor ) )
+			else if ( localizationKey.slice( 0, 1 ) != "#" )
+				localizationKey = format( "%s !UNLOCALIZED!", localizationKey )
+		#endif
+		return localizationKey
+	}
+#endif
+
+#if CLIENT || UI
+	string function ItemFlavor_GetShortDescription( ItemFlavor flavor )
+	{
+		Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
+
+		string localizationKey = GetGlobalSettingsString( flavor._____INTERNAL_settingsAsset, "localizationKey_DESCRIPTION_SHORT" )
+		#if DEVELOPER
+			if ( localizationKey == "" )
+				localizationKey = format( "%s !UNLOCALIZED!", ItemFlavor_GetHumanReadableRef( flavor ) )
+			else if ( localizationKey.slice( 0, 1 ) != "#" )
+				localizationKey = format( "%s !UNLOCALIZED!", localizationKey )
+		#endif
+		return localizationKey
+	}
+#endif
+
+#if CLIENT || UI
+	asset function ItemFlavor_GetIcon( ItemFlavor flavor )
+	{
+		Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
+		return GetGlobalSettingsAsset( flavor._____INTERNAL_settingsAsset, "icon" )
+	}
+#endif
+
+#if CLIENT || UI
+	bool function ItemFlavor_HasSourceTag( ItemFlavor flavor )
+	{
+		Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
+
+		bool found = false
+		foreach ( sourceTag, icon in sourceTagToIcon )
 		{
-			Assert( !found )
-			found = true
+			if ( ItemFlavor_HasTag( flavor, GetItemFlavorByAsset( sourceTag ) ) )
+			{
+				Assert( !found )
+				found = true
+			}
 		}
+
+		return found
 	}
 
-	return found
-}
-
-asset function ItemFlavor_GetSourceIcon( ItemFlavor flavor )
-{
-	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
-	Assert( ItemFlavor_HasSourceTag( flavor ) )
-
-	foreach ( sourceTag, icon in sourceTagToIcon )
+	asset function ItemFlavor_GetSourceIcon( ItemFlavor flavor )
 	{
-		if ( ItemFlavor_HasTag( flavor, GetItemFlavorByAsset( sourceTag ) ) )
-			return icon
+		Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
+		Assert( ItemFlavor_HasSourceTag( flavor ) )
+
+		foreach ( sourceTag, icon in sourceTagToIcon )
+		{
+			if ( ItemFlavor_HasTag( flavor, GetItemFlavorByAsset( sourceTag ) ) )
+				return icon
+		}
+
+		Assert( false )
+		return $""
 	}
-
-	Assert( false )
-	return $""
-}
 #endif
-
 
 int function ItemFlavor_GetPlaylistOpinion( ItemFlavor flavor )
 {
 	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
 	return flavor._____INTERNAL_playlistOpinion
 }
-
 
 bool function ItemFlavor_IsAvailableInPlaylist( ItemFlavor flavor )
 {
@@ -867,7 +835,6 @@ bool function ItemFlavor_IsAvailableInPlaylist( ItemFlavor flavor )
 
 	return false
 }
-
 
 bool function ItemFlavor_ShouldBeVisible( ItemFlavor flavor, entity player, int ornull overrideEditionOrNull = null )
 {
@@ -886,7 +853,7 @@ bool function ItemFlavor_ShouldBeVisible( ItemFlavor flavor, entity player, int 
 	else
 	{
 		Assert( player == null )
-		edition = expect int(overrideEditionOrNull)
+		edition = expect int( overrideEditionOrNull )
 	}
 
 	return ItemFlavor_IsActiveForEdition( flavor, edition )
@@ -919,40 +886,37 @@ bool function ItemFlavor_IsActiveForEdition( ItemFlavor flavor, int edition )
 	return true
 }
 
-
 array<ItemFlavor> function ItemFlavor_GetTags( ItemFlavor flavor )
 {
 	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
 	array<ItemFlavor> tags = []
 
-	foreach( ItemFlavor tagFlavor, bool unused in flavor._____INTERNAL_tagMap)
+	foreach ( ItemFlavor tagFlavor, bool unused in flavor._____INTERNAL_tagMap )
 		tags.append( tagFlavor )
 
 	return tags
 }
 
-
 bool function ItemFlavor_HasTag( ItemFlavor itemFlavor, ItemFlavor tagFlavor )
 {
 	Assert( IsItemFlavorStructValid( itemFlavor, eValidation.ASSERT ) )
 	Assert( IsItemFlavorStructValid( tagFlavor, eValidation.ASSERT ) )
-	return (tagFlavor in itemFlavor._____INTERNAL_tagMap)
+	return ( tagFlavor in itemFlavor._____INTERNAL_tagMap )
 }
-
 
 bool function ItemFlavor_CheckType( ItemFlavor flavor, int expectedTypeIndex, int validationBehavior = eValidation.DONT_ASSERT )
 {
 	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
 	int typeIndex = ItemFlavor_GetType( flavor )
-	bool good     = (typeIndex == expectedTypeIndex)
+	bool good = ( typeIndex == expectedTypeIndex )
 
-	Assert( good || validationBehavior != eValidation.ASSERT, "Item flavor type validation failed."
-			+ " Expected type " + GetEnumString( "eItemType", expectedTypeIndex ) + " but got "
-			+ DEV_GetEnumStringSafe( "eItemType", typeIndex ) + "."
+	Assert(
+		good || validationBehavior != eValidation.ASSERT,
+		"Item flavor type validation failed." + " Expected type " + GetEnumString( "eItemType", expectedTypeIndex ) + " but got " +
+			DEV_GetEnumStringSafe( "eItemType", typeIndex ) + "."
 	)
 	return good
 }
-
 
 bool function ItemFlavor_HasQuality( ItemFlavor flavor )
 {
@@ -961,7 +925,6 @@ bool function ItemFlavor_HasQuality( ItemFlavor flavor )
 	return enumKey != "NONE"
 }
 
-
 int function ItemFlavor_GetQuality( ItemFlavor flavor, int ornull fallbackValue = null )
 {
 	Assert( IsItemFlavorStructValid( flavor, eValidation.ASSERT ) )
@@ -969,15 +932,14 @@ int function ItemFlavor_GetQuality( ItemFlavor flavor, int ornull fallbackValue 
 	if ( enumKey == "NONE" )
 	{
 		if ( fallbackValue != null )
-			return expect int(fallbackValue)
+			return expect int( fallbackValue )
 		else
 			Assert( false, format( "Item flavor %s has no quality.", ItemFlavor_GetHumanReadableRef( flavor ) ) )
 	}
 	Assert( enumKey in eQuality, "Invalid eQuality enum value: " + enumKey )
 
-	return eQuality[enumKey]
+	return eQuality[ enumKey ]
 }
-
 
 vector function ItemFlavor_GetQualityColor( ItemFlavor flavor )
 {
@@ -997,7 +959,7 @@ string function ItemQuality_GetQualityName( int quality )
 	{
 		case 6:
 			return "#QUALITY_FANMADE"
-			
+
 		case 4:
 			return "#LOOT_TIER5"
 
@@ -1016,37 +978,39 @@ string function ItemQuality_GetQualityName( int quality )
 	unreachable
 }
 
+// array<ItemFlavor> function ItemFlavorTags( ... )
+// {
+// 	array<ItemFlavor> tags = []
+// 	for ( int argI = 0; argI < vargc; argI++ )
+// 	{
+// 		ItemFlavor tagFlavor = GetItemFlavorByAsset( expect asset( vargv[argI] ) )
+// 		Assert( ItemFlavor_GetType( tagFlavor ) == eItemType.tagonly )
+// 		tags.append( tagFlavor )
+// 	}
+// 	return tags
+// }
 
-//array<ItemFlavor> function ItemFlavorTags( ... )
-//{
-//	array<ItemFlavor> tags = []
-//	for ( int argI = 0; argI < vargc; argI++ )
-//	{
-//		ItemFlavor tagFlavor = GetItemFlavorByAsset( expect asset( vargv[argI] ) )
-//		Assert( ItemFlavor_GetType( tagFlavor ) == eItemType.tagonly )
-//		tags.append( tagFlavor )
-//	}
-//	return tags
-//}
-
-
-///////////////////////
-///////////////////////
-//// Dev functions ////
-///////////////////////
-///////////////////////
+// /////////////////////
+// /////////////////////
+// // Dev functions ////
+// /////////////////////
+// /////////////////////
 #if 1
-string function DEV_DescItemFlavor( ItemFlavor ornull flav )
-{
-	if ( flav == null )
-		return "~~null~~"
+	string function DEV_DescItemFlavor( ItemFlavor ornull flav )
+	{
+		if ( flav == null )
+			return "~~null~~"
 
-	expect ItemFlavor( flav )
+		expect ItemFlavor( flav )
 
-	return format( "~~%s:%s:%s~~", DEV_GetEnumStringSafe( "eItemType", ItemFlavor_GetType( flav ) ), ItemFlavor_GetHumanReadableRef( flav ), ItemFlavor_GetGUIDString( flav ) )
-}
+		return format(
+			"~~%s:%s:%s~~",
+			DEV_GetEnumStringSafe( "eItemType", ItemFlavor_GetType( flav ) ),
+			ItemFlavor_GetHumanReadableRef( flav ),
+			ItemFlavor_GetGUIDString( flav )
+		)
+	}
 #endif
-
 
 int function GetItemFlavorPlaylistOpinion( string ref )
 {
@@ -1071,7 +1035,6 @@ int function GetItemFlavorPlaylistOpinion( string ref )
 	return eItemFlavorPlaylistOpinion.DISABLED
 }
 
-
 int function GetItemFlavorPlaylistEdition( ItemFlavor flavor )
 {
 	string ref = ItemFlavor_GetHumanReadableRef( flavor )
@@ -1083,18 +1046,16 @@ int function GetItemFlavorPlaylistEdition( ItemFlavor flavor )
 	return playlistVar
 }
 
-
 bool function DEV_AreAnyItemflavorsDisabledByPlaylist()
 {
 	return fileLevel.DEV_areAnyItemflavorsDisabledByPlaylist
 }
 
-
 array<var> function IterateSettingsAssetArray( asset settingsAsset, string arrayFieldName )
 {
-	var assetBlock       = GetSettingsBlockForAsset( settingsAsset )
-	var arr              = GetSettingsBlockArray( assetBlock, arrayFieldName )
-	int arraySize        = GetSettingsArraySize( arr )
+	var assetBlock = GetSettingsBlockForAsset( settingsAsset )
+	var arr = GetSettingsBlockArray( assetBlock, arrayFieldName )
+	int arraySize = GetSettingsArraySize( arr )
 	array<var> arrBlocks = []
 	for ( int entryIdx = 0; entryIdx < arraySize; entryIdx++ )
 	{
@@ -1102,14 +1063,13 @@ array<var> function IterateSettingsAssetArray( asset settingsAsset, string array
 	}
 	return arrBlocks
 }
-
 
 array<var> function IterateSettingsArray( var arr )
 {
-	//( asset settingsAsset, string arrayFieldName )
-	//var assetBlock       = GetSettingsBlockForAsset( settingsAsset )
-	//var arr              = GetSettingsBlockArray( assetBlock, arrayFieldName )
-	int arraySize        = GetSettingsArraySize( arr )
+	// ( asset settingsAsset, string arrayFieldName )
+	// var assetBlock       = GetSettingsBlockForAsset( settingsAsset )
+	// var arr              = GetSettingsBlockArray( assetBlock, arrayFieldName )
+	int arraySize = GetSettingsArraySize( arr )
 	array<var> arrBlocks = []
 	for ( int entryIdx = 0; entryIdx < arraySize; entryIdx++ )
 	{
@@ -1117,14 +1077,13 @@ array<var> function IterateSettingsArray( var arr )
 	}
 	return arrBlocks
 }
-
 
 array<ItemFlavor> function RegisterReferencedItemFlavorsFromArray( ItemFlavor parentFlavor, string arrayFieldName, string refFieldName, string ornull featureFlagFieldNameOrNull = null )
 {
 	array<ItemFlavor> loaded = []
-	var parentBlock          = ItemFlavor_GetSettingsBlock( parentFlavor )
-	var arrField             = GetSettingsBlockArray( parentBlock, arrayFieldName )
-	foreach( var entryBlock in IterateSettingsArray( arrField ) )
+	var parentBlock = ItemFlavor_GetSettingsBlock( parentFlavor )
+	var arrField = GetSettingsBlockArray( parentBlock, arrayFieldName )
+	foreach ( var entryBlock in IterateSettingsArray( arrField ) )
 	{
 		asset entryAsset = GetSettingsBlockAsset( entryBlock, refFieldName )
 		if ( entryAsset == $"" )
@@ -1134,70 +1093,80 @@ array<ItemFlavor> function RegisterReferencedItemFlavorsFromArray( ItemFlavor pa
 		}
 		if ( featureFlagFieldNameOrNull != null )
 		{
-			string featureFlagRef = GetSettingsBlockString( entryBlock, expect string(featureFlagFieldNameOrNull) )
+			string featureFlagRef = GetSettingsBlockString( entryBlock, expect string( featureFlagFieldNameOrNull ) )
 			if ( featureFlagRef != "" )
 			{
 				#if ASSERTING
-				Assert( ForAssertingOnly_IsValidFeatureFlagString( featureFlagRef ),
-					format( "Reference to '%s' in '%s' is gated by unknown feature flag: %s", string(entryAsset), string(ItemFlavor_GetAsset( parentFlavor )), featureFlagRef ) )
+					Assert(
+						ForAssertingOnly_IsValidFeatureFlagString( featureFlagRef ),
+						format(
+							"Reference to '%s' in '%s' is gated by unknown feature flag: %s",
+							string( entryAsset ),
+							string( ItemFlavor_GetAsset( parentFlavor ) ),
+							featureFlagRef
+						)
+					)
 				#endif
 				if ( !GetFeatureFlagByString( featureFlagRef ) )
 				{
-					//printf( "Skipping reference to '%s' in '%s' because feature flag %s is off.", string(entryAsset), string(ItemFlavor_GetAsset( parentFlavor )), featureFlagRef )
+					// printf( "Skipping reference to '%s' in '%s' because feature flag %s is off.",
+					// string(entryAsset), string(ItemFlavor_GetAsset( parentFlavor )), featureFlagRef )
 					continue
 				}
 			}
 		}
 		ItemFlavor ornull childFlavorOrNull = RegisterItemFlavorFromSettingsAsset( entryAsset )
 		if ( childFlavorOrNull != null )
-			loaded.append( expect ItemFlavor(childFlavorOrNull) )
+			loaded.append( expect ItemFlavor( childFlavorOrNull ) )
 	}
 	return loaded
 }
 
-
 table<ItemFlavor, bool> function MakeItemFlavorSet( array<ItemFlavor> list, table<ItemFlavor, int> sortOrdinalMap = {} )
 {
 	table<ItemFlavor, bool> out
-	foreach( int index, ItemFlavor flavor in list )
+	foreach ( int index, ItemFlavor flavor in list )
 	{
-		out[flavor] <- true
-		sortOrdinalMap[flavor] <- index // todo(dw): don't populate sortOrdinalMap if we don't have to
+		out[ flavor ] <- true
+		sortOrdinalMap[ flavor ] <- index // todo(dw): don't populate sortOrdinalMap if we don't have to
 	}
 	return out
 }
 
 #if SERVER || CLIENT || UI
-string function DEV_DescribeItemFlavorBag( ItemFlavorBag bag )
-{
-	string out = ""
-	if ( bag.associatedError != -1 )
+	string function DEV_DescribeItemFlavorBag( ItemFlavorBag bag )
 	{
-		out += format( "(ERROR:%d) ", bag.associatedError )
-	}
-	for ( int itemIdx = 0; itemIdx < maxint( bag.flavors.len(), bag.quantities.len() ); itemIdx++ )
-	{
-		string itemFlavStr
-		if ( itemIdx < bag.flavors.len() )
+		string out = ""
+		if ( bag.associatedError != -1 )
 		{
-			ItemFlavor itemFlav = bag.flavors[itemIdx]
-			if ( IsItemFlavorStructValid( itemFlav ) )
-				itemFlavStr = ItemFlavor_GetHumanReadableRef( itemFlav )
-			else itemFlavStr = "INVALID"
+			out += format( "(ERROR:%d) ", bag.associatedError )
 		}
-		else itemFlavStr = "MISSING"
-
-		string quantityStr
-		if ( itemIdx < bag.quantities.len() )
+		for ( int itemIdx = 0; itemIdx < maxint( bag.flavors.len(), bag.quantities.len() ); itemIdx++ )
 		{
-			quantityStr = string(bag.quantities[itemIdx])
-		}
-		else quantityStr = "MISSING"
+			string itemFlavStr
+			if ( itemIdx < bag.flavors.len() )
+			{
+				ItemFlavor itemFlav = bag.flavors[ itemIdx ]
+				if ( IsItemFlavorStructValid( itemFlav ) )
+					itemFlavStr = ItemFlavor_GetHumanReadableRef( itemFlav )
+				else
+					itemFlavStr = "INVALID"
+			}
+			else
+				itemFlavStr = "MISSING"
 
-		out += format( "%s%s*%s", (itemIdx == 0 ? "" : ", "), itemFlavStr, quantityStr )
+			string quantityStr
+			if ( itemIdx < bag.quantities.len() )
+			{
+				quantityStr = string( bag.quantities[ itemIdx ] )
+			}
+			else
+				quantityStr = "MISSING"
+
+			out += format( "%s%s*%s", ( itemIdx == 0 ? "" : ", " ), itemFlavStr, quantityStr )
+		}
+		return out
 	}
-	return out
-}
 #endif
 
 const string itemSettingsPathPattern = "^settings/itemflav/([^.]+)\\.rpak$"
@@ -1228,15 +1197,18 @@ ItemFlavor ornull function RegisterItemFlavorFromSettingsAsset( asset settingsAs
 
 	// Use asset path as ref ("settings/item/pilot_ability/cloak" -> "item_pilot_ability_cloak")
 	string humanReadableRef = StringReplace( RegexpReplace( assetPath, itemSettingsPathPattern, "$1" ), "/", "_" )
-	//humanReadableRef = "itemflav_" + humanReadableRef
+	// humanReadableRef = "itemflav_" + humanReadableRef
 
-	Assert( RegexpFindAll( humanReadableRef, "\\W" ).len() == 0, "Weird characters in item flavor human readable ref: " + humanReadableRef + " (only alphanumeric and underscore allowed)" )
+	Assert(
+		RegexpFindAll( humanReadableRef, "\\W" ).len() == 0,
+		"Weird characters in item flavor human readable ref: " + humanReadableRef + " (only alphanumeric and underscore allowed)"
+	)
 
 	flavor._____INTERNAL_playlistOpinion = GetItemFlavorPlaylistOpinion( humanReadableRef )
 	if ( flavor._____INTERNAL_playlistOpinion == eItemFlavorPlaylistOpinion.DISABLED )
 	{
 		fileLevel.DEV_areAnyItemflavorsDisabledByPlaylist = true
-		
+
 		#if DEVELOPER //will fill logs for normal players
 			Warning( "Item flavor disabled by dev-only playlist vars: " + humanReadableRef )
 			Warning( "!!WARNING!! Item flavor disabled by playlist, this is dev-only and should not remain: " + humanReadableRef )
@@ -1248,49 +1220,60 @@ ItemFlavor ornull function RegisterItemFlavorFromSettingsAsset( asset settingsAs
 		return null
 	}
 
-	Assert( !(humanReadableRef in fileLevel.refItemFlavorMap), "Duplicate item ref: " + humanReadableRef )
+	Assert( !( humanReadableRef in fileLevel.refItemFlavorMap ), "Duplicate item ref: " + humanReadableRef )
 	flavor._____INTERNAL_humanReadableRef = humanReadableRef
 
-	//GetGlobalSettingsAsset( settingsAsset, "icon" )
+	// GetGlobalSettingsAsset( settingsAsset, "icon" )
 
 	string itemType = GetGlobalSettingsString( settingsAsset, "itemType" )
 	Assert( itemType in eItemType, "Unknown item type: " + itemType + " (check eItemType matches code_root.rson)" )
-	flavor._____INTERNAL_typeIndex = eItemType[itemType]
+	flavor._____INTERNAL_typeIndex = eItemType[ itemType ]
 
 	flavor._____INTERNAL_tagMap = {} // deferred to after loading all assets
 
 	flavor._____INTERNAL_guid = GetUniqueIdForSettingsAsset( settingsAsset )
-	Assert( !(flavor._____INTERNAL_guid in fileLevel.guidItemFlavorMap),
-		format( "Duplicate item GUID: %d (%s and %s)", flavor._____INTERNAL_guid, fileLevel.guidItemFlavorMap[flavor._____INTERNAL_guid]._____INTERNAL_humanReadableRef, humanReadableRef ) )
-	fileLevel.guidItemFlavorMap[flavor._____INTERNAL_guid] <- flavor
+	Assert(
+		!( flavor._____INTERNAL_guid in fileLevel.guidItemFlavorMap ),
+		format(
+			"Duplicate item GUID: %d (%s and %s)",
+			flavor._____INTERNAL_guid,
+			fileLevel.guidItemFlavorMap[ flavor._____INTERNAL_guid ]._____INTERNAL_humanReadableRef,
+			humanReadableRef
+		)
+	)
+	fileLevel.guidItemFlavorMap[ flavor._____INTERNAL_guid ] <- flavor
 
-	flavor._____INTERNAL_index = (1 + fileLevel.itemFlavorList.len())
+	flavor._____INTERNAL_index = ( 1 + fileLevel.itemFlavorList.len() )
 	fileLevel.itemFlavorList.append( flavor )
 
-	//Assert( fileLevel.itemFlavorList.len() < MAX_ITEM_FLAVORS, "Too many items. We need to reconsider our approach to item network index assignment." )
+	// Assert( fileLevel.itemFlavorList.len() < MAX_ITEM_FLAVORS, "Too many items. We need to reconsider our approach to item network index assignment." )
 
 	fileLevel.refItemFlavorMap[ humanReadableRef ] <- flavor
 
 	fileLevel.assetPathItemFlavorMap[ assetPath ] <- flavor
 
-	fileLevel.itemTypeInfoList[flavor._____INTERNAL_typeIndex].itemFlavorList.append( flavor )
+	fileLevel.itemTypeInfoList[ flavor._____INTERNAL_typeIndex ].itemFlavorList.append( flavor )
 
-	//if ( flavor._____INTERNAL_typeIndex == eItemType.tagonly )
-	fileLevel.tagFlavorListMap[flavor] <- []
+	// if ( flavor._____INTERNAL_typeIndex == eItemType.tagonly )
+	fileLevel.tagFlavorListMap[ flavor ] <- []
 
 	// GRX stuff
 	ShGRX_RegisterItemFlavor( flavor )
 
 	if ( flavor._____INTERNAL_typeIndex in fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap )
 	{
-		foreach ( OnItemFlavorRegisteredCallbackType cb in fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap[flavor._____INTERNAL_typeIndex] )
+		foreach ( OnItemFlavorRegisteredCallbackType cb in fileLevel.itemTypeOnItemFlavorRegisteredCallbackListMap[ flavor._____INTERNAL_typeIndex ] )
 			cb( flavor )
 	}
 
-	//Assert( ItemFlavor_GetLongName( flavor ) != "", "Item flavor settings asset \"" + string(settingsAsset) + "\" does not have required key \"localizationKey_NAME\"." )
-	//Assert( ItemFlavor_GetShortName( flavor ) != "", "Item flavor settings asset \"" + string(settingsAsset) + "\" does not have required key \"localizationKey_NAME_SHORT\"." )
-	//Assert( ItemFlavor_GetLongDescription( flavor ) != "", "Item flavor settings asset \"" + string(settingsAsset) + "\" does not have required key \"localizationKey_DESCRIPTION_LONG\"." )
-	//Assert( ItemFlavor_GetShortDescription( flavor ) != "", "Item flavor settings asset \"" + string(settingsAsset) + "\" does not have required key \"localizationKey_DESCRIPTION_SHORT\"." )
+	// Assert( ItemFlavor_GetLongName( flavor ) != "", "Item flavor settings asset \"" +
+	// string(settingsAsset) + "\" does not have required key \"localizationKey_NAME\"." )
+	// Assert( ItemFlavor_GetShortName( flavor ) != "", "Item flavor settings asset \"" +
+	// string(settingsAsset) + "\" does not have required key \"localizationKey_NAME_SHORT\"." )
+	// Assert( ItemFlavor_GetLongDescription( flavor ) != "", "Item flavor settings asset \"" +
+	// string(settingsAsset) + "\" does not have required key \"localizationKey_DESCRIPTION_LONG\"." )
+	// Assert( ItemFlavor_GetShortDescription( flavor ) != "", "Item flavor settings asset \"" +
+	// string(settingsAsset) + "\" does not have required key \"localizationKey_DESCRIPTION_SHORT\"." )
 
 	#if DEBUG_ITEM_FLAVOR_REGISTRATION
 		printt( "DEBUG_ITEM_FLAVOR_REGISTRATION", FUNC_NAME(), settingsAsset, "Done!" )
@@ -1298,122 +1281,116 @@ ItemFlavor ornull function RegisterItemFlavorFromSettingsAsset( asset settingsAs
 	return flavor
 }
 
-
-#if SERVER || CLIENT || UI 
-bool function IsItemFlavorBagValid( ItemFlavorBag bag, bool allowEmpty, int assertBehavior = eValidation.DONT_ASSERT )
-{
-	if ( bag.flavors.len() == 0 )
+#if SERVER || CLIENT || UI
+	bool function IsItemFlavorBagValid( ItemFlavorBag bag, bool allowEmpty, int assertBehavior = eValidation.DONT_ASSERT )
 	{
-		Assert( allowEmpty || assertBehavior != eValidation.ASSERT, format( "ItemFlavorBag is empty: %s", DEV_DescribeItemFlavorBag( bag ) ) )
-		return allowEmpty
-	}
-
-	if ( bag.flavors.len() != bag.quantities.len() )
-	{
-		Assert( assertBehavior != eValidation.ASSERT, format( "ItemFlavorBag flavor/quantity array size mismatch: %s", DEV_DescribeItemFlavorBag( bag ) ) )
-		return false
-	}
-
-	table<ItemFlavor, bool> seenFlavs = {}
-	foreach ( int itemIdx, ItemFlavor itemFlav in bag.flavors )
-	{
-		if ( itemFlav in seenFlavs )
+		if ( bag.flavors.len() == 0 )
 		{
-			Assert( assertBehavior != eValidation.ASSERT, format( "ItemFlavorBag has duplicate flavor: %s", DEV_DescribeItemFlavorBag( bag ) ) )
+			Assert( allowEmpty || assertBehavior != eValidation.ASSERT, format( "ItemFlavorBag is empty: %s", DEV_DescribeItemFlavorBag( bag ) ) )
+			return allowEmpty
+		}
+
+		if ( bag.flavors.len() != bag.quantities.len() )
+		{
+			Assert( assertBehavior != eValidation.ASSERT, format( "ItemFlavorBag flavor/quantity array size mismatch: %s", DEV_DescribeItemFlavorBag( bag ) ) )
 			return false
 		}
-		seenFlavs[itemFlav] <- true
 
-		if ( bag.quantities[itemIdx] <= 0 )
+		table<ItemFlavor, bool> seenFlavs = {}
+		foreach ( int itemIdx, ItemFlavor itemFlav in bag.flavors )
 		{
-			Assert( assertBehavior != eValidation.ASSERT, format( "ItemFlavorBag has bad quantity: %s", DEV_DescribeItemFlavorBag( bag ) ) )
-			return false
+			if ( itemFlav in seenFlavs )
+			{
+				Assert( assertBehavior != eValidation.ASSERT, format( "ItemFlavorBag has duplicate flavor: %s", DEV_DescribeItemFlavorBag( bag ) ) )
+				return false
+			}
+			seenFlavs[ itemFlav ] <- true
+
+			if ( bag.quantities[ itemIdx ] <= 0 )
+			{
+				Assert( assertBehavior != eValidation.ASSERT, format( "ItemFlavorBag has bad quantity: %s", DEV_DescribeItemFlavorBag( bag ) ) )
+				return false
+			}
 		}
-	}
 
-	return true
-}
-#endif
-#if SERVER || CLIENT || UI 
-ItemFlavorBag function MakeItemFlavorBag( table<ItemFlavor, int> contents )
-{
-	ItemFlavorBag result
-	foreach ( ItemFlavor flav, int quantity in contents )
-	{
-		result.flavors.append( flav )
-		result.quantities.append( quantity )
-	}
-	Assert( IsItemFlavorBagValid( result, true, eValidation.ASSERT ) )
-	return result
-}
-#endif
-
-
-#if SERVER || CLIENT || UI 
-void function ItemFlavorBag_ClearZeroQuantityFlavors( ItemFlavorBag bag )
-{
-	for ( int itemIdx = bag.flavors.len() - 1; itemIdx >= 0; itemIdx-- )
-	{
-		if ( bag.quantities[itemIdx] == 0 )
-		{
-			bag.flavors.remove( itemIdx )
-			bag.quantities.remove( itemIdx )
-		}
-	}
-}
-#endif
-
-
-#if SERVER || CLIENT || UI 
-ItemFlavor function ItemFlavorBag_GetSingleOutputItemFlavor_Assert( ItemFlavorBag bag )
-{
-	Assert( bag.flavors.len() == 1 )
-	Assert( IsItemFlavorStructValid( bag.flavors[0] ) )
-	return bag.flavors[0]
-}
-#endif
-
-
-
-///////////////////
-///////////////////
-//// Internals ////
-///////////////////
-///////////////////
-
-#if SERVER && DEVELOPER
-bool function ClientCommand_itemflavors_dump( entity player, array<string> args )
-{
-	// inv_dump
-
-	const int EXPECTED_ARG_COUNT = 0
-	if ( args.len() != EXPECTED_ARG_COUNT )
-	{
-		Assert( false, "Incorrect number of arguments to client command 'itemflavors_dump' (got \"" + DEV_ArrayConcat( args, " " ) + "\", expected " + EXPECTED_ARG_COUNT + ")" )
 		return true
 	}
-
-	foreach( int typeIndex in eItemType )
+#endif
+#if SERVER || CLIENT || UI
+	ItemFlavorBag function MakeItemFlavorBag( table<ItemFlavor, int> contents )
 	{
-		if ( !IsValidItemFlavorType( typeIndex ) )
-			continue
-
-		ItemTypeInfo typeInfo = fileLevel.itemTypeInfoList[typeIndex]
-		foreach( ItemFlavor flavor in typeInfo.itemFlavorList )
+		ItemFlavorBag result
+		foreach ( ItemFlavor flav, int quantity in contents )
 		{
-			printt(
-				GetEnumString( "eItemType", typeIndex ),
-				ItemFlavor_GetNetworkIndex_DEPRECATED( flavor ),
-				DEV_DescItemFlavor( flavor )
-			)
+			result.flavors.append( flav )
+			result.quantities.append( quantity )
 		}
+		Assert( IsItemFlavorBagValid( result, true, eValidation.ASSERT ) )
+		return result
 	}
-
-	return true
-}
 #endif
 
-//Unlock Funcs
+#if SERVER || CLIENT || UI
+	void function ItemFlavorBag_ClearZeroQuantityFlavors( ItemFlavorBag bag )
+	{
+		for ( int itemIdx = bag.flavors.len() - 1; itemIdx >= 0; itemIdx-- )
+		{
+			if ( bag.quantities[ itemIdx ] == 0 )
+			{
+				bag.flavors.remove( itemIdx )
+				bag.quantities.remove( itemIdx )
+			}
+		}
+	}
+#endif
+
+#if SERVER || CLIENT || UI
+	ItemFlavor function ItemFlavorBag_GetSingleOutputItemFlavor_Assert( ItemFlavorBag bag )
+	{
+		Assert( bag.flavors.len() == 1 )
+		Assert( IsItemFlavorStructValid( bag.flavors[ 0 ] ) )
+		return bag.flavors[ 0 ]
+	}
+#endif
+
+// /////////////////
+// /////////////////
+// // Internals ////
+// /////////////////
+// /////////////////
+
+#if SERVER && DEVELOPER
+	bool function ClientCommand_itemflavors_dump( entity player, array<string> args )
+	{
+		// inv_dump
+
+		const int EXPECTED_ARG_COUNT = 0
+		if ( args.len() != EXPECTED_ARG_COUNT )
+		{
+			Assert(
+				false,
+				"Incorrect number of arguments to client command 'itemflavors_dump' (got \"" + DEV_ArrayConcat( args, " " ) + "\", expected " + EXPECTED_ARG_COUNT + ")"
+			)
+			return true
+		}
+
+		foreach ( int typeIndex in eItemType )
+		{
+			if ( !IsValidItemFlavorType( typeIndex ) )
+				continue
+
+			ItemTypeInfo typeInfo = fileLevel.itemTypeInfoList[ typeIndex ]
+			foreach ( ItemFlavor flavor in typeInfo.itemFlavorList )
+			{
+				printt( GetEnumString( "eItemType", typeIndex ), ItemFlavor_GetNetworkIndex_DEPRECATED( flavor ), DEV_DescItemFlavor( flavor ) )
+			}
+		}
+
+		return true
+	}
+#endif
+
+// Unlock Funcs
 bool function ItemFlavor_HasUnlockFunc( ItemFlavor flavor )
 {
 	switch ( ItemFlavor_GetType( flavor ) )
@@ -1441,9 +1418,8 @@ bool function ItemFlavor_PassesUnlockFunc( ItemFlavor flavor, entity player )
 
 	string unlockFuncString = ItemFlavor_GetUnlockFuncKey( flavor )
 	Assert( unlockFuncString in file.unlockFuncs, "unlockFuncKey from bakery isn't mapped to a function" )
-	return file.unlockFuncs[unlockFuncString]( player )
+	return file.unlockFuncs[ unlockFuncString ]( player )
 }
-
 
 bool function ItemFlavor_HasEntitlement( ItemFlavor flavor )
 {
@@ -1459,80 +1435,75 @@ bool function ItemFlavor_HasEntitlement( ItemFlavor flavor )
 	return false
 }
 
-
 string function ItemFlavor_GetEntitlement( ItemFlavor flavor )
 {
 	string unlockEntitlement = GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "unlockEntitlement" )
 	return unlockEntitlement
 }
 
-
 bool function PlayerHadOriginAccessOnPC( entity player )
 {
-	return (PlayerIsOnPC( player ) && PlayerHadEAAccess( player ))
+	return ( PlayerIsOnPC( player ) && PlayerHadEAAccess( player ) )
 }
-
 
 bool function PlayerHadEAAccessOnXbox( entity player )
 {
-	return (PlayerIsOnXbox( player ) && PlayerHadEAAccess( player ))
+	return ( PlayerIsOnXbox( player ) && PlayerHadEAAccess( player ) )
 }
-
 
 bool function PlayerHadEAAccess( entity player )
 {
-	return true//player.GetPersistentVarAsInt( "accessAcknowledged" ) > 0
+	return true // player.GetPersistentVarAsInt( "accessAcknowledged" ) > 0
 }
-
 
 bool function PlayerIsOnPC( entity player )
 {
-		#if SERVER
-			return ( player.GetPlayerPlatformName().tolower() == "pc" || player.GetPlayerPlatformName().tolower() == "pc_origin" )
-		#endif
-		#if ( UI || CLIENT )
-			#if PC_PROG
+	#if SERVER
+		return ( player.GetPlayerPlatformName().tolower() == "pc" || player.GetPlayerPlatformName().tolower() == "pc_origin" )
+	#endif
+	#if ( UI || CLIENT )
+		#if PC_PROG
 			return true
-			#else
+		#else
 			return false
-			#endif
 		#endif
+	#endif
 }
 
 bool function PlayerIsOnXbox( entity player )
 {
-		#if SERVER
-			return player.GetPlayerPlatformName().tolower() == "x1"
+	#if SERVER
+		return player.GetPlayerPlatformName().tolower() == "x1"
+	#endif
+	#if ( UI || CLIENT )
+		#if DURANGO_PROG
+			return true
+		#else
+			return false
 		#endif
-		#if ( UI || CLIENT )
-			#if DURANGO_PROG
-				return true
-			#else
-				return false
-			#endif
-		#endif
+	#endif
 }
 bool function PlayerHasTwitchPrimeRewards( entity player, string rewardName )
 {
-	//#if(CLIENT)
-	//	return player.DoesUserHaveTwitchPrimeReward( rewardName ) ? true : false
-	//#else
-	//	return DoesUserHaveTwitchPrimeReward( rewardName )
-	//#endif
+	// #if(CLIENT)
+	// 	return player.DoesUserHaveTwitchPrimeReward( rewardName ) ? true : false
+	// #else
+	// 	return DoesUserHaveTwitchPrimeReward( rewardName )
+	// #endif
 	return true
 }
 
 bool function PlayerHasEAAccess( entity player )
 {
-		#if SERVER
-			return IsEAAccessMember( player ) ? true : false
-		#endif
-		#if UI
-			return Script_UserHasEAAccess() ? true : false
-		#endif
-		#if CLIENT
-			return true
-		#endif
+	#if SERVER
+		return IsEAAccessMember( player ) ? true : false
+	#endif
+	#if UI
+		return Script_UserHasEAAccess() ? true : false
+	#endif
+	#if CLIENT
+		return true
+	#endif
 }
 
 bool function PlayerHasStarterPack( entity player )
@@ -1557,37 +1528,32 @@ bool function PlayerHasFoundersPack( entity player )
 	#endif
 }
 
-
 bool function PlayerHadPSPlus( entity player )
 {
-	return true//player.GetPersistentVarAsInt( "plusAcknowledged" ) > 0
+	return true // player.GetPersistentVarAsInt( "plusAcknowledged" ) > 0
 }
-
 
 bool function PlayerHasEntitlement_PSPLUS_PACK_02( entity player )
 {
 	return PlayerHasEntitlement( player, PSPLUS_PACK_02 )
 }
 
-
 bool function PlayerHasEntitlement_PSPLUS_PACK_03( entity player )
 {
 	return PlayerHasEntitlement( player, PSPLUS_PACK_03 )
 }
-
 
 bool function PlayerHasEntitlement_PSPLUS_PACK_04( entity player )
 {
 	return PlayerHasEntitlement( player, PSPLUS_PACK_04 )
 }
 
-
 bool function PlayerHasEntitlement( entity player, int entitlement )
 {
 	#if SERVER
-	return player.HasEntitlement( entitlement ) ? true : false
+		return player.HasEntitlement( entitlement ) ? true : false
 	#endif
-	#if UI || CLIENT 
+	#if UI || CLIENT
 		return LocalPlayerHasEntitlement( entitlement ) ? true : false
 	#endif
 }
@@ -1630,21 +1596,19 @@ ItemFlavor ornull function GetItemFlavorAssociatedCharacterOrWeapon( ItemFlavor 
 	return null
 }
 
-//End Unlock Funcs
-#if CLIENT || UI 
-//
-bool function TEMP_IsItemFlavorEquippable( ItemFlavor item )
-{
-	int itemType = ItemFlavor_GetType( item )
-
-	switch ( itemType )
+// End Unlock Funcs
+#if CLIENT || UI
+	//
+	bool function TEMP_IsItemFlavorEquippable( ItemFlavor item )
 	{
-		case eItemType.character_skin:
-		case eItemType.character_execution:
-#if(false)
+		int itemType = ItemFlavor_GetType( item )
 
-
-#endif
+		switch ( itemType )
+		{
+			case eItemType.character_skin:
+			case eItemType.character_execution:
+				#if(false)
+			#endif
 
 		case eItemType.weapon_skin:
 		case eItemType.weapon_charm:
@@ -1678,7 +1642,6 @@ bool function ItemTypeHasDefault( int itemType )
 	return false
 }
 
-
 bool function ItemTypeHasRandom( int itemType )
 {
 	switch ( itemType )
@@ -1691,12 +1654,10 @@ bool function ItemTypeHasRandom( int itemType )
 	return false
 }
 
-
 bool function ItemFlavor_IsTheDefault( ItemFlavor flavor )
 {
 	return GetGlobalSettingsBool( ItemFlavor_GetAsset( flavor ), "isTheEmpty" )
 }
-
 
 bool function ItemFlavor_IsTheRandom( ItemFlavor flavor )
 {

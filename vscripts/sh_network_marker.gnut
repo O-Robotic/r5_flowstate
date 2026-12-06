@@ -12,10 +12,8 @@ global function RegisterMarker
 #endif
 global function NetworkMarkerIsValid
 
-//list of specific markers for gamemodes or levels
+// list of specific markers for gamemodes or levels
 global const MARKER_TOWERDEFENSEGENERATOR = "TowerDefenseGeneratorEnt"
-
-
 
 /************************************************************************************\
 							DO NOT EDIT BELOW THIS LINE
@@ -24,8 +22,7 @@ global const MARKER_ENT_CLASSNAME = "script_ref"
 global const MARKET_ENT_MARKED_NAME = "mfd_marked"
 global const MARKET_ENT_PENDING_MARKED_NAME = "mfd_pending_marked"
 
-
-void function RegisterNetworkMarkers() //(mk): As of 2-22-2025, current max for ServerCallback_UpdateMarker is set to 30.
+void function RegisterNetworkMarkers() // (mk): As of 2-22-2025, current max for ServerCallback_UpdateMarker is set to 30.
 {
 	RegisterMarker( MARKER_TOWERDEFENSEGENERATOR )
 
@@ -40,7 +37,6 @@ void function RegisterNetworkMarkers() //(mk): As of 2-22-2025, current max for 
 	RegisterMarker( "LoadoutCrateMarker8" )
 	RegisterMarker( "LoadoutCrateMarker9" )
 }
-
 
 void function NetworkMarkerShared_Init()
 {
@@ -90,7 +86,7 @@ void function NetworkMarkerShared_Init()
 	{
 		Assert( name != "" )
 		entity marker = CreateEntity( MARKER_ENT_CLASSNAME )
-		marker.SetOrigin( <0,0,0> )
+		marker.SetOrigin( < 0, 0, 0 > )
 		SetTargetName( marker, name )
 		marker.kv.spawnflags = SF_INFOTARGET_ALWAYS_TRANSMIT_TO_CLIENT
 		marker.s.IsSCMarker <- true
@@ -141,7 +137,7 @@ void function NetworkMarkerShared_Init()
 		if ( name == "" )
 			return
 
-		__AddMarkerToList( marker )	//this will be bloated for now - but when __IsMarker() is a real function instead of just checking for "script_ref", this will be streamlined
+		__AddMarkerToList( marker ) // this will be bloated for now - but when __IsMarker() is a real function instead of just checking for "script_ref", this will be streamlined
 		__UpdateMarkerOnClient( name )
 	}
 
@@ -226,15 +222,10 @@ void function __AddMarkerToList( entity marker )
 	string name = marker.GetTargetName()
 	Assert( name != "" )
 
-	//this allows overwrites of the same intended marked ent
+	// this allows overwrites of the same intended marked ent
 	if ( !__MarkerExists( name ) )
 		level.NetworkMarkedEnts[ name ] <- null
 
 	level.NetworkMarkedEnts[ name ] = marker
 }
-
-
-
-
-
 

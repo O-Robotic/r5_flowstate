@@ -13,11 +13,10 @@ struct
 
 	bool badgeMode
 
-	ItemFlavor& 	item
-	ItemFlavor ornull 	character
-	array< LoadoutEntry > loadoutEntries
+	ItemFlavor& item
+	ItemFlavor ornull character
+	array<LoadoutEntry> loadoutEntries
 	void functionref( int ) equipFunc
-
 } file
 
 void function InitSelectSlotDialog( var newMenuArg )
@@ -88,29 +87,26 @@ void function __TryOpenSelectSlotDialog()
 
 	if ( waited )
 	{
-		cp = < 1920.0 / 2.0 , 1080.0 / 2.0, 0 >
+		cp = < 1920.0 / 2.0, 1080.0 / 2.0, 0 >
 	}
 
 	AdvanceMenu( file.menu )
 
-	var bg        = Hud_GetChild( file.menu, "DarkenBackground" )
+	var bg = Hud_GetChild( file.menu, "DarkenBackground" )
 	UISize screen = GetScreenSize()
 
-	float xScale       = screen.width / 1920.0
-	float yScale       = screen.height / 1080.0
-	float heightAdjust = (( Hud_GetHeight( file.buttonList[ 0 ] ) + Hud_GetY( file.buttonList[ 1 ] ) ) * float( file.loadoutEntries.len() ) * 0.5) - ( Hud_GetHeight( file.buttonList[ 0 ] ) * 0.5 )
+	float xScale = screen.width / 1920.0
+	float yScale = screen.height / 1080.0
+	float heightAdjust = ( ( Hud_GetHeight( file.buttonList[ 0 ] ) + Hud_GetY( file.buttonList[ 1 ] ) ) * float( file.loadoutEntries.len() ) * 0.5 ) -
+		( Hud_GetHeight( file.buttonList[ 0 ] ) * 0.5 )
 
-	float xMargin = (Hud_GetWidth( file.buttonList[ 0 ] ) * 1.2) / xScale
-	float yMargin = (Hud_GetHeight( file.buttonList[ 0 ] ) * float( file.loadoutEntries.len() ) * 0.5 * 1.2) / yScale
+	float xMargin = ( Hud_GetWidth( file.buttonList[ 0 ] ) * 1.2 ) / xScale
+	float yMargin = ( Hud_GetHeight( file.buttonList[ 0 ] ) * float( file.loadoutEntries.len() ) * 0.5 * 1.2 ) / yScale
 
-	vector cpAdjusted = <
-	Clamp( cp.x, xMargin, 1920.0 - xMargin ),
-	Clamp( cp.y, yMargin, 1080.0 - yMargin ),
-	0
-	>
+	vector cpAdjusted = < Clamp( cp.x, xMargin, 1920.0 - xMargin ), Clamp( cp.y, yMargin, 1080.0 - yMargin ), 0 >
 
-	int xp = int(-xScale * cpAdjusted.x)
-	int yp = int(-yScale * cpAdjusted.y)
+	int xp = int( -xScale * cpAdjusted.x )
+	int yp = int( -yScale * cpAdjusted.y )
 
 	Hud_SetX( file.buttonList[ 0 ], xp - 0.0 - Hud_GetWidth( file.swapIcon ) )
 	Hud_SetY( file.buttonList[ 0 ], yp + int( heightAdjust ) )
@@ -120,7 +116,6 @@ void function __TryOpenSelectSlotDialog()
 
 	Hud_SetX( file.swapIcon, xp )
 	Hud_SetY( file.swapIcon, yp )
-
 	//
 	//
 	//
@@ -138,7 +133,7 @@ void function CancelButton_Activate( var button )
 
 void function PurchaseButton_Activate( var button )
 {
-	int index = int(Hud_GetScriptID( button ))
+	int index = int( Hud_GetScriptID( button ) )
 	file.equipFunc( index )
 	CloseActiveMenu()
 }
@@ -190,7 +185,7 @@ void function SelectSlotDialog_OnOpen()
 			Hud_SetHeight( file.displayItem, Hud_GetBaseHeight( file.displayItem ) )
 	}
 
-	for ( int i=0; i<file.buttonList.len(); i++ )
+	for ( int i = 0; i < file.buttonList.len(); i++ )
 	{
 		var button = file.buttonList[ i ]
 		UpdateFocusButton( button )
@@ -205,23 +200,22 @@ void function SelectSlotDialog_OnOpen()
 
 void function SelectSlotDialog_OnClose()
 {
-
 }
 
 void function PurchaseButton_OnFocus( var button )
 {
 	ApplyItemToButton( button, file.item )
 
-	int index = int(Hud_GetScriptID( button ))
+	int index = int( Hud_GetScriptID( button ) )
 	ItemFlavor itemInButton = LoadoutSlot_GetItemFlavor( LocalClientEHI(), file.loadoutEntries[ index ] )
 
-	for ( int i=0; i<file.loadoutEntries.len(); i++ )
+	for ( int i = 0; i < file.loadoutEntries.len(); i++ )
 	{
 		var bt = file.buttonList[ i ]
 		if ( bt == button )
 			continue
 
-		ItemFlavor flav = LoadoutSlot_GetItemFlavor( LocalClientEHI(), file.loadoutEntries[i] )
+		ItemFlavor flav = LoadoutSlot_GetItemFlavor( LocalClientEHI(), file.loadoutEntries[ i ] )
 		if ( flav == file.item )
 		{
 			ApplyItemToButton( bt, itemInButton )
@@ -239,7 +233,7 @@ void function PurchaseButton_LoseFocus( var button )
 
 void function UpdateFocusButton( var button )
 {
-	int index = int(Hud_GetScriptID( button ))
+	int index = int( Hud_GetScriptID( button ) )
 
 	if ( index < file.loadoutEntries.len() )
 	{
@@ -257,7 +251,7 @@ void function UpdateFocusButton( var button )
 
 void function ApplyItemToButton( var button, ItemFlavor flavor )
 {
-	int index = int(Hud_GetScriptID( button ))
+	int index = int( Hud_GetScriptID( button ) )
 
 	RuiDestroyNestedIfAlive( Hud_GetRui( button ), "badgeUIHandle" )
 
@@ -272,7 +266,7 @@ void function ApplyItemToButton( var button, ItemFlavor flavor )
 		string name = ItemFlavor_GetShortName( flavor )
 		int type = ItemFlavor_GetType( flavor )
 		if ( type == eItemType.gladiator_card_kill_quip || type == eItemType.gladiator_card_intro_quip )
-			name  = ItemFlavor_GetLongName( flavor )
+			name = ItemFlavor_GetLongName( flavor )
 
 		HudElem_SetRuiArg( button, "buttonText", name )
 	}

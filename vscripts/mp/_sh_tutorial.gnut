@@ -1,31 +1,30 @@
 global function ShTutorial_Init
 
 #if SERVER
-global function SetTutorialContext
-global function IsTutorialContextCompleted
-global function UpdateActionCount
+	global function SetTutorialContext
+	global function IsTutorialContextCompleted
+	global function UpdateActionCount
 #endif
 
 #if CLIENT
-global function ServerCallback_ActionCountUpdated
+	global function ServerCallback_ActionCountUpdated
 #endif
 
-
 #if CLIENT
-const int ORDINANCE_MENU_STEP_INDEX = 3
-const int PING_MENU_STEP_INDEX = 4
+	const int ORDINANCE_MENU_STEP_INDEX = 3
+	const int PING_MENU_STEP_INDEX = 4
 #endif
 
 global struct InputHint
 {
-	string                                                 buttonText
-	string												   gamepadButtonText
-	string                                                 hintText
-	string                                                 altHintText
-	int                                                    triggerButtonEnum
+	string buttonText
+	string gamepadButtonText
+	string hintText
+	string altHintText
+	int triggerButtonEnum
 	bool functionref( entity player, InputHint inputHint ) triggerCallback
 	void functionref( entity player, InputHint inputHint ) altHintCallback
-	int                                                    requiredActionCount = 3
+	int requiredActionCount = 3
 
 	bool hideWithMenus = true
 
@@ -69,13 +68,13 @@ global enum eTutorialContext
 
 struct
 {
-	array<InputHint>                    inputHints
-	table< int, array< InputHint > >    contextInputHintMap
-	table< entity, array<bool> >        playerTutorialContextHistory
+	array<InputHint> inputHints
+	table<int, array<InputHint> > contextInputHintMap
+	table<entity, array<bool> > playerTutorialContextHistory
 } file
 
-table<int, bool functionref( entity player ) > baseInputCallbacks
-table<int, void functionref( entity player ) > baseInputCallacks
+table<int, bool functionref( entity player )> baseInputCallbacks
+table<int, void functionref( entity player )> baseInputCallacks
 
 void function ShTutorial_Init()
 {
@@ -91,8 +90,8 @@ void function ShTutorial_Init()
 		RegisterNetworkedVariableChangeCallback_int( "tutorialContext", OnTutorialContextChanged )
 	#endif
 
-	for( int i = eTutorialContext.NONE ; i < eTutorialContext._count ; i++ )
-		file.contextInputHintMap[i] <- []
+	for ( int i = eTutorialContext.NONE; i < eTutorialContext._count; i++ )
+		file.contextInputHintMap[ i ] <- []
 
 	AddInputHint( eTutorialContext.MOVEMENT, IN_FORWARD, "%[S2_UP|forward]%", "#SURVIVAL_TRAINING_MOVE", TryActionMove, "", null, "%S2_UP%" )
 	AddInputHint( eTutorialContext.MOVEMENT, -1, "%speed%", "#SURVIVAL_TRAINING_SPRINT", TryActionSprint )
@@ -131,7 +130,16 @@ void function ShTutorial_Init()
 	AddInputHint( eTutorialContext.PING, -1, "#SURVIVAL_TRAINING_HOLD_PING", "#SURVIVAL_TRAINING_PING_MENU", Tutorial_TryAction_PingMenu )
 
 	AddInputHint( eTutorialContext.PATHFINDER, -1, "", "#SURVIVAL_TRAINING_PATHFINDER", Tutorial_TryAction_Pathfinder )
-	AddInputHint( eTutorialContext.PATHFINDER, -1, "#SURVIVAL_TRAINING_HOLSTER_BIND", "#SURVIVAL_TRAINING_HOLSTER", TryActionHolster, "", null, "#SURVIVAL_TRAINING_HOLSTER_BIND_GAMEPAD" )
+	AddInputHint(
+		eTutorialContext.PATHFINDER,
+		-1,
+		"#SURVIVAL_TRAINING_HOLSTER_BIND",
+		"#SURVIVAL_TRAINING_HOLSTER",
+		TryActionHolster,
+		"",
+		null,
+		"#SURVIVAL_TRAINING_HOLSTER_BIND_GAMEPAD"
+	)
 
 	AddInputHint( eTutorialContext.REVIVE, -1, "%&use_long%", "#SURVIVAL_TRAINING_REVIVE", Tutorial_TryAction_ReviveDummy )
 
@@ -143,244 +151,244 @@ void function ShTutorial_Init()
 
 	AddInputHint( eTutorialContext.ULTIMATE, -1, "%offhand4%", "#SURVIVAL_TRAINING_USE_ULTIMATE", Tutorial_TryAction_UsedUltimate, "", null, "%offhand1%+%ping%" )
 
-	AddInputHint( eTutorialContext.PRELAUNCH, IN_PING, "%ping%", "#SURVIVAL_TUTORIAL_PING_SUGGEST", TryActionPing, "#SURVIVAL_TUTORIAL_PING_DEST", PingAltHintInit )
+	AddInputHint(
+		eTutorialContext.PRELAUNCH,
+		IN_PING,
+		"%ping%",
+		"#SURVIVAL_TUTORIAL_PING_SUGGEST",
+		TryActionPing,
+		"#SURVIVAL_TUTORIAL_PING_DEST",
+		PingAltHintInit
+	)
 
 	AddInputHint( eTutorialContext.FREEFALL, IN_FORWARD, "%[S2_UP|forward]%", "#SURVIVAL_TUTORIAL_ADJUST_SPEED", TryActionMove )
 	AddInputHint( eTutorialContext.FREEFALL, -1, "%zoom%", "#SURVIVAL_TUTORIAL_FREE_LOOK", TryActionFreeLook )
-
 
 	AddInputHint( eTutorialContext.WEAPON, -1, "%scriptCommand3%", "Toggle Fire Mode", TryActionFireMode )
 	AddInputHint( eTutorialContext.WEAPON, IN_OFFHAND1, "%offhand1%", "Tactical", TryActionTactical )
 }
 
 #if SERVER
-void function SetTutorialContext( entity player, int context )
-{
-	Assert( context >= eTutorialContext.NONE && context < eTutorialContext._count )
-	player.SetPlayerNetInt( "tutorialContext", context )
-}
-
-void function OnPlayerConnected( entity player )
-{
-	foreach ( index, inputHint in file.inputHints )
+	void function SetTutorialContext( entity player, int context )
 	{
-		if ( inputHint.triggerButtonEnum < 0 )
-			continue
-
-		if ( inputHint.triggerButtonEnum == IN_FORWARD )
-		{
-			AddOptionalButtonPressedPlayerInputCallback( player, IN_FORWARD, baseInputCallacks[IN_FORWARD] )
-		}
-		else
-		{
-			AddOptionalButtonPressedPlayerInputCallback( player, inputHint.triggerButtonEnum, baseInputCallacks[inputHint.triggerButtonEnum] )
-		}
-
-		if ( inputHint.triggerButtonEnum == IN_DUCK )
-			AddOptionalButtonPressedPlayerInputCallback( player, IN_DUCKTOGGLE, baseInputCallacks[IN_DUCK] )
-		if ( inputHint.triggerButtonEnum == IN_ZOOM )
-			AddOptionalButtonPressedPlayerInputCallback( player, IN_ZOOM_TOGGLE, baseInputCallacks[IN_ZOOM] )
+		Assert( context >= eTutorialContext.NONE && context < eTutorialContext._count )
+		player.SetPlayerNetInt( "tutorialContext", context )
 	}
 
-	thread TutorialContextPlayerThink( player )
-}
-
-
-void function TutorialContextPlayerThink( entity player )
-{
-	player.EndSignal( "OnDestroy" )
-	//player.EndSignal( "FreefallEnded" )
-
-	OnThreadEnd(
-		function() : ( player )
-		{
-			if ( !IsValid( player ) )
-				return
-
-			SetTutorialContext( player, eTutorialContext.NONE )
-
-			foreach ( index, inputHint in file.inputHints )
-			{
-				if ( inputHint.triggerButtonEnum < 0 )
-					continue
-
-				if ( inputHint.triggerButtonEnum == IN_FORWARD )
-				{
-					RemoveButtonPressedPlayerInputCallback( player, IN_FORWARD, baseInputCallacks[IN_FORWARD] )
-				}
-				else
-				{
-					RemoveButtonPressedPlayerInputCallback( player, inputHint.triggerButtonEnum, baseInputCallacks[inputHint.triggerButtonEnum] )
-				}
-
-				if ( inputHint.triggerButtonEnum == IN_DUCK )
-					RemoveButtonPressedPlayerInputCallback( player, IN_DUCKTOGGLE, baseInputCallacks[IN_DUCK] )
-				if ( inputHint.triggerButtonEnum == IN_ZOOM_TOGGLE )
-					RemoveButtonPressedPlayerInputCallback( player, IN_ZOOM_TOGGLE, baseInputCallacks[IN_ZOOM] )
-			}
-		}
-	)
-
-	int tutorialContext     = player.GetPlayerNetInt( "tutorialContext" )
-	int lastTutorialContext = tutorialContext
-
-	InitPlayerTutorialContextHistory( player, IsSurvivalTraining() )
-
-	float nextUpdateTime = 0
-	while ( true )
+	void function OnPlayerConnected( entity player )
 	{
-		if ( tutorialContext != lastTutorialContext )
+		foreach ( index, inputHint in file.inputHints )
 		{
-			SetTutorialContext( player, tutorialContext )
+			if ( inputHint.triggerButtonEnum < 0 )
+				continue
+
+			if ( inputHint.triggerButtonEnum == IN_FORWARD )
+			{
+				AddOptionalButtonPressedPlayerInputCallback( player, IN_FORWARD, baseInputCallacks[ IN_FORWARD ] )
+			}
+			else
+			{
+				AddOptionalButtonPressedPlayerInputCallback( player, inputHint.triggerButtonEnum, baseInputCallacks[ inputHint.triggerButtonEnum ] )
+			}
+
+			if ( inputHint.triggerButtonEnum == IN_DUCK )
+				AddOptionalButtonPressedPlayerInputCallback( player, IN_DUCKTOGGLE, baseInputCallacks[ IN_DUCK ] )
+			if ( inputHint.triggerButtonEnum == IN_ZOOM )
+				AddOptionalButtonPressedPlayerInputCallback( player, IN_ZOOM_TOGGLE, baseInputCallacks[ IN_ZOOM ] )
 		}
 
-		lastTutorialContext = tutorialContext
+		thread TutorialContextPlayerThink( player )
+	}
 
-		WaitFrame()
+	void function TutorialContextPlayerThink( entity player )
+	{
+		player.EndSignal( "OnDestroy" )
+		// player.EndSignal( "FreefallEnded" )
 
-		if ( !IsAlive( player ) )
-		{
-			tutorialContext = -1
-			continue
-		}
+		OnThreadEnd(
+			function() : ( player )
+			{
+				if ( !IsValid( player ) )
+					return
 
-		int matchState = PlayerMatchState_GetFor( player )
-		switch ( matchState )
-		{
-			case ePlayerMatchState.TRAINING:
-				tutorialContext = player.GetPlayerNetInt( "tutorialContext" )
-				break
+				SetTutorialContext( player, eTutorialContext.NONE )
 
-			case ePlayerMatchState.STAGING_AREA:
-				array<entity> mainWeapons = player.GetMainWeapons()
-				bool hasMainWeapons = false
-				foreach ( weapon in mainWeapons )
+				foreach ( index, inputHint in file.inputHints )
 				{
-					if ( weapon.GetWeaponSettingBool( eWeaponVar.attack_button_presses_melee ) )
+					if ( inputHint.triggerButtonEnum < 0 )
 						continue
 
-					hasMainWeapons = true
-					break
+					if ( inputHint.triggerButtonEnum == IN_FORWARD )
+					{
+						RemoveButtonPressedPlayerInputCallback( player, IN_FORWARD, baseInputCallacks[ IN_FORWARD ] )
+					}
+					else
+					{
+						RemoveButtonPressedPlayerInputCallback( player, inputHint.triggerButtonEnum, baseInputCallacks[ inputHint.triggerButtonEnum ] )
+					}
+
+					if ( inputHint.triggerButtonEnum == IN_DUCK )
+						RemoveButtonPressedPlayerInputCallback( player, IN_DUCKTOGGLE, baseInputCallacks[ IN_DUCK ] )
+					if ( inputHint.triggerButtonEnum == IN_ZOOM_TOGGLE )
+						RemoveButtonPressedPlayerInputCallback( player, IN_ZOOM_TOGGLE, baseInputCallacks[ IN_ZOOM ] )
 				}
-				tutorialContext = hasMainWeapons ? eTutorialContext.WEAPON : eTutorialContext.MOVEMENT
+			}
+		)
 
-				break
+		int tutorialContext = player.GetPlayerNetInt( "tutorialContext" )
+		int lastTutorialContext = tutorialContext
 
-			case ePlayerMatchState.SKYDIVE_PRELAUNCH:
-				tutorialContext = eTutorialContext.PRELAUNCH
-				break
+		InitPlayerTutorialContextHistory( player, IsSurvivalTraining() )
 
-			case ePlayerMatchState.SKYDIVE_FALLING:
-				tutorialContext = eTutorialContext.FREEFALL
-				break
-
-			case ePlayerMatchState.NORMAL:
-				tutorialContext = -1
-				break
-		}
-
-		//if ( IsSurvivalTraining() )
-		//	tutorialContext = player.GetPlayerNetInt( "tutorialContext" )
-
-		if ( tutorialContext >= 0 && IsTutorialContextCompleted( player, tutorialContext ) && WasTutorialContextCompleted( player, tutorialContext ) )
-			tutorialContext = -1
-
-		if ( tutorialContext >= 0 && Time() >= nextUpdateTime )
+		float nextUpdateTime = 0
+		while ( true )
 		{
-			foreach ( index, inputHint in file.contextInputHintMap[tutorialContext] )
+			if ( tutorialContext != lastTutorialContext )
 			{
-				if ( inputHint.triggerButtonEnum >= 0 )
-					continue
-
-				inputHint.triggerCallback( player, inputHint )
+				SetTutorialContext( player, tutorialContext )
 			}
 
-			nextUpdateTime = Time() + 0.25
+			lastTutorialContext = tutorialContext
+
+			WaitFrame()
+
+			if ( !IsAlive( player ) )
+			{
+				tutorialContext = -1
+				continue
+			}
+
+			int matchState = PlayerMatchState_GetFor( player )
+			switch ( matchState )
+			{
+				case ePlayerMatchState.TRAINING:
+					tutorialContext = player.GetPlayerNetInt( "tutorialContext" )
+					break
+
+				case ePlayerMatchState.STAGING_AREA:
+					array<entity> mainWeapons = player.GetMainWeapons()
+					bool hasMainWeapons = false
+					foreach ( weapon in mainWeapons )
+					{
+						if ( weapon.GetWeaponSettingBool( eWeaponVar.attack_button_presses_melee ) )
+							continue
+
+						hasMainWeapons = true
+						break
+					}
+					tutorialContext = hasMainWeapons ? eTutorialContext.WEAPON : eTutorialContext.MOVEMENT
+
+					break
+
+				case ePlayerMatchState.SKYDIVE_PRELAUNCH:
+					tutorialContext = eTutorialContext.PRELAUNCH
+					break
+
+				case ePlayerMatchState.SKYDIVE_FALLING:
+					tutorialContext = eTutorialContext.FREEFALL
+					break
+
+				case ePlayerMatchState.NORMAL:
+					tutorialContext = -1
+					break
+			}
+
+			// if ( IsSurvivalTraining() )
+			// 	tutorialContext = player.GetPlayerNetInt( "tutorialContext" )
+
+			if ( tutorialContext >= 0 && IsTutorialContextCompleted( player, tutorialContext ) && WasTutorialContextCompleted( player, tutorialContext ) )
+				tutorialContext = -1
+
+			if ( tutorialContext >= 0 && Time() >= nextUpdateTime )
+			{
+				foreach ( index, inputHint in file.contextInputHintMap[ tutorialContext ] )
+				{
+					if ( inputHint.triggerButtonEnum >= 0 )
+						continue
+
+					inputHint.triggerCallback( player, inputHint )
+				}
+
+				nextUpdateTime = Time() + 0.25
+			}
 		}
 	}
-}
 
-
-void function InitPlayerTutorialContextHistory( entity player, bool forceReset = false )
-{
-	array<bool> contextHistory
-
-	for ( int tutorialContext; tutorialContext < eTutorialContext._count; tutorialContext++ )
+	void function InitPlayerTutorialContextHistory( entity player, bool forceReset = false )
 	{
-		bool wasCompleted = IsTutorialContextCompleted( player, tutorialContext ) && !forceReset
-		contextHistory.append( wasCompleted )
+		array<bool> contextHistory
 
-		// zero out old completions when new hints are added
-		if ( !wasCompleted )
-			ResetPlayerTutorialContext( player, tutorialContext )
+		for ( int tutorialContext; tutorialContext < eTutorialContext._count; tutorialContext++ )
+		{
+			bool wasCompleted = IsTutorialContextCompleted( player, tutorialContext ) && !forceReset
+			contextHistory.append( wasCompleted )
+
+			// zero out old completions when new hints are added
+			if ( !wasCompleted )
+				ResetPlayerTutorialContext( player, tutorialContext )
+		}
+
+		file.playerTutorialContextHistory[ player ] <- contextHistory
 	}
 
-	file.playerTutorialContextHistory[ player ] <- contextHistory
-}
-
-
-void function ResetPlayerTutorialContext( entity player, int tutorialContext )
-{
-	player.SetPersistentVar( "tutorialActionCount[" + tutorialContext + "]", 0 ) // TODO: Add persistence var
-}
-
-
-bool function WasTutorialContextCompleted( entity player, int tutorialContext )
-{
-	return file.playerTutorialContextHistory[player][tutorialContext]
-}
-
-
-bool function IsTutorialContextCompleted( entity player, int tutorialContext )
-{
-	array<InputHint> inputHints = file.contextInputHintMap[tutorialContext]
-
-	int contextBitField = player.GetPersistentVarAsInt( "tutorialActionCount[" + tutorialContext + "]" )
-
-	foreach ( bitIndex, InputHint inputHint in inputHints )
+	void function ResetPlayerTutorialContext( entity player, int tutorialContext )
 	{
-		if ( IsBitFlagSet( contextBitField, (1 << bitIndex) ) )
-			continue
-
-		return false
+		player.SetPersistentVar( "tutorialActionCount[" + tutorialContext + "]", 0 ) // TODO: Add persistence var
 	}
 
-	return true
-}
-
-
-void function SetTutorialInputCompleted( entity player, InputHint completedHint )
-{
-	array<InputHint> inputHints = file.contextInputHintMap[completedHint.context]
-
-	int contextBitField = player.GetPersistentVarAsInt( "tutorialActionCount[" + completedHint.context + "]" )
-
-	foreach ( bitIndex, InputHint inputHint in inputHints )
+	bool function WasTutorialContextCompleted( entity player, int tutorialContext )
 	{
-		if ( inputHint != completedHint )
-			continue
+		return file.playerTutorialContextHistory[ player ][ tutorialContext ]
+	}
 
-		contextBitField = contextBitField | (1 << bitIndex)
-		player.SetPersistentVar( "tutorialActionCount[" + completedHint.context + "]", contextBitField )
-		break
-	} // TODO: [SERVER] Persistent data not available for client #0
-}
+	bool function IsTutorialContextCompleted( entity player, int tutorialContext )
+	{
+		array<InputHint> inputHints = file.contextInputHintMap[ tutorialContext ]
 
+		int contextBitField = player.GetPersistentVarAsInt( "tutorialActionCount[" + tutorialContext + "]" )
 
-void function UpdateActionCount( entity player, InputHint inputHint )
-{
-	if ( player.GetPlayerNetInt( "tutorialContext" ) != inputHint.context )
-		return
+		foreach ( bitIndex, InputHint inputHint in inputHints )
+		{
+			if ( IsBitFlagSet( contextBitField, ( 1 << bitIndex ) ) )
+				continue
 
-	Remote_CallFunction_NonReplay( player, "ServerCallback_ActionCountUpdated", inputHint.index, 1 )
+			return false
+		}
 
-	SetTutorialInputCompleted( player, inputHint )
-}
+		return true
+	}
 
+	void function SetTutorialInputCompleted( entity player, InputHint completedHint )
+	{
+		array<InputHint> inputHints = file.contextInputHintMap[ completedHint.context ]
+
+		int contextBitField = player.GetPersistentVarAsInt( "tutorialActionCount[" + completedHint.context + "]" )
+
+		foreach ( bitIndex, InputHint inputHint in inputHints )
+		{
+			if ( inputHint != completedHint )
+				continue
+
+			contextBitField = contextBitField | ( 1 << bitIndex )
+			player.SetPersistentVar( "tutorialActionCount[" + completedHint.context + "]", contextBitField )
+			break
+		} // TODO: [SERVER] Persistent data not available for client #0
+	}
+
+	void function UpdateActionCount( entity player, InputHint inputHint )
+	{
+		if ( player.GetPlayerNetInt( "tutorialContext" ) != inputHint.context )
+			return
+
+		Remote_CallFunction_NonReplay( player, "ServerCallback_ActionCountUpdated", inputHint.index, 1 )
+
+		SetTutorialInputCompleted( player, inputHint )
+	}
 
 #elseif CLIENT
-void function OnLocalClientConnected( entity player )
-{/*
+	void function OnLocalClientConnected( entity player )
+	{
+	/*
 	int usedIndices = 0
 	foreach ( index, inputHint in file.inputHints )
 	{
@@ -389,123 +397,118 @@ void function OnLocalClientConnected( entity player )
 			var hintRui = CreateCockpitRui( $"ui/tutorial_hint_line.rpak" )
 			RuiSetString( hintRui, "hintText", inputHint.hintText )
 			RuiSetInt( hintRui, "hintOffset", usedIndices )
-	
+
 			inputHint.rui = hintRui
 			usedIndices++
 		}
 	}*/
-}
-
-void function OnFullUpdate()
-{
-	printt( "tutorial: OnFullUpdate" )
-	entity player = GetLocalClientPlayer()
-	if ( !IsValid( player ) )
-		return
-
-	int context = player.GetPlayerNetInt( "tutorialContext" )
-	array<InputHint> inputHints = file.contextInputHintMap[ context ]
-
-	if ( context == eTutorialContext.ORDNANCE )
-	{
-		if ( !IsTutorialInputCompleted( player, inputHints[ ORDINANCE_MENU_STEP_INDEX ] ) )
-			ServerCallback_MonitorCommsMenuUsage( 0 )
-	}
-	else if ( context == eTutorialContext.PING )
-	{
-		if ( !IsTutorialInputCompleted( player, inputHints[ PING_MENU_STEP_INDEX ] ) )
-			ServerCallback_MonitorCommsMenuUsage( 1 )
-	}
-}
-
-void function OnTutorialContextChanged( entity player, int old, int new, bool actuallyChanged )
-{
-	if ( player != GetLocalClientPlayer() )
-		return
-
-	// TODO: clean file.contextInputHintMap[old]
-
-	if ( new < 0 )
-		return
-
-	foreach ( index, inputHint in file.contextInputHintMap[new] )
-	{
-		var hintRui = CreateFullscreenRui( $"ui/tutorial_hint_line.rpak" )
-		inputHint.rui = hintRui
-		inputHint._completed = false
-
-		RuiSetString( hintRui, "buttonText", inputHint.buttonText )
-		RuiSetString( hintRui, "gamepadButtonText", inputHint.gamepadButtonText )
-		RuiSetString( hintRui, "hintText", inputHint.hintText )
-		RuiSetString( hintRui, "altHintText", inputHint.altHintText )
-		RuiSetInt( hintRui, "hintOffset", index )
-		RuiSetBool( hintRui, "hideWithMenus", inputHint.hideWithMenus )
-
-		if ( IsTutorialInputCompleted( player, inputHint ) )
-			RuiSetBool( hintRui, "hintCompleted", true )
-
-		if ( inputHint.altHintCallback != null )
-			inputHint.altHintCallback( player, inputHint )
 	}
 
-	UpdateTutorialBindingIcons()
-
-	thread ClientTutorialContextThink( player, new )
-}
-
-
-void function ClientTutorialContextThink( entity player, int context )
-{
-	while ( player.GetPlayerNetInt( "tutorialContext" ) == context )
+	void function OnFullUpdate()
 	{
-		foreach ( index, inputHint in file.contextInputHintMap[context] )
-		{
-			RuiSetBool( inputHint.rui, "hintValid", inputHint.triggerCallback( player, inputHint ) )
-		}
-
-		WaitFrame()
-		player = GetLocalClientPlayer()
-
+		printt( "tutorial: OnFullUpdate" )
+		entity player = GetLocalClientPlayer()
 		if ( !IsValid( player ) )
 			return
+
+		int context = player.GetPlayerNetInt( "tutorialContext" )
+		array<InputHint> inputHints = file.contextInputHintMap[ context ]
+
+		if ( context == eTutorialContext.ORDNANCE )
+		{
+			if ( !IsTutorialInputCompleted( player, inputHints[ ORDINANCE_MENU_STEP_INDEX ] ) )
+				ServerCallback_MonitorCommsMenuUsage( 0 )
+		}
+		else if ( context == eTutorialContext.PING )
+		{
+			if ( !IsTutorialInputCompleted( player, inputHints[ PING_MENU_STEP_INDEX ] ) )
+				ServerCallback_MonitorCommsMenuUsage( 1 )
+		}
 	}
 
-	foreach ( index, inputHint in file.contextInputHintMap[ context ] )
+	void function OnTutorialContextChanged( entity player, int old, int new, bool actuallyChanged )
 	{
+		if ( player != GetLocalClientPlayer() )
+			return
+
+		// TODO: clean file.contextInputHintMap[old]
+
+		if ( new < 0 )
+			return
+
+		foreach ( index, inputHint in file.contextInputHintMap[ new ] )
+		{
+			var hintRui = CreateFullscreenRui( $"ui/tutorial_hint_line.rpak" )
+			inputHint.rui = hintRui
+			inputHint._completed = false
+
+			RuiSetString( hintRui, "buttonText", inputHint.buttonText )
+			RuiSetString( hintRui, "gamepadButtonText", inputHint.gamepadButtonText )
+			RuiSetString( hintRui, "hintText", inputHint.hintText )
+			RuiSetString( hintRui, "altHintText", inputHint.altHintText )
+			RuiSetInt( hintRui, "hintOffset", index )
+			RuiSetBool( hintRui, "hideWithMenus", inputHint.hideWithMenus )
+
+			if ( IsTutorialInputCompleted( player, inputHint ) )
+				RuiSetBool( hintRui, "hintCompleted", true )
+
+			if ( inputHint.altHintCallback != null )
+				inputHint.altHintCallback( player, inputHint )
+		}
+
+		UpdateTutorialBindingIcons()
+
+		thread ClientTutorialContextThink( player, new )
+	}
+
+	void function ClientTutorialContextThink( entity player, int context )
+	{
+		while ( player.GetPlayerNetInt( "tutorialContext" ) == context )
+		{
+			foreach ( index, inputHint in file.contextInputHintMap[ context ] )
+			{
+				RuiSetBool( inputHint.rui, "hintValid", inputHint.triggerCallback( player, inputHint ) )
+			}
+
+			WaitFrame()
+			player = GetLocalClientPlayer()
+
+			if ( !IsValid( player ) )
+				return
+		}
+
+		foreach ( index, inputHint in file.contextInputHintMap[ context ] )
+		{
+			if ( inputHint.rui != null )
+			{
+				RuiDestroy( inputHint.rui )
+				inputHint.rui = null
+			}
+		}
+	}
+
+	void function ServerCallback_ActionCountUpdated( int actionIndex, int actionCount )
+	{
+		InputHint inputHint = file.inputHints[ actionIndex ]
+
 		if ( inputHint.rui != null )
 		{
-			RuiDestroy( inputHint.rui )
-			inputHint.rui = null
+			if ( !inputHint._completed )
+			{
+				EmitSoundOnEntity( GetLocalClientPlayer(), "UI_SurvivalTutorial_CheckBox" )
+				inputHint._completed = true
+			}
+
+			RuiSetBool( inputHint.rui, "hintCompleted", true )
 		}
+		// if ( actionCount < inputHint.requiredActionCount )
+		// 	return
+		// if ( inputHint.rui != null )
+		// 	RuiDestroy( inputHint.rui )
+		//
+		// inputHint.rui = null
 	}
-}
-
-
-void function ServerCallback_ActionCountUpdated( int actionIndex, int actionCount )
-{
-	InputHint inputHint = file.inputHints[actionIndex]
-
-	if ( inputHint.rui != null )
-	{
-		if ( !inputHint._completed )
-		{
-			EmitSoundOnEntity( GetLocalClientPlayer(), "UI_SurvivalTutorial_CheckBox" )
-			inputHint._completed = true
-		}
-
-		RuiSetBool( inputHint.rui, "hintCompleted", true )
-	}
-
-	//if ( actionCount < inputHint.requiredActionCount )
-	//	return
-
-	//if ( inputHint.rui != null )
-	//	RuiDestroy( inputHint.rui )
-	//
-	//inputHint.rui = null
-}
 #endif
-
 
 void function PingAltHintInit( entity player, InputHint inputHint )
 {
@@ -513,7 +516,6 @@ void function PingAltHintInit( entity player, InputHint inputHint )
 		RuiTrackBool( inputHint.rui, "showAltHint", player, RUI_TRACK_SCRIPT_NETWORK_VAR_BOOL, GetNetworkedVariableIndex( "isJumpmaster" ) )
 	#endif
 }
-
 
 InputHint function GetInputHintForButtonEnum( int buttonEnum )
 {
@@ -527,7 +529,6 @@ InputHint function GetInputHintForButtonEnum( int buttonEnum )
 
 	unreachable
 }
-
 
 int function GetHintIndexForButtonEnum( int buttonEnum )
 {
@@ -543,67 +544,66 @@ int function GetHintIndexForButtonEnum( int buttonEnum )
 }
 
 #if CLIENT
-void function UpdateTutorialBindingIcons()
-{
-	array<InputHint> movementHints = file.contextInputHintMap[eTutorialContext.MOVEMENT]
-	for ( int i = 0; i < movementHints.len(); ++i )
+	void function UpdateTutorialBindingIcons()
 	{
-		if ( movementHints[i].rui == null )
-			continue
-
-		if ( movementHints[i].triggerButtonEnum == IN_FORWARD )
+		array<InputHint> movementHints = file.contextInputHintMap[ eTutorialContext.MOVEMENT ]
+		for ( int i = 0; i < movementHints.len(); ++i )
 		{
-			int stickLayout = GetConVarInt( "gamepad_stick_layout" )
-			Assert( stickLayout >= 0 && stickLayout <= 3 )
-			string gamepadHintStringForMovement = ""
+			if ( movementHints[ i ].rui == null )
+				continue
 
-			if ( stickLayout == 0 )
-				gamepadHintStringForMovement = "%S2_UP%"
-			else if ( stickLayout == 1 )
-				gamepadHintStringForMovement = "%S1_UP%"
-			else if ( stickLayout == 2 || stickLayout == 3 )
-				gamepadHintStringForMovement = "%S2_UP% %S1_UP%"
+			if ( movementHints[ i ].triggerButtonEnum == IN_FORWARD )
+			{
+				int stickLayout = GetConVarInt( "gamepad_stick_layout" )
+				Assert( stickLayout >= 0 && stickLayout <= 3 )
+				string gamepadHintStringForMovement = ""
 
-			movementHints[i].gamepadButtonText = gamepadHintStringForMovement
+				if ( stickLayout == 0 )
+					gamepadHintStringForMovement = "%S2_UP%"
+				else if ( stickLayout == 1 )
+					gamepadHintStringForMovement = "%S1_UP%"
+				else if ( stickLayout == 2 || stickLayout == 3 )
+					gamepadHintStringForMovement = "%S2_UP% %S1_UP%"
 
-			RuiSetString( movementHints[i].rui, "gamepadButtonText", movementHints[i].gamepadButtonText )
+				movementHints[ i ].gamepadButtonText = gamepadHintStringForMovement
 
-			break
+				RuiSetString( movementHints[ i ].rui, "gamepadButtonText", movementHints[ i ].gamepadButtonText )
+
+				break
+			}
 		}
 	}
-}
 
-void function UpdateTutorialWhenOptionsChange()
-{
-	UpdateTutorialBindingIcons()
-}
+	void function UpdateTutorialWhenOptionsChange()
+	{
+		UpdateTutorialBindingIcons()
+	}
 #endif
 
 #if SERVER || CLIENT
-bool function IsTutorialInputCompleted( entity player, InputHint completedHint )
-{
-	array<InputHint> inputHints = file.contextInputHintMap[completedHint.context]
-
-	int contextBitField = player.GetPersistentVarAsInt( "tutorialActionCount[" + completedHint.context + "]" )
-
-	foreach ( bitIndex, InputHint inputHint in inputHints )
+	bool function IsTutorialInputCompleted( entity player, InputHint completedHint )
 	{
-		if ( inputHint != completedHint )
-			continue
+		array<InputHint> inputHints = file.contextInputHintMap[ completedHint.context ]
 
-		if ( IsBitFlagSet( contextBitField, (1 << bitIndex) ) )
+		int contextBitField = player.GetPersistentVarAsInt( "tutorialActionCount[" + completedHint.context + "]" )
+
+		foreach ( bitIndex, InputHint inputHint in inputHints )
 		{
-			return false
-		}
-		else
-		{
-			return false
+			if ( inputHint != completedHint )
+				continue
+
+			if ( IsBitFlagSet( contextBitField, ( 1 << bitIndex ) ) )
+			{
+				return false
+			}
+			else
+			{
+				return false
+			}
 		}
 
+		return false
 	}
-
-	return false
-}
 #endif
 
 void function AddInputHint( int hintContext, int triggerButtonEnum, string buttonText, string hintText, bool functionref( entity, InputHint ) inputPressedCallback, string altHintText = "", void functionref( entity, InputHint ) altHintCallback = null, string gamePadButtonText = "" )
@@ -618,22 +618,23 @@ void function AddInputHint( int hintContext, int triggerButtonEnum, string butto
 	inputHint.altHintCallback = altHintCallback
 	inputHint.index = file.inputHints.len()
 	inputHint.context = hintContext
-	inputHint.hideWithMenus = (hintContext != eTutorialContext.PRELAUNCH)
+	inputHint.hideWithMenus = ( hintContext != eTutorialContext.PRELAUNCH )
 
 	file.inputHints.append( inputHint )
 
-	file.contextInputHintMap[hintContext].append( inputHint )
+	file.contextInputHintMap[ hintContext ].append( inputHint )
 
 	#if SERVER
 		if ( triggerButtonEnum <= 0 )
 			return
 
-		baseInputCallacks[triggerButtonEnum] <- void function( entity player ) : (triggerButtonEnum) {
-			RunInputHintCallback( player, triggerButtonEnum )
-		}
+		baseInputCallacks[ triggerButtonEnum ] <-
+			void function( entity player ) : ( triggerButtonEnum )
+			{
+				RunInputHintCallback( player, triggerButtonEnum )
+			}
 	#endif
 }
-
 
 void function RunInputHintCallback( entity player, int buttonEnum )
 {
@@ -646,11 +647,10 @@ void function RunInputHintCallback( entity player, int buttonEnum )
 	}
 }
 
-
 bool function TryActionMove( entity player, InputHint inputHint )
 {
 	#if SERVER
-		if ( player.GetVelocity() == <0, 0, 0> )
+		if ( player.GetVelocity() == < 0, 0, 0 > )
 			return false
 
 		UpdateActionCount( player, inputHint )
@@ -658,7 +658,6 @@ bool function TryActionMove( entity player, InputHint inputHint )
 
 	return true
 }
-
 
 bool function TryActionJump( entity player, InputHint inputHint )
 {
@@ -672,7 +671,6 @@ bool function TryActionJump( entity player, InputHint inputHint )
 	return true
 }
 
-
 bool function TryActionSprint( entity player, InputHint inputHint )
 {
 	#if SERVER
@@ -685,11 +683,10 @@ bool function TryActionSprint( entity player, InputHint inputHint )
 	return true
 }
 
-
 bool function TryActionHolster( entity player, InputHint inputHint )
 {
 	#if SERVER
-		entity weapon = player.GetActiveWeapon(0)
+		entity weapon = player.GetActiveWeapon( 0 )
 		if ( !IsValid( weapon ) || weapon.GetWeaponClassName() != "mp_weapon_melee_survival" )
 			return false
 		UpdateActionCount( player, inputHint )
@@ -697,7 +694,6 @@ bool function TryActionHolster( entity player, InputHint inputHint )
 
 	return true
 }
-
 
 bool function TryActionCrouch( entity player, InputHint inputHint )
 {
@@ -714,7 +710,7 @@ bool function TryActionCrouch( entity player, InputHint inputHint )
 		if ( player.IsStanding() || player.IsCrouched() )
 			return false
 
-		//thread TryActionCrouch_Internal( player, inputHint )
+		// thread TryActionCrouch_Internal( player, inputHint )
 		UpdateActionCount( player, inputHint )
 	#else
 		if ( player.IsSprinting() )
@@ -723,7 +719,6 @@ bool function TryActionCrouch( entity player, InputHint inputHint )
 
 	return true
 }
-
 
 bool function TryActionCrouch_Internal( entity player, InputHint inputHint )
 {
@@ -743,7 +738,6 @@ bool function TryActionCrouch_Internal( entity player, InputHint inputHint )
 	return true
 }
 
-
 bool function TryActionTactical( entity player, InputHint inputHint )
 {
 	entity weapon = player.GetOffhandWeapon( OFFHAND_TACTICAL )
@@ -761,7 +755,6 @@ bool function TryActionTactical( entity player, InputHint inputHint )
 	return true
 }
 
-
 bool function TryActionSlide( entity player, InputHint inputHint )
 {
 	#if SERVER
@@ -776,7 +769,6 @@ bool function TryActionSlide( entity player, InputHint inputHint )
 
 	return true
 }
-
 
 bool function TryActionFireMode( entity player, InputHint inputHint )
 {
@@ -797,7 +789,6 @@ bool function TryActionFireMode( entity player, InputHint inputHint )
 	return true
 }
 
-
 bool function TryActionWeaponCycle( entity player, InputHint inputHint )
 {
 	if ( SURVIVAL_GetPrimaryWeapons( player ).len() < 2 )
@@ -810,7 +801,6 @@ bool function TryActionWeaponCycle( entity player, InputHint inputHint )
 	return true
 }
 
-
 bool function TryActionPing( entity player, InputHint inputHint )
 {
 	#if SERVER
@@ -819,7 +809,6 @@ bool function TryActionPing( entity player, InputHint inputHint )
 
 	return true
 }
-
 
 bool function TryActionADS( entity player, InputHint inputHint )
 {
@@ -837,7 +826,6 @@ bool function TryActionADS( entity player, InputHint inputHint )
 	return true
 }
 
-
 bool function TryActionFreeLook( entity player, InputHint inputHint )
 {
 	#if SERVER
@@ -849,7 +837,6 @@ bool function TryActionFreeLook( entity player, InputHint inputHint )
 
 	return true
 }
-
 
 bool function TryActionReload( entity player, InputHint inputHint )
 {
@@ -869,7 +856,6 @@ bool function TryActionReload( entity player, InputHint inputHint )
 
 	return true
 }
-
 
 bool function TryActionBlank( entity player, InputHint inputHint )
 {

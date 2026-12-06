@@ -11,7 +11,6 @@ global function VGUISetupGeneric
 global function Create_Display
 global function AddPanelUpdateCallback
 
-
 const HEAVY_TURRET_HEALTH_STR = "Health: %d%%"
 const HEAVY_TURRET_REPAIR_STR = "Progress: %d%%"
 const HEAVY_TURRET_REBOOT_STR = "Some indicator"
@@ -63,8 +62,8 @@ void function DestroyCallback_Panel( entity panel )
 		panel.s.HudVGUI = null
 	}
 
-    if ( "particleEffect" in panel.s && panel.s.particleEffect != null && EffectDoesExist( panel.s.particleEffect ) )
-    	EffectStop( panel.s.particleEffect, true, false )
+	if ( "particleEffect" in panel.s && panel.s.particleEffect != null && EffectDoesExist( panel.s.particleEffect ) )
+		EffectStop( panel.s.particleEffect, true, false )
 }
 
 void function ControlPanelInit( entity panel )
@@ -99,7 +98,7 @@ void function ControlPanelInit( entity panel )
 
 void function RegisterWithPanel( entity ent )
 {
-	//printt( "RegisterWithPanel", ent.GetTargetName() )
+	// printt( "RegisterWithPanel", ent.GetTargetName() )
 	ent.EndSignal( "OnDestroy" )
 	entity panel = ent.GetControlPanel()
 
@@ -150,7 +149,7 @@ void function ControlPanelRefresh( entity panel )
 
 	if ( CanUpdateVGUI( panel ) )
 	{
-		panel.s.VGUIFunc( panel )	// Update the panel vgui screen to match the state of the target(s)
+		panel.s.VGUIFunc( panel ) // Update the panel vgui screen to match the state of the target(s)
 		UpdateParticleSystem( panel )
 	}
 }
@@ -176,23 +175,17 @@ void function Create_Display( entity panel )
 		panel.s.HudVGUI.Destroy()
 		panel.s.HudVGUI = null
 	}
-
-	//int bottomLeftID = panel.LookupAttachment( "PANEL_SCREEN_BL" )
-	//int topRightID = panel.LookupAttachment( "PANEL_SCREEN_TR" )
-
-	//float[2] size = ComputeSizeForAttachments( panel, bottomLeftID, topRightID, false )
-
-	//vector origin = panel.GetAttachmentOrigin( bottomLeftID )
-	//vector angles = panel.GetAttachmentAngles( bottomLeftID )
-
+	// int bottomLeftID = panel.LookupAttachment( "PANEL_SCREEN_BL" )
+	// int topRightID = panel.LookupAttachment( "PANEL_SCREEN_TR" )
+	// float[2] size = ComputeSizeForAttachments( panel, bottomLeftID, topRightID, false )
+	// vector origin = panel.GetAttachmentOrigin( bottomLeftID )
+	// vector angles = panel.GetAttachmentAngles( bottomLeftID )
 	// push the origin "out" slightly, since the tags are coplanar with the geo
-	//origin += AnglesToUp( angles ) * 0.05
-
-	//panel.s.HudVGUI = CreateClientsideVGuiScreen( panel.s.resfile, VGUI_SCREEN_PASS_WORLD, origin, angles, size[0], size[1] )
-	//panel.s.HudVGUI.s.panel <- panel.s.HudVGUI.GetPanel() // This is a different panel than the Control Panel
-	//panel.s.HudVGUI.SetParent( panel, "PANEL_SCREEN_BL" )
-
-	//panel.s.VGUISetupFunc( panel )
+	// origin += AnglesToUp( angles ) * 0.05
+	// panel.s.HudVGUI = CreateClientsideVGuiScreen( panel.s.resfile, VGUI_SCREEN_PASS_WORLD, origin, angles, size[0], size[1] )
+	// panel.s.HudVGUI.s.panel <- panel.s.HudVGUI.GetPanel() // This is a different panel than the Control Panel
+	// panel.s.HudVGUI.SetParent( panel, "PANEL_SCREEN_BL" )
+	// panel.s.VGUISetupFunc( panel )
 }
 
 void function VGUIUpdateSpectre( panel )

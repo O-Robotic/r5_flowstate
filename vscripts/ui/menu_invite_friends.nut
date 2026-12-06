@@ -1,8 +1,6 @@
-
 global function InitInviteFriendsMenu
 
 const UPDATE_RATE = 1.0
-
 
 struct
 {
@@ -14,7 +12,6 @@ struct
 	FriendsData& friendsData
 } file
 
-
 void function InitInviteFriendsMenu( var newMenuArg )
 {
 	var menu = GetMenu( "InviteFriendsMenu" )
@@ -23,9 +20,8 @@ void function InitInviteFriendsMenu( var newMenuArg )
 
 	AddMenuEventHandler( menu, eUIEvent.MENU_OPEN, InviteFriendsMenu_OnOpen )
 	AddMenuEventHandler( menu, eUIEvent.MENU_CLOSE, InviteFriendsMenu_OnClose )
-
-	//AddMenuFooterOption( menu, LEFT, BUTTON_A, true, "#A_BUTTON_INVITE", "", null, OLD_IsOnlineFriendFocused )
-	//AddMenuFooterOption( menu, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
+	// AddMenuFooterOption( menu, LEFT, BUTTON_A, true, "#A_BUTTON_INVITE", "", null, OLD_IsOnlineFriendFocused )
+	// AddMenuFooterOption( menu, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 }
 
 void function InviteFriendsMenu_OnOpen()
@@ -33,14 +29,13 @@ void function InviteFriendsMenu_OnOpen()
 	UI_SetPresentationType( ePresentationType.NO_MODELS )
 
 	InviteFriendsMenu_Update()
-
-	//while ( GetTopNonDialogMenu() == file.menu )
-	//{
-	//	file.friendsData = GetFriendsData( true )
-	//	OLD_UpdateDisplay()
+	// while ( GetTopNonDialogMenu() == file.menu )
+	// {
+	// 	file.friendsData = GetFriendsData( true )
+	// 	OLD_UpdateDisplay()
 	//
-	//	wait UPDATE_RATE
-	//}
+	// 	wait UPDATE_RATE
+	// }
 }
 
 void function InviteFriendsMenu_Update()
@@ -55,24 +50,24 @@ void function InviteFriendsMenu_Update()
 	Hud_InitGridButtons( file.friendList, file.friends.len() )
 	var scrollPanel = Hud_GetChild( file.friendList, "ScrollPanel" )
 	for ( int i = 0; i < file.friends.len(); i++ )
-		FriendButton_Init( Hud_GetChild( scrollPanel, "GridButton" + i ), file.friends[i] )
+		FriendButton_Init( Hud_GetChild( scrollPanel, "GridButton" + i ), file.friends[ i ] )
 }
 
 void function InviteFriendsMenu_OnClose()
 {
-	//foreach ( button in file.buttonToFriend )
-	//{
-	//	Hud_RemoveEventHandler( button, UIE_GET_FOCUS, FriendButton_OnGetFocus )
-	//	Hud_RemoveEventHandler( button, UIE_CLICK, FriendButton_OnActivate )
-	//}
+	// foreach ( button in file.buttonToFriend )
+	// {
+	// 	Hud_RemoveEventHandler( button, UIE_GET_FOCUS, FriendButton_OnGetFocus )
+	// 	Hud_RemoveEventHandler( button, UIE_CLICK, FriendButton_OnActivate )
+	// }
 
 	file.buttonToFriend.clear()
 }
 
 void function FriendButton_Init( var button, Friend friend )
 {
-	//Hud_AddEventHandler( button, UIE_GET_FOCUS, FriendButton_OnGetFocus )
-	//Hud_AddEventHandler( button, UIE_CLICK, FriendButton_OnActivate )
+	// Hud_AddEventHandler( button, UIE_GET_FOCUS, FriendButton_OnGetFocus )
+	// Hud_AddEventHandler( button, UIE_CLICK, FriendButton_OnActivate )
 
 	var rui = Hud_GetRui( button )
 	RuiSetString( rui, "buttonText", friend.name )
@@ -80,7 +75,7 @@ void function FriendButton_Init( var button, Friend friend )
 	bool isOffline = friend.status == eFriendStatus.OFFLINE
 	Hud_SetEnabled( button, !isOffline )
 
-	file.buttonToFriend[button] <- friend
+	file.buttonToFriend[ button ] <- friend
 }
 
 /*void function OLD_UpdateDisplay()

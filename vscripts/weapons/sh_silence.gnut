@@ -1,4 +1,4 @@
-untyped //(mk): required for CPlayer class functions
+untyped // (mk): required for CPlayer class functions
 
 #if SERVER
 	global function SilenceThink
@@ -10,8 +10,7 @@ global function MpAbilitySharedSilence_Init
 	global function Silenced_WeaponStatusCheck
 #endif //CLIENT
 
-
-//SILENCE FX
+// SILENCE FX
 const asset FX_SILENCE_REV_VICTIM_1P = $"P_bSilent_screen_CP"
 const asset FX_SILENCE_REV_VICTIM_3P = $"P_bSilent_body"
 const asset SHADOW_SCREEN_FX = $"P_Bshadow_screen"
@@ -28,64 +27,62 @@ struct
 {
 	int colorCorrectionRev
 	int ScreenFxIdRev
-	table<int,float> teamDebounceTimes
+	table<int, float> teamDebounceTimes
 
 	array<int> silenceStatusEffects
 
 	float effectDurationRev
-	float silence_interrupt_duration 	= 0.25
-	bool interrupted_disables_heal 		= true
-	bool interrupted_stops_finishers 	= true
+	float silence_interrupt_duration = 0.25
+	bool interrupted_disables_heal = true
+	bool interrupted_stops_finishers = true
 
 	#if SERVER
 		array<string> abilitiesToCancel
 	#endif
-	
 } file
 
 void function MpAbilitySharedSilence_Init()
 {
 	var interrupted_disables_heal = GetWeaponInfoFileKeyField_Global( "mp_ability_silence", "interrupted_disables_heal" )
-	if( interrupted_disables_heal != null )
+	if ( interrupted_disables_heal != null )
 		file.interrupted_disables_heal = bool( expect int( interrupted_disables_heal ) )
-		
+
 	var interrupted_stops_finishers = GetWeaponInfoFileKeyField_Global( "mp_ability_silence", "interrupted_stops_finishers" )
-	if( interrupted_stops_finishers != null )
+	if ( interrupted_stops_finishers != null )
 		file.interrupted_stops_finishers = bool( expect int( interrupted_stops_finishers ) )
-		
+
 	var silence_interrupt_duration = GetWeaponInfoFileKeyField_Global( "mp_ability_silence", "silence_interrupt_duration" )
-	if( silence_interrupt_duration != null )
+	if ( silence_interrupt_duration != null )
 		file.silence_interrupt_duration = expect float( silence_interrupt_duration )
 
 	RegisterSignal( "Interrupted" )
 
-#if CLIENT
-	AddCallback_OnWeaponStatusUpdate( Silenced_WeaponStatusCheck )
+	#if CLIENT
+		AddCallback_OnWeaponStatusUpdate( Silenced_WeaponStatusCheck )
 
-	RegisterSignal( "AbilitySilence_StopColorCorrection" )
-	file.ScreenFxIdRev = PrecacheParticleSystem( FX_SILENCE_REV_VICTIM_1P )
-	file.colorCorrectionRev = ColorCorrection_Register( "materials/correction/ability_silence.raw_hdr" )
+		RegisterSignal( "AbilitySilence_StopColorCorrection" )
+		file.ScreenFxIdRev = PrecacheParticleSystem( FX_SILENCE_REV_VICTIM_1P )
+		file.colorCorrectionRev = ColorCorrection_Register( "materials/correction/ability_silence.raw_hdr" )
 
-	StatusEffect_RegisterEnabledCallback( eStatusEffect.silenced_rev_visuals, AbilitySilence_StartVisualEffect )
-	StatusEffect_RegisterDisabledCallback( eStatusEffect.silenced_rev_visuals, AbilitySilence_StopVisualEffect )
+		StatusEffect_RegisterEnabledCallback( eStatusEffect.silenced_rev_visuals, AbilitySilence_StartVisualEffect )
+		StatusEffect_RegisterDisabledCallback( eStatusEffect.silenced_rev_visuals, AbilitySilence_StopVisualEffect )
 
-	StatusEffect_RegisterEnabledCallback( eStatusEffect.interrupted, Interrupted_ClientCallbacks )
+		StatusEffect_RegisterEnabledCallback( eStatusEffect.interrupted, Interrupted_ClientCallbacks )
 
-#else //#if SERVER
-	Bleedout_AddCallback_OnPlayerStartBleedout( OnPlayerStartBleedout_Silence )
-	RegisterSignal( "StopSilence")
+	#else //#if SERVER
+		Bleedout_AddCallback_OnPlayerStartBleedout( OnPlayerStartBleedout_Silence )
+		RegisterSignal( "StopSilence" )
 
-	file.abilitiesToCancel = 
-	[
-		"mp_weapon_grenade_bangalore",
-		"mp_ability_silence",
-		"mp_ability_gibraltar_shield",
-		"mp_ability_phase_walk",
-		"mp_ability_phase_tunnel",
-		"mp_weapon_zipline",
-	]
-
-#endif //SERVER
+		file.abilitiesToCancel =
+			[
+				"mp_weapon_grenade_bangalore",
+				"mp_ability_silence",
+				"mp_ability_gibraltar_shield",
+				"mp_ability_phase_walk",
+				"mp_ability_phase_tunnel",
+				"mp_weapon_zipline"
+			]
+	#endif //SERVER
 }
 
 #if SERVER
@@ -94,7 +91,7 @@ void function MpAbilitySharedSilence_Init()
 		ent.EndSignal( "OnDestroy", "OnDeath", "StopSilence" )
 		ent.EndSignal( "CleanUpPlayerAbilities" )
 
-		//Play effect on player so we can see they are silenced.
+		// Play effect on player so we can see they are silenced.
 		int attachmentID = ent.LookupAttachment( "CHESTFOCUS" )
 		int fxID
 		int silenceVisualsStatusEffect
@@ -103,33 +100,33 @@ void function MpAbilitySharedSilence_Init()
 
 		if ( PlayerHasPassive( silenceOwner, ePassives.PAS_DEATHSTALKER ) )
 		{
-			fxID                = GetParticleSystemIndex( FX_SILENCE_REV_VICTIM_3P )
+			fxID = GetParticleSystemIndex( FX_SILENCE_REV_VICTIM_3P )
 			silenceVisualsStatusEffect = eStatusEffect.silenced_rev_visuals
 		}
 
-		entity fx = StartParticleEffectOnEntity_ReturnEntity ( ent, fxID, FX_PATTACH_POINT_FOLLOW, attachmentID )
+		entity fx = StartParticleEffectOnEntity_ReturnEntity( ent, fxID, FX_PATTACH_POINT_FOLLOW, attachmentID )
 		fx.kv.VisibilityFlags = ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY
 		fx.SetOwner( ent )
 
 		SetCanDoDamageCallout( ent, false )
-		int victimTeam = ent.GetTeam() //Ent is assumed to be a player above
+		int victimTeam = ent.GetTeam() // Ent is assumed to be a player above
 
-		//Seer's silence is short enough that we're going to turn off the battle chatter for it.  The focus is more on the interrupt than a long term disable.
+		// Seer's silence is short enough that we're going to turn off the battle chatter for it.  The focus is more on the interrupt than a long term disable.
 		bool playBattleChatter = PlayerHasPassive( silenceOwner, ePassives.PAS_DEATHSTALKER )
 
 		if ( playBattleChatter )
 		{
 			if ( victimTeam in file.teamDebounceTimes )
 			{
-				if ( file.teamDebounceTimes[victimTeam] < Time() )
+				if ( file.teamDebounceTimes[ victimTeam ] < Time() )
 				{
-					file.teamDebounceTimes[victimTeam] = Time() + silenceAreaDuration
+					file.teamDebounceTimes[ victimTeam ] = Time() + silenceAreaDuration
 					PlayBattleChatterLineToSpeakerAndTeam( ent, "bc_abilitiesBlocked" )
 				}
 			}
 			else
 			{
-				file.teamDebounceTimes[victimTeam] <- Time() + silenceAreaDuration
+				file.teamDebounceTimes[ victimTeam ] <- Time() + silenceAreaDuration
 				PlayBattleChatterLineToSpeakerAndTeam( ent, "bc_abilitiesBlocked" )
 			}
 		}
@@ -137,7 +134,7 @@ void function MpAbilitySharedSilence_Init()
 		ent.Signal( "PhaseTunnel_CancelPlacement" )
 		int silenceVisualsHandle
 		int silenceHandle
-		if( isEndless )
+		if ( isEndless )
 		{
 			silenceVisualsHandle = StatusEffect_AddEndless( ent, silenceVisualsStatusEffect, 1.0 )
 			silenceHandle = StatusEffect_AddEndless( ent, eStatusEffect.silenced, 1.0 )
@@ -171,20 +168,20 @@ void function MpAbilitySharedSilence_Init()
 		else
 			EmitSoundOnEntity( ent, silenceLoopSound_3p )
 
-		if( ent.IsPlayer() && silenceOwner.IsPlayer() )
-			AddAssistingPlayerToVictim( silenceOwner, ent, Silence_GetEffectDuration() ) //Note: Only works because we don't have things that prematurely clears status effects, e.g. no cleanse etc.
+		if ( ent.IsPlayer() && silenceOwner.IsPlayer() )
+			AddAssistingPlayerToVictim( silenceOwner, ent, Silence_GetEffectDuration() ) // Note: Only works because we don't have things that prematurely clears status effects, e.g. no cleanse etc.
 
 		bool shouldSwap = true
-		array <entity> activeWeapons = ent.GetAllActiveWeapons()
+		array<entity> activeWeapons = ent.GetAllActiveWeapons()
 		if ( activeWeapons.len() > 0 )
 		{
-			entity activeWeapon = activeWeapons[0]
+			entity activeWeapon = activeWeapons[ 0 ]
 			if ( IsValid( activeWeapon ) )
 				shouldSwap = IsBitFlagSet( activeWeapon.GetWeaponTypeFlags(), WPT_TACTICAL ) || IsBitFlagSet( activeWeapon.GetWeaponTypeFlags(), WPT_ULTIMATE )
 
 			if ( activeWeapons.len() > 1 )
 			{
-				entity offhandWeapon = activeWeapons[1]
+				entity offhandWeapon = activeWeapons[ 1 ]
 				if ( IsValid( offhandWeapon ) )
 				{
 					if ( file.abilitiesToCancel.contains( offhandWeapon.GetWeaponClassName() ) )
@@ -199,24 +196,24 @@ void function MpAbilitySharedSilence_Init()
 		ent.GrappleDetach()
 		DisableOffhandWeapons( ent )
 		ent.Server_DisableAbilities()
-		
-		if( PlayerHasPassive( ent, ePassives.PAS_CRYPTO ) )
+
+		if ( PlayerHasPassive( ent, ePassives.PAS_CRYPTO ) )
 			Drone_ExitView( ent )
 
-		OnThreadEnd
-		(
+		OnThreadEnd(
 			void function() : ( ent, silenceOwner, fx, silenceLoopSound_3p, isEndless, silenceVisualsHandle, silenceHandle )
 			{
 				if ( IsValid( ent ) )
 				{
-					//ent.Server_TurnOffhandWeaponsDisabledOff() (mk): This should not be called raw, else a player oob could end up enabling their weapons while oob when this thread expires
+					// ent.Server_TurnOffhandWeaponsDisabledOff() (mk): This should not be called raw, else
+					// a player oob could end up enabling their weapons while oob when this thread expires
 					EnableOffhandWeapons( ent )
 					ent.Server_EnableAbilities()
 
 					SetCanDoDamageCallout( ent, true )
 					StopSoundOnEntity( ent, silenceLoopSound_3p )
 
-					if( isEndless )
+					if ( isEndless )
 					{
 						StatusEffect_Stop( ent, silenceVisualsHandle )
 						StatusEffect_Stop( ent, silenceHandle )
@@ -253,11 +250,10 @@ void function MpAbilitySharedSilence_Init()
 
 	void function DisableHealing_Thread( entity ent, float duration )
 	{
-		Assert ( IsNewThread(), "Must be threaded off." )
+		Assert( IsNewThread(), "Must be threaded off." )
 		ent.EndSignal( "OnDeath", "OnDestroy", "CleanUpPlayerAbilities" )
 
-		OnThreadEnd
-		(
+		OnThreadEnd(
 			void function() : ( ent )
 			{
 				ent.EnableWeaponTypes( WPT_CONSUMABLE )
@@ -283,10 +279,10 @@ void function MpAbilitySharedSilence_Init()
 			case OFFHAND_LEFT:
 			case OFFHAND_INVENTORY:
 				bool overwrite = false
-				if( slot == OFFHAND_LEFT)
+				if ( slot == OFFHAND_LEFT )
 				{
-					//Some legends have custom tactical RUI's, to ensure we write the silenced information to them, we
-					//overwrite them here
+					// Some legends have custom tactical RUI's, to ensure we write the silenced information to them, we
+					// overwrite them here
 					if ( PlayerHasPassive( player, ePassives.PAS_CRYPTO ) )
 					{
 						overwrite = true
@@ -294,17 +290,16 @@ void function MpAbilitySharedSilence_Init()
 					}
 				}
 
-
 				if ( rui != null )
 				{
 					if ( StatusEffect_GetSeverity( player, eStatusEffect.silenced ) > 0.0 )
 					{
 						if ( !overwrite )
 							RuiSetString( rui, "hintText", "" )
-						
+
 						RuiSetBool( rui, "isSilenced", true )
 						// if ( StatusEffect_GetSeverity( player, eStatusEffect.silenced_rev_visuals ) > 0.0 ) //todo: FIXME
-							// RuiSetInt( rui, "silenceOwner", eSilenceOwner.REVENANT )
+						// RuiSetInt( rui, "silenceOwner", eSilenceOwner.REVENANT )
 					}
 					else
 					{
@@ -325,7 +320,7 @@ void function MpAbilitySharedSilence_Init()
 
 		entity viewPlayer = ent
 
-		//EmitSoundOnEntity( viewPlayer, SILENCE_SOUND_VICTIM )
+		// EmitSoundOnEntity( viewPlayer, SILENCE_SOUND_VICTIM )
 
 		thread AbilitySilence_UpdatePlayerScreenColorCorrection( viewPlayer, statusEffect )
 		int screenFxId
@@ -335,18 +330,18 @@ void function MpAbilitySharedSilence_Init()
 			case eStatusEffect.silenced_rev_visuals:
 				screenFxId = file.ScreenFxIdRev
 				break
+
 			default:
 				Warning( FUNC_NAME() + " unknown silence status effect!  Defaulting to Revenants's" )
 				screenFxId = file.ScreenFxIdRev
 				break
 		}
 
-		int fxHandle = StartParticleEffectOnEntityWithPos( viewPlayer, screenFxId, FX_PATTACH_ABSORIGIN_FOLLOW, -1, viewPlayer.EyePosition(), <0,0,0> )
+		int fxHandle = StartParticleEffectOnEntityWithPos( viewPlayer, screenFxId, FX_PATTACH_ABSORIGIN_FOLLOW, -1, viewPlayer.EyePosition(), < 0, 0, 0 > )
 		EffectSetIsWithCockpit( fxHandle, true )
 
 		thread AbilitySilence_ScreenEffectThread( viewPlayer, fxHandle, statusEffect )
 	}
-
 
 	void function AbilitySilence_StopVisualEffect( entity ent, int statusEffect, bool actuallyChanged )
 	{
@@ -362,30 +357,29 @@ void function MpAbilitySharedSilence_Init()
 		ent.Signal( "AbilitySilence_StopColorCorrection" )
 	}
 
-
 	void function AbilitySilence_UpdatePlayerScreenColorCorrection( entity player, int statusEffect )
 	{
-		Assert ( IsNewThread(), "Must be threaded off." )
-		Assert ( player == GetLocalViewPlayer() )
+		Assert( IsNewThread(), "Must be threaded off." )
+		Assert( player == GetLocalViewPlayer() )
 
 		player.EndSignal( "OnDeath", "OnDestroy", "AbilitySilence_StopColorCorrection" )
 		player.EndSignal( "CleanUpPlayerAbilities" )
 
 		int colorCorrection
 
-		switch( statusEffect )
+		switch ( statusEffect )
 		{
 			case eStatusEffect.silenced_rev_visuals:
 				colorCorrection = file.colorCorrectionRev
 				break
+
 			default:
-				Warning(FUNC_NAME() + " unhandled silenced status effect, defaulting to Revenant's")
+				Warning( FUNC_NAME() + " unhandled silenced status effect, defaulting to Revenant's" )
 				colorCorrection = file.colorCorrectionRev
 				break
 		}
 
-		OnThreadEnd
-		(
+		OnThreadEnd(
 			void function() : ( player, colorCorrection )
 			{
 				ColorCorrection_SetWeight( colorCorrection, 0.0 )
@@ -396,10 +390,10 @@ void function MpAbilitySharedSilence_Init()
 		ColorCorrection_SetExclusive( colorCorrection, true )
 		ColorCorrection_SetWeight( colorCorrection, 1.0 )
 
-		//const LERP_IN_TIME = 0.0125	// hack! because statusEffect doesn't seem to have a lerp in feature?
+		// const LERP_IN_TIME = 0.0125	// hack! because statusEffect doesn't seem to have a lerp in feature?
 		float startTime = Time()
 
-		for( ; ; )
+		for ( ; ; )
 		{
 			float timeRemaining = StatusEffect_GetTimeRemaining( player, statusEffect )
 			float normalizedTime = timeRemaining / Silence_GetEffectDuration()
@@ -409,7 +403,6 @@ void function MpAbilitySharedSilence_Init()
 			WaitFrame()
 		}
 	}
-
 
 	void function AbilitySilence_ScreenEffectThread( entity viewPlayer, int fxHandle, int statusEffect )
 	{
@@ -422,14 +415,14 @@ void function MpAbilitySharedSilence_Init()
 			case eStatusEffect.silenced_rev_visuals:
 				silenceSound = "Silence_Victim_Loop_1p"
 				break
+
 			default:
 				Warning( "%s unknown silence status effect!  Defaulting to Revenants's", FUNC_NAME() )
 				silenceSound = "Silence_Victim_Loop_1p"
 				break
 		}
 
-		OnThreadEnd
-		(
+		OnThreadEnd(
 			void function() : ( fxHandle, viewPlayer, silenceSound )
 			{
 				if ( !EffectDoesExist( fxHandle ) )
@@ -444,12 +437,11 @@ void function MpAbilitySharedSilence_Init()
 			}
 		)
 
-
 		if ( silenceSound != "" )
 			EmitSoundOnEntity( viewPlayer, silenceSound )
-		
+
 		bool stopSoundOnce = false
-		for( ; ; )
+		for ( ; ; )
 		{
 			float timeRemaining = StatusEffect_GetTimeRemaining( viewPlayer, statusEffect )
 			float CP1Value = timeRemaining / Silence_GetEffectDuration()
@@ -457,27 +449,26 @@ void function MpAbilitySharedSilence_Init()
 			if ( !EffectDoesExist( fxHandle ) )
 				break
 
-			EffectSetControlPointVector( fxHandle, 1, <CP1Value, 255, 255> )
+			EffectSetControlPointVector( fxHandle, 1, < CP1Value, 255, 255 > )
 			if ( ( stopSoundOnce == false ) && ( timeRemaining < 3 ) && ( statusEffect == eStatusEffect.silenced_rev_visuals ) )
 			{
 				stopSoundOnce = true
 				StopSoundOnEntity( viewPlayer, silenceSound )
 			}
-			
+
 			WaitFrame()
 		}
 	}
 
-	//The interrupted debuff is set on server, handle any special client side interrupted logic here.
+	// The interrupted debuff is set on server, handle any special client side interrupted logic here.
 	void function Interrupted_ClientCallbacks( entity ent, int statusEffect, bool actuallyChanged )
 	{
 		if ( ent != GetLocalViewPlayer() || ( GetLocalViewPlayer() == GetLocalClientPlayer() && !actuallyChanged ) )
 			return
 
 		Signal( ent, "Interrupted" )
-
-		//if ( GetCurrentPlaylistVarBool( "interrupted_closes_crafting_menu", true ) ) //(mk): Todo
-			//TryCloseCraftingMenu()
+		// if ( GetCurrentPlaylistVarBool( "interrupted_closes_crafting_menu", true ) ) //(mk): Todo
+		// TryCloseCraftingMenu()
 	}
 #endif //CLIENT
 

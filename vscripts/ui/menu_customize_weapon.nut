@@ -2,14 +2,13 @@ global function InitCustomizeWeaponMenu
 
 struct
 {
-	var        menu
-	var        decorationRui
-	var        titleRui
+	var menu
+	var decorationRui
+	var titleRui
 	array<var> weaponTabBodyPanelList
 
 	array<ItemFlavor> weaponList
 } file
-
 
 void function InitCustomizeWeaponMenu( var newMenuArg )
 {
@@ -30,9 +29,8 @@ void function InitCustomizeWeaponMenu( var newMenuArg )
 	AddMenuFooterOption( menu, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 	AddMenuFooterOption( menu, LEFT, BUTTON_A, true, "#A_BUTTON_SELECT", "" )
 	AddMenuFooterOption( menu, LEFT, BUTTON_X, true, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, CustomizeMenus_IsFocusedItemEquippable )
-	//AddMenuFooterOption( menu, LEFT, BUTTON_X, true, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
+	// AddMenuFooterOption( menu, LEFT, BUTTON_X, true, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
 }
-
 
 void function CustomizeWeaponMenu_OnOpen()
 {
@@ -41,7 +39,7 @@ void function CustomizeWeaponMenu_OnOpen()
 	RuiSetGameTime( file.decorationRui, "initTime", Time() )
 	RuiSetString( file.titleRui, "title", Localize( ItemFlavor_GetLongName( GetTopLevelCustomizeContext() ) ).toupper() )
 
-	//AddCallback_OnTopLevelCustomizeContextChanged( file.menu, CustomizeWeaponMenu_Update )
+	// AddCallback_OnTopLevelCustomizeContextChanged( file.menu, CustomizeWeaponMenu_Update )
 	CustomizeWeaponMenu_Update( file.menu )
 
 	if ( uiGlobal.lastMenuNavDirection == MENU_NAV_FORWARD )
@@ -49,43 +47,41 @@ void function CustomizeWeaponMenu_OnOpen()
 		TabData tabData = GetTabDataForPanel( file.menu )
 		ActivateTab( tabData, 0 )
 	}
-	//else
-	//	ActivateTab( file.menu, GetMenuActiveTabIndex( file.menu ) )
+	// else
+	// 	ActivateTab( file.menu, GetMenuActiveTabIndex( file.menu ) )
 }
-
 
 void function CustomizeWeaponMenu_OnShow()
 {
 	UI_SetPresentationType( ePresentationType.WEAPON_SKIN )
 }
 
-
 void function CustomizeWeaponMenu_OnClose()
 {
-	//RemoveCallback_OnTopLevelCustomizeContextChanged( file.menu, CustomizeWeaponMenu_Update )
+	// RemoveCallback_OnTopLevelCustomizeContextChanged( file.menu, CustomizeWeaponMenu_Update )
 	CustomizeWeaponMenu_Update( file.menu )
 }
 
-
 void function CustomizeWeaponMenu_Update( var menu )
 {
-	file.weaponTabBodyPanelList = [
-		Hud_GetChild( menu, "WeaponSkinsPanel0" )
-		Hud_GetChild( menu, "WeaponSkinsPanel1" )
-		Hud_GetChild( menu, "WeaponSkinsPanel2" )
-		Hud_GetChild( menu, "WeaponSkinsPanel3" )
-		Hud_GetChild( menu, "WeaponSkinsPanel4" )
-		Hud_GetChild( menu, "WeaponSkinsPanel5" )
-	]
+	file.weaponTabBodyPanelList =
+		[
+			Hud_GetChild( menu, "WeaponSkinsPanel0" ),
+			Hud_GetChild( menu, "WeaponSkinsPanel1" ),
+			Hud_GetChild( menu, "WeaponSkinsPanel2" ),
+			Hud_GetChild( menu, "WeaponSkinsPanel3" ),
+			Hud_GetChild( menu, "WeaponSkinsPanel4" ),
+			Hud_GetChild( menu, "WeaponSkinsPanel5" )
+		]
 
 	for ( int panelIdx = 0; panelIdx < file.weaponTabBodyPanelList.len(); panelIdx++ )
 	{
-		var tabBodyPanel = file.weaponTabBodyPanelList[panelIdx]
+		var tabBodyPanel = file.weaponTabBodyPanelList[ panelIdx ]
 		WeaponSkinsPanel_SetWeapon( tabBodyPanel, null )
 		if ( panelIdx < file.weaponList.len() )
 		{
-			ItemFlavor weapon = file.weaponList[panelIdx]
-			//Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.WeaponTab[weapon], OnNewnessQueryChangedUpdatePanelTab, tabBodyPanel )
+			ItemFlavor weapon = file.weaponList[ panelIdx ]
+			// Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.WeaponTab[weapon], OnNewnessQueryChangedUpdatePanelTab, tabBodyPanel )
 		}
 	}
 	file.weaponList.clear()
@@ -102,19 +98,18 @@ void function CustomizeWeaponMenu_Update( var menu )
 
 		foreach ( int weaponIdx, ItemFlavor weapon in file.weaponList )
 		{
-			var tabBodyPanel = file.weaponTabBodyPanelList[weaponIdx]
+			var tabBodyPanel = file.weaponTabBodyPanelList[ weaponIdx ]
 
 			float tabBarLeftOffsetFracIfVisible = 0.434
 			AddTab( menu, tabBodyPanel, Localize( ItemFlavor_GetShortName( weapon ) ).toupper(), false, tabBarLeftOffsetFracIfVisible )
 
 			WeaponSkinsPanel_SetWeapon( tabBodyPanel, weapon )
-			//Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.WeaponTab[weapon], OnNewnessQueryChangedUpdatePanelTab, tabBodyPanel )
+			// Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.WeaponTab[weapon], OnNewnessQueryChangedUpdatePanelTab, tabBodyPanel )
 		}
 	}
 
 	UpdateMenuTabs()
 }
-
 
 void function CustomizeWeaponMenu_OnNavigateBack()
 {
@@ -128,5 +123,4 @@ void function CustomizeWeaponMenu_OnNavigateBack()
 
 	CloseActiveMenu()
 }
-
 

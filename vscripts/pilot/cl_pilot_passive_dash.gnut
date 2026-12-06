@@ -9,7 +9,7 @@ void function CLPilotPassiveDash_Init()
 {
 	RegisterSignal( "DestroyPilotDashMeter" )
 
-	//AddCreatePilotCockpitCallback( OnCreatePilotCockpit )
+	// AddCreatePilotCockpitCallback( OnCreatePilotCockpit )
 	AddCallback_PlayerClassChanged( OnCreatePilotCockpit )
 }
 
@@ -25,10 +25,10 @@ void function CreatePilotDashMeter( entity player )
 
 	file.dashMeterRui = CreateCockpitRui( $"ui/pilot_dash_meter.rpak" )
 	RuiTrackFloat( file.dashMeterRui, "dashFrac", player, RUI_TRACK_PLAYER_SUIT_POWER )
-	RuiSetResolution( file.dashMeterRui, 2560.0 , 1440.0 )
+	RuiSetResolution( file.dashMeterRui, 2560.0, 1440.0 )
 
 	player.EndSignal( "OnDeath" )
-	//cockpit.EndSignal( "OnDestroy" )
+	// cockpit.EndSignal( "OnDestroy" )
 
 	OnThreadEnd(
 		function() : ()
@@ -46,10 +46,10 @@ void function PilotPassiveDash_OnPlayerClassChanged( entity player )
 	if ( player != GetLocalViewPlayer() )
 		return
 
-	wait 4 //wait for GivePlayerDashAbility function to be loaded first
+	wait 4 // wait for GivePlayerDashAbility function to be loaded first
 
-	//show dash bar if player is a pilot with dash passive.
-	if ( IsPilot( player ) && isDashEnabled() )//ePassives.PAS_DASH
+	// show dash bar if player is a pilot with dash passive.
+	if ( IsPilot( player ) && isDashEnabled() ) // ePassives.PAS_DASH
 	{
 		thread CreatePilotDashMeter( player )
 
@@ -58,10 +58,9 @@ void function PilotPassiveDash_OnPlayerClassChanged( entity player )
 	}
 	else
 	{
-		//Do not show dash bar.
-		//RuiSetInt( file.dashMeterRui, "numDashSegments", 0 )
+		// Do not show dash bar.
+		// RuiSetInt( file.dashMeterRui, "numDashSegments", 0 )
 		player.Signal( "DestroyPilotDashMeter" )
 	}
 }
-
 

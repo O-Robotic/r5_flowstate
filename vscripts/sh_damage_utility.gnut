@@ -2,7 +2,6 @@ global function CloneScriptDamageInfo
 global function GetWeaponClassNameFromDamageInfo
 global function GetWeaponClassNameFromDamageInfoClone
 
-
 global function IsInstantDeath
 global function IsTitanCrushDamage
 global function IsMaxRangeShot
@@ -10,15 +9,15 @@ global function IsMidRangeShot
 global function IsSuicide
 
 #if SERVER
-global function CritWeaponInDamageInfo
-global function GetCriticalScaler
-global function HeavyArmorCriticalHitRequired
-global function IsValidHeadShot
-global function IsLegDamage
+	global function CritWeaponInDamageInfo
+	global function GetCriticalScaler
+	global function HeavyArmorCriticalHitRequired
+	global function IsValidHeadShot
+	global function IsLegDamage
 #endif
 
 #if CLIENT
-global function ServerCallback_QuickDeathRumble
+	global function ServerCallback_QuickDeathRumble
 #endif
 
 global struct ScriptDamageInfoClone
@@ -35,7 +34,7 @@ global struct ScriptDamageInfoClone
 	vector damagePosition
 	int hitGroup
 	int hitBox
-	//string deathPackage
+	// string deathPackage
 	int damageType
 	int customDamageType
 	int damageSourceIdentifier
@@ -63,7 +62,7 @@ ScriptDamageInfoClone function CloneScriptDamageInfo( var src )
 	dest.damagePosition = DamageInfo_GetDamagePosition( src )
 	dest.hitGroup = DamageInfo_GetHitGroup( src )
 	dest.hitBox = DamageInfo_GetHitBox( src )
-	//dest.deathPackage = DamageInfo_GetDeathPackage( src )
+	// dest.deathPackage = DamageInfo_GetDeathPackage( src )
 	dest.damageType = DamageInfo_GetDamageType( src )
 	dest.customDamageType = DamageInfo_GetCustomDamageType( src )
 	dest.damageSourceIdentifier = DamageInfo_GetDamageSourceIdentifier( src )
@@ -80,183 +79,182 @@ ScriptDamageInfoClone function CloneScriptDamageInfo( var src )
 }
 
 #if SERVER || CLIENT
-string ornull function GetWeaponClassNameFromDamageInfo( var damageInfo )
-{
-	entity weapon = DamageInfo_GetWeapon( damageInfo )
-	if ( IsValid( weapon ) )
+	string ornull function GetWeaponClassNameFromDamageInfo( var damageInfo )
 	{
-		LootData data = SURVIVAL_GetLootDataFromWeapon( weapon )
-		if ( SURVIVAL_Loot_IsRefValid( data.ref ) )
-			return data.ref
-		return weapon.GetWeaponClassName()
+		entity weapon = DamageInfo_GetWeapon( damageInfo )
+		if ( IsValid( weapon ) )
+		{
+			LootData data = SURVIVAL_GetLootDataFromWeapon( weapon )
+			if ( SURVIVAL_Loot_IsRefValid( data.ref ) )
+				return data.ref
+			return weapon.GetWeaponClassName()
+		}
+
+		string ornull damageWeaponNameOrNull = DamageInfo_GetDamageWeaponName( damageInfo )
+		if ( damageWeaponNameOrNull != null && damageWeaponNameOrNull != "" )
+			return damageWeaponNameOrNull
+
+		entity inflictor = DamageInfo_GetInflictor( damageInfo )
+		if ( IsValid( inflictor ) && inflictor.IsProjectile() )
+			return inflictor.ProjectileGetWeaponClassName()
+
+		int damageSourceID = DamageInfo_GetDamageSourceIdentifier( damageInfo )
+		if ( DamageSourceIDHasString( damageSourceID ) )
+			return DamageSourceIDToString( damageSourceID )
+
+		return null
 	}
-
-	string ornull damageWeaponNameOrNull = DamageInfo_GetDamageWeaponName( damageInfo )
-	if ( damageWeaponNameOrNull != null && damageWeaponNameOrNull != "" )
-		return damageWeaponNameOrNull
-
-	entity inflictor = DamageInfo_GetInflictor( damageInfo )
-	if ( IsValid( inflictor ) && inflictor.IsProjectile() )
-		return inflictor.ProjectileGetWeaponClassName()
-
-	int damageSourceID = DamageInfo_GetDamageSourceIdentifier( damageInfo )
-	if ( DamageSourceIDHasString( damageSourceID ) )
-		return DamageSourceIDToString( damageSourceID )
-
-	return null
-}
 #endif
 
 #if SERVER || CLIENT
-string ornull function GetWeaponClassNameFromDamageInfoClone( ScriptDamageInfoClone dic )
-{
-	if ( dic.damageWeaponName != null && dic.damageWeaponName != "" )
-		return dic.damageWeaponName
+	string ornull function GetWeaponClassNameFromDamageInfoClone( ScriptDamageInfoClone dic )
+	{
+		if ( dic.damageWeaponName != null && dic.damageWeaponName != "" )
+			return dic.damageWeaponName
 
-	if ( IsValid( dic.weapon ) )
-		return dic.weapon.GetWeaponClassName()
+		if ( IsValid( dic.weapon ) )
+			return dic.weapon.GetWeaponClassName()
 
-	if ( IsValid( dic.inflictor ) && dic.inflictor.IsProjectile() )
-		return dic.inflictor.ProjectileGetWeaponClassName()
+		if ( IsValid( dic.inflictor ) && dic.inflictor.IsProjectile() )
+			return dic.inflictor.ProjectileGetWeaponClassName()
 
-	if ( DamageSourceIDHasString( dic.damageSourceIdentifier ) )
-		return DamageSourceIDToString( dic.damageSourceIdentifier )
+		if ( DamageSourceIDHasString( dic.damageSourceIdentifier ) )
+			return DamageSourceIDToString( dic.damageSourceIdentifier )
 
-	return null
-}
+		return null
+	}
 #endif
 
 #if SERVER
 
-bool function HeavyArmorCriticalHitRequired( var damageInfo )
-{
-	entity weapon = DamageInfo_GetWeapon( damageInfo )
-	if ( weapon )
-		return weapon.GetWeaponSettingBool( eWeaponVar.titanarmor_critical_hit_required )
-
-	entity inflictor = DamageInfo_GetInflictor( damageInfo )
-	if ( !inflictor )
-		return false
-	if ( !inflictor.IsProjectile() )
-		return false
-
-	return inflictor.GetProjectileWeaponSettingBool( eWeaponVar.titanarmor_critical_hit_required )
-}
-
-bool function CritWeaponInDamageInfo( var damageInfo )
-{
-	entity weapon = DamageInfo_GetWeapon( damageInfo )
-	if ( weapon )
-		return weapon.GetWeaponSettingBool( eWeaponVar.critical_hit )
-
-	entity inflictor = DamageInfo_GetInflictor( damageInfo )
-	if ( !inflictor )
-		return false
-	if ( !inflictor.IsProjectile() )
-		return false
-
-	return inflictor.GetProjectileWeaponSettingBool( eWeaponVar.critical_hit )
-}
-
-float function GetCriticalScaler( entity ent, var damageInfo )
-{
-	entity attacker = DamageInfo_GetAttacker( damageInfo )
-	int hitBox = DamageInfo_GetHitBox( damageInfo )
-	float damageAmount = DamageInfo_GetDamage( damageInfo )
-
-	if ( !CritWeaponInDamageInfo( damageInfo ) )
-		return 1.0
-
-	if ( !IsCriticalHit( attacker, ent, hitBox, damageAmount, DamageInfo_GetDamageType( damageInfo ) ) )
-		return 1.0
-
-	return DamageInfo_GetDamageCriticalHitScale( damageInfo )
-}
-
-bool function IsValidHeadShot( var damageInfo = null, entity victim = null, entity attacker = null, entity weapon = null, int hitGroup = -1, float attackDist = -1.0, entity inflictor = null )
-{
-	if( Gamemode() == eGamemodes.fs_prophunt )
-		return false
-	
-	// Pass this function damageInfo if you can, otherwise you'll have to fill out all the other params. If using damageInfo you dont need to.
-	if ( damageInfo != null )
+	bool function HeavyArmorCriticalHitRequired( var damageInfo )
 	{
-		if ( DamageInfo_GetCustomDamageType( damageInfo ) & DF_HEADSHOT )
-			return true
+		entity weapon = DamageInfo_GetWeapon( damageInfo )
+		if ( weapon )
+			return weapon.GetWeaponSettingBool( eWeaponVar.titanarmor_critical_hit_required )
 
-		attacker = DamageInfo_GetAttacker( damageInfo )
-		weapon = DamageInfo_GetWeapon( damageInfo )
-		hitGroup = DamageInfo_GetHitGroup( damageInfo )
+		entity inflictor = DamageInfo_GetInflictor( damageInfo )
+		if ( !inflictor )
+			return false
+		if ( !inflictor.IsProjectile() )
+			return false
+
+		return inflictor.GetProjectileWeaponSettingBool( eWeaponVar.titanarmor_critical_hit_required )
+	}
+
+	bool function CritWeaponInDamageInfo( var damageInfo )
+	{
+		entity weapon = DamageInfo_GetWeapon( damageInfo )
+		if ( weapon )
+			return weapon.GetWeaponSettingBool( eWeaponVar.critical_hit )
+
+		entity inflictor = DamageInfo_GetInflictor( damageInfo )
+		if ( !inflictor )
+			return false
+		if ( !inflictor.IsProjectile() )
+			return false
+
+		return inflictor.GetProjectileWeaponSettingBool( eWeaponVar.critical_hit )
+	}
+
+	float function GetCriticalScaler( entity ent, var damageInfo )
+	{
+		entity attacker = DamageInfo_GetAttacker( damageInfo )
 		int hitBox = DamageInfo_GetHitBox( damageInfo )
-		//Some models can be shot that don't have models. Adding victim.GetModelName() check to prevent script error.
-		if ( IsValid( victim ) && hitGroup <= HITGROUP_GENERIC && hitBox >= 0 )
-			hitGroup = GetHitgroupForHitboxOnEntity( victim, DamageInfo_GetHitBox( damageInfo ) )
-		attackDist = DamageInfo_GetDistFromAttackOrigin( damageInfo )
-		inflictor = DamageInfo_GetInflictor( damageInfo )
+		float damageAmount = DamageInfo_GetDamage( damageInfo )
+
+		if ( !CritWeaponInDamageInfo( damageInfo ) )
+			return 1.0
+
+		if ( !IsCriticalHit( attacker, ent, hitBox, damageAmount, DamageInfo_GetDamageType( damageInfo ) ) )
+			return 1.0
+
+		return DamageInfo_GetDamageCriticalHitScale( damageInfo )
 	}
 
-	if ( IsValid( victim ) && victim.e.headshotImmunity )
-		return false
-
-	if ( IsValid( attacker ) && attacker.IsTitan() && (!IsValid( victim ) || !IsSpectre( victim )) )
-		return false
-
-	if ( hitGroup != HITGROUP_HEAD )
-		return false
-
-	if ( !IsValid( attacker ) || !attacker.IsPlayer() )
-		return false
-
-//	if ( IsSpectre( victim ) )
-//	{
-//		return false
-//		//// head shot off?
-//		//int bodygroup = victim.FindBodygroup( "removableHead" )
-//		//if ( bodygroup != -1 && victim.GetBodygroupModelIndex( bodygroup ) == 1 )
-//		//	return false
-//	}
-
-	float headshotDistance = 0
-
-	if ( IsValid( weapon ) )
+	bool function IsValidHeadShot( var damageInfo = null, entity victim = null, entity attacker = null, entity weapon = null, int hitGroup = -1, float attackDist = -1.0, entity inflictor = null )
 	{
-		headshotDistance = GetWeaponHeadshotDistance( weapon )
-
-		if ( attackDist > headshotDistance )
+		if ( Gamemode() == eGamemodes.fs_prophunt )
 			return false
 
-		return weapon.GetAllowHeadShots()
-	}
-	else if ( IsValid( inflictor ) && inflictor.IsProjectile() )
-	{
-		headshotDistance = GetProjectileHeadshotDistance( inflictor )
+		// Pass this function damageInfo if you can, otherwise you'll have to fill out all the other params. If using damageInfo you dont need to.
+		if ( damageInfo != null )
+		{
+			if ( DamageInfo_GetCustomDamageType( damageInfo ) & DF_HEADSHOT )
+				return true
 
-		if ( attackDist > headshotDistance )
+			attacker = DamageInfo_GetAttacker( damageInfo )
+			weapon = DamageInfo_GetWeapon( damageInfo )
+			hitGroup = DamageInfo_GetHitGroup( damageInfo )
+			int hitBox = DamageInfo_GetHitBox( damageInfo )
+			// Some models can be shot that don't have models. Adding victim.GetModelName() check to prevent script error.
+			if ( IsValid( victim ) && hitGroup <= HITGROUP_GENERIC && hitBox >= 0 )
+				hitGroup = GetHitgroupForHitboxOnEntity( victim, DamageInfo_GetHitBox( damageInfo ) )
+			attackDist = DamageInfo_GetDistFromAttackOrigin( damageInfo )
+			inflictor = DamageInfo_GetInflictor( damageInfo )
+		}
+
+		if ( IsValid( victim ) && victim.e.headshotImmunity )
 			return false
 
-		return inflictor.GetProjectileAllowHeadShots()
-	}
+		if ( IsValid( attacker ) && attacker.IsTitan() && ( !IsValid( victim ) || !IsSpectre( victim ) ) )
+			return false
 
-	return false
-}
+		if ( hitGroup != HITGROUP_HEAD )
+			return false
 
-bool function IsLegDamage( entity ent, var damageInfo )
-{
-	int hitGroup = DamageInfo_GetHitGroup( damageInfo )
+		if ( !IsValid( attacker ) || !attacker.IsPlayer() )
+			return false
 
-	if ( hitGroup != HITGROUP_LEFTLEG && hitGroup != HITGROUP_RIGHTLEG )
+		// 	if ( IsSpectre( victim ) )
+		// 	{
+		// 		return false
+		// 		//// head shot off?
+		// 		//int bodygroup = victim.FindBodygroup( "removableHead" )
+		// 		//if ( bodygroup != -1 && victim.GetBodygroupModelIndex( bodygroup ) == 1 )
+		// 		//	return false
+		// 	}
+
+		float headshotDistance = 0
+
+		if ( IsValid( weapon ) )
+		{
+			headshotDistance = GetWeaponHeadshotDistance( weapon )
+
+			if ( attackDist > headshotDistance )
+				return false
+
+			return weapon.GetAllowHeadShots()
+		}
+		else if ( IsValid( inflictor ) && inflictor.IsProjectile() )
+		{
+			headshotDistance = GetProjectileHeadshotDistance( inflictor )
+
+			if ( attackDist > headshotDistance )
+				return false
+
+			return inflictor.GetProjectileAllowHeadShots()
+		}
+
 		return false
-
-	if ( ent.IsPlayer() )
-	{
-		ItemFlavor character = LoadoutSlot_GetItemFlavor( ToEHI( ent ), Loadout_CharacterClass() )
-		if ( CharacterClass_ConsiderLegHitBoxAsTorso( character, DamageInfo_GetHitBox( damageInfo ) ) )
-			return false
 	}
 
-	return true
-}
+	bool function IsLegDamage( entity ent, var damageInfo )
+	{
+		int hitGroup = DamageInfo_GetHitGroup( damageInfo )
 
+		if ( hitGroup != HITGROUP_LEFTLEG && hitGroup != HITGROUP_RIGHTLEG )
+			return false
+
+		if ( ent.IsPlayer() )
+		{
+			ItemFlavor character = LoadoutSlot_GetItemFlavor( ToEHI( ent ), Loadout_CharacterClass() )
+			if ( CharacterClass_ConsiderLegHitBoxAsTorso( character, DamageInfo_GetHitBox( damageInfo ) ) )
+				return false
+		}
+
+		return true
+	}
 
 #endif // SERVER
 
@@ -330,7 +328,7 @@ bool function IsMidRangeShot( var damageInfo )
 	if ( farDist <= nearDist ) // if the far damage is better than near damage, then "max range" is never really valid
 		return false
 
-	//if ( DamageInfo_GetDistFromAttackOrigin( damageInfo ) > nearDist + ((farDist - nearDist) * 0.5))
+	// if ( DamageInfo_GetDistFromAttackOrigin( damageInfo ) > nearDist + ((farDist - nearDist) * 0.5))
 	if ( DamageInfo_GetDistFromAttackOrigin( damageInfo ) > nearDist )
 		return true
 
@@ -384,10 +382,10 @@ bool function IsSuicide( entity attacker, entity victim, int damageSourceId )
 }
 
 #if CLIENT
-void function ServerCallback_QuickDeathRumble()
-{
-	entity player = GetLocalClientPlayer()
-	if ( IsValid( player ) )
-		Rumble_Play( "QuickDeath", { position = player.GetOrigin() } )
-}
+	void function ServerCallback_QuickDeathRumble()
+	{
+		entity player = GetLocalClientPlayer()
+		if ( IsValid( player ) )
+			Rumble_Play( "QuickDeath", { position = player.GetOrigin() } )
+	}
 #endif // CLIENT

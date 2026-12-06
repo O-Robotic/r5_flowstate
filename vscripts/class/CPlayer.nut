@@ -1,6 +1,5 @@
 untyped
 
-
 global function CodeCallback_RegisterClass_CPlayer
 global function PlayerDropsScriptedItems
 global function IsDemigod
@@ -8,12 +7,11 @@ global function EnableDemigod
 global function DisableDemigod
 global function ToggleMute
 global function CommandsEnabled
-global function IsCommandsEnabled 
+global function IsCommandsEnabled
 global function p
 global function HasPlayerSettingMod
 
 int __nextInputHandle = 0
-
 
 global struct PlayerSlowDownEffect
 {
@@ -23,7 +21,7 @@ global struct PlayerSlowDownEffect
 
 function CodeCallback_RegisterClass_CPlayer()
 {
-	//printl( "Class Script: CPlayer" )
+	// printl( "Class Script: CPlayer" )
 
 	CPlayer.ClassName <- "CPlayer"
 	CPlayer.hasSpawned <- null
@@ -80,7 +78,6 @@ function CodeCallback_RegisterClass_CPlayer()
 		this.SetOwner( null )
 		this.kv.VisibilityFlags = ENTITY_VISIBLE_TO_EVERYONE
 
-
 		Assert( !this.GetParent(), this + " should not have a parent yet! - Parent: " + this.GetParent() )
 		Assert( this.s.respawnCount <= 1 || IsMultiplayer(), "Tried to respawn in single player, see callstack" )
 		this.Code_RespawnPlayer( ent )
@@ -95,13 +92,12 @@ function CodeCallback_RegisterClass_CPlayer()
 		DumpStack()
 		this.__SetTrackEntity( ent )
 	}
-	*/
+*/
 
 	function CPlayer::GetDropEntForPoint( origin )
 	{
 		return null
 	}
-
 
 	function CPlayer::GetPlayerClassData( myClass )
 	{
@@ -109,24 +105,20 @@ function CodeCallback_RegisterClass_CPlayer()
 		return this.playerClassData[ myClass ]
 	}
 
-
 	function CPlayer::InitMPClasses()
 	{
 		this.playerClassData = {}
 
-		//Titan_AddPlayer( this )
+		// Titan_AddPlayer( this )
 		Wallrun_AddPlayer( this )
 	}
-
 
 	function CPlayer::InitSPClasses()
 	{
 		this.playerClassData = {}
 		SetTargetName( expect entity( this ), expect string( this.GetTargetName() + this.entindex() ) )
-
-		//Titan_AddPlayer( this )
+		// Titan_AddPlayer( this )
 	}
-
 
 	// function SpawnAsClass()
 	function CPlayer::SpawnAsClass( className = null )
@@ -147,7 +139,6 @@ function CodeCallback_RegisterClass_CPlayer()
 		}
 	}
 
-
 	function CPlayer::GiveScriptWeapon( weaponName, equipSlot = null )
 	{
 		this.scope().GiveScriptWeapon( weaponName, equipSlot )
@@ -157,9 +148,9 @@ function CodeCallback_RegisterClass_CPlayer()
 	{
 		switch ( this.GetPlayerClass() )
 		{
-			//case "titan":
-			//	Titan_OnPlayerDeath( expect entity( this ), damageInfo )
-			//	break
+			// case "titan":
+			// 	Titan_OnPlayerDeath( expect entity( this ), damageInfo )
+			// 	break
 
 			case level.pilotClass:
 				Wallrun_OnPlayerDeath( expect entity( this ), damageInfo )
@@ -182,14 +173,13 @@ function CodeCallback_RegisterClass_CPlayer()
 		PROTO_CleanupTrackedProjectiles( expect entity( this ) )
 	}
 
-
 	function CPlayer::GetClassDataEnts()
 	{
 		local ents = []
 		local added
 
 		if ( this.playerClassData == null )
-			return ents;
+			return ents
 
 		foreach ( ent in this.playerClassData )
 		{
@@ -210,7 +200,6 @@ function CodeCallback_RegisterClass_CPlayer()
 
 		return ents
 	}
-
 
 	function CPlayer::CleanupMPClasses()
 	{
@@ -273,114 +262,112 @@ function CodeCallback_RegisterClass_CPlayer()
 			this.SetMaxHealth( pilotMaxHealth )
 			this.SetHealth( pilotMaxHealth )
 		}
-
-		//if ( this.IsTitan() )
-		//{
-		//	entity soul = expect entity ( this.GetTitanSoul() )
-		//	local index = PlayerSettingsNameToIndex( settings )
-		//	soul.SetPlayerSettingsNum( index )
+		// if ( this.IsTitan() )
+		// {
+		// 	entity soul = expect entity ( this.GetTitanSoul() )
+		// 	local index = PlayerSettingsNameToIndex( settings )
+		// 	soul.SetPlayerSettingsNum( index )
 		//
-		//	foreach ( func in svGlobal.soulSettingsChangeFuncs )
-		//	{
-		//		func( soul )
-		//	}
-		//}
+		// 	foreach ( func in svGlobal.soulSettingsChangeFuncs )
+		// 	{
+		// 		func( soul )
+		// 	}
+		// }
 	}
-	
+
 	function CPlayer::IsTextMuted()
-	{	
-		return expect entity(this).p.bTextmute
+	{
+		return expect entity( this ).p.bTextmute
 	}
-	
+
 	function CPlayer::ToggleMute( toggle )
-	{	
-		entity player = expect entity( this )	
-		
-		if( !IsValid( player ) )
+	{
+		entity player = expect entity( this )
+
+		if ( !IsValid( player ) )
 			return
-		
-		player.p.bTextmute = expect bool ( toggle )		
+
+		player.p.bTextmute = expect bool( toggle )
 		Remote_CallFunction_NonReplay( player, "FS_Toggle_Mute", toggle )
 	}
-	
+
 	function CPlayer::CommandsEnabled( toggle )
 	{
-		this.ClientCommandsEnabled = expect bool ( toggle )
+		this.ClientCommandsEnabled = expect bool( toggle )
 	}
-	
+
 	function CPlayer::IsCommandsEnabled()
 	{
 		return this.ClientCommandsEnabled
 	}
-	
-	//////////////////////////
-	//			GET			//
-	//////////////////////////
-	
-	//TODO(mk): Replace with code entity function
-	
+
+	// ////////////////////////
+	// 			GET			//
+	// ////////////////////////
+
+	// TODO(mk): Replace with code entity function
+
 	#document( "CPlayer::GetPlayerStatString", "Fetch player stat string from player's stat table max.len(30)" )
 	function CPlayer::GetPlayerStatString( statname )
 	{
-		return GetPlayerStatString( expect entity(this).p.UID, expect string( statname ) )
+		return GetPlayerStatString( expect entity( this ).p.UID, expect string( statname ) )
 	}
-	
+
 	#document( "CPlayer::GetPlayerStatBool", "Fetch player stat bool from player's stat table." )
 	function CPlayer::GetPlayerStatBool( statname )
 	{
-		return GetPlayerStatBool( expect entity(this).p.UID, expect string( statname ) )
+		return GetPlayerStatBool( expect entity( this ).p.UID, expect string( statname ) )
 	}
-	
+
 	#document( "CPlayer::GetPlayerStatFloat", "Fetch player stat float from player's stat table." )
 	function CPlayer::GetPlayerStatFloat( statname )
 	{
-		return GetPlayerStatFloat( expect entity(this).p.UID, expect string( statname ) )
+		return GetPlayerStatFloat( expect entity( this ).p.UID, expect string( statname ) )
 	}
-	
+
 	#document( "CPlayer::GetPlayerStatInt", "Fetch player stat int from player's stat table." )
 	function CPlayer::GetPlayerStatInt( statname )
 	{
-		return GetPlayerStatInt( expect entity(this).p.UID, expect string( statname ) )
+		return GetPlayerStatInt( expect entity( this ).p.UID, expect string( statname ) )
 	}
-	
-	
-	//////////////////////////
-	//			SET			//
-	//////////////////////////
-	
-	//TODO(mk): Replace with code entity function
-	
+
+	// ////////////////////////
+	// 			SET			//
+	// ////////////////////////
+
+	// TODO(mk): Replace with code entity function
+
 	#document( "CPlayer::SetPlayerStatString", "Set player stat string from player's stat table max.len(30)" )
 	function CPlayer::SetPlayerStatString( statname, value )
 	{
 		SetPlayerStatString( expect entity( this ).p.UID, expect string( statname ), expect string( value ) )
 	}
-	
+
 	#document( "CPlayer::SetPlayerStatBool", "Set player stat bool from player's stat table." )
 	function CPlayer::SetPlayerStatBool( statname, value )
 	{
 		SetPlayerStatBool( expect entity( this ).p.UID, expect string( statname ), expect bool( value ) )
 	}
-	
+
 	#document( "CPlayer::SetPlayerStatFloat", "Set player stat float from player's stat table." )
 	function CPlayer::SetPlayerStatFloat( statname, value )
 	{
 		SetPlayerStatFloat( expect entity( this ).p.UID, expect string( statname ), expect float( value ) )
 	}
-	
+
 	#document( "CPlayer::SetPlayerStatInt", "Set player stat int from player's stat table." )
 	function CPlayer::SetPlayerStatInt( statname, value )
 	{
 		SetPlayerStatInt( expect entity( this ).p.UID, expect string( statname ), expect int( value ) )
 	}
-	
-	function CPlayer::SetCanUseZipline( setting ) //todo(mk): move to code 
+
+	function CPlayer::SetCanUseZipline( setting ) // todo(mk): move to code
 	{
-		entity player = expect entity ( this )
-		
+		entity player = expect entity( this )
+
 		player.canUseZipline = expect bool( setting )
-		
-		if( player.canUseZipline )
+
+		if ( player.canUseZipline )
 		{
 			player.Zipline_Allow()
 			player.p.ziplineUsages = 0
@@ -392,9 +379,9 @@ function CodeCallback_RegisterClass_CPlayer()
 			player.canUseZipline = false
 		}
 	}
-	
+
 	/*	(mk): Code const
-	
+
 		WPT_PRIMARY = 1       // 00000001
 		WPT_MELEE = 2         // 00000010
 		WPT_TACTICAL = 4      // 00000100
@@ -403,109 +390,108 @@ function CodeCallback_RegisterClass_CPlayer()
 		WPT_INCAP_SHIELD = 32 // 00100000
 		WPT_GRENADE = 64      // 01000000
 		WPT_OTHER = 128       // 10000000
-		
-	*/
-		
-	function CPlayer::DisableWeaponTypes( weaponType ) //Todo(mk): move to code (amos:todo)
+
+*/
+
+	function CPlayer::DisableWeaponTypes( weaponType ) // Todo(mk): move to code (amos:todo)
 	{
 		expect int( weaponType )
-		
-		if( this.IsDisabledFor( weaponType ) )
-			return
-			
-		this.ToggleDisabledWeaponType_internal( weaponType, true )	
-		
-		if( weaponType & WPT_PRIMARY )
-			this.Server_TurnOffhandWeaponsDisabledOn() //not the best solution, as this will disable abilities.
 
-		if( weaponType & WPT_MELEE )
+		if ( this.IsDisabledFor( weaponType ) )
+			return
+
+		this.ToggleDisabledWeaponType_internal( weaponType, true )
+
+		if ( weaponType & WPT_PRIMARY )
+			this.Server_TurnOffhandWeaponsDisabledOn() // not the best solution, as this will disable abilities.
+
+		if ( weaponType & WPT_MELEE )
 		{
-			if( this.PlayerMelee_IsAttackActive() )
+			if ( this.PlayerMelee_IsAttackActive() )
 				this.PlayerMelee_EndAttack()
-				
-			if( this.GetMeleeDisabled() == 0 ) //this uses a stack based system, but should entail it's own definitive solution separately. Currently handled in script checks via this.IsDisabledFor( weaponType )
+
+			if ( this.GetMeleeDisabled() == 0 ) // this uses a stack based system, but should entail it's own definitive solution separately. Currently handled in script checks via this.IsDisabledFor( weaponType )
 				this.SetMeleeDisabled()
 		}
 
-		if( weaponType & WPT_TACTICAL || weaponType & WPT_ULTIMATE )
+		if ( weaponType & WPT_TACTICAL || weaponType & WPT_ULTIMATE )
 			this.Server_DisableAbilities()
 
 		/*
-			WPT_CONSUMABLE	
+			WPT_CONSUMABLE
 			WPT_INCAP_SHIELD
 			WPT_GRENADE
 			WPT_OTHER
-		*/
-		
+*/
+
 		this.SwapIfHeld( weaponType )
 	}
-	
-	function CPlayer::EnableWeaponTypes( weaponType ) //Todo(mk): move to code (amos:todo)
+
+	function CPlayer::EnableWeaponTypes( weaponType ) // Todo(mk): move to code (amos:todo)
 	{
 		expect int( weaponType )
-		
-		if( !this.IsDisabledFor( weaponType ) )
-			return
-		
-		this.ToggleDisabledWeaponType_internal( weaponType, false )
-		
-		if( weaponType & WPT_PRIMARY )
-			this.Server_TurnOffhandWeaponsDisabledOff() //Todo, determine if we should use stack system for calls here
 
-		if( weaponType & WPT_MELEE )
+		if ( !this.IsDisabledFor( weaponType ) )
+			return
+
+		this.ToggleDisabledWeaponType_internal( weaponType, false )
+
+		if ( weaponType & WPT_PRIMARY )
+			this.Server_TurnOffhandWeaponsDisabledOff() // Todo, determine if we should use stack system for calls here
+
+		if ( weaponType & WPT_MELEE )
 		{
-			while( this.GetMeleeDisabled() > 0 )
+			while ( this.GetMeleeDisabled() > 0 )
 				this.ClearMeleeDisabled()
 		}
 
-		if( weaponType & WPT_TACTICAL || weaponType & WPT_ULTIMATE ) //Todo: 
+		if ( weaponType & WPT_TACTICAL || weaponType & WPT_ULTIMATE ) // Todo:
 			this.Server_EnableAbilities()
-
 		/*
-			WPT_CONSUMABLE	
+			WPT_CONSUMABLE
 			WPT_INCAP_SHIELD
 			WPT_GRENADE
 			WPT_OTHER
-		*/
+*/
 	}
-	
-	function CPlayer::SwapIfHeld( weaponType ) //Todo(mk): move to code (amos:todo)
+
+	function CPlayer::SwapIfHeld( weaponType ) // Todo(mk): move to code (amos:todo)
 	{
 		expect int( weaponType )
 		entity player = expect entity( this )
 		entity weapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
-		if( !IsValid( weapon ) )
+		if ( !IsValid( weapon ) )
 			return
-		
+
 		if ( IsBitFlagSet( weapon.GetWeaponTypeFlags(), weaponType ) )
 		{
-			if( !SwapToLastEquippedPrimary( player ) )
+			if ( !SwapToLastEquippedPrimary( player ) )
 			{
 				entity melee = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_2 )
-				if( IsValid( melee ) )
+				if ( IsValid( melee ) )
 					player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, WEAPON_INVENTORY_SLOT_PRIMARY_2 )
 				else
-					ClientCommand( player, "invnext" ) //fallback
+					ClientCommand( player, "invnext" ) // fallback
 			}
 		}
 	}
-	
-	function CPlayer::IsDisabledFor( weaponType ) //Todo(mk): move to code (amos:todo)
-	{		
+
+	function CPlayer::IsDisabledFor( weaponType ) // Todo(mk): move to code (amos:todo)
+	{
 		return ( this.disabledWeaponTypes & expect int( weaponType ) ) != 0
 	}
-	
-	function CPlayer::ToggleDisabledWeaponType_internal( weaponType, toggle ) //Todo(mk): move to code (amos:todo)
+
+	function CPlayer::ToggleDisabledWeaponType_internal( weaponType, toggle ) // Todo(mk): move to code (amos:todo)
 	{
-		if( toggle )
+		if ( toggle )
 			this.disabledWeaponTypes = this.disabledWeaponTypes | weaponType
-		else 
-			this.disabledWeaponTypes = this.disabledWeaponTypes & ~weaponType	
-			
+		else
+			this.disabledWeaponTypes = this.disabledWeaponTypes & ~weaponType
+
 		Remote_CallFunction_NonReplay( this, "ServerCallback_ToggleDisabledWeaponType", expect int( weaponType ), expect bool( toggle ) )
 	}
-	
-	function CPlayer::GetWeaponDisabledFlags() //Todo(mk): move to code (amos:todo) ( note: already exists as GetWeaponDisableFlags -- however that version is incomplete and does not contain all types uniformly. )
+
+	function CPlayer::GetWeaponDisabledFlags() // Todo(mk): move to code (amos:todo) ( note: already exists as GetWeaponDisableFlags -- however that version is incomplete and does not contain all types uniformly. )
 	{
 		return this.disabledWeaponTypes
 	}
@@ -513,12 +499,12 @@ function CodeCallback_RegisterClass_CPlayer()
 
 entity function p( int i )
 {
-	return GetPlayerArray()[i]
+	return GetPlayerArray()[ i ]
 }
 
 bool function IsCommandsEnabled( entity player )
 {
-	return bool ( player.IsCommandsEnabled() )
+	return bool( player.IsCommandsEnabled() )
 }
 
 void function CommandsEnabled( entity player, bool toggle )

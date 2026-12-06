@@ -19,12 +19,11 @@ struct
 	var headerRui
 
 	array<SectionDef> cardSections
-	int               activeSectionIndex = 0
-	int               propertyIndex = 0
-	var               combinedCard
+	int activeSectionIndex = 0
+	int propertyIndex = 0
+	var combinedCard
 
 	ItemFlavor ornull lastNewnessCharacter
-
 	//
 	//
 	//
@@ -138,16 +137,14 @@ void function InitCharacterCardsPanel( var panel )
 	}
 }
 
-
 void function CharacterCardsPanel_OnNavUp( var panel )
 {
 	int activeIndex = CardSections_GetActive()
 	if ( activeIndex <= 0 )
 		return
 
-	CardSectionButton_Activate( file.cardSections[activeIndex - 1].button )
+	CardSectionButton_Activate( file.cardSections[ activeIndex - 1 ].button )
 }
-
 
 void function CharacterCardsPanel_OnNavDown( var panel )
 {
@@ -155,9 +152,8 @@ void function CharacterCardsPanel_OnNavDown( var panel )
 	if ( activeIndex < 0 || activeIndex == CardSections_GetCount() - 1 )
 		return
 
-	CardSectionButton_Activate( file.cardSections[activeIndex + 1].button )
+	CardSectionButton_Activate( file.cardSections[ activeIndex + 1 ].button )
 }
-
 
 int function CardSections_GetActive()
 {
@@ -170,12 +166,10 @@ int function CardSections_GetActive()
 	return -1
 }
 
-
 int function CardSections_GetCount()
 {
 	return file.cardSections.len()
 }
-
 
 void function CardSectionButton_Activate( var button )
 {
@@ -199,7 +193,6 @@ void function CardSectionButton_Activate( var button )
 	ActivatePanel( panel )
 }
 
-
 void function ActivatePanel( var panel )
 {
 	HideVisibleSectionPanels()
@@ -207,7 +200,6 @@ void function ActivatePanel( var panel )
 	if ( panel )
 		ShowPanel( panel )
 }
-
 
 void function HideVisibleSectionPanels()
 {
@@ -221,7 +213,6 @@ void function HideVisibleSectionPanels()
 			HidePanel( panel )
 	}
 }
-
 
 void function CharacterCardsPanel_OnShow( var panel )
 {
@@ -240,7 +231,6 @@ void function CharacterCardsPanel_OnShow( var panel )
 	CharacterCardsPanel_Update()
 }
 
-
 void function CharacterCardsPanel_OnCustomizeContextChanged( var panel )
 {
 	if ( !IsPanelActive( file.panel ) )
@@ -248,7 +238,6 @@ void function CharacterCardsPanel_OnCustomizeContextChanged( var panel )
 
 	CharacterCardsPanel_Update()
 }
-
 
 void function CharacterCardsPanel_Update()
 {
@@ -272,10 +261,9 @@ void function CharacterCardsPanel_Update()
 	SetupMenuGladCard( file.combinedCard, "card", true )
 	SendMenuGladCardPreviewCommand( eGladCardPreviewCommandType.CHARACTER, 0, GetTopLevelCustomizeContext() )
 
-	CardSectionButton_Activate( file.cardSections[file.activeSectionIndex].button )
+	CardSectionButton_Activate( file.cardSections[ file.activeSectionIndex ].button )
 	UpdateNewnessCallbacks()
 }
-
 
 void function CharacterCardsPanel_OnHide( var panel )
 {
@@ -285,18 +273,15 @@ void function CharacterCardsPanel_OnHide( var panel )
 	SetupMenuGladCard( null, "", true )
 }
 
-
 void function SetCardPropertyIndex( int propertyIndex )
 {
 	file.propertyIndex = propertyIndex
 }
 
-
 int function GetCardPropertyIndex()
 {
 	return file.propertyIndex
 }
-
 
 void function UpdateNewnessCallbacks()
 {
@@ -306,29 +291,76 @@ void function UpdateNewnessCallbacks()
 	ClearNewnessCallbacks()
 
 	ItemFlavor character = GetTopLevelCustomizeContext()
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.GCardFramesSectionButton[character], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton0" ) )
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.GCardStancesSectionButton[character], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton1" ) )
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.GCardBadgesSectionButton[character], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton2" ) )
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.GCardTrackersSectionButton[character], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton3" ) )
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterIntroQuipSectionButton[character], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton4" ) )
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterKillQuipSectionButton[character], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton5" ) )
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.GCardFramesSectionButton[ character ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton0" )
+	)
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.GCardStancesSectionButton[ character ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton1" )
+	)
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.GCardBadgesSectionButton[ character ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton2" )
+	)
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.GCardTrackersSectionButton[ character ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton3" )
+	)
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterIntroQuipSectionButton[ character ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton4" )
+	)
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterKillQuipSectionButton[ character ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton5" )
+	)
 	//
 	//
 	file.lastNewnessCharacter = character
 }
-
 
 void function ClearNewnessCallbacks()
 {
 	if ( file.lastNewnessCharacter == null )
 		return
 
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.GCardFramesSectionButton[expect ItemFlavor( file.lastNewnessCharacter )], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton0" ) )
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.GCardStancesSectionButton[expect ItemFlavor( file.lastNewnessCharacter )], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton1" ) )
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.GCardBadgesSectionButton[expect ItemFlavor( file.lastNewnessCharacter )], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton2" ) )
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.GCardTrackersSectionButton[expect ItemFlavor( file.lastNewnessCharacter )], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton3" ) )
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterIntroQuipSectionButton[expect ItemFlavor( file.lastNewnessCharacter )], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton4" ) )
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterKillQuipSectionButton[expect ItemFlavor( file.lastNewnessCharacter )], OnNewnessQueryChangedUpdateButton, Hud_GetChild( file.panel, "SectionButton5" ) )
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.GCardFramesSectionButton[ expect ItemFlavor( file.lastNewnessCharacter ) ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton0" )
+	)
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.GCardStancesSectionButton[ expect ItemFlavor( file.lastNewnessCharacter ) ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton1" )
+	)
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.GCardBadgesSectionButton[ expect ItemFlavor( file.lastNewnessCharacter ) ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton2" )
+	)
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.GCardTrackersSectionButton[ expect ItemFlavor( file.lastNewnessCharacter ) ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton3" )
+	)
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterIntroQuipSectionButton[ expect ItemFlavor( file.lastNewnessCharacter ) ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton4" )
+	)
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterKillQuipSectionButton[ expect ItemFlavor( file.lastNewnessCharacter ) ],
+		OnNewnessQueryChangedUpdateButton,
+		Hud_GetChild( file.panel, "SectionButton5" )
+	)
 	//
 	//
 	file.lastNewnessCharacter = null

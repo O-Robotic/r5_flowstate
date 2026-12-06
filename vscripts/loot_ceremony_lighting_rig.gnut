@@ -5,35 +5,33 @@ global function LootCeremonySceneLightsUpdateShadows
 
 struct LootCeremonyLightData
 {
-	vector col = <1, 1, 1>
-	float  brightness = 2.0
-	float  specularIntensity = 1.0
-	float  distance = 300.0
-	float  innerCone = 10.0
-	float  outerCone = 30.0
-	float  halfBrightFrac = 0.75
-	bool   pbrFalloff = true
-	bool   castsShadows = false
+	vector col = < 1, 1, 1 >
+	float brightness = 2.0
+	float specularIntensity = 1.0
+	float distance = 300.0
+	float innerCone = 10.0
+	float outerCone = 30.0
+	float halfBrightFrac = 0.75
+	bool pbrFalloff = true
+	bool castsShadows = false
 }
-
 
 struct LootCeremonyLightingRigData
 {
-	string                    lightingRigAnimSeq
-	LootCeremonyLightData&[4] lightDataList
+	string lightingRigAnimSeq
+	LootCeremonyLightData&[ 4 ] lightDataList
 }
-
 
 table<int, LootCeremonyLightingRigData> LOOT_TYPE_LIGHTING_RIG_DATA
 void function Init_LOOT_TYPE_LIGHTING_RIG_DATA()
 {
 	{
 		LootCeremonyLightingRigData rigData
-		LOOT_TYPE_LIGHTING_RIG_DATA[eItemType.weapon_skin] <- rigData
+		LOOT_TYPE_LIGHTING_RIG_DATA[ eItemType.weapon_skin ] <- rigData
 		rigData.lightingRigAnimSeq = "loot_ceremony_light_weapon"
 
 		LootCeremonyLightData ld1
-		ld1.col = <0.9, 0.9, 1.0>
+		ld1.col = < 0.9, 0.9, 1.0 >
 		ld1.brightness = 0.2
 		ld1.specularIntensity = 1.0
 		ld1.distance = 150.0
@@ -42,16 +40,16 @@ void function Init_LOOT_TYPE_LIGHTING_RIG_DATA()
 		ld1.halfBrightFrac = 0.25
 		ld1.pbrFalloff = true
 		ld1.castsShadows = true
-		rigData.lightDataList[0] = ld1
+		rigData.lightDataList[ 0 ] = ld1
 	}
 
 	{
 		LootCeremonyLightingRigData rigData
-		LOOT_TYPE_LIGHTING_RIG_DATA[eItemType.character_skin] <- rigData
+		LOOT_TYPE_LIGHTING_RIG_DATA[ eItemType.character_skin ] <- rigData
 		rigData.lightingRigAnimSeq = "loot_ceremony_light_character"
 
 		LootCeremonyLightData ld1
-		ld1.col = <0.9, 0.9, 1.0>
+		ld1.col = < 0.9, 0.9, 1.0 >
 		ld1.brightness = 0.2
 		ld1.specularIntensity = 1.0
 		ld1.distance = 150.0
@@ -60,16 +58,16 @@ void function Init_LOOT_TYPE_LIGHTING_RIG_DATA()
 		ld1.halfBrightFrac = 0.25
 		ld1.pbrFalloff = true
 		ld1.castsShadows = true
-		rigData.lightDataList[0] = ld1
+		rigData.lightDataList[ 0 ] = ld1
 	}
 
 	{
 		LootCeremonyLightingRigData rigData
-		LOOT_TYPE_LIGHTING_RIG_DATA[eItemType.character_execution] <- rigData
+		LOOT_TYPE_LIGHTING_RIG_DATA[ eItemType.character_execution ] <- rigData
 		rigData.lightingRigAnimSeq = "loot_ceremony_light_character"
 
 		LootCeremonyLightData ld1
-		ld1.col = <0.9, 0.9, 1.0>
+		ld1.col = < 0.9, 0.9, 1.0 >
 		ld1.brightness = 0.2
 		ld1.specularIntensity = 1.0
 		ld1.distance = 150.0
@@ -78,16 +76,16 @@ void function Init_LOOT_TYPE_LIGHTING_RIG_DATA()
 		ld1.halfBrightFrac = 0.25
 		ld1.pbrFalloff = true
 		ld1.castsShadows = true
-		rigData.lightDataList[0] = ld1
+		rigData.lightDataList[ 0 ] = ld1
 	}
 
 	{
 		LootCeremonyLightingRigData rigData
-		LOOT_TYPE_LIGHTING_RIG_DATA[eItemType.account_currency_bundle] <- rigData
+		LOOT_TYPE_LIGHTING_RIG_DATA[ eItemType.account_currency_bundle ] <- rigData
 		rigData.lightingRigAnimSeq = "loot_ceremony_light_character"
 
 		LootCeremonyLightData ld1
-		ld1.col = <0.9, 0.9, 1.0>
+		ld1.col = < 0.9, 0.9, 1.0 >
 		ld1.brightness = 0.5
 		ld1.specularIntensity = 1.0
 		ld1.distance = 150.0
@@ -96,33 +94,31 @@ void function Init_LOOT_TYPE_LIGHTING_RIG_DATA()
 		ld1.halfBrightFrac = 0.25
 		ld1.pbrFalloff = true
 		ld1.castsShadows = true
-		rigData.lightDataList[0] = ld1
+		rigData.lightDataList[ 0 ] = ld1
 	}
 }
-
 
 struct LootCeremonySpotInfo
 {
 	array<entity> tweakLights
-	string        tickAttachment
-	vector        org
-	vector        ang
-	bool          inUse = false
-	table         signalDummy
+	string tickAttachment
+	vector org
+	vector ang
+	bool inUse = false
+	table signalDummy
 }
 
-struct {
+struct
+{
 	array<LootCeremonySpotInfo> spots
 } file
-
 
 void function LootCeremonyLightingRigPreCache()
 {
 	RegisterSignal( "UpdateLootCeremonyLighting" )
 }
 
-
-void function InitLootCeremonyLightingRigs( table< string, table<string, vector> > tickAttachmentOriginsAngles )
+void function InitLootCeremonyLightingRigs( table<string, table<string, vector> > tickAttachmentOriginsAngles )
 {
 	Init_LOOT_TYPE_LIGHTING_RIG_DATA()
 
@@ -130,8 +126,8 @@ void function InitLootCeremonyLightingRigs( table< string, table<string, vector>
 	{
 		LootCeremonySpotInfo spot
 		spot.tickAttachment = attachment
-		spot.org = tableData["origin"]
-		spot.ang = tableData["angles"]
+		spot.org = tableData[ "origin" ]
+		spot.ang = tableData[ "angles" ]
 		spot.inUse = false
 		file.spots.append( spot )
 
@@ -160,28 +156,26 @@ void function InitLootCeremonyLightingRigs( table< string, table<string, vector>
 			Assert( lights.len() < 2, "Multiple entities in level with script name: loot_ceremony_light_" + location + "_" + lightIndex )
 			if ( lights.len() == 0 )
 				break
-			entity light = lights[0]
+			entity light = lights[ 0 ]
 			light.SetTweakLightRealtimeShadows( false )
 			spot.tweakLights.append( light )
 		}
 	}
 }
 
-
 void function LootCeremonySceneLightsUpdateShadows( bool shouldUpdate )
 {
 	array<entity> lights
-	lights.append( GetEntByScriptName("lighting_rig_loot_ceremony_a") )
-	lights.append( GetEntByScriptName("lighting_rig_loot_ceremony_b") )
-	lights.append( GetEntByScriptName("lighting_rig_loot_ceremony_c") )
-	lights.append( GetEntByScriptName("lighting_rig_loot_ceremony_d") )
-	lights.append( GetEntByScriptName("lighting_rig_loot_ceremony_e") )
-	lights.append( GetEntByScriptName("lighting_rig_loot_ceremony_f") )
-	
-	foreach	( entity light in lights )
+	lights.append( GetEntByScriptName( "lighting_rig_loot_ceremony_a" ) )
+	lights.append( GetEntByScriptName( "lighting_rig_loot_ceremony_b" ) )
+	lights.append( GetEntByScriptName( "lighting_rig_loot_ceremony_c" ) )
+	lights.append( GetEntByScriptName( "lighting_rig_loot_ceremony_d" ) )
+	lights.append( GetEntByScriptName( "lighting_rig_loot_ceremony_e" ) )
+	lights.append( GetEntByScriptName( "lighting_rig_loot_ceremony_f" ) )
+
+	foreach ( entity light in lights )
 		light.SetTweakLightUpdateShadowsEveryFrame( shouldUpdate )
 }
-
 
 void function LootCeremonyUpdateSpotLights( string attachment, bool shouldShow, int itemType = -1 )
 {
@@ -199,7 +193,6 @@ void function LootCeremonyUpdateSpotLights( string attachment, bool shouldShow, 
 	}
 }
 
-
 void function CeremonySpotSceneThread( LootCeremonySpotInfo spot, int itemType )
 {
 	Assert( !spot.inUse )
@@ -207,24 +200,26 @@ void function CeremonySpotSceneThread( LootCeremonySpotInfo spot, int itemType )
 
 	entity lightingRig = CreateClientSidePropDynamic( spot.org, spot.ang, $"mdl/empty/lights/empty_lights.rmdl" )
 
-	OnThreadEnd( function() : ( spot, lightingRig )
-	{
-		spot.inUse = false
-
-		if ( IsValid( lightingRig ) )
-			lightingRig.Destroy()
-
-		foreach ( entity tweakLight in spot.tweakLights )
+	OnThreadEnd(
+		function() : ( spot, lightingRig )
 		{
-			tweakLight.SetTweakLightRealtimeShadows( false )
-			tweakLight.SetTweakLightUpdateShadowsEveryFrame( false )
-			tweakLight.SetTweakLightDistance( 2.0 ) // make distance small to reduce impact of light
+			spot.inUse = false
+
+			if ( IsValid( lightingRig ) )
+				lightingRig.Destroy()
+
+			foreach ( entity tweakLight in spot.tweakLights )
+			{
+				tweakLight.SetTweakLightRealtimeShadows( false )
+				tweakLight.SetTweakLightUpdateShadowsEveryFrame( false )
+				tweakLight.SetTweakLightDistance( 2.0 ) // make distance small to reduce impact of light
+			}
 		}
-	} )
+	)
 
 	DoUpdateSpot( spot, itemType, lightingRig )
 
-	while( true )
+	while ( true )
 	{
 		table results = WaitSignal( spot.signalDummy, "UpdateLootCeremonyLighting" )
 
@@ -238,12 +233,11 @@ void function CeremonySpotSceneThread( LootCeremonySpotInfo spot, int itemType )
 	}
 }
 
-
 void function DoUpdateSpot( LootCeremonySpotInfo spot, int itemType, entity lightingRig )
 {
 	Assert( itemType in LOOT_TYPE_LIGHTING_RIG_DATA )
 
-	LootCeremonyLightingRigData rigData = LOOT_TYPE_LIGHTING_RIG_DATA[itemType]
+	LootCeremonyLightingRigData rigData = LOOT_TYPE_LIGHTING_RIG_DATA[ itemType ]
 
 	thread PlayAnim( lightingRig, rigData.lightingRigAnimSeq )
 
@@ -251,13 +245,13 @@ void function DoUpdateSpot( LootCeremonySpotInfo spot, int itemType, entity ligh
 
 	foreach ( int lightIndex, entity tweakLight in spot.tweakLights )
 	{
-		int attachmentIndex = lightingRig.LookupAttachment( lightAttachments[lightIndex] )
-		vector lightOrigin  = lightingRig.GetAttachmentOrigin( attachmentIndex )
-		vector lightAngles  = lightingRig.GetAttachmentAngles( attachmentIndex )
+		int attachmentIndex = lightingRig.LookupAttachment( lightAttachments[ lightIndex ] )
+		vector lightOrigin = lightingRig.GetAttachmentOrigin( attachmentIndex )
+		vector lightAngles = lightingRig.GetAttachmentAngles( attachmentIndex )
 		tweakLight.SetTweakLightOrigin( lightOrigin )
 		tweakLight.SetTweakLightAngles( lightAngles )
 
-		LootCeremonyLightData lightData = rigData.lightDataList[lightIndex]
+		LootCeremonyLightData lightData = rigData.lightDataList[ lightIndex ]
 		tweakLight.SetTweakLightColor( lightData.col )
 		tweakLight.SetTweakLightBrightness( lightData.brightness )
 		tweakLight.SetTweakLightSpecIntensity( lightData.specularIntensity )
@@ -268,7 +262,7 @@ void function DoUpdateSpot( LootCeremonySpotInfo spot, int itemType, entity ligh
 		tweakLight.SetTweakLightPBRFalloff( lightData.pbrFalloff )
 		tweakLight.SetTweakLightRealtimeShadows( lightData.castsShadows )
 		tweakLight.SetTweakLightUpdateShadowsEveryFrame( lightData.castsShadows )
-		//tweakLight.SetTweakLightShadowFilterSize( 3 )
+		// tweakLight.SetTweakLightShadowFilterSize( 3 )
 	}
 }
 

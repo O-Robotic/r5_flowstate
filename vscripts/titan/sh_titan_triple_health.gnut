@@ -1,4 +1,3 @@
-
 global function GetSegmentHealthForTitan
 global function GetDefaultTitanSegmentHealth
 global function GetHealthSegmentFrac

@@ -18,34 +18,32 @@ global function IsPlaylistAllowedForDefaultKillNotifications
 global function PreScoreEventUpdateStats
 global function PostScoreEventUpdateStats
 
-//=========================================================
-//	_score.nut
+// =========================================================
+// 	_score.nut
 //  Handles scoring for MP.
 //
-//	Interface:
-//		- ScoreEvent_*(); called from various places in different scripts to award score to players
-//=========================================================
+// 	Interface:
+// 		- ScoreEvent_*(); called from various places in different scripts to award score to players
+// =========================================================
 
-
-struct {
+struct
+{
 	bool firstStrikeDone = false
 
 	bool victoryKillEnabled = false
 	bool firstStrikeGiven = false
 	array<void functionref( entity, ScoreEvent )> onPlayerScoredCallbacks
-	table< string, void functionref( entity, entity, var ) > onPlayerKilledCallbacks
+	table<string, void functionref( entity, entity, var )> onPlayerKilledCallbacks
 } file
 
 void function Score_Init()
 {
-
 }
 
 void function AddCallback_OnPlayerScored( void functionref( entity, ScoreEvent ) callbackFunc )
 {
 	file.onPlayerScoredCallbacks.append( callbackFunc )
 }
-
 
 void function AddPlayerScore( entity targetPlayer, string scoreEventName, entity associatedEnt = null, string noideawhatthisis = "", int ownValueOverride = -1 )
 {
@@ -54,9 +52,9 @@ void function AddPlayerScore( entity targetPlayer, string scoreEventName, entity
 
 	if ( !targetPlayer.hasConnected || targetPlayer.GetTeam() == TEAM_SPECTATOR )
 		return
-	
+
 	ScoreEvent event = GetScoreEvent( scoreEventName )
-	
+
 	if ( !event.enabled )
 		return
 
@@ -64,54 +62,63 @@ void function AddPlayerScore( entity targetPlayer, string scoreEventName, entity
 	if ( associatedEnt != null )
 		associatedHandle = associatedEnt.GetEncodedEHandle()
 
-	float scale = targetPlayer.IsTitan() ? event.coreMeterScalar : 1.0	
+	float scale = targetPlayer.IsTitan() ? event.coreMeterScalar : 1.0
 	float earnValue = event.earnMeterEarnValue * scale
 	float ownValue = event.earnMeterOwnValue * scale
 
-	if( scoreEventName == "Sur_DownedPilot" )
+	if ( scoreEventName == "Sur_DownedPilot" )
 		ownValue = GetTotalDamageTakenByPlayer( associatedEnt, targetPlayer )
 
-	if ( Playlist() == ePlaylists.fs_scenarios && ownValueOverride != -1 || Playlist() == ePlaylists.fs_scenarios && ownValueOverride == -1 && scoreEventName == "FS_Scenarios_PenaltyRing" || Gamemode() == eGamemodes.fs_snd && ownValueOverride != -1 ) //point value is unused in r5, gonna use own value for scenarios. Cafe
+	if (
+		Playlist() == ePlaylists.fs_scenarios && ownValueOverride != -1 ||
+		Playlist() == ePlaylists.fs_scenarios && ownValueOverride == -1 && scoreEventName == "FS_Scenarios_PenaltyRing" ||
+		Gamemode() == eGamemodes.fs_snd && ownValueOverride != -1
+	) // point value is unused in r5, gonna use own value for scenarios. Cafe
 		ownValue = float( ownValueOverride )
 
-	//PlayerEarnMeter_AddEarnedAndOwned( targetPlayer, earnValue * scale, ownValue * scale )
-	
-	Remote_CallFunction_NonReplay( targetPlayer, "ServerCallback_ScoreEvent", event.eventId, event.pointValue, event.displayType, associatedHandle, ownValue, earnValue )
-	
+	// PlayerEarnMeter_AddEarnedAndOwned( targetPlayer, earnValue * scale, ownValue * scale )
+
+	Remote_CallFunction_NonReplay(
+		targetPlayer,
+		"ServerCallback_ScoreEvent",
+		event.eventId,
+		event.pointValue,
+		event.displayType,
+		associatedHandle,
+		ownValue,
+		earnValue
+	)
+
 	if ( event.displayType & eEventDisplayType.CALLINGCARD ) // callingcardevents are shown to all players
 	{
 		foreach ( entity player in GetPlayerArray() )
 		{
 			if ( player == targetPlayer ) // targetplayer already gets this in the scorevent callback
 				continue
-				
-			//Remote_CallFunction_NonReplay( player, "ServerCallback_CallingCardEvent", event.eventId, associatedHandle )
+			// Remote_CallFunction_NonReplay( player, "ServerCallback_CallingCardEvent", event.eventId, associatedHandle )
 		}
 	}
-	
+
 	if ( ScoreEvent_HasConversation( event ) )
 	{
 		printt( FUNC_NAME(), "conversation:", event.conversation, "player:", targetPlayer.GetPlayerName(), "delay:", event.conversationDelay )
 		// todo: reimplement conversations
-		//thread Delayed_PlayConversationToPlayer( event.conversation, targetPlayer, event.conversationDelay )
-
+		// thread Delayed_PlayConversationToPlayer( event.conversation, targetPlayer, event.conversationDelay )
 	}
 }
 
-
 bool function IsPlaylistAllowedForDefaultKillNotifications()
 {
-	switch( Playlist() )
+	switch ( Playlist() )
 	{
 		case ePlaylists.fs_scenarios:
-		return false
-		
+			return false
 	}
 
-	switch( Gamemode() )
+	switch ( Gamemode() )
 	{
 		case eGamemodes.fs_snd:
-		return false
+			return false
 	}
 
 	return true
@@ -119,10 +126,10 @@ bool function IsPlaylistAllowedForDefaultKillNotifications()
 
 void function AddCallback_Score_OnPlayerKilled( string gamemode, void functionref( entity, entity, var ) callbackFunc )
 {
-	file.onPlayerKilledCallbacks[gamemode] <- callbackFunc
+	file.onPlayerKilledCallbacks[ gamemode ] <- callbackFunc
 }
 
-void function PreScoreEventUpdateStats( entity attacker, entity victim ) //This is run before the friendly fire team check in PlayerOrNPCKilled
+void function PreScoreEventUpdateStats( entity attacker, entity victim ) // This is run before the friendly fire team check in PlayerOrNPCKilled
 {
 	if ( !GamePlayingOrSuddenDeath() )
 		return
@@ -170,7 +177,7 @@ void function PreScoreEventUpdateStats( entity attacker, entity victim ) //This 
 			if ( ShouldIncrementPlayerOrTitanKillsSinceLastDeath( killer, victim ) )
 			{
 				if ( victim.IsPlayer() && victim.IsTitan() )
-					killer.p.playerOrTitanKillsSinceLastDeath+= 2 //Count as 2 kills for kill spree when klling a player titan
+					killer.p.playerOrTitanKillsSinceLastDeath += 2 // Count as 2 kills for kill spree when klling a player titan
 				else
 					killer.p.playerOrTitanKillsSinceLastDeath++
 			}
@@ -190,13 +197,13 @@ bool function ShouldIncrementPlayerOrTitanKillsSinceLastDeath( entity attackerPl
 	if ( victim.IsPlayer() )
 		return true
 
-	if ( victim.IsTitan() && victim.GetTeam() != attackerPlayer.GetTeam() ) //NPC titans count for kill spree. The team check is necessary since ejecting from your own undamaged Titan will make it count as you killing the Titan!
+	if ( victim.IsTitan() && victim.GetTeam() != attackerPlayer.GetTeam() ) // NPC titans count for kill spree. The team check is necessary since ejecting from your own undamaged Titan will make it count as you killing the Titan!
 		return true
 
 	return false
 }
 
-void function PostScoreEventUpdateStats( entity attacker, entity victim ) //This is run before the friendly fire team check in PlayerOrNPCKilled
+void function PostScoreEventUpdateStats( entity attacker, entity victim ) // This is run before the friendly fire team check in PlayerOrNPCKilled
 {
 	if ( !GamePlayingOrSuddenDeath() )
 		return
@@ -209,7 +216,7 @@ void function PostScoreEventUpdateStats( entity attacker, entity victim ) //This
 
 	if ( attacker.IsPlayer() )
 	{
-		if ( victim.IsPlayer() ) //Updating attacker killed times for CASCADINGKILL_REQUIREMENT_TIME checks to be valid.
+		if ( victim.IsPlayer() ) // Updating attacker killed times for CASCADINGKILL_REQUIREMENT_TIME checks to be valid.
 		{
 			for ( int i = 0; i < attacker.p.recentPlayerKilledTimes.len(); i++ )
 			{
@@ -221,31 +228,31 @@ void function PostScoreEventUpdateStats( entity attacker, entity victim ) //This
 	}
 }
 
-void function ScoreEvent_PlayerKilled( entity victim, entity attacker, var damageInfo, bool downed = false)
+void function ScoreEvent_PlayerKilled( entity victim, entity attacker, var damageInfo, bool downed = false )
 {
-	if( is1v1EnabledAndAllowed() )
+	if ( is1v1EnabledAndAllowed() )
 	{
 		int sourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo )
-		
+
 		if ( sourceId == eDamageSourceId.damagedef_suicide )
 			return
 	}
-	
-	if( isScenariosMode() || Gamemode() == eGamemodes.fs_snd )
+
+	if ( isScenariosMode() || Gamemode() == eGamemodes.fs_snd )
 		return
 
-	if ( downed && GetGameState() >= eGameState.Playing)
+	if ( downed && GetGameState() >= eGameState.Playing )
 		AddPlayerScore( attacker, "Sur_DownedPilot", victim )
-	else if( !downed && GetGameState() >= eGameState.Playing )
+	else if ( !downed && GetGameState() >= eGameState.Playing )
 		AddPlayerScore( attacker, "EliminatePilot", victim )
-	else if( !downed && GetGameState() <= eGameState.Playing )
+	else if ( !downed && GetGameState() <= eGameState.Playing )
 		AddPlayerScore( attacker, "KillPilot", victim )
 }
 
 void function ScoreEvent_TitanDoomed( entity titan, entity attacker, var damageInfo )
 {
 	// will this handle npc titans with no owners well? i have literally no idea
-	
+
 	if ( titan.IsNPC() )
 		AddPlayerScore( attacker, "DoomAutoTitan", titan )
 	else
@@ -265,11 +272,9 @@ void function ScoreEvent_TitanKilled( entity victim, entity attacker, var damage
 void function ScoreEvent_NPCKilled( entity victim, entity attacker, var damageInfo )
 {
 	#if HAS_NPC_SCORE_EVENTS
-	AddPlayerScore( attacker, ScoreEventForNPCKilled( victim, damageInfo ), victim )
+		AddPlayerScore( attacker, ScoreEventForNPCKilled( victim, damageInfo ), victim )
 	#endif
 }
-
-
 
 void function ScoreEvent_SetEarnMeterValues( string eventName, float earned, float owned, float coreScale = 1.0 )
 {
@@ -287,7 +292,7 @@ void function ScoreEvent_SetupEarnMeterValuesForMixedModes() // mixed modes in t
 	ScoreEvent_SetEarnMeterValues( "KillTitan", 0.0, 0.15 )
 	ScoreEvent_SetEarnMeterValues( "TitanKillTitan", 0.0, 0.0 ) // unsure
 	ScoreEvent_SetEarnMeterValues( "PilotBatteryStolen", 0.0, 0.35 )
-	
+
 	// ai
 	ScoreEvent_SetEarnMeterValues( "KillGrunt", 0.0, 0.02, 0.5 )
 	ScoreEvent_SetEarnMeterValues( "KillSpectre", 0.0, 0.02, 0.5 )
@@ -299,5 +304,4 @@ void function ScoreEvent_SetupEarnMeterValuesForMixedModes() // mixed modes in t
 void function ScoreEvent_SetupEarnMeterValuesForTitanModes()
 {
 	// todo needs earn/overdrive values
-	
 }

@@ -4,15 +4,15 @@ global function PurchaseDialog
 
 global struct PurchaseDialogConfig
 {
-	ItemFlavor ornull     flav = null
+	ItemFlavor ornull flav = null
 	GRXScriptOffer ornull offer = null
 
-	int           quantity = 1
-	bool          markAsNew = true
+	int quantity = 1
+	bool markAsNew = true
 	string ornull messageOverride = null
 	string ornull purchaseSoundOverride = null
 
-	void functionref()                     onPurchaseStartCallback = null
+	void functionref() onPurchaseStartCallback = null
 	void functionref( bool wasSuccessful ) onPurchaseResultCallback = null
 }
 
@@ -29,11 +29,11 @@ const int MAX_PURCHASE_BUTTONS = 5
 
 struct PurchaseDialogState
 {
-	PurchaseDialogConfig&                   cfg
-	array<GRXScriptOffer>                   purchaseOfferList
-	table<var, GRXScriptOffer>              purchaseButtonOfferMap
-	table<var, ItemFlavorBag>               purchaseButtonPriceMap
-	string                                  purchaseSoundOverride = ""
+	PurchaseDialogConfig& cfg
+	array<GRXScriptOffer> purchaseOfferList
+	table<var, GRXScriptOffer> purchaseButtonOfferMap
+	table<var, ItemFlavorBag> purchaseButtonPriceMap
+	string purchaseSoundOverride = ""
 }
 
 struct
@@ -46,10 +46,10 @@ struct
 	var dialogFrame
 	var dialogContent
 
-	var        cancelButton
+	var cancelButton
 	array<var> purchaseButtonBottomToTopList
 
-	int                  status = ePurchaseDialogStatus.INACTIVE
+	int status = ePurchaseDialogStatus.INACTIVE
 	PurchaseDialogState& state
 } file
 
@@ -57,9 +57,9 @@ void function InitConfirmPurchaseDialog( var newMenuArg )
 {
 	var menu = GetMenu( "ConfirmPurchaseDialog" )
 	file.menu = menu
-	//file.contentRui = Hud_GetRui( Hud_GetChild( file.menu, "ContentRui" ) )
-	//file.processingButton = Hud_GetChild( menu, "ProcessingButton" )
-	//file.buttonsPanel = Hud_GetChild( menu, "FooterButtons" )
+	// file.contentRui = Hud_GetRui( Hud_GetChild( file.menu, "ContentRui" ) )
+	// file.processingButton = Hud_GetChild( menu, "ProcessingButton" )
+	// file.buttonsPanel = Hud_GetChild( menu, "FooterButtons" )
 
 	file.cancelButton = Hud_GetChild( menu, "CancelButton" )
 	HudElem_SetRuiArg( file.cancelButton, "buttonText", "#B_BUTTON_CANCEL" )
@@ -82,18 +82,17 @@ void function InitConfirmPurchaseDialog( var newMenuArg )
 
 	SetDialog( menu, true )
 	SetClearBlur( menu, false )
-	//SetGamepadCursorEnabled( menu, false )
+	// SetGamepadCursorEnabled( menu, false )
 
 	AddMenuEventHandler( menu, eUIEvent.MENU_OPEN, ConfirmPurchaseDialog_OnOpen )
 	AddMenuEventHandler( menu, eUIEvent.MENU_CLOSE, ConfirmPurchaseDialog_OnClose )
 	AddMenuEventHandler( menu, eUIEvent.MENU_NAVIGATE_BACK, ConfirmPurchaseDialog_OnNavigateBack )
 
-	//AddMenuFooterOption( menu, LEFT, BUTTON_A, true, "#A_BUTTON_PURCHASE", "#PURCHASE", ConfirmPurchase )
-	//AddMenuFooterOption( menu, LEFT, BUTTON_B, true, "#B_BUTTON_CANCEL", "#CANCEL" )
+	// AddMenuFooterOption( menu, LEFT, BUTTON_A, true, "#A_BUTTON_PURCHASE", "#PURCHASE", ConfirmPurchase )
+	// AddMenuFooterOption( menu, LEFT, BUTTON_B, true, "#B_BUTTON_CANCEL", "#CANCEL" )
 
 	RegisterSignal( "ConfirmPurchaseClosed" )
 }
-
 
 void function PurchaseDialog( PurchaseDialogConfig cfg )
 {
@@ -107,7 +106,7 @@ void function PurchaseDialog( PurchaseDialogConfig cfg )
 
 	if ( cfg.flav != null )
 	{
-		ItemFlavor flav = expect ItemFlavor(cfg.flav)
+		ItemFlavor flav = expect ItemFlavor( cfg.flav )
 		printt( "PurchaseDialog", ItemFlavor_GetHumanReadableRef( flav ) )
 
 		Assert( ItemFlavor_GetGRXMode( flav ) != GRX_ITEMFLAVORMODE_NONE )
@@ -123,7 +122,7 @@ void function PurchaseDialog( PurchaseDialogConfig cfg )
 		Assert( ifpi.isPurchasableAtAll )
 
 		if ( ifpi.craftingOfferOrNull != null )
-			file.state.purchaseOfferList.append( expect GRXScriptOffer(ifpi.craftingOfferOrNull) )
+			file.state.purchaseOfferList.append( expect GRXScriptOffer( ifpi.craftingOfferOrNull ) )
 
 		foreach ( string location, array<GRXScriptOffer> locationOfferList in ifpi.locationToDedicatedStoreOffersMap )
 			foreach ( GRXScriptOffer locationOffer in locationOfferList )
@@ -131,7 +130,7 @@ void function PurchaseDialog( PurchaseDialogConfig cfg )
 	}
 	else if ( cfg.offer != null )
 	{
-		GRXScriptOffer offer = expect GRXScriptOffer(cfg.offer)
+		GRXScriptOffer offer = expect GRXScriptOffer( cfg.offer )
 		printt( "PurchaseDialog", DEV_GRX_DescribeOffer( offer ) )
 		if ( GRXOffer_IsFullyClaimed( offer ) )
 		{
@@ -153,7 +152,6 @@ void function PurchaseDialog( PurchaseDialogConfig cfg )
 	AdvanceMenu( file.menu )
 }
 
-
 void function GotoPremiumStoreTab()
 {
 	Assert( IsLobby() )
@@ -163,14 +161,12 @@ void function GotoPremiumStoreTab()
 
 	if ( GetActiveMenu() == null )
 		AdvanceMenu( GetMenu( "LobbyMenu" ) )
-
-	//TabData tabData = GetTabDataForPanel( GetMenu( "LobbyMenu" ) )
-	//ActivateTab( tabData, Tab_GetTabIndexByBodyName( tabData, "StorePanel" ) )
-	//TabDef tabDef        = Tab_GetTabDefByBodyName( tabData, "StorePanel" )
-	//TabData storeTabData = GetTabDataForPanel( tabDef.panel )
-	//ActivateTab( storeTabData, Tab_GetTabIndexByBodyName( storeTabData, "VCPanel" ) )
+	// TabData tabData = GetTabDataForPanel( GetMenu( "LobbyMenu" ) )
+	// ActivateTab( tabData, Tab_GetTabIndexByBodyName( tabData, "StorePanel" ) )
+	// TabDef tabDef        = Tab_GetTabDefByBodyName( tabData, "StorePanel" )
+	// TabData storeTabData = GetTabDataForPanel( tabDef.panel )
+	// ActivateTab( storeTabData, Tab_GetTabIndexByBodyName( storeTabData, "VCPanel" ) )
 }
-
 
 void function PurchaseButton_Activate( var button )
 {
@@ -179,12 +175,12 @@ void function PurchaseButton_Activate( var button )
 	if ( Hud_IsLocked( button ) )
 		return
 
-	GRXScriptOffer offer = file.state.purchaseButtonOfferMap[button]
-	ItemFlavorBag price  = file.state.purchaseButtonPriceMap[button]
+	GRXScriptOffer offer = file.state.purchaseButtonOfferMap[ button ]
+	ItemFlavorBag price = file.state.purchaseButtonPriceMap[ button ]
 
 	bool isPremiumOnly = GRX_IsPremiumPrice( price )
-	int quantity       = file.state.cfg.quantity
-	bool canAfford     = GRX_CanAfford( price, quantity )
+	int quantity = file.state.cfg.quantity
+	bool canAfford = GRX_CanAfford( price, quantity )
 	if ( isPremiumOnly && !canAfford )
 	{
 		GotoPremiumStoreTab()
@@ -194,7 +190,6 @@ void function PurchaseButton_Activate( var button )
 	Assert( canAfford )
 
 	file.status = ePurchaseDialogStatus.WORKING
-
 
 	int queryGoal
 	if ( offer.isCraftingOffer )
@@ -207,7 +202,7 @@ void function PurchaseButton_Activate( var button )
 
 		if ( file.state.cfg.flav != null )
 		{
-			int itemType = ItemFlavor_GetType( expect ItemFlavor(file.state.cfg.flav) )
+			int itemType = ItemFlavor_GetType( expect ItemFlavor( file.state.cfg.flav ) )
 			if ( itemType == eItemType.character )
 				queryGoal = GRX_HTTPQUERYGOAL_PURCHASE_CHARACTER
 			else if ( itemType == eItemType.account_pack )
@@ -217,13 +212,20 @@ void function PurchaseButton_Activate( var button )
 
 	ScriptGRXOperationInfo operation
 	operation.expectedQueryGoal = queryGoal
-	operation.doOperationFunc = (void function( int opId ) : (queryGoal, offer, price, quantity) {
-		GRX_PurchaseOffer( opId, queryGoal, offer, price, quantity )
-	})
-	operation.onDoneCallback = (void function( int status ) : ( offer, price )
-	{
-		OnPurchaseOperationFinished( status, offer, price )
-	})
+	operation.doOperationFunc =
+		(
+			void function( int opId ) : ( queryGoal, offer, price, quantity )
+			{
+				GRX_PurchaseOffer( opId, queryGoal, offer, price, quantity )
+			}
+		)
+	operation.onDoneCallback =
+		(
+			void function( int status ) : ( offer, price )
+			{
+				OnPurchaseOperationFinished( status, offer, price )
+			}
+		)
 
 	if ( file.state.cfg.onPurchaseStartCallback != null )
 	{
@@ -237,19 +239,17 @@ void function PurchaseButton_Activate( var button )
 	HudElem_SetRuiArg( button, "isProcessing", true )
 }
 
-
 void function CancelButton_Activate( var button )
 {
 	UICodeCallback_NavigateBack()
 }
 
-
 void function UpdateProcessingElements()
 {
-	bool isWorking = (file.status == ePurchaseDialogStatus.WORKING)
+	bool isWorking = ( file.status == ePurchaseDialogStatus.WORKING )
 
-	//Hud_Hide( file.buttonsPanel )
-	//Hud_Show( file.processingButton )
+	// Hud_Hide( file.buttonsPanel )
+	// Hud_Show( file.processingButton )
 	Hud_SetEnabled( file.cancelButton, !isWorking )
 	HudElem_SetRuiArg( file.cancelButton, "isProcessing", isWorking )
 	HudElem_SetRuiArg( file.cancelButton, "processingState", file.status )
@@ -261,14 +261,13 @@ void function UpdateProcessingElements()
 	}
 }
 
-
 void function OnPurchaseOperationFinished( int status, GRXScriptOffer offer, ItemFlavorBag price )
 {
 	Assert( file.status == ePurchaseDialogStatus.WORKING )
 
-	bool wasSuccessful = (status == eScriptGRXOperationStatus.DONE_SUCCESS)
+	bool wasSuccessful = ( status == eScriptGRXOperationStatus.DONE_SUCCESS )
 
-	file.status = (wasSuccessful ? ePurchaseDialogStatus.FINISHED_SUCCESS : ePurchaseDialogStatus.FINISHED_FAILURE)
+	file.status = ( wasSuccessful ? ePurchaseDialogStatus.FINISHED_SUCCESS : ePurchaseDialogStatus.FINISHED_FAILURE )
 
 	if ( wasSuccessful )
 	{
@@ -277,7 +276,7 @@ void function OnPurchaseOperationFinished( int status, GRXScriptOffer offer, Ite
 		string purchaseSound
 		if ( file.state.cfg.purchaseSoundOverride != null )
 		{
-			purchaseSound = expect string(file.state.cfg.purchaseSoundOverride)
+			purchaseSound = expect string( file.state.cfg.purchaseSoundOverride )
 		}
 		else
 		{
@@ -289,7 +288,7 @@ void function OnPurchaseOperationFinished( int status, GRXScriptOffer offer, Ite
 			}
 
 			if ( lowestCurrencyIndex != GRX_CURRENCY_COUNT )
-				purchaseSound = GRXCurrency_GetPurchaseSound( GRX_CURRENCIES[lowestCurrencyIndex] )
+				purchaseSound = GRXCurrency_GetPurchaseSound( GRX_CURRENCIES[ lowestCurrencyIndex ] )
 		}
 		if ( purchaseSound != "" )
 			EmitUISound( purchaseSound )
@@ -314,7 +313,6 @@ void function OnPurchaseOperationFinished( int status, GRXScriptOffer offer, Ite
 	thread ReportStatusAndClose( file.status )
 }
 
-
 void function ReportStatusAndClose( int processingState )
 {
 	EndSignal( uiGlobal.signalDummy, "CleanupInGameMenus" )
@@ -328,7 +326,6 @@ void function ReportStatusAndClose( int processingState )
 		thread CloseActiveMenu()
 }
 
-
 void function ConfirmPurchaseDialog_OnOpen()
 {
 	Assert( file.status == ePurchaseDialogStatus.AWAITING_USER_CONFIRMATION )
@@ -336,23 +333,22 @@ void function ConfirmPurchaseDialog_OnOpen()
 	AddCallbackAndCallNow_OnGRXInventoryStateChanged( UpdatePurchaseDialog )
 }
 
-
 void function UpdatePurchaseDialog()
 {
 	if ( file.status != ePurchaseDialogStatus.AWAITING_USER_CONFIRMATION )
 		return
 
-	int quality        = eQuality.COMMON
+	int quality = eQuality.COMMON
 	string messageText = "#PURCHASE"
 	string devDesc
 
 	if ( file.state.cfg.messageOverride != null )
 	{
-		messageText = expect string(file.state.cfg.messageOverride)
+		messageText = expect string( file.state.cfg.messageOverride )
 	}
 	else if ( file.state.cfg.flav != null )
 	{
-		ItemFlavor flav = expect ItemFlavor(file.state.cfg.flav)
+		ItemFlavor flav = expect ItemFlavor( file.state.cfg.flav )
 		devDesc = ItemFlavor_GetHumanReadableRef( flav )
 
 		string flavName = Localize( ItemFlavor_GetLongName( flav ) )
@@ -386,7 +382,7 @@ void function UpdatePurchaseDialog()
 	}
 	else if ( file.state.cfg.offer != null )
 	{
-		GRXScriptOffer offer = expect GRXScriptOffer(file.state.cfg.offer)
+		GRXScriptOffer offer = expect GRXScriptOffer( file.state.cfg.offer )
 		devDesc = DEV_GRX_DescribeOffer( offer )
 
 		messageText = offer.titleText
@@ -414,26 +410,32 @@ void function UpdatePurchaseDialog()
 	foreach ( GRXScriptOffer offer in offerList )
 	{
 		array<ItemFlavorBag> priceList = clone offer.prices
-		priceList.sort( int function( ItemFlavorBag a, ItemFlavorBag b ) {
-			if ( GRXCurrency_GetCurrencyIndex( a.flavors[0] ) > GRXCurrency_GetCurrencyIndex( b.flavors[0] ) )
-				return 1
+		priceList.sort(
+			int function( ItemFlavorBag a, ItemFlavorBag b )
+			{
+				if ( GRXCurrency_GetCurrencyIndex( a.flavors[ 0 ] ) > GRXCurrency_GetCurrencyIndex( b.flavors[ 0 ] ) )
+					return 1
 
-			if ( GRXCurrency_GetCurrencyIndex( a.flavors[0] ) < GRXCurrency_GetCurrencyIndex( b.flavors[0] ) )
-				return -1
+				if ( GRXCurrency_GetCurrencyIndex( a.flavors[ 0 ] ) < GRXCurrency_GetCurrencyIndex( b.flavors[ 0 ] ) )
+					return -1
 
-			return 0
-		} )
+				return 0
+			}
+		)
 		// same thing
 		foreach ( ItemFlavorBag price in priceList )
 		{
-			Assert( purchaseButtonIdx < file.purchaseButtonBottomToTopList.len(), format( "Item %s had more than %d prices, failed to show purchase dialog", devDesc, file.purchaseButtonBottomToTopList.len() ) )
+			Assert(
+				purchaseButtonIdx < file.purchaseButtonBottomToTopList.len(),
+				format( "Item %s had more than %d prices, failed to show purchase dialog", devDesc, file.purchaseButtonBottomToTopList.len() )
+			)
 			if ( purchaseButtonIdx >= file.purchaseButtonBottomToTopList.len() )
 				break
 
-			var button = file.purchaseButtonBottomToTopList[purchaseButtonIdx]
+			var button = file.purchaseButtonBottomToTopList[ purchaseButtonIdx ]
 
-			file.state.purchaseButtonOfferMap[button] <- offer
-			file.state.purchaseButtonPriceMap[button] <- price
+			file.state.purchaseButtonOfferMap[ button ] <- offer
+			file.state.purchaseButtonPriceMap[ button ] <- price
 
 			Hud_Show( button )
 			HudElem_SetRuiArg( button, "buttonText", offer.isCraftingOffer ? "#CONFIRM_CRAFT_WITH" : "#CONFIRM_PURCHASE_WITH" )
@@ -444,7 +446,7 @@ void function UpdatePurchaseDialog()
 			if ( GRX_IsInventoryReady() )
 			{
 				bool isPremiumOnly = GRX_IsPremiumPrice( price )
-				bool canAfford     = GRX_CanAfford( price, file.state.cfg.quantity )
+				bool canAfford = GRX_CanAfford( price, file.state.cfg.quantity )
 
 				isLoadingPrice = false
 				Hud_SetEnabled( button, true )
@@ -453,7 +455,7 @@ void function UpdatePurchaseDialog()
 				Hud_ClearToolTipData( button )
 				if ( !offer.isAvailable )
 				{
-					HudElem_SetRuiArg( button, "buttonText", "#UNAVAILABLE" )//
+					HudElem_SetRuiArg( button, "buttonText", "#UNAVAILABLE" ) //
 				}
 				else if ( isPremiumOnly && !canAfford )
 				{
@@ -472,7 +474,7 @@ void function UpdatePurchaseDialog()
 						if ( priceInt == 0 )
 							continue
 
-						ItemFlavor currency = GRX_CURRENCIES[currencyIndex]
+						ItemFlavor currency = GRX_CURRENCIES[ currencyIndex ]
 						currencyName = ItemFlavor_GetShortName( currency )
 						break
 					}
@@ -494,13 +496,12 @@ void function UpdatePurchaseDialog()
 	int usedPurchaseButtonCount = purchaseButtonIdx
 
 	for ( int unusedPurchaseButtonIdx = purchaseButtonIdx; unusedPurchaseButtonIdx < file.purchaseButtonBottomToTopList.len(); unusedPurchaseButtonIdx++ )
-		Hud_Hide( file.purchaseButtonBottomToTopList[unusedPurchaseButtonIdx] )
+		Hud_Hide( file.purchaseButtonBottomToTopList[ unusedPurchaseButtonIdx ] )
 
-	int buttonHeight  = Hud_GetHeight( file.purchaseButtonBottomToTopList[0] )
-	int buttonPadding = Hud_GetY( file.purchaseButtonBottomToTopList[0] )
-	Hud_SetHeight( file.dialogFrame, Hud_GetBaseHeight( file.dialogFrame ) + usedPurchaseButtonCount * (buttonHeight + buttonPadding) )
+	int buttonHeight = Hud_GetHeight( file.purchaseButtonBottomToTopList[ 0 ] )
+	int buttonPadding = Hud_GetY( file.purchaseButtonBottomToTopList[ 0 ] )
+	Hud_SetHeight( file.dialogFrame, Hud_GetBaseHeight( file.dialogFrame ) + usedPurchaseButtonCount * ( buttonHeight + buttonPadding ) )
 }
-
 
 void function ConfirmPurchaseDialog_OnClose()
 {
@@ -515,7 +516,6 @@ void function ConfirmPurchaseDialog_OnClose()
 	Signal( uiGlobal.signalDummy, "ConfirmPurchaseClosed" )
 }
 
-
 void function ConfirmPurchaseDialog_OnNavigateBack()
 {
 	if ( file.status == ePurchaseDialogStatus.INACTIVE || file.status == ePurchaseDialogStatus.WORKING )
@@ -523,5 +523,4 @@ void function ConfirmPurchaseDialog_OnNavigateBack()
 
 	CloseActiveMenu()
 }
-
 

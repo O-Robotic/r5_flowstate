@@ -15,8 +15,8 @@ struct ListElementData
 struct ScrollPanelData
 {
 	bool isInitialized = false
-	var  panel = null
-	var  contentPanel = null
+	var panel = null
+	var contentPanel = null
 
 	bool isActive = false
 	bool isScrollActive = false
@@ -32,7 +32,7 @@ struct ScrollPanelData
 	array<ListElementData> availableElements = []
 	array<ListElementData> usedElements = []
 
-	int   lastItemCount = -1
+	int lastItemCount = -1
 	float totalListSize
 	float listOffset
 	float scrollValue
@@ -41,15 +41,15 @@ struct ScrollPanelData
 	int panelHeight = 0
 	int contentHeight = 0
 
-	UIPos &panelAbsPos
-	UISize &panelSize
+	UIPos& panelAbsPos
+	UISize& panelSize
 
 	void functionref( var panel, var button, int index ) bindCallback
 	void functionref( var panel, var button, int index ) clickCallback
 	void functionref( var panel, var button, int index ) clickRightCallback
 	void functionref( var panel, var button, int index ) getFocusCallback
 	void functionref( var panel, var button, int index ) loseFocusCallback
-	int  functionref( var panel )                        itemCountCallback
+	int functionref( var panel ) itemCountCallback
 
 	bool functionref( var panel, var button, int position, int keyId, bool isDown ) keyPressHandler
 
@@ -60,9 +60,8 @@ struct ScrollPanelData
 
 struct
 {
-	table< string, ScrollPanelData > scrollPanels
+	table<string, ScrollPanelData> scrollPanels
 } file
-
 
 const float SCROLL_SPEED = 10.0
 
@@ -70,7 +69,6 @@ void function ScrollPanelInit()
 {
 	thread ScrollPanelScrollUpdate()
 }
-
 
 bool function IsScrollPanelParent( ScrollPanelData data, var element )
 {
@@ -117,11 +115,11 @@ void function ScrollPanelScrollUpdate()
 
 				float cursorOffset = float( cursorPos.y - data.scrollStartPos.y )
 				float scrollOffsetFrac = cursorOffset / Hud_GetHeight( data.scrollBarElement )
-				data.scrollValue = (scrollOffsetFrac * data.contentHeight) / SCROLL_SPEED
+				data.scrollValue = ( scrollOffsetFrac * data.contentHeight ) / SCROLL_SPEED
 				UpdatePanelElements( data )
 				data.scrollValue = 0.0
 			}
-			else if ( GetConVarInt( "gameCursor_ModeActive" ) == 0 || (GetConVarInt( "gameCursor_ModeActive" ) == 2 && IsControllerModeActive()) )
+			else if ( GetConVarInt( "gameCursor_ModeActive" ) == 0 || ( GetConVarInt( "gameCursor_ModeActive" ) == 2 && IsControllerModeActive() ) )
 			{
 				ScrollToFocusedPanel( data.panel, data )
 			}
@@ -141,7 +139,6 @@ void function ScrollPanelScrollUpdate()
 	DeregisterButtonReleasedCallback( BUTTON_A, ScrollHandleRelease )
 }
 
-
 void function ScrollPanel_InitPanel( var panel )
 {
 	Assert( Hud_HasChild( panel, "ContentPanel" ) )
@@ -149,16 +146,16 @@ void function ScrollPanel_InitPanel( var panel )
 
 	data.panel = panel
 
-	if ( !(string(panel) in file.scrollPanels) )
-		file.scrollPanels[string(panel)] <- data
+	if ( !( string( panel ) in file.scrollPanels ) )
+		file.scrollPanels[ string( panel ) ] <- data
 
-	file.scrollPanels[string(panel)] = data
+	file.scrollPanels[ string( panel ) ] = data
 
 	UISize screenSize = GetScreenSize()
 
 	data.paddingVert = ContentScaledYAsInt( data.paddingVert )
 
-	int panelWidth  = Hud_GetWidth( panel )
+	int panelWidth = Hud_GetWidth( panel )
 	int panelHeight = Hud_GetHeight( panel )
 
 	data.contentPanel = Hud_GetChild( panel, "ContentPanel" )
@@ -183,10 +180,8 @@ void function ScrollPanel_InitPanel( var panel )
 
 	if ( !data.isInitialized )
 	{
-
 	}
 }
-
 
 void function ScrollPanel_InitScrollBar( var panel, var scrollBarElement, bool addEventHandler = true )
 {
@@ -201,7 +196,6 @@ void function ScrollPanel_InitScrollBar( var panel, var scrollBarElement, bool a
 	UpdatePanelElements( data )
 }
 
-
 void function UpdateScrollBar( ScrollPanelData data )
 {
 	var scrollBarRui = Hud_GetRui( data.scrollBarElement )
@@ -213,12 +207,11 @@ void function UpdateScrollBar( ScrollPanelData data )
 		Hud_Hide( data.scrollBarElement )
 }
 
-
 void function UpdatePanelElements( ScrollPanelData data, bool forceRefresh = false )
 {
 	float lastOffset = data.listOffset
 
-	data.listOffset = clamp( lastOffset + (data.scrollValue * SCROLL_SPEED), 0, (data.contentHeight - data.panelHeight) )
+	data.listOffset = clamp( lastOffset + ( data.scrollValue * SCROLL_SPEED ), 0, ( data.contentHeight - data.panelHeight ) )
 	data.listOffset = max( data.listOffset, 0 )
 
 	Hud_SetY( data.contentPanel, -data.listOffset )
@@ -226,7 +219,6 @@ void function UpdatePanelElements( ScrollPanelData data, bool forceRefresh = fal
 	if ( data.scrollBarElement != null )
 		UpdateScrollBar( data )
 }
-
 
 void function ScrollVertical( entity player, float val )
 {
@@ -239,18 +231,16 @@ void function ScrollVertical( entity player, float val )
 				data.scrollValue = 0.0
 			else
 			{
-				if ( (data.scrollValue <= 0 && val < 0) || (data.scrollValue >= 0 && val > 0) )
+				if ( ( data.scrollValue <= 0 && val < 0 ) || ( data.scrollValue >= 0 && val > 0 ) )
 				{
 					data.scrollValue = val
 				}
 			}
 
-
 			UpdatePanelElements( data )
 		}
 	}
 }
-
 
 void function MouseWheelUp( var button )
 {
@@ -259,12 +249,11 @@ void function MouseWheelUp( var button )
 		if ( !data.isActive )
 			continue
 
-		data.scrollValue = (60.0 / SCROLL_SPEED) * -1
+		data.scrollValue = ( 60.0 / SCROLL_SPEED ) * -1
 		UpdatePanelElements( data )
 		data.scrollValue = 0.0
 	}
 }
-
 
 void function MouseWheelDown( var button )
 {
@@ -282,11 +271,9 @@ void function MouseWheelDown( var button )
 void function OnScrollBarClick( var button )
 {
 	ScrollPanelData data = GetDataForPanel( Hud_GetValueForKey( button, "parentPanel" ) )
-
 	// printt( "OnScrollBarClick" )
-	//data.isScrollActive = true
+	// data.isScrollActive = true
 }
-
 
 void function ScrollHandlePress( var button )
 {
@@ -341,13 +328,13 @@ void function ScrollToFocusedPanel( var panel, ScrollPanelData data )
 		{
 			if ( Hud_GetAbsY( focusElement ) < panelPos.y )
 			{
-				data.scrollValue = ((panelPos.y - Hud_GetAbsY( focusElement )) / SCROLL_SPEED) * -1
+				data.scrollValue = ( ( panelPos.y - Hud_GetAbsY( focusElement ) ) / SCROLL_SPEED ) * -1
 				UpdatePanelElements( data )
 				data.scrollValue = 0.0
 			}
 			else if ( Hud_GetAbsY( focusElement ) + Hud_GetHeight( focusElement ) > panelPos.y + panelSize.height )
 			{
-				data.scrollValue = (Hud_GetHeight( focusElement ) - (panelPos.y + panelSize.height - Hud_GetAbsY( focusElement ))) / SCROLL_SPEED
+				data.scrollValue = ( Hud_GetHeight( focusElement ) - ( panelPos.y + panelSize.height - Hud_GetAbsY( focusElement ) ) ) / SCROLL_SPEED
 				UpdatePanelElements( data )
 				data.scrollValue = 0.0
 			}
@@ -358,9 +345,8 @@ void function ScrollToFocusedPanel( var panel, ScrollPanelData data )
 ScrollPanelData function GetDataForPanel( var panel )
 {
 	Assert( string( panel ) in file.scrollPanels )
-	return file.scrollPanels[string(panel)]
+	return file.scrollPanels[ string( panel ) ]
 }
-
 
 void function ScrollPanel_Refresh( var panel )
 {
@@ -369,11 +355,10 @@ void function ScrollPanel_Refresh( var panel )
 	UpdatePanelElements( data, true )
 }
 
-
 void function ScrollPanel_SetActive( var panel, bool state )
 {
 	Assert( string( panel ) in file.scrollPanels )
-	file.scrollPanels[string(panel)].isActive = state
+	file.scrollPanels[ string( panel ) ].isActive = state
 
 	ScrollPanelData data = GetDataForPanel( panel )
 }

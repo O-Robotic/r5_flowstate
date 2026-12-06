@@ -1,6 +1,7 @@
 global function CollectionEventPanel_Init
 
-struct {
+struct
+{
 	var panel
 	var bigInfoBox
 	var aboutButton
@@ -13,8 +14,8 @@ struct {
 	var itemDetailsBox
 	var openPackButton
 
-	array<var>             allRewardButtons
-	array<array<var> >     rewardButtonRows
+	array<var> allRewardButtons
+	array<array<var> > rewardButtonRows
 	table<var, ItemFlavor> rewardButtonToRewardFlavMap
 
 	ItemFlavor ornull activeCollectionEvent = null
@@ -64,12 +65,22 @@ void function CollectionEventPanel_Init( var panel )
 
 	Hud_AddEventHandler( file.aboutButton, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "CollectionEventAboutPage" ) ) )
 
-	Hud_AddEventHandler( file.purchaseSinglePackButton, UIE_CLICK, void function( var button ) {
-		PurchasePackButton_OnClick( button, 1 )
-	} )
-	Hud_AddEventHandler( file.purchaseMultiplePacksButton, UIE_CLICK, void function( var button ) {
-		PurchasePackButton_OnClick( button, file.WORKAROUND_purchaseMultiplePacksButton_currentQty )
-	} )
+	Hud_AddEventHandler(
+		file.purchaseSinglePackButton,
+		UIE_CLICK,
+		void function( var button )
+		{
+			PurchasePackButton_OnClick( button, 1 )
+		}
+	)
+	Hud_AddEventHandler(
+		file.purchaseMultiplePacksButton,
+		UIE_CLICK,
+		void function( var button )
+		{
+			PurchasePackButton_OnClick( button, file.WORKAROUND_purchaseMultiplePacksButton_currentQty )
+		}
+	)
 
 	//
 	//
@@ -85,9 +96,17 @@ void function CollectionEventPanel_Init( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_A, false, "#A_BUTTON_INSPECT_BUY", "#A_BUTTON_INSPECT_BUY", null, IsFocusedItemInspectableAndBuyable )
 	AddPanelFooterOption( panel, LEFT, BUTTON_A, false, "#A_BUTTON_INSPECT", "#A_BUTTON_INSPECT", null, IsFocusedItemInspectableButNotBuyable )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, IsFocusedItemEquippable )
-	AddPanelFooterOption( panel, LEFT, BUTTON_Y, false, "#Y_BUTTON_PREVIEW_QUIPS", "", TryPreviewIncludedQuipForFocusedItem, ShouldShowIncludedQuipPreviewPromptFooter )
+	AddPanelFooterOption(
+		panel,
+		LEFT,
+		BUTTON_Y,
+		false,
+		"#Y_BUTTON_PREVIEW_QUIPS",
+		"",
+		TryPreviewIncludedQuipForFocusedItem,
+		ShouldShowIncludedQuipPreviewPromptFooter
+	)
 }
-
 
 void function CollectionEventPanel_OnPanelShow( var panel )
 {
@@ -96,7 +115,6 @@ void function CollectionEventPanel_OnPanelShow( var panel )
 	AddCallbackAndCallNow_OnGRXInventoryStateChanged( CollectionEventPanel_UpdateGRXDependantElements )
 	AddCallbackAndCallNow_OnGRXOffersRefreshed( CollectionEventPanel_UpdateGRXDependantElements )
 }
-
 
 void function CollectionEventPanel_OnPanelHide( var panel )
 {
@@ -110,15 +128,14 @@ void function CollectionEventPanel_OnPanelHide( var panel )
 	RunClientScript( "UIToClient_StopTempBattlePassPresentationBackground" )
 }
 
-
 void function CollectionEventPanel_UpdateGRXDependantElements()
 {
-	bool isInventoryReady                   = GRX_IsInventoryReady()
-	bool offersReady                        = GRX_AreOffersReady()
+	bool isInventoryReady = GRX_IsInventoryReady()
+	bool offersReady = GRX_AreOffersReady()
 	ItemFlavor ornull activeCollectionEvent = GetActiveCollectionEvent( GetUnixTimestamp() )
-	bool haveActiveCollectionEvent          = (activeCollectionEvent != null)
-	bool menuIsUsable                       = isInventoryReady && haveActiveCollectionEvent
-	int currentMaxEventPackPurchaseCount    = 0
+	bool haveActiveCollectionEvent = ( activeCollectionEvent != null )
+	bool menuIsUsable = isInventoryReady && haveActiveCollectionEvent
+	int currentMaxEventPackPurchaseCount = 0
 
 	file.activeCollectionEvent = activeCollectionEvent
 	file.rewardButtonToRewardFlavMap.clear()
@@ -129,7 +146,10 @@ void function CollectionEventPanel_UpdateGRXDependantElements()
 		Newness_IfNecessaryMarkItemFlavorAsNoLongerNewAndInformServer( activeCollectionEvent )
 
 		array<CollectionEventRewardGroup> rewardGroups = CollectionEvent_GetRewardGroups( activeCollectionEvent )
-		Assert( rewardGroups.len() == 2, format( "Only collection events with two reward groups are supported right now. (%s)", ItemFlavor_GetHumanReadableRef( activeCollectionEvent ) ) )
+		Assert(
+			rewardGroups.len() == 2,
+			format( "Only collection events with two reward groups are supported right now. (%s)", ItemFlavor_GetHumanReadableRef( activeCollectionEvent ) )
+		)
 
 		HudElem_SetRuiArg( file.bigInfoBox, "title", ItemFlavor_GetShortName( activeCollectionEvent ) )
 		HudElem_SetRuiArg( file.bigInfoBox, "isOfferRestricted", GRX_IsOfferRestricted() )
@@ -162,9 +182,12 @@ void function CollectionEventPanel_UpdateGRXDependantElements()
 
 		foreach ( int rewardButtonRowIdx, array<var> rewardButtonRow in file.rewardButtonRows )
 		{
-			int rewardGroupIdx                     = rewardButtonRowIdx
-			CollectionEventRewardGroup rewardGroup = rewardGroups[rewardButtonRowIdx]
-			Assert( rewardGroup.rewards.len() <= rewardButtonRow.len(), format( "Collection event reward group has too many rewards. (%s)", ItemFlavor_GetHumanReadableRef( activeCollectionEvent ) ) )
+			int rewardGroupIdx = rewardButtonRowIdx
+			CollectionEventRewardGroup rewardGroup = rewardGroups[ rewardButtonRowIdx ]
+			Assert(
+				rewardGroup.rewards.len() <= rewardButtonRow.len(),
+				format( "Collection event reward group has too many rewards. (%s)", ItemFlavor_GetHumanReadableRef( activeCollectionEvent ) )
+			)
 
 			//
 			//
@@ -172,14 +195,21 @@ void function CollectionEventPanel_UpdateGRXDependantElements()
 
 			foreach ( int rewardButtonColIdx, var rewardButton in rewardButtonRow )
 			{
-				ItemFlavor rewardFlav = rewardGroup.rewards[rewardButtonColIdx]
-				file.rewardButtonToRewardFlavMap[rewardButton] <- rewardFlav
+				ItemFlavor rewardFlav = rewardGroup.rewards[ rewardButtonColIdx ]
+				file.rewardButtonToRewardFlavMap[ rewardButton ] <- rewardFlav
 
 				bool isOwned = isInventoryReady && GRX_IsItemOwnedByPlayer( rewardFlav )
 				HudElem_SetRuiArg( rewardButton, "isOwned", isOwned )
 
 				int quality = ItemFlavor_HasQuality( rewardFlav ) ? ItemFlavor_GetQuality( rewardFlav ) : 0
-				Assert( quality == rewardGroup.quality, format( "Reward quality does not match collection event reward group quality. (%s, %s)", ItemFlavor_GetHumanReadableRef( activeCollectionEvent ), ItemFlavor_GetHumanReadableRef( rewardFlav ) ) )
+				Assert(
+					quality == rewardGroup.quality,
+					format(
+						"Reward quality does not match collection event reward group quality. (%s, %s)",
+						ItemFlavor_GetHumanReadableRef( activeCollectionEvent ),
+						ItemFlavor_GetHumanReadableRef( rewardFlav )
+					)
+				)
 				HudElem_SetRuiArg( rewardButton, "rarity", quality )
 				RuiSetImage( Hud_GetRui( rewardButton ), "buttonImage", CustomizeMenu_GetRewardButtonImage( rewardFlav ) )
 			}
@@ -188,7 +218,6 @@ void function CollectionEventPanel_UpdateGRXDependantElements()
 		if ( offersReady )
 		{
 			currentMaxEventPackPurchaseCount = CollectionEvent_GetCurrentMaxEventPackPurchaseCount( activeCollectionEvent, GetUIPlayer() )
-
 			//
 			//
 			//
@@ -214,7 +243,9 @@ void function CollectionEventPanel_UpdateGRXDependantElements()
 	Hud_SetVisible( file.purchaseSinglePackButton, !GRX_IsOfferRestricted() )
 	Hud_SetLocked( file.purchaseSinglePackButton, currentMaxEventPackPurchaseCount < 1 )
 	HudElem_SetRuiArg( file.purchaseSinglePackButton, "numPacks", 1 )
-	int packBulkPurchaseCount = (currentMaxEventPackPurchaseCount < 2 ? PACK_BULK_PURCHASE_COUNT : ClampInt( currentMaxEventPackPurchaseCount, 2, PACK_BULK_PURCHASE_COUNT ))
+	int packBulkPurchaseCount = (
+		currentMaxEventPackPurchaseCount < 2 ? PACK_BULK_PURCHASE_COUNT : ClampInt( currentMaxEventPackPurchaseCount, 2, PACK_BULK_PURCHASE_COUNT )
+	)
 	Hud_SetVisible( file.purchaseMultiplePacksButton, !GRX_IsOfferRestricted() )
 	Hud_SetLocked( file.purchaseMultiplePacksButton, currentMaxEventPackPurchaseCount < packBulkPurchaseCount )
 	HudElem_SetRuiArg( file.purchaseMultiplePacksButton, "numPacks", packBulkPurchaseCount )
@@ -222,7 +253,6 @@ void function CollectionEventPanel_UpdateGRXDependantElements()
 
 	if ( isInventoryReady && GRX_IsOfferRestricted() )
 		Hud_SetY( file.aboutButton, ContentScaledY( -500 ) )
-
 	//
 	//
 	//
@@ -265,7 +295,7 @@ void function UpdateFocusStuff( var focusedRewardButtonOrNull )
 	ItemFlavor ornull activeCollectionEvent = file.activeCollectionEvent
 	if ( activeCollectionEvent == null )
 		return
-	expect ItemFlavor(activeCollectionEvent)
+	expect ItemFlavor( activeCollectionEvent )
 
 	bool isHeirloom = false
 
@@ -279,7 +309,7 @@ void function UpdateFocusStuff( var focusedRewardButtonOrNull )
 	}
 	else if ( focusedRewardButtonOrNull in file.rewardButtonToRewardFlavMap )
 	{
-		focusFlav = file.rewardButtonToRewardFlavMap[focusedRewardButtonOrNull]
+		focusFlav = file.rewardButtonToRewardFlavMap[ focusedRewardButtonOrNull ]
 	}
 	else if ( focusedRewardButtonOrNull == file.heirloomBox )
 	{
@@ -296,12 +326,12 @@ void function UpdateFocusStuff( var focusedRewardButtonOrNull )
 	string nameText
 	string descText
 	bool showUnlockWithPack = false
-	int premiumPrice        = -1
-	int craftingPrice       = -1
-	bool hasBonus           = false
-	string bonusString      = ""
+	int premiumPrice = -1
+	int craftingPrice = -1
+	bool hasBonus = false
+	string bonusString = ""
 
-	bool isPack = (ItemFlavor_GetType( focusFlav ) == eItemType.account_pack)
+	bool isPack = ( ItemFlavor_GetType( focusFlav ) == eItemType.account_pack )
 	Hud_SetVisible( file.openPackButton, isPack )
 
 	if ( isPack )
@@ -321,11 +351,11 @@ void function UpdateFocusStuff( var focusedRewardButtonOrNull )
 		rarityText = ItemFlavor_GetQualityName( focusFlav )
 		descText += GetLocalizedItemFlavorDescriptionForOfferButton( focusFlav, false )
 		descText += " — "
-		descText += Localize( GRX_IsInventoryReady() ? (GRX_IsItemOwnedByPlayer( focusFlav ) ? "#OWNED" : "#LOCKED") : "" )
+		descText += Localize( GRX_IsInventoryReady() ? ( GRX_IsItemOwnedByPlayer( focusFlav ) ? "#OWNED" : "#LOCKED" ) : "" )
 
 		//
 		int numQuips = GetIncludedQuips( focusFlav ).len()
-		hasBonus = (numQuips > 0)
+		hasBonus = ( numQuips > 0 )
 		bonusString = Localize( "#S03E01_BONUS_QUIPS_DESC", numQuips )
 		TryPreviewIncludedQuip( focusFlav )
 		//
@@ -334,27 +364,28 @@ void function UpdateFocusStuff( var focusedRewardButtonOrNull )
 		{
 			if ( GRX_AreOffersReady() && GRX_IsInventoryReady() )
 			{
-				string offerLocation         = CollectionEvent_GetFrontPageGRXOfferLocation( activeCollectionEvent )
+				string offerLocation = CollectionEvent_GetFrontPageGRXOfferLocation( activeCollectionEvent )
 				array<GRXScriptOffer> offers = GRX_GetItemDedicatedStoreOffers( focusFlav, offerLocation )
 				if ( offers.len() > 0 )
 				{
 					Assert( offers.len() == 1 )
-					GRXScriptOffer offer = offers[0]
+					GRXScriptOffer offer = offers[ 0 ]
 					Assert( offer.prices.len() == 2 )
 					foreach ( ItemFlavorBag price in offer.prices )
 					{
 						Assert( price.flavors.len() == 1 )
-						if ( price.flavors[0] == GRX_CURRENCIES[GRX_CURRENCY_PREMIUM] )
+						if ( price.flavors[ 0 ] == GRX_CURRENCIES[ GRX_CURRENCY_PREMIUM ] )
 						{
 							Assert( premiumPrice == -1 )
-							premiumPrice = price.quantities[0]
+							premiumPrice = price.quantities[ 0 ]
 						}
-						else if ( price.flavors[0] == GRX_CURRENCIES[GRX_CURRENCY_CRAFTING] )
+						else if ( price.flavors[ 0 ] == GRX_CURRENCIES[ GRX_CURRENCY_CRAFTING ] )
 						{
 							Assert( craftingPrice == -1 )
-							craftingPrice = price.quantities[0]
+							craftingPrice = price.quantities[ 0 ]
 						}
-						else Assert( false )
+						else
+							Assert( false )
 					}
 				}
 			}
@@ -364,9 +395,10 @@ void function UpdateFocusStuff( var focusedRewardButtonOrNull )
 		}
 	}
 
-	if ( GRX_IsInventoryReady() && GRX_IsOfferRestricted()
-			&& focusFlav == CollectionEvent_GetHeirloomPrimaryItemFlav( activeCollectionEvent )
-			&& GRX_GetPackCount( ItemFlavor_GetGRXIndex( CollectionEvent_GetHeirloomPackFlav( activeCollectionEvent ) ) ) > 0 )
+	if (
+		GRX_IsInventoryReady() && GRX_IsOfferRestricted() && focusFlav == CollectionEvent_GetHeirloomPrimaryItemFlav( activeCollectionEvent ) &&
+		GRX_GetPackCount( ItemFlavor_GetGRXIndex( CollectionEvent_GetHeirloomPackFlav( activeCollectionEvent ) ) ) > 0
+	)
 	{
 		Hud_SetVisible( file.openPackButton, true )
 		ItemFlavor heirloomPackFlav = CollectionEvent_GetHeirloomPackFlav( activeCollectionEvent )
@@ -396,23 +428,22 @@ void function UpdateFocusStuff( var focusedRewardButtonOrNull )
 	UpdateFooterOptions() //
 }
 
-
 //
 array<asset> function GetIncludedQuips( ItemFlavor rewardFlav )
 {
 	asset rewardFlavAsset = ItemFlavor_GetAsset( rewardFlav )
-	if ( !(rewardFlavAsset in S03E01_HARD_CODED_BONUS_QUIPS) )
+	if ( !( rewardFlavAsset in S03E01_HARD_CODED_BONUS_QUIPS ) )
 		return []
 
-	return S03E01_HARD_CODED_BONUS_QUIPS[rewardFlavAsset]
+	return S03E01_HARD_CODED_BONUS_QUIPS[ rewardFlavAsset ]
 }
 //
 bool function ShouldShowIncludedQuipPreviewPromptFooter()
 {
 	var focus = file.WORKAROUND_currentlyFocusedRewardButtonForFooters //
-	if ( !(focus in file.rewardButtonToRewardFlavMap) )
+	if ( !( focus in file.rewardButtonToRewardFlavMap ) )
 		return false
-	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[focus]
+	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[ focus ]
 
 	return GetIncludedQuips( focusFlav ).len() > 0
 }
@@ -420,9 +451,9 @@ bool function ShouldShowIncludedQuipPreviewPromptFooter()
 void function TryPreviewIncludedQuipForFocusedItem( var btn )
 {
 	var focus = file.WORKAROUND_currentlyFocusedRewardButtonForFooters //
-	if ( !(focus in file.rewardButtonToRewardFlavMap) )
+	if ( !( focus in file.rewardButtonToRewardFlavMap ) )
 		return
-	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[focus]
+	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[ focus ]
 
 	TryPreviewIncludedQuip( focusFlav )
 }
@@ -440,12 +471,12 @@ void function TryPreviewIncludedQuip( ItemFlavor rewardFlav )
 		return
 
 	asset rewardFlavAsset = ItemFlavor_GetAsset( rewardFlav )
-	if ( !(rewardFlavAsset in nextQuipIdxMap) )
-		nextQuipIdxMap[rewardFlavAsset] <- RandomInt( includedQuips.len() )
+	if ( !( rewardFlavAsset in nextQuipIdxMap ) )
+		nextQuipIdxMap[ rewardFlavAsset ] <- RandomInt( includedQuips.len() )
 	else
-		nextQuipIdxMap[rewardFlavAsset] += 1
+		nextQuipIdxMap[ rewardFlavAsset ] += 1
 
-	ItemFlavor quipToPlay = GetItemFlavorByAsset( includedQuips[nextQuipIdxMap[rewardFlavAsset] % includedQuips.len()] )
+	ItemFlavor quipToPlay = GetItemFlavorByAsset( includedQuips[ nextQuipIdxMap[ rewardFlavAsset ] % includedQuips.len() ] )
 
 	string quipAlias = ""
 	if ( ItemFlavor_GetType( quipToPlay ) == eItemType.gladiator_card_intro_quip )
@@ -465,58 +496,54 @@ void function TryPreviewIncludedQuip( ItemFlavor rewardFlav )
 }
 //
 
-
 void function RewardButton_OnGetFocus( var btn )
 {
 	UpdateFocusStuff( btn )
 }
-
 
 void function RewardButton_OnLoseFocus( var btn )
 {
 	UpdateFocusStuff( null )
 }
 
-
 void function RewardButton_OnActivate( var btn )
 {
 	if ( !Hud_IsEnabled( btn ) )
 		return
 
-	ItemFlavor rewardFlav = file.rewardButtonToRewardFlavMap[btn]
+	ItemFlavor rewardFlav = file.rewardButtonToRewardFlavMap[ btn ]
 	if ( !IsItemFlavorInspectable( rewardFlav ) )
 		return
 
-	ItemFlavor activeCollectionEvent = expect ItemFlavor(file.activeCollectionEvent)
+	ItemFlavor activeCollectionEvent = expect ItemFlavor( file.activeCollectionEvent )
 
 	GRXScriptOffer ornull offer
 	if ( GRX_AreOffersReady() )
 	{
-		string offerLocation         = CollectionEvent_GetFrontPageGRXOfferLocation( activeCollectionEvent )
+		string offerLocation = CollectionEvent_GetFrontPageGRXOfferLocation( activeCollectionEvent )
 		array<GRXScriptOffer> offers = GRX_GetItemDedicatedStoreOffers( rewardFlav, offerLocation )
-		offer = (offers.len() > 0 ? offers[0] : null)
+		offer = ( offers.len() > 0 ? offers[ 0 ] : null )
 	}
 	SetCollectionEventItemPresentationModeActive(
 		rewardFlav,
 		offer,
 		GRX_IsOfferRestricted() ? null : CollectionEvent_GetMainPackShortPluralName( activeCollectionEvent ),
-		GRX_IsOfferRestricted() ? null : CollectionEvent_GetMainPackImage( activeCollectionEvent ) )
+		GRX_IsOfferRestricted() ? null : CollectionEvent_GetMainPackImage( activeCollectionEvent )
+	)
 }
-
 
 void function RewardButton_OnAltActivate( var btn )
 {
 	if ( !Hud_IsEnabled( btn ) )
 		return
 
-	ItemFlavor rewardFlav = file.rewardButtonToRewardFlavMap[btn]
+	ItemFlavor rewardFlav = file.rewardButtonToRewardFlavMap[ btn ]
 	if ( !IsItemFlavorEquippable( rewardFlav ) )
 		return
 
 	EmitUISound( "UI_Menu_Equip_Generic" )
 	EquipItemFlavorInAppropriateLoadoutSlot( rewardFlav )
 }
-
 
 bool function CheckInspectableBuyable( ItemFlavor flav, bool wantBuyable )
 {
@@ -532,51 +559,47 @@ bool function CheckInspectableBuyable( ItemFlavor flav, bool wantBuyable )
 	if ( GRX_IsItemOwnedByPlayer( flav ) )
 		return !wantBuyable
 
-	ItemFlavor activeCollectionEvent = expect ItemFlavor(file.activeCollectionEvent)
-	string offerLocation             = CollectionEvent_GetFrontPageGRXOfferLocation( activeCollectionEvent )
-	array<GRXScriptOffer> offers     = GRX_GetItemDedicatedStoreOffers( flav, offerLocation )
+	ItemFlavor activeCollectionEvent = expect ItemFlavor( file.activeCollectionEvent )
+	string offerLocation = CollectionEvent_GetFrontPageGRXOfferLocation( activeCollectionEvent )
+	array<GRXScriptOffer> offers = GRX_GetItemDedicatedStoreOffers( flav, offerLocation )
 	if ( offers.len() == 0 )
 		return !wantBuyable
 
 	return wantBuyable
 }
 
-
 bool function IsFocusedItemInspectableButNotBuyable()
 {
 	var focus = file.WORKAROUND_currentlyFocusedRewardButtonForFooters //
-	if ( !(focus in file.rewardButtonToRewardFlavMap) )
+	if ( !( focus in file.rewardButtonToRewardFlavMap ) )
 		return false
-	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[focus]
+	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[ focus ]
 
 	return CheckInspectableBuyable( focusFlav, false )
 }
 
-
 bool function IsFocusedItemInspectableAndBuyable()
 {
 	var focus = file.WORKAROUND_currentlyFocusedRewardButtonForFooters //
-	if ( !(focus in file.rewardButtonToRewardFlavMap) )
+	if ( !( focus in file.rewardButtonToRewardFlavMap ) )
 		return false
-	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[focus]
+	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[ focus ]
 
 	return CheckInspectableBuyable( focusFlav, true )
 }
 
-
 bool function IsFocusedItemEquippable()
 {
 	var focus = file.WORKAROUND_currentlyFocusedRewardButtonForFooters //
-	if ( !(focus in file.rewardButtonToRewardFlavMap) )
+	if ( !( focus in file.rewardButtonToRewardFlavMap ) )
 		return false
-	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[focus]
+	ItemFlavor focusFlav = file.rewardButtonToRewardFlavMap[ focus ]
 
 	if ( !IsItemFlavorEquippable( focusFlav ) )
 		return false
 
 	return true
 }
-
 
 void function PurchasePackButton_OnClick( var btn, int count )
 {
@@ -587,8 +610,8 @@ void function PurchasePackButton_OnClick( var btn, int count )
 	}
 
 	//
-	ItemFlavor activeCollectionEvent = expect ItemFlavor(file.activeCollectionEvent)
-	ItemFlavor packFlav              = CollectionEvent_GetMainPackFlav( activeCollectionEvent )
+	ItemFlavor activeCollectionEvent = expect ItemFlavor( file.activeCollectionEvent )
+	ItemFlavor packFlav = CollectionEvent_GetMainPackFlav( activeCollectionEvent )
 
 	PurchaseDialogConfig pdc
 	pdc.flav = packFlav
@@ -597,7 +620,6 @@ void function PurchasePackButton_OnClick( var btn, int count )
 	PurchaseDialog( pdc )
 }
 
-
 //
 //
 //
@@ -608,23 +630,20 @@ void function PurchasePackButton_OnClick( var btn, int count )
 //
 //
 //
-
 
 void function HeirloomBox_OnGetFocus( var btn )
 {
 	UpdateFocusStuff( btn )
 }
 
-
 void function HeirloomBox_OnLoseFocus( var btn )
 {
 	UpdateFocusStuff( null )
 }
 
-
 void function HeirloomBox_OnClick( var btn )
 {
-	ItemFlavor activeCollectionEvent = expect ItemFlavor(file.activeCollectionEvent)
+	ItemFlavor activeCollectionEvent = expect ItemFlavor( file.activeCollectionEvent )
 
 	ItemFlavor heirloomPrimaryFlav = CollectionEvent_GetHeirloomPrimaryItemFlav( activeCollectionEvent )
 	if ( !IsItemFlavorInspectable( heirloomPrimaryFlav ) )
@@ -633,7 +652,6 @@ void function HeirloomBox_OnClick( var btn )
 	SetCollectionEventItemPresentationModeActive( heirloomPrimaryFlav, null, null, null )
 }
 
-
 //
 //
 //
@@ -674,15 +692,14 @@ void function HeirloomBox_OnClick( var btn )
 //
 //
 //
-
 
 void function OpenPackButton_OnClick( var btn )
 {
 	if ( Hud_IsLocked( btn ) )
 		return
 
-	ItemFlavor activeCollectionEvent = expect ItemFlavor(file.activeCollectionEvent)
-	ItemFlavor packFlav              = CollectionEvent_GetMainPackFlav( activeCollectionEvent )
+	ItemFlavor activeCollectionEvent = expect ItemFlavor( file.activeCollectionEvent )
+	ItemFlavor packFlav = CollectionEvent_GetMainPackFlav( activeCollectionEvent )
 	if ( GRX_GetPackCount( ItemFlavor_GetGRXIndex( packFlav ) ) > 0 )
 		OnLobbyOpenLootBoxMenu_ButtonPress( packFlav )
 
@@ -690,5 +707,4 @@ void function OpenPackButton_OnClick( var btn )
 	if ( GRX_GetPackCount( ItemFlavor_GetGRXIndex( heirloomPackFlav ) ) > 0 )
 		OnLobbyOpenLootBoxMenu_ButtonPress( heirloomPackFlav )
 }
-
 

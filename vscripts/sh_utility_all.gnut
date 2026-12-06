@@ -2,11 +2,11 @@ untyped
 
 globalize_all_functions
 
-global const float FLOAT_INFINITY = 3.40282e+38 + 3.40282e+38
+global const float FLOAT_INFINITY = 3.40282e38 + 3.40282e38
 global const float FLOAT_INDETERMINATE = FLOAT_INFINITY * 0.0
 global const float FLOAT_NAN = -FLOAT_INDETERMINATE
 
-global const float DEG_TO_RAD = 0.01745329251994  // PI / 180.0
+global const float DEG_TO_RAD = 0.01745329251994 // PI / 180.0
 global const float RAD_TO_DEG = 57.29577951308232 // 180.0 / PI
 
 global array<asset> LEGAL_PLAYER_TITAN_SETTINGS
@@ -28,9 +28,9 @@ global enum eDaysOfWeek
 global const string WHITESPACE_CHARACTERS = "\r\n\t "
 
 #if SERVER
-global typedef FXHandle entity
+	global typedef FXHandle entity
 #elseif CLIENT
-global typedef FXHandle int
+	global typedef FXHandle int
 #endif
 
 global struct TimeParts
@@ -78,7 +78,7 @@ global struct Timeout
 global struct ShuffleData
 {
 	array<int> _indices
-	int        _pos
+	int _pos
 }
 
 const int THROTTLE_DEFAULT_MAXPERINTERVAL = 1
@@ -88,7 +88,7 @@ global struct ThrottleData
 	float lastProcessTime = 0.0
 	float decayingActionCount = 0
 	float interval = THROTTLE_DEFAULT_INTERVAL
-	int   maxPerInterval = THROTTLE_DEFAULT_MAXPERINTERVAL
+	int maxPerInterval = THROTTLE_DEFAULT_MAXPERINTERVAL
 }
 
 global struct PassByReferenceBool
@@ -104,9 +104,9 @@ global struct WaitQuotaItem
 
 struct
 {
-	int  lastHostThreadMode
-	int  lastScriptPrecacheErrors
-	int  lastReportFatal
+	int lastHostThreadMode
+	int lastScriptPrecacheErrors
+	int lastReportFatal
 	bool devUnlockedSPMissions
 
 	int cachedIsLobby = IS_LOBBY_UNSURE
@@ -120,7 +120,7 @@ void function ShUtilityAll_Init()
 	#document("GetDistanceFromLineSegment","")
 	#document("GetDistanceSqrFromLineSegment","")
 
-	LEGAL_PLAYER_TITAN_SETTINGS = GetAllowedPlayerTitanSettings() //Function reads from the data table, no point doing it over and over when it shouldn't change mid-match/game
+	LEGAL_PLAYER_TITAN_SETTINGS = GetAllowedPlayerTitanSettings() // Function reads from the data table, no point doing it over and over when it shouldn't change mid-match/game
 
 	RegisterSignal( "Timeout" )
 	RegisterSignal( "CancelTimeout" )
@@ -137,10 +137,9 @@ void function ShUtilityAll_Init()
 		PrecacheModel( $"mdl/fx/peacekeeper_legendary_ice_lvl3_add.rmdl" )
 		PrecacheModel( $"mdl/fx/peacekeeper_legendary_ice_lvl3_add_b.rmdl" )
 	#endif
-	
-	// #if DEVELOPER && SERVER 
-		// AddClientCommandCallbackVoid( "server_resume", server_resume )
-		// RegisterSignal( "server_resume" )
+	// #if DEVELOPER && SERVER
+	// AddClientCommandCallbackVoid( "server_resume", server_resume )
+	// RegisterSignal( "server_resume" )
 	// #endif
 }
 
@@ -162,10 +161,10 @@ void function CancelTimeoutIfAlive( Timeout to )
 {
 	Signal( to, "CancelTimeout" )
 }
-//void function EndThreadOnTimeout( Timeout to )
-//{
-//	EndSignal( to, "Timeout" )
-//}
+// void function EndThreadOnTimeout( Timeout to )
+// {
+// 	EndSignal( to, "Timeout" )
+// }
 
 void function PrintObject( obj, int indent, int depth, int maxDepth )
 {
@@ -216,67 +215,65 @@ void function DumpStack( int offset = 1 )
 {
 	for ( int i = offset; i < 20; i++ )
 	{
-		if ( !( "src" in getstackinfos(i) ) )
+		if ( !( "src" in getstackinfos( i ) ) )
 			break
-			
-		if( getstackinfos(i)["func"] == "PrintCallStack" || getstackinfos(i)["func"] == "DumpStack" )	
+
+		if ( getstackinfos( i )[ "func" ] == "PrintCallStack" || getstackinfos( i )[ "func" ] == "DumpStack" )
 			continue
-			
-		printl( i + " File : " + getstackinfos(i)["src"] + " [" + getstackinfos(i)["line"] + "]\n    Function : " + getstackinfos(i)["func"] + "() " )
+
+		printl( i + " File : " + getstackinfos( i )[ "src" ] + " [" + getstackinfos( i )[ "line" ] + "]\n    Function : " + getstackinfos( i )[ "func" ] + "() " )
 	}
 }
 
-void function PrintCallStack( int offset = 1 ) //(mk): alias because name was trash
+void function PrintCallStack( int offset = 1 ) // (mk): alias because name was trash
 {
 	DumpStack( offset )
 }
 
-//(mk):return the stack trace as a string. 
+// (mk):return the stack trace as a string.
 string function GetStack( int offset = 1 )
 {
 	string stackInfo = ""
 
 	for ( int i = offset; i < 20; i++ )
 	{
-		if ( !( "src" in getstackinfos(i) ) )
+		if ( !( "src" in getstackinfos( i ) ) )
 			break
 
-		stackInfo += i + " File : " + getstackinfos(i)["src"] + " [" + getstackinfos(i)["line"] + "]\n    Function : " + getstackinfos(i)["func"] + "()\n"
+		stackInfo += i + " File : " + getstackinfos( i )[ "src" ] + " [" + getstackinfos( i )[ "line" ] + "]\n    Function : " + getstackinfos( i )[ "func" ] + "()\n"
 	}
 
 	return stackInfo
 }
 
-string function GetCallStack( int offset = 1 ) //(mk): alias because name was trash
+string function GetCallStack( int offset = 1 ) // (mk): alias because name was trash
 {
 	return GetStack( offset )
 }
 
-
-
 void function DumpPreviousFunction()
 {
 	int i = 3
-	if ( !( "src" in getstackinfos(i) ) )
+	if ( !( "src" in getstackinfos( i ) ) )
 		return
-	printl( "Called from: " + getstackinfos(i)["src"] + " [" + getstackinfos(i)["line"] + "] : " + getstackinfos(i)["func"] + "() " )
+	printl( "Called from: " + getstackinfos( i )[ "src" ] + " [" + getstackinfos( i )[ "line" ] + "] : " + getstackinfos( i )[ "func" ] + "() " )
 }
 
 string function GetPreviousFunction()
 {
 	int i = 3
-	if ( !( "src" in getstackinfos(i) ) )
+	if ( !( "src" in getstackinfos( i ) ) )
 		return ""
-	return "Called from: " + getstackinfos(i)["src"] + " [" + getstackinfos(i)["line"] + "] : " + getstackinfos(i)["func"] + "() "
+	return "Called from: " + getstackinfos( i )[ "src" ] + " [" + getstackinfos( i )[ "line" ] + "] : " + getstackinfos( i )[ "func" ] + "() "
 }
 
 bool function IsNewThread()
 {
-	//return threads.GetCurrentThread().co == getthread()
+	// return threads.GetCurrentThread().co == getthread()
 	int i
 	for ( i = 0; i < 20; i++ )
 	{
-		if ( !( "src" in getstackinfos(i) ) )
+		if ( !( "src" in getstackinfos( i ) ) )
 			break
 	}
 
@@ -288,12 +285,12 @@ bool function CallingFuncIsNewThread()
 	int i
 	for ( i = 0; i < 20; i++ )
 	{
-		if ( !( "src" in getstackinfos(i) ) )
+		if ( !( "src" in getstackinfos( i ) ) )
 			break
 	}
 
 	const int CHECK_DEPTH = 4
-	return (i == CHECK_DEPTH)
+	return ( i == CHECK_DEPTH )
 }
 void function AssertIsNewThread()
 {
@@ -305,12 +302,15 @@ void function AssertParameters( func, int paramCount, string paramDesc )
 	table funcInfos = expect table( func.getinfos() )
 	string funcName = expect string( funcInfos.name )
 	// subtract one from the param count for the hidden "this" object
-	Assert( funcInfos.parameters.len() == (paramCount + 1), "Function \"" + funcName +"\" must have exactly " + paramCount + " parameters (" + paramDesc + ")." )
+	Assert(
+		funcInfos.parameters.len() == ( paramCount + 1 ),
+		"Function \"" + funcName + "\" must have exactly " + paramCount + " parameters (" + paramDesc + ")."
+	)
 }
 
 string function GetNameForEnum( table<string, int> enumTable, int val )
 {
-	foreach( string name, int index in enumTable )
+	foreach ( string name, int index in enumTable )
 	{
 		if ( index == val )
 			return name
@@ -354,19 +354,7 @@ string function RepeatString( string str, int times )
 
 void function print_locpair( LocPair loc )
 {
-	printt
-	( 
-		format
-		( 
-			"<%d,%d,%d><%d,%d,%d>",
-				loc.origin.x,
-				loc.origin.y,
-				loc.origin.z,
-				loc.angles.x,
-				loc.angles.y,
-				loc.angles.z
-		)
-	)			
+	printt( format( "<%d,%d,%d><%d,%d,%d>", loc.origin.x, loc.origin.y, loc.origin.z, loc.angles.x, loc.angles.y, loc.angles.z ) )
 }
 
 bool function IsOdd( int num )
@@ -384,22 +372,19 @@ float function DegToRad( float degrees )
 	return degrees * DEG_TO_RAD
 }
 
-
 float function RadToDeg( float radians )
 {
 	return radians * RAD_TO_DEG
 }
-
 
 float function CalcFOVScale( float baseFOV, float zoomScale )
 {
 	return RadToDeg( atan( tan( DegToRad( baseFOV / 2.0 ) ) / zoomScale ) ) * 2
 }
 
-
 vector function RotateAroundOrigin2D( vector originToRotate, vector origin, float angRadians )
 {
-	vector rotated = <0,0,originToRotate.z>
+	vector rotated = < 0, 0, originToRotate.z >
 	float sinOffsetAng = sin( angRadians )
 	float cosOffsetAng = cos( angRadians )
 	vector offset = originToRotate - origin
@@ -410,15 +395,13 @@ vector function RotateAroundOrigin2D( vector originToRotate, vector origin, floa
 	return rotated
 }
 
-
 vector function RotateVector( vector vec, vector rotateAngles )
 {
 	return vec.x * AnglesToForward( rotateAngles ) + vec.y * -1.0 * AnglesToRight( rotateAngles ) + vec.z * AnglesToUp( rotateAngles )
-
 	// 2017-12-06 DW: The following implementation doesn't work!
-	//vector vectorAngles = VectorToAngles( vec )
-	//vectorAngles = AnglesCompose( vectorAngles, rotateAngles )
-	//return AnglesToForward( vectorAngles ) * Length( vec )
+	// vector vectorAngles = VectorToAngles( vec )
+	// vectorAngles = AnglesCompose( vectorAngles, rotateAngles )
+	// return AnglesToForward( vectorAngles ) * Length( vec )
 }
 
 AABB function RotateAABB( vector mins, vector maxs, vector rotateAngles )
@@ -433,31 +416,30 @@ AABB function RotateAABB( vector mins, vector maxs, vector rotateAngles )
 	vector cnr_111 = RotateVector( < maxs.x, maxs.y, maxs.z >, rotateAngles )
 
 	AABB result
-	result.mins = <
-		min( cnr_000.x, min( cnr_001.x, min( cnr_010.x, min( cnr_011.x, min( cnr_100.x, min( cnr_101.x, min( cnr_110.x, cnr_111.x ) ) ) ) ) ) ),
-		min( cnr_000.y, min( cnr_001.y, min( cnr_010.y, min( cnr_011.y, min( cnr_100.y, min( cnr_101.y, min( cnr_110.y, cnr_111.y ) ) ) ) ) ) ),
-		min( cnr_000.z, min( cnr_001.z, min( cnr_010.z, min( cnr_011.z, min( cnr_100.z, min( cnr_101.z, min( cnr_110.z, cnr_111.z ) ) ) ) ) ) )
-	>
-	result.maxs = <
-		max( cnr_000.x, max( cnr_001.x, max( cnr_010.x, max( cnr_011.x, max( cnr_100.x, max( cnr_101.x, max( cnr_110.x, cnr_111.x ) ) ) ) ) ) ),
-		max( cnr_000.y, max( cnr_001.y, max( cnr_010.y, max( cnr_011.y, max( cnr_100.y, max( cnr_101.y, max( cnr_110.y, cnr_111.y ) ) ) ) ) ) ),
-		max( cnr_000.z, max( cnr_001.z, max( cnr_010.z, max( cnr_011.z, max( cnr_100.z, max( cnr_101.z, max( cnr_110.z, cnr_111.z ) ) ) ) ) ) )
-	>
+	result.mins =
+		<
+			min( cnr_000.x, min( cnr_001.x, min( cnr_010.x, min( cnr_011.x, min( cnr_100.x, min( cnr_101.x, min( cnr_110.x, cnr_111.x ) ) ) ) ) ) ),
+			min( cnr_000.y, min( cnr_001.y, min( cnr_010.y, min( cnr_011.y, min( cnr_100.y, min( cnr_101.y, min( cnr_110.y, cnr_111.y ) ) ) ) ) ) ),
+			min( cnr_000.z, min( cnr_001.z, min( cnr_010.z, min( cnr_011.z, min( cnr_100.z, min( cnr_101.z, min( cnr_110.z, cnr_111.z ) ) ) ) ) ) )
+		>
+	result.maxs =
+		<
+			max( cnr_000.x, max( cnr_001.x, max( cnr_010.x, max( cnr_011.x, max( cnr_100.x, max( cnr_101.x, max( cnr_110.x, cnr_111.x ) ) ) ) ) ) ),
+			max( cnr_000.y, max( cnr_001.y, max( cnr_010.y, max( cnr_011.y, max( cnr_100.y, max( cnr_101.y, max( cnr_110.y, cnr_111.y ) ) ) ) ) ) ),
+			max( cnr_000.z, max( cnr_001.z, max( cnr_010.z, max( cnr_011.z, max( cnr_100.z, max( cnr_101.z, max( cnr_110.z, cnr_111.z ) ) ) ) ) ) )
+		>
 	return result
 }
 
-
 float function RadWrap( float ang, float lowValue = -PI )
 {
-	return ((ang - lowValue) % (2.0 * PI)) + lowValue
+	return ( ( ang - lowValue ) % ( 2.0 * PI ) ) + lowValue
 }
-
 
 vector function FindAnyPerpendicularVector( vector v )
 {
-	return RotateVector( <0, 0, 1> * Length( v ), VectorToAngles( Normalize( v ) ) )
+	return RotateVector( < 0, 0, 1 > * Length( v ), VectorToAngles( Normalize( v ) ) )
 }
-
 
 float function GetArcLengthDeg( float startDeg, float endDeg )
 {
@@ -477,11 +459,9 @@ bool function CirclesAreIntersecting( vector org1, float rad1, vector org2, floa
 		return false
 	else if ( distBetweenCircles < fabs( rad2 - rad1 ) + epsilon )
 		return false
-
 	// Circles are literally the same
 	else if ( distBetweenCircles == 0 && rad2 == rad1 )
 		return false
-
 	// Circles aren't touching
 	else if ( distBetweenCircles > ( rad1 + rad2 + epsilon ) )
 		return false
@@ -500,27 +480,26 @@ bool function IsCircleAEncompassingCircleB( vector org1, float rad1, vector org2
 }
 array<vector> function GetCircleToCircleIntersectionPoints( vector org1, float rad1, vector org2, float rad2, vector up = < 0, 0, 1 >, bool debugDraw = false )
 {
-	float distBetweenCircles        = Distance( org1, org2 )
+	float distBetweenCircles = Distance( org1, org2 )
 	float distOrg1ToIntersectCenter = ( ( rad1 * rad1 ) - ( rad2 * rad2 ) + ( distBetweenCircles * distBetweenCircles ) ) / ( 2.0 * distBetweenCircles )
 
-	vector intersectDir    = Normalize( org2 - org1 )
+	vector intersectDir = Normalize( org2 - org1 )
 	vector intersectCenter = intersectDir * distOrg1ToIntersectCenter
 
 	float intersectHeight = sqrt( ( rad1 * rad1 ) - ( distOrg1ToIntersectCenter * distOrg1ToIntersectCenter ) )
-	vector heightDir      = CrossProduct( up, intersectDir )
+	vector heightDir = CrossProduct( up, intersectDir )
 
 	array<vector> intersectionPoints = [ intersectCenter + ( heightDir * intersectHeight ), intersectCenter - ( heightDir * intersectHeight ) ]
 
 	if ( debugDraw )
 	{
 		#if SERVER || CLIENT
-		// Circle origins
-		//DebugDrawLine( org1, org1 + < 0, 0, 32 >, COLOR_RED, true, 1.0 )
-		//DebugDrawLine( org2, org2 + < 0, 0, 32 >, COLOR_GREEN, true, 1.0 )
-
-		// Lines to intersection points
-		//DebugDrawLine( org2, intersectionPoints[ 0 ] + org1, COLOR_WHITE, true, 1.0 )
-		//DebugDrawLine( org2, intersectionPoints[ 1 ] + org1, COLOR_BLACK, true, 1.0 )
+			// Circle origins
+			// DebugDrawLine( org1, org1 + < 0, 0, 32 >, COLOR_RED, true, 1.0 )
+			// DebugDrawLine( org2, org2 + < 0, 0, 32 >, COLOR_GREEN, true, 1.0 )
+			// Lines to intersection points
+			// DebugDrawLine( org2, intersectionPoints[ 0 ] + org1, COLOR_WHITE, true, 1.0 )
+			// DebugDrawLine( org2, intersectionPoints[ 1 ] + org1, COLOR_BLACK, true, 1.0 )
 		#endif
 	}
 
@@ -552,25 +531,25 @@ bool function IsLobby()
 	return IsLobbyMapName( mapName )
 }
 
-#if UI || MP_PVEMODE 
-bool function Freelance_IsHubLevel()
-{
-#if UI
-	string mapName = GetActiveLevel()
-#else
-	string mapName = GetMapName()
-#endif
-
-	switch( mapName )
+#if UI || MP_PVEMODE
+	bool function Freelance_IsHubLevel()
 	{
-		case "mp_rr_nobody":
-			return true
+		#if UI
+			string mapName = GetActiveLevel()
+		#else
+			string mapName = GetMapName()
+		#endif
+
+		switch ( mapName )
+		{
+			case "mp_rr_nobody":
+				return true
+		}
+		return false
 	}
-	return false
-}
 #endif
 
-bool function Is2TeamPvPGame() //Technically this checks if its' 2 teams. Will we have 2 team non-PvP games? Probably not...
+bool function Is2TeamPvPGame() // Technically this checks if its' 2 teams. Will we have 2 team non-PvP games? Probably not...
 {
 	return ( MAX_TEAMS == 2 )
 }
@@ -607,7 +586,7 @@ int function GetExpectedSquadSize( entity player )
 
 bool function IsDuoMode()
 {
-	return (GetCurrentPlaylistVarInt( "max_team_size", 1 ) == 2.0)
+	return ( GetCurrentPlaylistVarInt( "max_team_size", 1 ) == 2.0 )
 }
 
 bool function IsSoloMode()
@@ -664,7 +643,7 @@ int function GetEnemyTeam( int team )
 
 	Assert( team == TEAM_IMC || team == TEAM_MILITIA )
 
-	return (TEAM_IMC + TEAM_MILITIA) - team
+	return ( TEAM_IMC + TEAM_MILITIA ) - team
 }
 
 array<int> function GetAllEnemyTeams( int team )
@@ -718,7 +697,6 @@ string function GetMapDisplayDesc( string mapname )
 	return "#" + mapname + "_CLASSIC_DESC"
 }
 
-
 string function StringReplace( string baseString, string searchString, string replaceString )
 {
 	Assert( searchString.len() > 0, "cannot use StringReplace with an empty searchString" )
@@ -726,7 +704,7 @@ string function StringReplace( string baseString, string searchString, string re
 	string newString = ""
 
 	int searchIndex = 0
-	while( searchIndex < (baseString.len() - searchString.len() + 1) )
+	while ( searchIndex < ( baseString.len() - searchString.len() + 1 ) )
 	{
 		var occurenceIndexOrNull = baseString.find_olduntyped( searchString, searchIndex )
 
@@ -751,12 +729,10 @@ var function MakeRegexp( string patternString )
 	return regexp( patternString )
 }
 
-
 bool function Regexp_DoesMatch( var pattern, string str )
 {
-	return expect bool(pattern.match( str ))
+	return expect bool( pattern.match( str ) )
 }
-
 
 array<string> function Regexp_Match( var pattern, string str )
 {
@@ -768,7 +744,7 @@ array<string> function Regexp_Match( var pattern, string str )
 	array captureList = expect array( captureListOrNull )
 
 	array<string> captures = []
-	foreach( var captureRawInfo in captureList )
+	foreach ( var captureRawInfo in captureList )
 	{
 		table captureInfo = expect table( captureRawInfo )
 		captures.append( str.slice( captureInfo.begin, captureInfo.end ) )
@@ -779,7 +755,7 @@ array<string> function Regexp_Match( var pattern, string str )
 
 bool function DoesMatchRegexp( string baseString, string patternString )
 {
-	return expect bool(regexp( patternString ).match( baseString ))
+	return expect bool( regexp( patternString ).match( baseString ) )
 }
 
 string function RegexpReplace( string baseString, string patternString, string replaceString )
@@ -791,7 +767,7 @@ string function RegexpReplace( string baseString, string patternString, string r
 	array<var> replaceStringPartList = []
 
 	int substitutionSearchIndex = 0
-	while( substitutionSearchIndex < replaceString.len() )
+	while ( substitutionSearchIndex < replaceString.len() )
 	{
 		var substitutionCaptureListOrNull = regexpReplaceSubstitutionPattern.capture( replaceString, substitutionSearchIndex )
 
@@ -800,7 +776,7 @@ string function RegexpReplace( string baseString, string patternString, string r
 
 		array substitutionCaptureList = expect array( substitutionCaptureListOrNull )
 
-		table matchInfo = expect table( substitutionCaptureList[0] )
+		table matchInfo = expect table( substitutionCaptureList[ 0 ] )
 
 		string skipped = replaceString.slice( substitutionSearchIndex, matchInfo.begin )
 		if ( skipped.len() > 0 )
@@ -808,7 +784,7 @@ string function RegexpReplace( string baseString, string patternString, string r
 			replaceStringPartList.append( replaceString.slice( substitutionSearchIndex, matchInfo.begin ) )
 		}
 
-		table numberCaptureInfo = expect table( substitutionCaptureList[1] )
+		table numberCaptureInfo = expect table( substitutionCaptureList[ 1 ] )
 		replaceStringPartList.append( int( replaceString.slice( numberCaptureInfo.begin, numberCaptureInfo.end ) ) )
 
 		substitutionSearchIndex = expect int( matchInfo.end )
@@ -821,10 +797,10 @@ string function RegexpReplace( string baseString, string patternString, string r
 	}
 
 	string newString = ""
-	var pattern      = regexp( patternString )
+	var pattern = regexp( patternString )
 
 	int searchIndex = 0
-	while( searchIndex < baseString.len() )
+	while ( searchIndex < baseString.len() )
 	{
 		var captureListOrNull = pattern.capture( baseString, searchIndex )
 
@@ -833,19 +809,22 @@ string function RegexpReplace( string baseString, string patternString, string r
 
 		array captureList = expect array( captureListOrNull )
 
-		table matchInfo = expect table( captureList[0] )
+		table matchInfo = expect table( captureList[ 0 ] )
 
 		newString += baseString.slice( searchIndex, matchInfo.begin )
 
-		foreach( var replaceStringPart in replaceStringPartList )
+		foreach ( var replaceStringPart in replaceStringPartList )
 		{
 			if ( type( replaceStringPart ) == "int" )
 			{
 				int captureIndex = expect int( replaceStringPart )
 
-				Assert( captureIndex < captureList.len(), "Invalid substituion in replacement string (saw $" + captureIndex + " but there's only " + captureList.len() + " captures)" )
+				Assert(
+					captureIndex < captureList.len(),
+					"Invalid substituion in replacement string (saw $" + captureIndex + " but there's only " + captureList.len() + " captures)"
+				)
 
-				table captureInfo = expect table( captureList[captureIndex] )
+				table captureInfo = expect table( captureList[ captureIndex ] )
 				newString += baseString.slice( captureInfo.begin, captureInfo.end )
 			}
 			else
@@ -862,16 +841,15 @@ string function RegexpReplace( string baseString, string patternString, string r
 	return newString
 }
 
-
 string function RegexpReplaceFuncPlayer( string baseString, string patternString, string functionref( array<string> captures, entity player = null ) replaceFunc, entity player = null )
 {
 	Assert( patternString.len() > 0, "cannot use RegexpReplace with an empty patternString" )
 
 	string newString = ""
-	var pattern      = regexp( patternString )
+	var pattern = regexp( patternString )
 
 	int searchIndex = 0
-	while( searchIndex < baseString.len() )
+	while ( searchIndex < baseString.len() )
 	{
 		var captureListOrNull = pattern.capture( baseString, searchIndex )
 
@@ -880,12 +858,12 @@ string function RegexpReplaceFuncPlayer( string baseString, string patternString
 
 		array captureList = expect array( captureListOrNull )
 
-		table matchInfo = expect table( captureList[0] )
+		table matchInfo = expect table( captureList[ 0 ] )
 
 		newString += baseString.slice( searchIndex, matchInfo.begin )
 
 		array<string> captureStrList = []
-		foreach( var captureInfoRaw in captureList )
+		foreach ( var captureInfoRaw in captureList )
 		{
 			table captureInfo = expect table( captureInfoRaw )
 			captureStrList.append( baseString.slice( captureInfo.begin, captureInfo.end ) )
@@ -906,10 +884,10 @@ string function RegexpReplaceFunc( string baseString, string patternString, stri
 	Assert( patternString.len() > 0, "cannot use RegexpReplace with an empty patternString" )
 
 	string newString = ""
-	var pattern      = regexp( patternString )
+	var pattern = regexp( patternString )
 
 	int searchIndex = 0
-	while( searchIndex < baseString.len() )
+	while ( searchIndex < baseString.len() )
 	{
 		var captureListOrNull = pattern.capture( baseString, searchIndex )
 
@@ -918,12 +896,12 @@ string function RegexpReplaceFunc( string baseString, string patternString, stri
 
 		array captureList = expect array( captureListOrNull )
 
-		table matchInfo = expect table( captureList[0] )
+		table matchInfo = expect table( captureList[ 0 ] )
 
 		newString += baseString.slice( searchIndex, matchInfo.begin )
 
 		array<string> captureStrList = []
-		foreach( var captureInfoRaw in captureList )
+		foreach ( var captureInfoRaw in captureList )
 		{
 			table captureInfo = expect table( captureInfoRaw )
 			captureStrList.append( baseString.slice( captureInfo.begin, captureInfo.end ) )
@@ -939,14 +917,13 @@ string function RegexpReplaceFunc( string baseString, string patternString, stri
 	return newString
 }
 
-
 array<array<string> > function RegexpFindAll( string baseString, string patternString )
 {
 	array<array<string> > matches = []
-	var pattern                   = regexp( patternString )
+	var pattern = regexp( patternString )
 
 	int searchIndex = 0
-	while( searchIndex < baseString.len() )
+	while ( searchIndex < baseString.len() )
 	{
 		var captureListOrNull = pattern.capture( baseString, searchIndex )
 
@@ -955,10 +932,10 @@ array<array<string> > function RegexpFindAll( string baseString, string patternS
 
 		array captureList = expect array( captureListOrNull )
 
-		table matchInfo = expect table( captureList[0] )
+		table matchInfo = expect table( captureList[ 0 ] )
 
 		array<string> captureStringList = []
-		foreach( var captureRawInfo in captureList )
+		foreach ( var captureRawInfo in captureList )
 		{
 			table captureInfo = expect table( captureRawInfo )
 			captureStringList.append( baseString.slice( captureInfo.begin, captureInfo.end ) )
@@ -972,8 +949,6 @@ array<array<string> > function RegexpFindAll( string baseString, string patternS
 	return matches
 }
 
-
-
 float function RoundToNearestInt( float value )
 {
 	return floor( value + 0.5 )
@@ -983,7 +958,7 @@ float function RoundToNearestMultiplier( float value, float multiplier )
 {
 	Assert( multiplier > 0 )
 	bool neg = value < 0
-	value = fabs(value)
+	value = fabs( value )
 
 	float remainder = value % multiplier
 
@@ -1012,14 +987,13 @@ int function ClearBitFlag( int bitMask, int flag )
 
 int function HIWORD( int value )
 {
-	return (value >> 16) & 0xFFFF
+	return ( value >> 16 ) & 0xffff
 }
 
 int function LOWORD( int value )
 {
 	return value
 }
-
 
 bool function IsWeaponKeyFieldDefined( string ref, string variable )
 {
@@ -1035,7 +1009,8 @@ string function GetWeaponInfoFileKeyField_GlobalString( string ref, string varia
 {
 	var val = GetWeaponInfoFileKeyField_Global( ref, variable )
 	Assert( val != null, "Weapon key \"" + variable + "\" does not exist in weapon \"" + ref + "\" !" )
-	if(val == null) return ""
+	if ( val == null )
+		return ""
 	return expect string( val )
 }
 
@@ -1061,80 +1036,77 @@ bool function GetWeaponInfoFileKeyField_GlobalBool( string ref, string variable 
 }
 
 #if SERVER
-#if DEVELOPER
-void function PrintExtraWeaponMods( entity player )
-{
-	array mods = player.GetExtraWeaponMods()
-	printt( "--- --- ---" )
-	printt( "Extra Weapon Mods:" )
-	int i = 1
-	foreach ( mod in mods )
+	#if DEVELOPER
+		void function PrintExtraWeaponMods( entity player )
+		{
+			array mods = player.GetExtraWeaponMods()
+			printt( "--- --- ---" )
+			printt( "Extra Weapon Mods:" )
+			int i = 1
+			foreach ( mod in mods )
+			{
+				printt( "mod " + i + ": " + mod )
+				i++
+			}
+			printt( "--- --- ---" )
+		}
+	#endif
+#endif
+
+#if SERVER
+	void function GiveExtraWeaponMod( entity player, string mod )
 	{
-		printt( "mod " + i + ": " + mod )
-		i++
+		if ( HasExtraWeaponMod( player, mod ) )
+			return
+
+		array mods = player.GetExtraWeaponMods()
+
+		if ( mods.len() > 8 ) // Code limit is 8
+			return
+
+		mods.append( mod )
+
+		player.SetExtraWeaponMods( mods )
 	}
-	printt( "--- --- ---" )
-}
-#endif
 #endif
 
 #if SERVER
-void function GiveExtraWeaponMod( entity player, string mod )
-{
-	if ( HasExtraWeaponMod( player, mod ) )
-		return
-
-	array mods = player.GetExtraWeaponMods()
-	
-	if(mods.len() > 8) //Code limit is 8
-		return
-	
-	mods.append( mod )
-
-	player.SetExtraWeaponMods( mods )
-}
-#endif
-
-
-#if SERVER
-bool function HasExtraWeaponMod( entity player, string mod )
-{
-	array mods = player.GetExtraWeaponMods()
-	foreach ( _mod in mods )
+	bool function HasExtraWeaponMod( entity player, string mod )
 	{
-		if ( _mod == mod )
-			return true
+		array mods = player.GetExtraWeaponMods()
+		foreach ( _mod in mods )
+		{
+			if ( _mod == mod )
+				return true
+		}
+		return false
 	}
-	return false
-}
 #endif
-
 
 #if SERVER
-void function TakeExtraWeaponMod( entity player, string mod )
-{
-	if ( !HasExtraWeaponMod( player, mod ) )
-		return
+	void function TakeExtraWeaponMod( entity player, string mod )
+	{
+		if ( !HasExtraWeaponMod( player, mod ) )
+			return
 
-	array mods = player.GetExtraWeaponMods()
-	mods.fastremovebyvalue( mod )
+		array mods = player.GetExtraWeaponMods()
+		mods.fastremovebyvalue( mod )
 
-	player.SetExtraWeaponMods( mods )
-}
+		player.SetExtraWeaponMods( mods )
+	}
 #endif
-
 
 #if SERVER
-void function ClearExtraWeaponMods( entity player )
-{
-	player.SetExtraWeaponMods( [] )
-}
+	void function ClearExtraWeaponMods( entity player )
+	{
+		player.SetExtraWeaponMods( [] )
+	}
 #endif
-
 
 void function WaitFrame()
 {
-	//Don't use wait 0 since it doesn't actually wait a game frame. For example, if you have a client loop that does wait 0 even if the game is paused the loop will still run
+	// Don't use wait 0 since it doesn't actually wait a game frame. For example, if you have
+	// a client loop that does wait 0 even if the game is paused the loop will still run
 	wait 0.0001
 }
 
@@ -1145,7 +1117,7 @@ string function VectorToString( vector vec )
 
 vector function FlattenNormalizeVec( vector v )
 {
-	return Normalize( <v.x, v.y, 0> )
+	return Normalize( < v.x, v.y, 0 > )
 }
 
 int function GetReportStyle()
@@ -1163,7 +1135,7 @@ vector function GetClosestPointOnPlane( vector a, vector b, vector c, vector p, 
 	float eqTop = DotProduct( p - a, n )
 	float eqBot = DotProduct( n, n )
 
-	//can't devide by 0 -> this is a degenerate triangle
+	// can't devide by 0 -> this is a degenerate triangle
 	if ( fabs( eqBot ) < 0.001 )
 		return GetClosestPointOnLineSegment( a, b, p )
 
@@ -1177,7 +1149,7 @@ vector function GetClosestPointOnPlane( vector a, vector b, vector c, vector p, 
 		float testBC = DotProduct( CrossProduct( c - b, n ), p - b )
 		float testCA = DotProduct( CrossProduct( a - c, n ), p - c )
 
-		//if the results are negative - we're outside the triangle
+		// if the results are negative - we're outside the triangle
 		if ( testAB * testBC < 0 || testBC * testCA < 0 )
 		{
 			vector lineAB = GetClosestPointOnLineSegment( a, b, p )
@@ -1200,7 +1172,7 @@ vector function GetClosestPointOnPlane( vector a, vector b, vector c, vector p, 
 			}
 			return closestVector
 		}
-		//if we got this far - there are no outliers
+		// if we got this far - there are no outliers
 	}
 
 	return endPoint
@@ -1226,7 +1198,7 @@ vector function GetClosestPointOnLineSegment( vector a, vector b, vector p )
 	else if ( t > 1.0 )
 		return b
 
-	return a + t * (b - a)
+	return a + t * ( b - a )
 }
 
 vector function GetClosestPointOnLine( vector a, vector b, vector p )
@@ -1238,7 +1210,7 @@ vector function GetClosestPointOnLine( vector a, vector b, vector p )
 
 	float t = DotProduct( p - a, b - a ) / distanceSqr
 
-	return a + t * (b - a)
+	return a + t * ( b - a )
 }
 
 vector ornull function GetIntersectionOfLineAndPlane( vector a, vector b, vector planePoint, vector planeNormal )
@@ -1246,11 +1218,11 @@ vector ornull function GetIntersectionOfLineAndPlane( vector a, vector b, vector
 	float sT = DotProduct( planeNormal, planePoint - a )
 	float sB = DotProduct( planeNormal, b - a )
 
-	if ( sB > -0.0000001 && sB < 0.0000001 )
+	if ( sB > -1.0e-7 && sB < 1.0e-7 )
 		return null
 
 	float s = sT / sB
-	return a + (b - a) * s
+	return a + ( b - a ) * s
 }
 
 float function GetDistanceFromLineSegment( vector a, vector b, vector p )
@@ -1267,13 +1239,13 @@ float function GetDistanceSqrFromLineSegment( vector a, vector b, vector p )
 
 float function GetProgressAlongLineSegment( vector P, vector A, vector B )
 {
-    vector AP = P - A
-    vector AB = B - A
+	vector AP = P - A
+	vector AB = B - A
 
-    float ab2 = DotProduct( AB, AB ) // AB.x*AB.x + AB.y*AB.y
-    float ap_ab = DotProduct( AP, AB ) // AP.x*AB.x + AP.y*AB.y
-    float t = ap_ab / ab2
-    return t
+	float ab2 = DotProduct( AB, AB ) // AB.x*AB.x + AB.y*AB.y
+	float ap_ab = DotProduct( AP, AB ) // AP.x*AB.x + AP.y*AB.y
+	float t = ap_ab / ab2
+	return t
 }
 
 string function PadString( string str, int len )
@@ -1294,56 +1266,56 @@ string function GetAISettingsStringForMode()
 	return "aiSettingsFile"
 }
 
-array<asset> function GetAllowedPlayerTitanSettings() //Based off AllowedTItanAISettings, which is based off the titan_properties table
+array<asset> function GetAllowedPlayerTitanSettings() // Based off AllowedTItanAISettings, which is based off the titan_properties table
 {
-	//string searchString = "mp_npcUseAllowed"
+	// string searchString = "mp_npcUseAllowed"
 	//
-	//array<asset> list = []
-	//var dataTable = GetDataTable( TITAN_PROPERTIES_DATATABLE )
-	//int numRows = GetDatatableRowCount( dataTable )
+	// array<asset> list = []
+	// var dataTable = GetDataTable( TITAN_PROPERTIES_DATATABLE )
+	// int numRows = GetDatatableRowCount( dataTable )
 	//
-	//for ( int r=0; r<numRows; r++ )
-	//{
-	//	bool allowed = GetDataTableBool( dataTable, r, GetDataTableColumnByName( dataTable, searchString ) )
-	//	if ( allowed )
-	//	{
-	//		string titanRef = GetDataTableString( dataTable, r, GetDataTableColumnByName( dataTable, "titanRef" ) )
+	// for ( int r=0; r<numRows; r++ )
+	// {
+	// 	bool allowed = GetDataTableBool( dataTable, r, GetDataTableColumnByName( dataTable, searchString ) )
+	// 	if ( allowed )
+	// 	{
+	// 		string titanRef = GetDataTableString( dataTable, r, GetDataTableColumnByName( dataTable, "titanRef" ) )
 	//
-	//		if ( IsDisabledRef( titanRef ) )
-	//			continue
+	// 		if ( IsDisabledRef( titanRef ) )
+	// 			continue
 	//
-	//		list.append( GetDataTableAsset( dataTable, r, GetDataTableColumnByName( dataTable, "setFile" ) ) )
-	//	}
-	//}
+	// 		list.append( GetDataTableAsset( dataTable, r, GetDataTableColumnByName( dataTable, "setFile" ) ) )
+	// 	}
+	// }
 	//
-	//return list
+	// return list
 	return []
 }
 
 array<string> function GetAllowedTitanAISettings( string settings = "" )
 {
-	//if ( settings == "" )
-	//{
-	//	settings = GetAISettingsStringForMode()
-	//}
+	// if ( settings == "" )
+	// {
+	// 	settings = GetAISettingsStringForMode()
+	// }
 	//
-	//string searchString = GetAllowedTitanAISettingsSearchString()
-	//array<string> list
-	//var dataTable = GetDataTable( TITAN_PROPERTIES_DATATABLE )
-	//int numRows = GetDatatableRowCount( dataTable )
+	// string searchString = GetAllowedTitanAISettingsSearchString()
+	// array<string> list
+	// var dataTable = GetDataTable( TITAN_PROPERTIES_DATATABLE )
+	// int numRows = GetDatatableRowCount( dataTable )
 	//
-	//for ( int r=0; r<numRows; r++ )
-	//{
-	//	bool allowed = GetDataTableBool( dataTable, r, GetDataTableColumnByName( dataTable, searchString ) )
-	//	if ( allowed )
-	//	{
-	//		asset setfile = GetDataTableAsset( dataTable, r, GetDataTableColumnByName( dataTable, "setFile" ) )
-	//		string aiSettings = GetGlobalSettingsString( setfile, settings )
-	//		list.append( aiSettings )
-	//	}
-	//}
+	// for ( int r=0; r<numRows; r++ )
+	// {
+	// 	bool allowed = GetDataTableBool( dataTable, r, GetDataTableColumnByName( dataTable, searchString ) )
+	// 	if ( allowed )
+	// 	{
+	// 		asset setfile = GetDataTableAsset( dataTable, r, GetDataTableColumnByName( dataTable, "setFile" ) )
+	// 		string aiSettings = GetGlobalSettingsString( setfile, settings )
+	// 		list.append( aiSettings )
+	// 	}
+	// }
 	//
-	//return list
+	// return list
 	return []
 }
 
@@ -1353,55 +1325,55 @@ array<string> function GetAllNPCSettings()
 	array<string> aiSettings
 
 	// these npcs appear in the dev menu. Dev menu presence should be changed to a key in the settings file
-	//aiSettings.append( "npc_drone" )
-	//aiSettings.append( "npc_drone_beam" )
-	//aiSettings.append( "npc_drone_plasma" )
-	//aiSettings.append( "npc_drone_plasma_fast" )
-	//aiSettings.append( "npc_drone_flame" )
-	//aiSettings.append( "npc_drone_worker" )
-	//aiSettings.append( "npc_drone_vipertest" )
-	//aiSettings.append( "npc_dropship" )
-	//aiSettings.append( "npc_frag_drone" )
-	//aiSettings.append( "npc_frag_drone_throwable" )
-	//aiSettings.append( "npc_marvin" )
-	//aiSettings.append( "npc_prowler" )
-	//aiSettings.append( "npc_goliath" )
-	//aiSettings.append( "npc_soldier" )
-	//aiSettings.append( "npc_soldier_hero_bear" )
-	//aiSettings.append( "npc_soldier_hero_sarah" )
-	//aiSettings.append( "npc_soldier_hero_vail" )
-	//aiSettings.append( "npc_pilot_hero_gibraltar" )
-	//aiSettings.append( "npc_soldier_shield_captain" )
-	//aiSettings.append( "npc_soldier_sidearm" )
-	//aiSettings.append( "npc_soldier_specialist" )
-	//aiSettings.append( "npc_soldier_specialist_militia" )
-	//aiSettings.append( "npc_soldier_infected" )
-	//aiSettings.append( "npc_pilot" )
-	//aiSettings.append( "npc_pilot_phaseshift" )
-	//aiSettings.append( "npc_spectre" )
-	//aiSettings.append( "npc_spider" )
-	//aiSettings.append( "npc_stalker" )
-	//aiSettings.append( "npc_stalker_zombie" )
-	//aiSettings.append( "npc_stalker_zombie_mossy" )
-	//aiSettings.append( "npc_super_spectre" )
-	//aiSettings.append( "npc_titan_sarah" )
-	//aiSettings.append( "npc_titan_vanguard" )
+	// aiSettings.append( "npc_drone" )
+	// aiSettings.append( "npc_drone_beam" )
+	// aiSettings.append( "npc_drone_plasma" )
+	// aiSettings.append( "npc_drone_plasma_fast" )
+	// aiSettings.append( "npc_drone_flame" )
+	// aiSettings.append( "npc_drone_worker" )
+	// aiSettings.append( "npc_drone_vipertest" )
+	// aiSettings.append( "npc_dropship" )
+	// aiSettings.append( "npc_frag_drone" )
+	// aiSettings.append( "npc_frag_drone_throwable" )
+	// aiSettings.append( "npc_marvin" )
+	// aiSettings.append( "npc_prowler" )
+	// aiSettings.append( "npc_goliath" )
+	// aiSettings.append( "npc_soldier" )
+	// aiSettings.append( "npc_soldier_hero_bear" )
+	// aiSettings.append( "npc_soldier_hero_sarah" )
+	// aiSettings.append( "npc_soldier_hero_vail" )
+	// aiSettings.append( "npc_pilot_hero_gibraltar" )
+	// aiSettings.append( "npc_soldier_shield_captain" )
+	// aiSettings.append( "npc_soldier_sidearm" )
+	// aiSettings.append( "npc_soldier_specialist" )
+	// aiSettings.append( "npc_soldier_specialist_militia" )
+	// aiSettings.append( "npc_soldier_infected" )
+	// aiSettings.append( "npc_pilot" )
+	// aiSettings.append( "npc_pilot_phaseshift" )
+	// aiSettings.append( "npc_spectre" )
+	// aiSettings.append( "npc_spider" )
+	// aiSettings.append( "npc_stalker" )
+	// aiSettings.append( "npc_stalker_zombie" )
+	// aiSettings.append( "npc_stalker_zombie_mossy" )
+	// aiSettings.append( "npc_super_spectre" )
+	// aiSettings.append( "npc_titan_sarah" )
+	// aiSettings.append( "npc_titan_vanguard" )
 	//
-	//// insert titans here!
-	//aiSettings.extend( GetAllowedTitanAISettings() )
+	// // insert titans here!
+	// aiSettings.extend( GetAllowedTitanAISettings() )
 	//
-	//aiSettings.extend( [
-	//	"npc_turret_mega"
-	//	"npc_turret_mega_rocket"
-	//	"npc_turret_sentry"
-	//	"npc_turret_sentry_plasma"
-	//	"npc_turret_sentry_tday"
-	//] )
+	// aiSettings.extend( [
+	// 	"npc_turret_mega"
+	// 	"npc_turret_mega_rocket"
+	// 	"npc_turret_sentry"
+	// 	"npc_turret_sentry_plasma"
+	// 	"npc_turret_sentry_tday"
+	// ] )
 
 	return aiSettings
 }
 
-///////
+// /////
 // These are Brent's utility functions that match RUI functions of the same name; use these to accurately compute RUI values from script
 float function EaseIn( float val )
 {
@@ -1417,11 +1389,11 @@ float function AttackDecay( float attack, float decay, float time )
 {
 	float sum = attack + decay
 	float a = sum - 2.0
-	float b = (3.0 - attack) - sum
+	float b = ( 3.0 - attack ) - sum
 	float c = attack
 	float t = max( min( time, 1.0 ), 0.0 )
 
-	return t * (c + t * (b + t * a))
+	return t * ( c + t * ( b + t * a ) )
 }
 
 float function Clamp( float value, float minValue, float maxValue )
@@ -1433,14 +1405,13 @@ int function ClampInt( int value, int minValue, int maxValue )
 {
 	return maxint( minint( value, maxValue ), minValue )
 }
-///////
-
+// /////
 
 void function RemoveDupesFromSorted_String( array<string> data )
 {
 	for ( int i = 0; i < data.len() - 1; i++ )
 	{
-		if ( data[i] == data[i+1] )
+		if ( data[ i ] == data[ i + 1 ] )
 		{
 			data.remove( i )
 			i--
@@ -1485,7 +1456,7 @@ void function RemoveDupesFromSorted_Asset( array<asset> data )
 {
 	for ( int i = 0; i < data.len() - 1; i++ )
 	{
-		if ( data[i] == data[i+1] )
+		if ( data[ i ] == data[ i + 1 ] )
 		{
 			data.remove( i )
 			i--
@@ -1494,59 +1465,59 @@ void function RemoveDupesFromSorted_Asset( array<asset> data )
 }
 
 #if CLIENT || UI
-void function DisablePrecacheErrors()
-{
-	file.lastHostThreadMode = GetConVarInt( "host_thread_mode" )
-	file.lastScriptPrecacheErrors = GetConVarInt( "script_precache_errors" )
-	file.lastReportFatal = GetConVarInt( "fs_report_sync_opens_fatal" )
+	void function DisablePrecacheErrors()
+	{
+		file.lastHostThreadMode = GetConVarInt( "host_thread_mode" )
+		file.lastScriptPrecacheErrors = GetConVarInt( "script_precache_errors" )
+		file.lastReportFatal = GetConVarInt( "fs_report_sync_opens_fatal" )
 
-	#if CLIENT
-	entity player = GetLocalClientPlayer()
-	player.ClientCommand( "host_thread_mode 0" )
-	player.ClientCommand( "script_precache_errors 0" )
-	player.ClientCommand( "fs_report_sync_opens_fatal 0" )
-	#endif
+		#if CLIENT
+			entity player = GetLocalClientPlayer()
+			player.ClientCommand( "host_thread_mode 0" )
+			player.ClientCommand( "script_precache_errors 0" )
+			player.ClientCommand( "fs_report_sync_opens_fatal 0" )
+		#endif
 
-	#if UI
-	ClientCommand( "host_thread_mode 0" )
-	ClientCommand( "script_precache_errors 0" )
-	ClientCommand( "fs_report_sync_opens_fatal 0" )
-	#endif
-}
+		#if UI
+			ClientCommand( "host_thread_mode 0" )
+			ClientCommand( "script_precache_errors 0" )
+			ClientCommand( "fs_report_sync_opens_fatal 0" )
+		#endif
+	}
 
-void function RestorePrecacheErrors()
-{
-	#if CLIENT
-	entity player = GetLocalClientPlayer()
-	player.ClientCommand( "host_thread_mode " + file.lastHostThreadMode )
-	player.ClientCommand( "script_precache_errors " + file.lastScriptPrecacheErrors )
-	player.ClientCommand( "fs_report_sync_opens_fatal " + file.lastReportFatal )
-	#endif
+	void function RestorePrecacheErrors()
+	{
+		#if CLIENT
+			entity player = GetLocalClientPlayer()
+			player.ClientCommand( "host_thread_mode " + file.lastHostThreadMode )
+			player.ClientCommand( "script_precache_errors " + file.lastScriptPrecacheErrors )
+			player.ClientCommand( "fs_report_sync_opens_fatal " + file.lastReportFatal )
+		#endif
 
-	#if UI
-	ClientCommand( "host_thread_mode " + file.lastHostThreadMode )
-	ClientCommand( "script_precache_errors " + file.lastScriptPrecacheErrors )
-	ClientCommand( "fs_report_sync_opens_fatal " + file.lastReportFatal )
-	#endif
-}
+		#if UI
+			ClientCommand( "host_thread_mode " + file.lastHostThreadMode )
+			ClientCommand( "script_precache_errors " + file.lastScriptPrecacheErrors )
+			ClientCommand( "fs_report_sync_opens_fatal " + file.lastReportFatal )
+		#endif
+	}
 #endif
 
 #if SERVER
-void function DisablePrecacheErrors()
-{
-	foreach ( player in GetPlayerArray() )
+	void function DisablePrecacheErrors()
 	{
-		Remote_CallFunction_UI( player, "DisablePrecacheErrors" )
+		foreach ( player in GetPlayerArray() )
+		{
+			Remote_CallFunction_UI( player, "DisablePrecacheErrors" )
+		}
 	}
-}
 
-void function RestorePrecacheErrors()
-{
-	foreach ( player in GetPlayerArray() )
+	void function RestorePrecacheErrors()
 	{
-		Remote_CallFunction_UI( player, "RestorePrecacheErrors" )
+		foreach ( player in GetPlayerArray() )
+		{
+			Remote_CallFunction_UI( player, "RestorePrecacheErrors" )
+		}
 	}
-}
 #endif // SERVER
 
 string function GetTitanReadyHintFromSetFile( asset setFile )
@@ -1560,36 +1531,36 @@ bool function CoinFlip()
 }
 
 #if UI
-bool function UI_IsPVEMode()
-{
-	string playlistName = GetCurrentPlaylistName()
-	if ( playlistName.find( "freelance" ) == 0 )
-		return true
+	bool function UI_IsPVEMode()
+	{
+		string playlistName = GetCurrentPlaylistName()
+		if ( playlistName.find( "freelance" ) == 0 )
+			return true
 
-	return false
-}
+		return false
+	}
 
-bool function UI_UseFreelanceMenus()
-{
-	return GetCurrentPlaylistVarBool( "freelance_menus", false )
-}
+	bool function UI_UseFreelanceMenus()
+	{
+		return GetCurrentPlaylistVarBool( "freelance_menus", false )
+	}
 #endif
 
-//int function GetIntFromString( string inString )
-//{
-//	if ( inString.len() > 0 )
-//	{
-//		string firstChar = inString.slice( 0, 1 )
-//		if ( ( firstChar >= "0" && firstChar <= "9" ) || firstChar == "." )
-//			return int( inString )
-//		else
-//			return expect int( getconsttable()[ inString ] )
-//	}
+// int function GetIntFromString( string inString )
+// {
+// 	if ( inString.len() > 0 )
+// 	{
+// 		string firstChar = inString.slice( 0, 1 )
+// 		if ( ( firstChar >= "0" && firstChar <= "9" ) || firstChar == "." )
+// 			return int( inString )
+// 		else
+// 			return expect int( getconsttable()[ inString ] )
+// 	}
 //
-//	return 0
-//}
+// 	return 0
+// }
 
-//Function returns whether the given mode name is a Frontier Defense mode.
+// Function returns whether the given mode name is a Frontier Defense mode.
 bool function IsFDMode( string modeName )
 {
 	bool isFD = false
@@ -1606,149 +1577,149 @@ bool function IsFDMode( string modeName )
 }
 
 #if UI || CLIENT
-// TODO: Use Hud_GetPos() instead when code is updated to return type UIPos
-UIPos function REPLACEHud_GetPos( var panel )
-{
-	var untypedPos = Hud_GetPos( panel )
+	// TODO: Use Hud_GetPos() instead when code is updated to return type UIPos
+	UIPos function REPLACEHud_GetPos( var panel )
+	{
+		var untypedPos = Hud_GetPos( panel )
 
-	UIPos pos
-	pos.x = expect int( untypedPos[0] )
-	pos.y = expect int( untypedPos[1] )
+		UIPos pos
+		pos.x = expect int( untypedPos[ 0 ] )
+		pos.y = expect int( untypedPos[ 1 ] )
 
-	return pos
-}
+		return pos
+	}
 
-// TODO: Use Hud_GetAbsPos() instead when code is updated to return type UIPos
-UIPos function REPLACEHud_GetAbsPos( var panel )
-{
-	var untypedPos = Hud_GetAbsPos( panel )
+	// TODO: Use Hud_GetAbsPos() instead when code is updated to return type UIPos
+	UIPos function REPLACEHud_GetAbsPos( var panel )
+	{
+		var untypedPos = Hud_GetAbsPos( panel )
 
-	UIPos pos
-	pos.x = expect int( untypedPos[0] )
-	pos.y = expect int( untypedPos[1] )
+		UIPos pos
+		pos.x = expect int( untypedPos[ 0 ] )
+		pos.y = expect int( untypedPos[ 1 ] )
 
-	return pos
-}
+		return pos
+	}
 
-// TODO: Use Hud_GetBasePos() instead when code is updated to return type UIPos
-UIPos function REPLACEHud_GetBasePos( var panel )
-{
-	var untypedPos = Hud_GetBasePos( panel )
+	// TODO: Use Hud_GetBasePos() instead when code is updated to return type UIPos
+	UIPos function REPLACEHud_GetBasePos( var panel )
+	{
+		var untypedPos = Hud_GetBasePos( panel )
 
-	UIPos pos
-	pos.x = expect int( untypedPos[0] )
-	pos.y = expect int( untypedPos[1] )
+		UIPos pos
+		pos.x = expect int( untypedPos[ 0 ] )
+		pos.y = expect int( untypedPos[ 1 ] )
 
-	return pos
-}
+		return pos
+	}
 
-// TODO: Use Hud_GetSize() instead when code is updated to return type UISize
-UISize function REPLACEHud_GetSize( var panel )
-{
-	var untypedSize = Hud_GetSize( panel )
-
-	UISize size
-	size.width = expect int( untypedSize[0] )
-	size.height = expect int( untypedSize[1] )
-
-	return size
-}
-
-UIPos function REPLACEHud_GetParentRelativePos( var panel )
-{
-	var untypedPos = Hud_GetParentRelativePos( panel )
-
-	UIPos pos
-	pos.x = expect int( untypedPos[0] )
-	pos.y = expect int( untypedPos[1] )
-
-	return pos
-}
-
-UISize function GetScreenSize()
-{
-	#if UI
-		return REPLACEHud_GetSize( GetMenu( "MainMenu" ) )
-	#elseif CLIENT
-		array screenSize = expect array( Hud.GetScreenSize() )
+	// TODO: Use Hud_GetSize() instead when code is updated to return type UISize
+	UISize function REPLACEHud_GetSize( var panel )
+	{
+		var untypedSize = Hud_GetSize( panel )
 
 		UISize size
-		size.width = expect int( screenSize[0] )
-		size.height = expect int( screenSize[1] )
+		size.width = expect int( untypedSize[ 0 ] )
+		size.height = expect int( untypedSize[ 1 ] )
 
 		return size
-	#endif
-}
+	}
 
-UIScaleFactor function GetContentScaleFactor( var panel )
-{
-	UISize size
-	float heightBasis
+	UIPos function REPLACEHud_GetParentRelativePos( var panel )
+	{
+		var untypedPos = Hud_GetParentRelativePos( panel )
 
-	#if UI
-		size = REPLACEHud_GetSize( panel )
-		heightBasis = 1080.0
-	#elseif CLIENT
-		array screenSize = expect array( panel.GetScreenSize() )
-		size.width = expect int( screenSize[0] )
-		size.height = expect int( screenSize[1] )
-		heightBasis = 480.0
-	#endif
+		UIPos pos
+		pos.x = expect int( untypedPos[ 0 ] )
+		pos.y = expect int( untypedPos[ 1 ] )
 
-	float aspectRatio = size.width / float( size.height )
+		return pos
+	}
 
-	UIScaleFactor scaleFactor
-	scaleFactor.x = size.width / ( heightBasis * aspectRatio )
-	scaleFactor.y = size.height / heightBasis
+	UISize function GetScreenSize()
+	{
+		#if UI
+			return REPLACEHud_GetSize( GetMenu( "MainMenu" ) )
+		#elseif CLIENT
+			array screenSize = expect array( Hud.GetScreenSize() )
 
-	return scaleFactor
-}
+			UISize size
+			size.width = expect int( screenSize[ 0 ] )
+			size.height = expect int( screenSize[ 1 ] )
 
-bool function ButtonIsBoundToAction( int buttonID, string actionSubString )
-{
-	string binding = GetEffectiveButtonBinding( buttonID )
-	if ( binding.tolower().find_olduntyped( actionSubString.tolower() ) != null )
-		return true
+			return size
+		#endif
+	}
 
-	return false
-}
+	UIScaleFactor function GetContentScaleFactor( var panel )
+	{
+		UISize size
+		float heightBasis
 
-bool function ButtonIsBoundToHoldAction( int buttonID, string actionSubString )
-{
-	string binding = GetEffectiveButtonHoldBinding( buttonID )
-	if ( binding.tolower().find_olduntyped( actionSubString.tolower() ) != null )
-		return true
+		#if UI
+			size = REPLACEHud_GetSize( panel )
+			heightBasis = 1080.0
+		#elseif CLIENT
+			array screenSize = expect array( panel.GetScreenSize() )
+			size.width = expect int( screenSize[ 0 ] )
+			size.height = expect int( screenSize[ 1 ] )
+			heightBasis = 480.0
+		#endif
 
-	return false
-}
+		float aspectRatio = size.width / float( size.height )
 
-bool function ButtonIsBoundToPing( int buttonID )
-{
-	return ButtonIsBoundToAction( buttonID, "+ping" )
-}
+		UIScaleFactor scaleFactor
+		scaleFactor.x = size.width / ( heightBasis * aspectRatio )
+		scaleFactor.y = size.height / heightBasis
+
+		return scaleFactor
+	}
+
+	bool function ButtonIsBoundToAction( int buttonID, string actionSubString )
+	{
+		string binding = GetEffectiveButtonBinding( buttonID )
+		if ( binding.tolower().find_olduntyped( actionSubString.tolower() ) != null )
+			return true
+
+		return false
+	}
+
+	bool function ButtonIsBoundToHoldAction( int buttonID, string actionSubString )
+	{
+		string binding = GetEffectiveButtonHoldBinding( buttonID )
+		if ( binding.tolower().find_olduntyped( actionSubString.tolower() ) != null )
+			return true
+
+		return false
+	}
+
+	bool function ButtonIsBoundToPing( int buttonID )
+	{
+		return ButtonIsBoundToAction( buttonID, "+ping" )
+	}
 
 #endif // UI || CLIENT
 
-//int function GetNumPilotLoadouts()
-//{
-//	return PROTO_GetNumCharacterClasses()
-//}
+// int function GetNumPilotLoadouts()
+// {
+// 	return PROTO_GetNumCharacterClasses()
+// }
 
-//int function GetPilotloadoutIndexFromPlayerSetting( asset setting )
-//{
-//	var classDataTable = GetDataTable( $"datatable/default_pilot_classes.rpak" )
-//	int row = -1 // GetDataTableRowMatchingAssetValue( classDataTable, GetDataTableColumnByName( classDataTable, "classAsset" ), setting )
-//	int count = GetDatatableRowCount( classDataTable )
-//	for ( int i=0; i<count; i++ )
-//	{
-//		asset a = GetDataTableAsset( classDataTable, i, GetDataTableColumnByName( classDataTable, "classAsset" ) )
-//		PilotLoadoutDef l = GetPilotLoadoutFromClassAsset( a )
+// int function GetPilotloadoutIndexFromPlayerSetting( asset setting )
+// {
+// 	var classDataTable = GetDataTable( $"datatable/default_pilot_classes.rpak" )
+// 	int row = -1 // GetDataTableRowMatchingAssetValue( classDataTable, GetDataTableColumnByName( classDataTable, "classAsset" ), setting )
+// 	int count = GetDatatableRowCount( classDataTable )
+// 	for ( int i=0; i<count; i++ )
+// 	{
+// 		asset a = GetDataTableAsset( classDataTable, i, GetDataTableColumnByName( classDataTable, "classAsset" ) )
+// 		PilotLoadoutDef l = GetPilotLoadoutFromClassAsset( a )
 //
-//		if ( l.setFile == setting )
-//			return i
-//	}
-//	return row
-//}
+// 		if ( l.setFile == setting )
+// 			return i
+// 	}
+// 	return row
+// }
 
 string function BackslashToSlash( string originalString )
 {
@@ -1756,11 +1727,11 @@ string function BackslashToSlash( string originalString )
 	if ( tokens.len() == 0 )
 		return ""
 
-	string resultString = tokens[0]
+	string resultString = tokens[ 0 ]
 	for ( int index = 1; index < tokens.len(); index++ )
 	{
 		resultString += "/"
-		resultString += tokens[index]
+		resultString += tokens[ index ]
 	}
 
 	return resultString
@@ -1769,16 +1740,16 @@ string function BackslashToSlash( string originalString )
 array<string> function GetTrimmedSplitString( string originalString, string splitChars )
 {
 	array<string> stringList = split( originalString, splitChars )
-	for ( int i = 0 ; i < stringList.len() ; i++ )
-		stringList[i] = strip( stringList[i] )
+	for ( int i = 0; i < stringList.len(); i++ )
+		stringList[ i ] = strip( stringList[ i ] )
 	return stringList
 }
 
 array<string> function GetTrimmedSplitLoweredString( string originalString, string splitChars )
 {
 	array<string> stringList = split( originalString, splitChars )
-	for ( int i = 0 ; i < stringList.len() ; i++ )
-		stringList[i] = strip( stringList[i] ).tolower()
+	for ( int i = 0; i < stringList.len(); i++ )
+		stringList[ i ] = strip( stringList[ i ] ).tolower()
 	return stringList
 }
 
@@ -1793,7 +1764,6 @@ int function SortByEntIndex( entity a, entity b )
 	return 0
 }
 
-
 int function SortByTeamMemberIndex( entity a, entity b )
 {
 	if ( a.GetTeamMemberIndex() > b.GetTeamMemberIndex() )
@@ -1806,39 +1776,38 @@ int function SortByTeamMemberIndex( entity a, entity b )
 
 int function SortPlayersByName( entity a, entity b )
 {
-	if( a.GetPlayerName() > b.GetPlayerName() )
+	if ( a.GetPlayerName() > b.GetPlayerName() )
 		return 1
 
-	if( a.GetPlayerName() < b.GetPlayerName() )
+	if ( a.GetPlayerName() < b.GetPlayerName() )
 		return -1
 
 	return 0
 }
 
 #if !UI
-bool function AllegianceCheck( int req, entity entA, entity entB )
-{
-	if ( req == eAllegiance.IRRELEVANT )
-		return true
-	if ( req == eAllegiance.FRIENDLY_ONLY )
-		return IsFriendlyTeam( entA.GetTeam(), entB.GetTeam() )
-	if ( req == eAllegiance.ENEMY_ONLY )
-		return IsEnemyTeam( entA.GetTeam(), entB.GetTeam() )
+	bool function AllegianceCheck( int req, entity entA, entity entB )
+	{
+		if ( req == eAllegiance.IRRELEVANT )
+			return true
+		if ( req == eAllegiance.FRIENDLY_ONLY )
+			return IsFriendlyTeam( entA.GetTeam(), entB.GetTeam() )
+		if ( req == eAllegiance.ENEMY_ONLY )
+			return IsEnemyTeam( entA.GetTeam(), entB.GetTeam() )
 
-	Assert( 0, ("Unhandled allegience req #:" + req) )
-	return false
-}
+		Assert( 0, ( "Unhandled allegience req #:" + req ) )
+		return false
+	}
 #endif // !UI
 
 vector function GetRandomCenterBiasedToEdge( vector center, float minDeviation, float maxDeviation, float minAngle = 0, float maxAngle = 360 )
 {
 	float deviation = RandomFloatRange( 0.0, 1.0 )
-	deviation = minDeviation + (sqrt( deviation ) * (maxDeviation - minDeviation))
-	vector angles    = <0, RandomFloatRange( minAngle, maxAngle ) % 360, 0>
-	vector newCenter = center + (AnglesToForward( angles ) * deviation)
+	deviation = minDeviation + ( sqrt( deviation ) * ( maxDeviation - minDeviation ) )
+	vector angles = < 0, RandomFloatRange( minAngle, maxAngle ) % 360, 0 >
+	vector newCenter = center + ( AnglesToForward( angles ) * deviation )
 	return newCenter
 }
-
 
 vector function GetRandomCenter( vector center, float minDeviation, float maxDeviation, float minAngle = 0, float maxAngle = 360, var randomSeed = null )
 {
@@ -1846,78 +1815,74 @@ vector function GetRandomCenter( vector center, float minDeviation, float maxDev
 	vector angles
 	// if ( IsValid ( randomSeed ) )
 	// {
-		// deviation = RandomFloatRangeSeeded( randomSeed, minDeviation, maxDeviation )
-		// angles = <0, RandomFloatRangeSeeded( randomSeed, minAngle, maxAngle ) % 360, 0>
+	// deviation = RandomFloatRangeSeeded( randomSeed, minDeviation, maxDeviation )
+	// angles = <0, RandomFloatRangeSeeded( randomSeed, minAngle, maxAngle ) % 360, 0>
 	// }
 	// else
 	// {
-		deviation = RandomFloatRange( minDeviation, maxDeviation )
-		angles = <0, RandomFloatRange( minAngle, maxAngle ) % 360, 0>
+	deviation = RandomFloatRange( minDeviation, maxDeviation )
+	angles = < 0, RandomFloatRange( minAngle, maxAngle ) % 360, 0 >
 	// }
-	vector newCenter = center + (AnglesToForward( angles ) * deviation)
+	vector newCenter = center + ( AnglesToForward( angles ) * deviation )
 	return newCenter
 }
 
-
 vector function GetRandomCenterDistributed( vector center, float minDeviation, float maxDeviation, float minAngle = 0, float maxAngle = 360 )
 {
-	float deviation   = RandomFloatRange( minDeviation, maxDeviation )
-	float angles      = RandomFloatRange( minAngle, maxAngle ) % 360
+	float deviation = RandomFloatRange( minDeviation, maxDeviation )
+	float angles = RandomFloatRange( minAngle, maxAngle ) % 360
 	float scale_ratio = 0
-	if ( maxDeviation > 0 )	              
+	if ( maxDeviation > 0 )
 		scale_ratio = maxDeviation / sqrt( maxDeviation )
-	float r           = sqrt( deviation ) * scale_ratio
-	return center + (< deg_cos( angles ) * r, deg_sin( angles ) * r, 0 >)
+	float r = sqrt( deviation ) * scale_ratio
+	return center + ( < deg_cos( angles ) * r, deg_sin( angles ) * r, 0 > )
 }
-
 
 table<string, table<int, string> > reverseEnumLookupMap = {}
 bool function BuildEnumReverseLookup( string enumName, bool assertOnDuplicates = true )
 {
-	table enumTableCopy = expect table(getconsttable()[enumName])
+	table enumTableCopy = expect table( getconsttable()[ enumName ] )
 
 	table<int, string> reverseLookup = {}
-	foreach( string key, int value in enumTableCopy )
+	foreach ( string key, int value in enumTableCopy )
 	{
 		if ( value in reverseLookup )
 		{
-			Assert( !assertOnDuplicates, "Enum '" + enumName + "' has two keys with value '" + string(value) + "'" )
+			Assert( !assertOnDuplicates, "Enum '" + enumName + "' has two keys with value '" + string( value ) + "'" )
 			return false
 		}
-		reverseLookup[value] <- key
+		reverseLookup[ value ] <- key
 	}
-	reverseEnumLookupMap[enumName] <- reverseLookup
+	reverseEnumLookupMap[ enumName ] <- reverseLookup
 	return true
 }
 
-
 bool function IsValidEnumValue( string enumName, int value )
 {
-	if ( !(enumName in reverseEnumLookupMap) )
+	if ( !( enumName in reverseEnumLookupMap ) )
 		BuildEnumReverseLookup( enumName )
 
-	return (value in reverseEnumLookupMap[enumName])
+	return ( value in reverseEnumLookupMap[ enumName ] )
 }
-
 
 string function GetEnumString( string enumName, int value )
 {
 	// todo(dw): remove DEV_GetEnumStringFromIndex and Dev_GetEnumString
 
-	if ( !(enumName in reverseEnumLookupMap) )
+	if ( !( enumName in reverseEnumLookupMap ) )
 		BuildEnumReverseLookup( enumName )
 
-	return reverseEnumLookupMap[enumName][value]
+	return reverseEnumLookupMap[ enumName ][ value ]
 }
 
-///////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////
 table<string, table<string, int> > enumLookupMap = {}
 bool function BuildEnumLookup( string enumName, bool assertOnDuplicates = true )
 {
 	table enumTableCopy = expect table( getconsttable()[ enumName ] )
 
 	table<string, int> lookup = {}
-	foreach( string key, int value in enumTableCopy )
+	foreach ( string key, int value in enumTableCopy )
 	{
 		if ( key in lookup )
 		{
@@ -1930,7 +1895,6 @@ bool function BuildEnumLookup( string enumName, bool assertOnDuplicates = true )
 	return true
 }
 
-
 int function GetEnumValue( string enumName, string key )
 {
 	if ( !( enumName in enumLookupMap ) )
@@ -1938,7 +1902,7 @@ int function GetEnumValue( string enumName, string key )
 
 	return enumLookupMap[ enumName ][ key ]
 }
-///////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////
 
 string function DEV_GetEnumStringSafe( string enumName, int value )
 {
@@ -1948,7 +1912,6 @@ string function DEV_GetEnumStringSafe( string enumName, int value )
 	return "<UNKNOWN ENUM VALUE FOR '" + enumName + "': " + value + ">"
 }
 
-
 string function DEV_EscapeString( string str, bool wrapInQuotes = true )
 {
 	string out = RegexpReplace( str, "[\\t\\n\\r\\\"\\\\]", "$0" )
@@ -1957,12 +1920,11 @@ string function DEV_EscapeString( string str, bool wrapInQuotes = true )
 	return out
 }
 
-
 string function DEV_ArrayConcat( array<string> arr, string sep = ",", bool shouldQuote = true )
 {
-	string out   = ""
+	string out = ""
 	bool isFirst = true
-	foreach( string part in arr )
+	foreach ( string part in arr )
 	{
 		if ( isFirst )
 			isFirst = false
@@ -1976,7 +1938,6 @@ string function DEV_ArrayConcat( array<string> arr, string sep = ",", bool shoul
 	}
 	return out
 }
-
 
 int function SortByInventoryIndexAndCount( ConsumableInventoryItem a, ConsumableInventoryItem b )
 {
@@ -2008,11 +1969,11 @@ array<string> function RegexpFindSimple( string baseString, string patternString
 			break
 
 		array captureList = expect array( captureListOrNull )
-		table matchInfo = expect table( captureList[0] )
+		table matchInfo = expect table( captureList[ 0 ] )
 
 		Assert( captureList.len() == 2, "dont use simple" )
 
-		table captureInfo = expect table( captureList[1] )
+		table captureInfo = expect table( captureList[ 1 ] )
 		matches.append( baseString.slice( captureInfo.begin, captureInfo.end ) )
 
 		searchIndex = expect int( matchInfo.end )
@@ -2024,7 +1985,7 @@ array<string> function RegexpFindSimple( string baseString, string patternString
 vector function RandomVec( float range )
 {
 	// could rewrite so it doesnt make a box of random.
-	vector vec = <0, 0, 0>
+	vector vec = < 0, 0, 0 >
 	vec.x = RandomFloatRange( -range, range )
 	vec.y = RandomFloatRange( -range, range )
 	vec.z = RandomFloatRange( -range, range )
@@ -2034,124 +1995,122 @@ vector function RandomVec( float range )
 
 float function real_float_modulo( float x, float n )
 {
-	return ((x % n) + n) % n
+	return ( ( x % n ) + n ) % n
 }
 
 int function real_int_modulo( int x, int n )
 {
-	return ((x % n) + n) % n
+	return ( ( x % n ) + n ) % n
 }
 
 #if CLIENT
-vector function OriginToGround( vector origin, int traceMask = TRACE_MASK_NPCWORLDSTATIC )
-{
-	vector endOrigin         = <origin.x, origin.y, -MAX_WORLD_COORD_BUFFER >
-	TraceResults traceResult = TraceLine( origin, endOrigin, [], traceMask, TRACE_COLLISION_GROUP_NONE )
+	vector function OriginToGround( vector origin, int traceMask = TRACE_MASK_NPCWORLDSTATIC )
+	{
+		vector endOrigin = < origin.x, origin.y, -MAX_WORLD_COORD_BUFFER >
+		TraceResults traceResult = TraceLine( origin, endOrigin, [], traceMask, TRACE_COLLISION_GROUP_NONE )
 
-	return traceResult.endPos
-}
+		return traceResult.endPos
+	}
 #endif
 
-//////
+// ////
 // Shuffle:
-//////
+// ////
 void function Shuffle_Init( ShuffleData sd, int count )
 {
 	Assert( count > 0 )
 	sd._indices.resize( count )
 	for ( int idx = 0; idx < count; ++idx )
-		sd._indices[idx] = idx
+		sd._indices[ idx ] = idx
 
 	sd._pos = count
 }
-
 
 int function Shuffle_GetNextIndex( ShuffleData sd )
 {
 	Assert( sd._indices.len() > 0 )
 
 	array<int> idxs = sd._indices
-	int count       = idxs.len()
+	int count = idxs.len()
 	if ( count == 1 )
-		return idxs[0]
+		return idxs[ 0 ]
 
-	++(sd._pos)
+	++( sd._pos )
 	if ( sd._pos >= count )
 	{
-		int lastIndexPlayed = ((sd._pos == count) ? idxs.top() : -1)
+		int lastIndexPlayed = ( ( sd._pos == count ) ? idxs.top() : -1 )
 		idxs.randomize()
-		if ( idxs[0] == lastIndexPlayed )
-			idxs.reverse()    //
+		if ( idxs[ 0 ] == lastIndexPlayed )
+			idxs.reverse() //
 
 		sd._pos = 0
 	}
 
-	return idxs[sd._pos]
+	return idxs[ sd._pos ]
 }
-
 
 int function Shuffle_GetCount( ShuffleData sd )
 {
 	return sd._indices.len()
 }
-//////
+// ////
 
 #if SERVER || CLIENT
-void function DestroyEntities( array<entity> ents )
-{
-	foreach ( entity ent in ents )
-		if ( IsValid( ent ) )
-			ent.Destroy()
-}
+	void function DestroyEntities( array<entity> ents )
+	{
+		foreach ( entity ent in ents )
+			if ( IsValid( ent ) )
+				ent.Destroy()
+	}
 
-vector function LocalPosToWorldPos( vector pos, entity ent )
-{
-	return ent.GetOrigin() + RotateVector( pos, ent.GetAngles() )
-}
-vector function LocalPosToWorldPos_NoEnt( vector pos, vector parentPos, vector parentAng )
-{
-	return parentPos + RotateVector( pos, parentAng )
-}
-vector function WorldPosToLocalPos( vector pos, entity ent )
-{
-	return RotateVector( pos - ent.GetOrigin(), AnglesInverse( ent.GetAngles() ) )
-}
-vector function WorldPosToLocalPos_NoEnt( vector pos, vector parentPos, vector parentAng )
-{
-	return RotateVector( pos - parentPos, AnglesInverse( parentAng ) )
-}
-vector function LocalDirToWorldDir( vector dir, entity ent )
-{
-	return RotateVector( dir, ent.GetAngles() )
-}
-vector function LocalDirToWorldDir_NoEnt( vector dir, vector parentAng )
-{
-	return RotateVector( dir, parentAng )
-}
-vector function WorldDirToLocalDir( vector dir, entity ent )
-{
-	return RotateVector( dir, AnglesInverse( ent.GetAngles() ) )
-}
-vector function WorldDirToLocalDir_NoEnt( vector dir, vector parentAng )
-{
-	return RotateVector( dir, AnglesInverse( parentAng ) )
-}
-vector function LocalAngToWorldAng( vector ang, entity ent )
-{
-	return AnglesCompose( ent.GetAngles(), ang )
-}
-vector function LocalAngToWorldAng_NoEnt( vector ang, vector parentAng )
-{
-	return AnglesCompose( parentAng, ang )
-}
-vector function WorldAngToLocalAng( vector ang, entity ent )
-{
-	return AnglesCompose( AnglesInverse( ent.GetAngles() ), ang )
-}
-vector function WorldAngToLocalAng_NoEnt( vector ang, vector parentAng )
-{
-	return AnglesCompose( AnglesInverse( parentAng ), ang )
-}
+	vector function LocalPosToWorldPos( vector pos, entity ent )
+	{
+		return ent.GetOrigin() + RotateVector( pos, ent.GetAngles() )
+	}
+	vector function LocalPosToWorldPos_NoEnt( vector pos, vector parentPos, vector parentAng )
+	{
+		return parentPos + RotateVector( pos, parentAng )
+	}
+	vector function WorldPosToLocalPos( vector pos, entity ent )
+	{
+		return RotateVector( pos - ent.GetOrigin(), AnglesInverse( ent.GetAngles() ) )
+	}
+	vector function WorldPosToLocalPos_NoEnt( vector pos, vector parentPos, vector parentAng )
+	{
+		return RotateVector( pos - parentPos, AnglesInverse( parentAng ) )
+	}
+	vector function LocalDirToWorldDir( vector dir, entity ent )
+	{
+		return RotateVector( dir, ent.GetAngles() )
+	}
+	vector function LocalDirToWorldDir_NoEnt( vector dir, vector parentAng )
+	{
+		return RotateVector( dir, parentAng )
+	}
+	vector function WorldDirToLocalDir( vector dir, entity ent )
+	{
+		return RotateVector( dir, AnglesInverse( ent.GetAngles() ) )
+	}
+	vector function WorldDirToLocalDir_NoEnt( vector dir, vector parentAng )
+	{
+		return RotateVector( dir, AnglesInverse( parentAng ) )
+	}
+	vector function LocalAngToWorldAng( vector ang, entity ent )
+	{
+		return AnglesCompose( ent.GetAngles(), ang )
+	}
+	vector function LocalAngToWorldAng_NoEnt( vector ang, vector parentAng )
+	{
+		return AnglesCompose( parentAng, ang )
+	}
+	vector function WorldAngToLocalAng( vector ang, entity ent )
+	{
+		return AnglesCompose( AnglesInverse( ent.GetAngles() ), ang )
+	}
+	vector function WorldAngToLocalAng_NoEnt( vector ang, vector parentAng )
+	{
+		return AnglesCompose( AnglesInverse( parentAng ), ang )
+	}
 #endif
 
 void function WaitForever()
@@ -2184,7 +2143,7 @@ bool function FiringRangeHasFriendlyFire()
 
 float function LerpFloat( float startValue, float endValue, float time )
 {
-	return ((1-time) * startValue + time * endValue)
+	return ( ( 1 - time ) * startValue + time * endValue )
 }
 
 string function RandomHex( int length = 16 )
@@ -2193,7 +2152,7 @@ string function RandomHex( int length = 16 )
 	for ( int idx = 0; idx < length; idx++ )
 	{
 		int c = RandomInt( 16 )
-		out += format( "%c", (c < 10 ? '0' : ('A' - 10)) + c )
+		out += format( "%c", ( c < 10 ? '0' : ( 'A' - 10 ) ) + c )
 	}
 	return out
 }
@@ -2205,136 +2164,128 @@ int function StringHash( string str )
 	for ( int i = 0; i < length; i++ )
 	{
 		res *= 31
-		res += expect int( str[i] )
+		res += expect int( str[ i ] )
 	}
 	return res
 }
 
-
-
 #if CLIENT || UI
-int function SortByScriptId( var a, var b )
-{
-	int aId = int( Hud_GetScriptID( a ) )
-	int bId = int( Hud_GetScriptID( b ) )
-	if ( aId > bId )
-		return 1
-	else if ( bId > aId )
-		return -1
+	int function SortByScriptId( var a, var b )
+	{
+		int aId = int( Hud_GetScriptID( a ) )
+		int bId = int( Hud_GetScriptID( b ) )
+		if ( aId > bId )
+			return 1
+		else if ( bId > aId )
+			return -1
 
-	return 0
-}
+		return 0
+	}
 #endif
 
 bool function IsNormalized( vector vec ) // (dw): to be replaced by code, R5DEV-53912
 {
-	return fabs(1.0 - LengthSqr( vec )) < 0.01
+	return fabs( 1.0 - LengthSqr( vec ) ) < 0.01
 }
-
 
 #if CLIENT
-void function UpdateAccessibilityChatHintEnabledCache()
-{
-	file.hud_setting_accessibleChatCache = GetConVarInt( "hud_setting_accessibleChat" )
-}
+	void function UpdateAccessibilityChatHintEnabledCache()
+	{
+		file.hud_setting_accessibleChatCache = GetConVarInt( "hud_setting_accessibleChat" )
+	}
 #endif
 
 #if CLIENT || UI
-bool function IsAccessibilityChatHintEnabled()
-{
-	#if CLIENT
-		return file.hud_setting_accessibleChatCache == 1 || file.hud_setting_accessibleChatCache == 3
-	#endif
-	#if UI
-		return GetConVarInt( "hud_setting_accessibleChat" ) == 1 || GetConVarInt( "hud_setting_accessibleChat" ) == 3
-	#endif
-}
+	bool function IsAccessibilityChatHintEnabled()
+	{
+		#if CLIENT
+			return file.hud_setting_accessibleChatCache == 1 || file.hud_setting_accessibleChatCache == 3
+		#endif
+		#if UI
+			return GetConVarInt( "hud_setting_accessibleChat" ) == 1 || GetConVarInt( "hud_setting_accessibleChat" ) == 3
+		#endif
+	}
 #endif
 
-
 #if (CLIENT || UI) && PC_PROG
-bool function IsAccessibilitySpeechToChat()
-{
-	if ( !IsAccessibilityAvailable() )
-		return false
+	bool function IsAccessibilitySpeechToChat()
+	{
+		if ( !IsAccessibilityAvailable() )
+			return false
 
-	return GetConVarInt( "hudchat_play_text_to_speech" ) > 0
-}
+		return GetConVarInt( "hudchat_play_text_to_speech" ) > 0
+	}
 #endif
 
 #if SERVER || CLIENT
-void function CopyRealmsFromTo( entity source, entity target )
-{
-	target.RemoveFromAllRealms()
-	target.AddToOtherEntitysRealms( source )
-}
+	void function CopyRealmsFromTo( entity source, entity target )
+	{
+		target.RemoveFromAllRealms()
+		target.AddToOtherEntitysRealms( source )
+	}
 #endif
 
 #if CLIENT || UI
-bool function IsAccessibilityChatToSpeech()
-{
-	if ( !IsAccessibilityAvailable() )
-		return false
+	bool function IsAccessibilityChatToSpeech()
+	{
+		if ( !IsAccessibilityAvailable() )
+			return false
 
-	return GetConVarInt( "speechtotext_enabled" ) > 0
-}
+		return GetConVarInt( "speechtotext_enabled" ) > 0
+	}
 #endif
 
 #if CLIENT || UI
-bool function IsAccessibilityAvailable()
-{
-	#if UI
-	if ( GetLanguage() != "english" )
-		return false
-	#endif
+	bool function IsAccessibilityAvailable()
+	{
+		#if UI
+			if ( GetLanguage() != "english" )
+				return false
+		#endif
 
-	return true
-}
-#endif
-
-
-#if CLIENT || UI
-int function GetStreamerMode()
-{
-	return GetConVarInt( "hud_setting_streamerMode" )
-}
-#endif
-
-
-#if CLIENT || UI
-bool function DisplayKillerName()
-{
-	return GetStreamerMode() < eStreamMode.KILLER
-}
-#endif
-
-
-#if CLIENT || UI
-bool function DisplayObituaryName()
-{
-	return GetStreamerMode() < eStreamMode.ALL
-}
+		return true
+	}
 #endif
 
 #if CLIENT || UI
-vector function GetKeyColor( int colorID, int optionalParam = 0 )
-{
-	Assert( optionalParam >= 0, "optionalParam must not be negative" )
-	
-	//return Vector( 22, 163, 0 )
-	return ColorPalette_GetColorFromID( colorID + optionalParam )
-}
+	int function GetStreamerMode()
+	{
+		return GetConVarInt( "hud_setting_streamerMode" )
+	}
 #endif
 
+#if CLIENT || UI
+	bool function DisplayKillerName()
+	{
+		return GetStreamerMode() < eStreamMode.KILLER
+	}
+#endif
+
+#if CLIENT || UI
+	bool function DisplayObituaryName()
+	{
+		return GetStreamerMode() < eStreamMode.ALL
+	}
+#endif
+
+#if CLIENT || UI
+	vector function GetKeyColor( int colorID, int optionalParam = 0 )
+	{
+		Assert( optionalParam >= 0, "optionalParam must not be negative" )
+
+		// return Vector( 22, 163, 0 )
+		return ColorPalette_GetColorFromID( colorID + optionalParam )
+	}
+#endif
 
 #if UI
-bool function IsAccessibilityNarrationEnabled()
-{
-	if ( !IsAccessibilityAvailable() )
-		return false
+	bool function IsAccessibilityNarrationEnabled()
+	{
+		if ( !IsAccessibilityAvailable() )
+			return false
 
-	return GetConVarInt( "hud_setting_accessibleChat" ) == 2 || GetConVarInt( "hud_setting_accessibleChat" ) == 3
-}
+		return GetConVarInt( "hud_setting_accessibleChat" ) == 2 || GetConVarInt( "hud_setting_accessibleChat" ) == 3
+	}
 #endif
 
 ThrottleData function InitThrottle( float interval = THROTTLE_DEFAULT_INTERVAL, int maxPerInterval = THROTTLE_DEFAULT_MAXPERINTERVAL )
@@ -2346,13 +2297,12 @@ ThrottleData function InitThrottle( float interval = THROTTLE_DEFAULT_INTERVAL, 
 	return data
 }
 
-
 bool function Throttle( ThrottleData data )
 {
 	float timeSinceLastAction = Time() - data.lastProcessTime
 	data.lastProcessTime = Time()
 
-	data.decayingActionCount = max( 0.0, data.decayingActionCount - timeSinceLastAction / (data.interval / data.maxPerInterval) )
+	data.decayingActionCount = max( 0.0, data.decayingActionCount - timeSinceLastAction / ( data.interval / data.maxPerInterval ) )
 	if ( data.decayingActionCount > data.interval )
 		return true
 
@@ -2364,57 +2314,56 @@ const float GAMMA = 2.4
 
 vector function LinearToSrgb( vector inputColor )
 {
-	inputColor.x = (inputColor.x < 0.0031308) ? (inputColor.x > 0.0 ? inputColor.x * 12.92 : inputColor.x) : 1.055 * pow( inputColor.x, 1.0 / GAMMA ) - 0.055
-	inputColor.y = (inputColor.y < 0.0031308) ? (inputColor.y > 0.0 ? inputColor.y * 12.92 : inputColor.y) : 1.055 * pow( inputColor.y, 1.0 / GAMMA ) - 0.055
-	inputColor.z = (inputColor.z < 0.0031308) ? (inputColor.z > 0.0 ? inputColor.z * 12.92 : inputColor.z) : 1.055 * pow( inputColor.z, 1.0 / GAMMA ) - 0.055
+	inputColor.x = ( inputColor.x < 0.0031308 ) ? ( inputColor.x > 0.0 ? inputColor.x * 12.92 : inputColor.x ) : 1.055 * pow( inputColor.x, 1.0 / GAMMA ) - 0.055
+	inputColor.y = ( inputColor.y < 0.0031308 ) ? ( inputColor.y > 0.0 ? inputColor.y * 12.92 : inputColor.y ) : 1.055 * pow( inputColor.y, 1.0 / GAMMA ) - 0.055
+	inputColor.z = ( inputColor.z < 0.0031308 ) ? ( inputColor.z > 0.0 ? inputColor.z * 12.92 : inputColor.z ) : 1.055 * pow( inputColor.z, 1.0 / GAMMA ) - 0.055
 
 	return inputColor
 }
 
-
-//	██╗   ██╗███╗   ██╗██╗██╗  ██╗    ████████╗██╗███╗   ███╗███████╗    ██╗   ██╗████████╗██╗██╗
-//	██║   ██║████╗  ██║██║╚██╗██╔╝    ╚══██╔══╝██║████╗ ████║██╔════╝    ██║   ██║╚══██╔══╝██║██║
-//	██║   ██║██╔██╗ ██║██║ ╚███╔╝        ██║   ██║██╔████╔██║█████╗      ██║   ██║   ██║   ██║██║
-//	██║   ██║██║╚██╗██║██║ ██╔██╗        ██║   ██║██║╚██╔╝██║██╔══╝      ██║   ██║   ██║   ██║██║
-//	╚██████╔╝██║ ╚████║██║██╔╝ ██╗       ██║   ██║██║ ╚═╝ ██║███████╗    ╚██████╔╝   ██║   ██║███████╗
-//	 ╚═════╝ ╚═╝  ╚═══╝╚═╝╚═╝  ╚═╝       ╚═╝   ╚═╝╚═╝     ╚═╝╚══════╝     ╚═════╝    ╚═╝   ╚═╝╚══════╝
+// 	██╗   ██╗███╗   ██╗██╗██╗  ██╗    ████████╗██╗███╗   ███╗███████╗    ██╗   ██╗████████╗██╗██╗
+// 	██║   ██║████╗  ██║██║╚██╗██╔╝    ╚══██╔══╝██║████╗ ████║██╔════╝    ██║   ██║╚══██╔══╝██║██║
+// 	██║   ██║██╔██╗ ██║██║ ╚███╔╝        ██║   ██║██╔████╔██║█████╗      ██║   ██║   ██║   ██║██║
+// 	██║   ██║██║╚██╗██║██║ ██╔██╗        ██║   ██║██║╚██╔╝██║██╔══╝      ██║   ██║   ██║   ██║██║
+// 	╚██████╔╝██║ ╚████║██║██╔╝ ██╗       ██║   ██║██║ ╚═╝ ██║███████╗    ╚██████╔╝   ██║   ██║███████╗
+// 	 ╚═════╝ ╚═╝  ╚═══╝╚═╝╚═╝  ╚═╝       ╚═╝   ╚═╝╚═╝     ╚═╝╚══════╝     ╚═════╝    ╚═╝   ╚═╝╚══════╝
 
 #if SERVER || CLIENT || UI
-var unixTimestampStringPattern = null
-var datetimeStringPattern = null
-int ornull function DateTimeStringToUnixTimestamp( string str )
-{
-	str = strip( str )
-	array<string> captures
+	var unixTimestampStringPattern = null
+	var datetimeStringPattern = null
+	int ornull function DateTimeStringToUnixTimestamp( string str )
+	{
+		str = strip( str )
+		array<string> captures
 
-	unixTimestampStringPattern = MakeRegexp( "^\\d+$" )
-	captures = Regexp_Match( unixTimestampStringPattern, str )
-	Assert( captures.len() == 0 || captures.len() == 1 )
-	if ( captures.len() == 1 )
-		return int(captures[0])
+		unixTimestampStringPattern = MakeRegexp( "^\\d+$" )
+		captures = Regexp_Match( unixTimestampStringPattern, str )
+		Assert( captures.len() == 0 || captures.len() == 1 )
+		if ( captures.len() == 1 )
+			return int( captures[ 0 ] )
 
-	datetimeStringPattern = MakeRegexp( "^(\\d\\d\\d\\d)-(\\d\\d)-(\\d\\d) (\\d\\d):(\\d\\d):(\\d\\d) ([\\+\\-])(\\d\\d):(\\d\\d)$" )
-	captures = Regexp_Match( datetimeStringPattern, str )
-	Assert( captures.len() == 0 || captures.len() == 10 )
-	if ( captures.len() == 0 )
-		return null
-	TimeParts parts
-	parts.year = int(captures[1])
-	parts.month = int(captures[2])
-	parts.day = int(captures[3])
-	parts.hour = int(captures[4])
-	parts.minute = int(captures[5])
-	parts.second = int(captures[6])
-	int timezoneOffsetHours = (captures[7] == "+" ? 1 : -1) * int(captures[8])
-	Assert( int(captures[9]) == 0 ) //
-	return GetUnixTimeFromParts( parts, timezoneOffsetHours )
-}
+		datetimeStringPattern = MakeRegexp( "^(\\d\\d\\d\\d)-(\\d\\d)-(\\d\\d) (\\d\\d):(\\d\\d):(\\d\\d) ([\\+\\-])(\\d\\d):(\\d\\d)$" )
+		captures = Regexp_Match( datetimeStringPattern, str )
+		Assert( captures.len() == 0 || captures.len() == 10 )
+		if ( captures.len() == 0 )
+			return null
+		TimeParts parts
+		parts.year = int( captures[ 1 ] )
+		parts.month = int( captures[ 2 ] )
+		parts.day = int( captures[ 3 ] )
+		parts.hour = int( captures[ 4 ] )
+		parts.minute = int( captures[ 5 ] )
+		parts.second = int( captures[ 6 ] )
+		int timezoneOffsetHours = ( captures[ 7 ] == "+" ? 1 : -1 ) * int( captures[ 8 ] )
+		Assert( int( captures[ 9 ] ) == 0 ) //
+		return GetUnixTimeFromParts( parts, timezoneOffsetHours )
+	}
 #endif
 
 int function GetUnixTimePST()
 {
 	int unixTime = GetUnixTimestamp()
-	unixTime += ( PST_TIME_ZONE_OFFSET * SECONDS_PER_HOUR)
+	unixTime += ( PST_TIME_ZONE_OFFSET * SECONDS_PER_HOUR )
 	return unixTime
 }
 
@@ -2475,22 +2424,19 @@ TimeParts function GetUnixTimeParts( int unixtime )
 
 int function GetUnixTimeFromParts( TimeParts parts, int timezoneOffsetHours )
 {
-	int y                     = parts.year - (parts.month <= 2 ? 1 : 0)
-	int era                   = (y >= 0 ? y : y - 399) / 400
-	int yoe                   = y - era * 400 //
-	int doy                   = (153 * (parts.month + (parts.month > 2 ? -3 : 9)) + 2) / 5 + parts.day - 1 //
-	int doe                   = yoe * 365 + yoe / 4 - yoe / 100 + doy //
+	int y = parts.year - ( parts.month <= 2 ? 1 : 0 )
+	int era = ( y >= 0 ? y : y - 399 ) / 400
+	int yoe = y - era * 400 //
+	int doy = ( 153 * ( parts.month + ( parts.month > 2 ? -3 : 9 ) ) + 2 ) / 5 + parts.day - 1 //
+	int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy //
 	int days_since_1970_01_01 = era * 146097 + doe - 719468
 
-	return (SECONDS_PER_DAY * days_since_1970_01_01
-			+ SECONDS_PER_HOUR * (parts.hour - timezoneOffsetHours)
-			+ SECONDS_PER_MINUTE * parts.minute
-			+ parts.second)
+	return ( SECONDS_PER_DAY * days_since_1970_01_01 + SECONDS_PER_HOUR * ( parts.hour - timezoneOffsetHours ) + SECONDS_PER_MINUTE * parts.minute + parts.second )
 }
 
 int function __YearToDays( int y )
 {
-	return (y) * 365 + (y) / 4 - (y) / 100 + (y) / 400
+	return ( y ) * 365 + ( y ) / 4 - ( y ) / 100 + ( y ) / 400
 }
 
 DisplayTime function SecondsToDHMS( int seconds )
@@ -2515,45 +2461,45 @@ DisplayTime function SecondsToDHMS( int seconds )
 	return dt
 }
 
-DisplayTime function SecondsToDHMSM(float total_seconds)
+DisplayTime function SecondsToDHMSM( float total_seconds )
 {
-    DisplayTime dt;
+	DisplayTime dt
 
-    // Extract days
-    dt.days = (total_seconds / SECONDS_PER_DAY).tointeger() // Convert to integer
-    total_seconds = total_seconds % SECONDS_PER_DAY
+	// Extract days
+	dt.days = ( total_seconds / SECONDS_PER_DAY ).tointeger() // Convert to integer
+	total_seconds = total_seconds % SECONDS_PER_DAY
 
-    // Extract hours
-    dt.hours = (total_seconds / SECONDS_PER_HOUR).tointeger() // Convert to integer
-    total_seconds = total_seconds % SECONDS_PER_HOUR
+	// Extract hours
+	dt.hours = ( total_seconds / SECONDS_PER_HOUR ).tointeger() // Convert to integer
+	total_seconds = total_seconds % SECONDS_PER_HOUR
 
-    // Extract minutes
-    dt.minutes = (total_seconds / SECONDS_PER_MINUTE).tointeger() // Convert to integer
-    total_seconds = total_seconds % SECONDS_PER_MINUTE
+	// Extract minutes
+	dt.minutes = ( total_seconds / SECONDS_PER_MINUTE ).tointeger() // Convert to integer
+	total_seconds = total_seconds % SECONDS_PER_MINUTE
 
-    // Extract seconds and milliseconds
-    dt.seconds = total_seconds.tointeger(); // Extract whole seconds
-    dt.milliseconds = ((total_seconds - dt.seconds) * 1000).tointeger() // Extract milliseconds
+	// Extract seconds and milliseconds
+	dt.seconds = total_seconds.tointeger() // Extract whole seconds
+	dt.milliseconds = ( ( total_seconds - dt.seconds ) * 1000 ).tointeger() // Extract milliseconds
 
-    return dt
+	return dt
 }
 
 int function GetDayOfWeek( int unixTime )
 {
-	return int( (floor(unixTime / SECONDS_PER_DAY) + 4) % 7 )
+	return int( ( floor( unixTime / SECONDS_PER_DAY ) + 4 ) % 7 )
 }
 
 string function GetDayOfWeekName( int dayOfWeek )
 {
-	array<string> days = ["#SUNDAY", "#MONDAY", "#TUESDAY", "#WEDNESDAY", "#THURSDAY", "#FRIDAY", "#SATURDAY"]
+	array<string> days = [ "#SUNDAY", "#MONDAY", "#TUESDAY", "#WEDNESDAY", "#THURSDAY", "#FRIDAY", "#SATURDAY" ]
 	Assert( dayOfWeek >= 0 && dayOfWeek <= days.len() )
-	return days[dayOfWeek]
+	return days[ dayOfWeek ]
 }
 
 string function GetDateTimeString( int unixTime )
 {
 	TimeParts timeParts = GetUnixTimeParts( unixTime )
-	string minutesString = string(timeParts.minute).len() == 1 ? "0" + timeParts.minute : string(timeParts.minute)
+	string minutesString = string( timeParts.minute ).len() == 1 ? "0" + timeParts.minute : string( timeParts.minute )
 	return format( "%i/%i/%i %i:%s.%i", timeParts.month, timeParts.day, timeParts.year, timeParts.hour, minutesString, timeParts.second )
 }
 
@@ -2573,7 +2519,7 @@ int function GetStartOfDay( int unixTime )
 {
 	TimeParts timeParts = GetUnixTimeParts( unixTime )
 	int unixTimeStartOfDay = unixTime
-	unixTimeStartOfDay = unixTimeStartOfDay - (timeParts.hour * SECONDS_PER_HOUR) - (timeParts.minute * SECONDS_PER_MINUTE) - timeParts.second
+	unixTimeStartOfDay = unixTimeStartOfDay - ( timeParts.hour * SECONDS_PER_HOUR ) - ( timeParts.minute * SECONDS_PER_MINUTE ) - timeParts.second
 	return unixTimeStartOfDay
 }
 
@@ -2594,7 +2540,7 @@ int function GetCurrentEliteStreak( entity player )
 
 	// #if UI
 	// //if ( !IsFullyConnected() )
-		// return 0
+	// return 0
 	// #endif
 
 	// currentStreak = player.GetPersistentVarAsInt( "currentEliteStreak" )
@@ -2619,39 +2565,39 @@ int function GetMaxEliteStreak( entity player )
 	return maxStreak
 }
 
-#if CLIENT || UI 
-bool function CanSendFriendRequest( entity player )
-{
-	if ( !GetCurrentPlaylistVarBool( "enable_squad_friend_invite", true ) )
-		return false
-
-	return true
-}
-
-bool function CanInviteSquadMate( string uid )
-{
-	if ( !GetCurrentPlaylistVarBool( "enable_squad_invite", true ) )
-		return false
-
-	if ( IsInMyParty( uid ) )
-		return false
-
-	if ( GetParty().numFreeSlots == 0 )
-		return false
-
-	return true
-}
-
-bool function IsInMyParty( string uid )
-{
-	Party party = GetParty()
-	foreach ( p in party.members )
+#if CLIENT || UI
+	bool function CanSendFriendRequest( entity player )
 	{
-		if ( p.uid == uid )
-			return true
+		if ( !GetCurrentPlaylistVarBool( "enable_squad_friend_invite", true ) )
+			return false
+
+		return true
 	}
-	return false
-}
+
+	bool function CanInviteSquadMate( string uid )
+	{
+		if ( !GetCurrentPlaylistVarBool( "enable_squad_invite", true ) )
+			return false
+
+		if ( IsInMyParty( uid ) )
+			return false
+
+		if ( GetParty().numFreeSlots == 0 )
+			return false
+
+		return true
+	}
+
+	bool function IsInMyParty( string uid )
+	{
+		Party party = GetParty()
+		foreach ( p in party.members )
+		{
+			if ( p.uid == uid )
+				return true
+		}
+		return false
+	}
 #endif
 
 //
@@ -2664,12 +2610,10 @@ WaitQuotaItem function WaitFrameQuota_Init( int maxPerFrame )
 	return wq
 }
 
-
 void function WaitFrameQuota_Reset( WaitQuotaItem wq )
 {
 	wq._count = 0
 }
-
 
 void function WaitFrameQuota( WaitQuotaItem wq )
 {
@@ -2680,12 +2624,11 @@ void function WaitFrameQuota( WaitQuotaItem wq )
 	WaitFrame()
 }
 
-
 entity function AssertLocalOrServerValidPlayer( entity player )
 {
 	#if SERVER
 
-	#elseif CLIENT || UI 
+	#elseif CLIENT || UI
 		if ( player == null )
 			player = GetLocalClientPlayer()
 		Assert( player == GetLocalClientPlayer() )
@@ -2701,7 +2644,6 @@ bool function IsFlowstateActive()
 
 	return false
 }
-
 
 bool function IsEverythingUnlocked()
 {
@@ -2733,9 +2675,9 @@ string function StripRuiStringFormatting( string text )
 
 		string b = ""
 
-		if ( idx+2 < newText.len() )
+		if ( idx + 2 < newText.len() )
 		{
-			b = newText.slice( idx+2, newText.len() )
+			b = newText.slice( idx + 2, newText.len() )
 		}
 
 		newText = a + b
@@ -2745,24 +2687,25 @@ string function StripRuiStringFormatting( string text )
 }
 
 #if SERVER
-asset function GetAssetFromString( string str )
-{
-	return GetKeyValueAsAsset( { lol = str }, "lol" )
-}
+	asset function GetAssetFromString( string str )
+	{
+		return GetKeyValueAsAsset( { lol = str }, "lol" )
+	}
 #endif
 
 bool function IsDevGamemode()
 {
-	switch( GetCurrentPlaylistName() )
+	switch ( GetCurrentPlaylistName() )
 	{
 		case "survival_dev":
 		case "dev_default":
-            return true
+			return true
 
-        default: return false
+		default:
+			return false
 	}
 
-    unreachable
+	unreachable
 }
 
 void function WaitFrames( int frames )
@@ -2775,76 +2718,76 @@ void function WaitFrames( int frames )
 	}
 }
 
-string function ArrayToString( array<string> arr )//(mk)
+string function ArrayToString( array<string> arr ) // (mk)
 {
 	string result = ""
-	
+
 	int iter = 0
 	int last = arr.len() - 1
-	
+
 	foreach ( item in arr )
 	{
-		string notlast = iter < last ? " " : "";
-		result += item + notlast;
-		iter++;
+		string notlast = iter < last ? " " : ""
+		result += item + notlast
+		iter++
 	}
-	
+
 	return result
 }
 
 #if SERVER
-const float SERVER_SCRIPT_FRAME_TIME = 0.1
-void function WaitTime( float time )
-{
-	int framesToWait = int( time / SERVER_SCRIPT_FRAME_TIME + 0.5 )	// Rounding to nearest int
-	WaitFrames( framesToWait )
-}
+	const float SERVER_SCRIPT_FRAME_TIME = 0.1
+	void function WaitTime( float time )
+	{
+		int framesToWait = int( time / SERVER_SCRIPT_FRAME_TIME + 0.5 ) // Rounding to nearest int
+		WaitFrames( framesToWait )
+	}
 #endif
 
 #if SERVER || CLIENT
-FXHandle function CleanupFXHandle( FXHandle fxHandle, bool doRemoveAllParticlesNow = true, bool doPlayEndCap = false )
-{
-	#if SERVER
-		if ( IsValid( fxHandle ) )
-		{
-			string stopType
-			if ( doRemoveAllParticlesNow )
+	FXHandle function CleanupFXHandle( FXHandle fxHandle, bool doRemoveAllParticlesNow = true, bool doPlayEndCap = false )
+	{
+		#if SERVER
+			if ( IsValid( fxHandle ) )
 			{
-				Assert( !doPlayEndCap )
-				stopType = "destroyImmediately"
+				string stopType
+				if ( doRemoveAllParticlesNow )
+				{
+					Assert( !doPlayEndCap )
+					stopType = "destroyImmediately"
+				}
+				else if ( doPlayEndCap )
+					stopType = "playEndcap"
+				else
+					stopType = "normal"
+				fxHandle.SetStopType( stopType )
+
+				fxHandle.Destroy()
 			}
-			else if ( doPlayEndCap )
-				stopType = "playEndcap"
-			else
-				stopType = "normal"
-			fxHandle.SetStopType( stopType )
 
-			fxHandle.Destroy()
-		}
+			return null
+		#elseif CLIENT
+			if ( EffectDoesExist( fxHandle ) )
+				EffectStop( fxHandle, doRemoveAllParticlesNow, doPlayEndCap )
 
-		return null
-	#elseif CLIENT
-		if ( EffectDoesExist( fxHandle ) )
-			EffectStop( fxHandle, doRemoveAllParticlesNow, doPlayEndCap )
-
-		return -1
-	#endif
-}
+			return -1
+		#endif
+	}
 #endif // SERVER || CLIENT
 
-//more mkos func
+// more mkos func
 const string E = ""
 bool function empty( string a )
 {
 	return a == E
 }
 
-#if SERVER || CLIENT	
+#if SERVER || CLIENT
 	vector function RoundVectorInLocalSpace( vector vec, float interval, vector parentPos, vector parentAng )
 	{
 		vec = WorldPosToLocalPos_NoEnt( vec, parentPos, parentAng )
 		vec = RotateVector( vec, AnglesInverse( parentAng ) )
-		vec = <floor( vec.x / interval ) * interval, floor( vec.y / interval ) * interval, floor( vec.z / interval ) * interval >
+		vec = < floor( vec.x / interval ) * interval, floor( vec.y / interval ) * interval, floor( vec.z / interval ) * interval >
 		vec = RotateVector( vec, parentAng )
 		vec = LocalPosToWorldPos_NoEnt( vec, parentPos, parentAng )
 		return vec
@@ -2856,94 +2799,94 @@ bool function empty( string a )
 	}
 #endif //SERVER || CLIENT
 
-//////////////////////////////////////////////////
-//												//
-//				string to array			 		//
-//												//
-//	format of:									//												
-//					"string1, also string"		//
+// ////////////////////////////////////////////////
 // 												//
-//	into an array:  							//
-//					['string1','also string']	//
-//												//
-//												//
+// 				string to array			 		//
+// 												//
+// 	format of:									//
+// 					"string1, also string"		//
+// 												//
+// 	into an array:  							//
+// 					['string1','also string']	//
+// 												//
+// 												//
 // CALLING FUNCTION responsible for error catch //
-//////////////////////////////////////////////////
+// ////////////////////////////////////////////////
 
-array<string> function StringToArray( string str, int arrayStringMaxLength = 128, bool forceCommaFormat = false ) 
-{		
-	string t_str = strip( str )	
-    if ( t_str == "" )
-        throw "Cannot convert empty string to array in " + FUNC_NAME( 1 ) + "()"
-	
+array<string> function StringToArray( string str, int arrayStringMaxLength = 128, bool forceCommaFormat = false )
+{
+	string t_str = strip( str )
+	if ( t_str == "" )
+		throw "Cannot convert empty string to array in " + FUNC_NAME( 1 ) + "()"
+
 	bool convertBySpaceOrComma = ( t_str.find( " " ) != -1 ) && ( t_str.find( "," ) == -1 ) ? true : false
 	string splitStr = convertBySpaceOrComma && !forceCommaFormat ? " " : ","
-	
-    array<string> arr = split( str, splitStr )
+
+	array<string> arr = split( str, splitStr )
 	array<string> valid = []
-	
+
 	/*debug
-	foreach (index, item in arr) 
+	foreach (index, item in arr)
 	{
 		sqprint("Item #" + (index + 1) + ": '" + item + "'\n");
 	}
-	*/
-	
+*/
+
 	int length_check
 	int item_index
-    foreach ( item in arr ) 
-	{	
-		item_index++
-		
-		item = strip( item )
-		length_check = item.len()
-	
-        if ( item == "" )
-            printw( "Empty item in the list for item #", item_index, "removed." )			
-		else if ( length_check >= arrayStringMaxLength )
-			printw( "item #", item_index, "is too long and was removed. Length:", length_check, "; Max:", arrayStringMaxLength, "chars" )	
-		else	
-			valid.append( item )		
-    }
-	
-	if ( !valid.len() ) 
-        throw "Array empty after conversion"
-
-    return valid
-}
-
-void function StringToArrayAppend( string str, array<string> refArray, int arrayStringMaxLength = 128 ) 
-{		
-	string t_str = strip( str )	
-    if ( t_str == "" )
-        throw "Cannot convert empty string to array in " + FUNC_NAME( 1 ) + "()"
-	
-    array<string> arr = split( str, "," )
-	
-	int length_check
-	int item_index
-    foreach ( item in arr ) 
+	foreach ( item in arr )
 	{
 		item_index++
-		
+
 		item = strip( item )
 		length_check = item.len()
-	
-        if ( item == "" )
-            printw( "Empty item in the list for item #", item_index, "removed." )			
+
+		if ( item == "" )
+			printw( "Empty item in the list for item #", item_index, "removed." )
 		else if ( length_check >= arrayStringMaxLength )
-			printw( "item #", item_index, "is too long and was removed. Length:", length_check, "; Max:", arrayStringMaxLength, "chars" )	
-		else	
-			refArray.append( item )		
-    }
+			printw( "item #", item_index, "is too long and was removed. Length:", length_check, "; Max:", arrayStringMaxLength, "chars" )
+		else
+			valid.append( item )
+	}
+
+	if ( !valid.len() )
+		throw "Array empty after conversion"
+
+	return valid
 }
 
-string function truncate( string str, int limit ) 
+void function StringToArrayAppend( string str, array<string> refArray, int arrayStringMaxLength = 128 )
 {
-    if ( str.len() > limit ) 
-        return str.slice( 0, limit )
-    
-    return str
+	string t_str = strip( str )
+	if ( t_str == "" )
+		throw "Cannot convert empty string to array in " + FUNC_NAME( 1 ) + "()"
+
+	array<string> arr = split( str, "," )
+
+	int length_check
+	int item_index
+	foreach ( item in arr )
+	{
+		item_index++
+
+		item = strip( item )
+		length_check = item.len()
+
+		if ( item == "" )
+			printw( "Empty item in the list for item #", item_index, "removed." )
+		else if ( length_check >= arrayStringMaxLength )
+			printw( "item #", item_index, "is too long and was removed. Length:", length_check, "; Max:", arrayStringMaxLength, "chars" )
+		else
+			refArray.append( item )
+	}
+}
+
+string function truncate( string str, int limit )
+{
+	if ( str.len() > limit )
+		return str.slice( 0, limit )
+
+	return str
 }
 
 bool function IsSpectator( entity player )
@@ -2956,44 +2899,44 @@ bool function IsSpectator( entity player )
 
 float function WrapAngle360( float angle )
 {
-    return ( ( angle % 360.0 ) + 360.0 ) % 360.0
+	return ( ( angle % 360.0 ) + 360.0 ) % 360.0
 }
 
-table< string, int > function IntStringTableFlip( table< int, string > stringTbl )
+table<string, int> function IntStringTableFlip( table<int, string> stringTbl )
 {
-	table< string, int > flipped
-	
-	foreach( int k, string v in stringTbl )
+	table<string, int> flipped
+
+	foreach ( int k, string v in stringTbl )
 		flipped[ v ] <- k
-	
+
 	return flipped
 }
 
-string function PrintLocals( int stackIdx = 2, bool bReturn = false ) 
+string function PrintLocals( int stackIdx = 2, bool bReturn = false )
 {
 	var stackInfos = getstackinfos( stackIdx )
-	
+
 	string prnt = "\n=== FUNCTION IN SCOPE ===\n"
-	
-	if( stackInfos == null )
+
+	if ( stackInfos == null )
 	{
 		prnt += "null"
-		
-		if( !bReturn )
+
+		if ( !bReturn )
 		{
 			Warning( prnt )
 			return ""
 		}
-		else 
+		else
 			return prnt
 	}
-	
+
 	prnt += format( "Function: %s\n", stackInfos.func )
 	prnt += format( "File: %s\n", stackInfos.src )
 	prnt += format( "Line: %d\n", stackInfos.line )
 	prnt += format( "=== LOCALS IN SCOPE ===\n" )
 
-	if( stackInfos.locals.len() <= 1 )
+	if ( stackInfos.locals.len() <= 1 )
 	{
 		prnt += format( "empty\n" )
 	}
@@ -3004,59 +2947,59 @@ string function PrintLocals( int stackIdx = 2, bool bReturn = false )
 	}
 
 	prnt += "========================"
-	
-	if( bReturn )
-		return prnt	
-	else 
+
+	if ( bReturn )
+		return prnt
+	else
 		Warning( prnt )
-		
+
 	return ""
 }
 
 void function DEV_SetBreakPoint( bool bPrintLocals = true )
 {
-	if( GetConVarInt( "sv_cheats" ) != 1 )
-		return 
-	
-	if( bPrintLocals )
+	if ( GetConVarInt( "sv_cheats" ) != 1 )
+		return
+
+	if ( bPrintLocals )
 		PrintLocals( 3 )
 
 	#if SERVER
 		__ServerCommand( "server_single_frame" )
-	#elseif CLIENT 
+	#elseif CLIENT
 		entity player = GetLocalClientPlayer()
-		if( !IsValid( player ) )
+		if ( !IsValid( player ) )
 			throw "cannot set breakpoint from invalid player"
-			
+
 		player.ClientCommand( "server_single_frame" )
 	#elseif UI
-		if( CanRunClientScript() )
+		if ( CanRunClientScript() )
 			RunClientScript( "DEV_SetBreakPoint", bPrintLocals )
 	#endif
 }
 
 string function StripStringsFromString( array<string> removeStrings, string str )
 {
-	foreach( string removeString in removeStrings )
+	foreach ( string removeString in removeStrings )
 		str = StringReplace( str, removeString, "" )
-	
+
 	return str
 }
 
 #if CLIENT
 	void function UnloadPak( entity player, string pak )
 	{
-		if( !IsValid( player ) )
-			return 
-			
+		if ( !IsValid( player ) )
+			return
+
 		player.ClientCommand( format( "pak_requestunload %s", pak ) )
 	}
 
 	void function LoadPak( entity player, string pak )
 	{
-		if( !IsValid( player ) )
-			return 
-			
+		if ( !IsValid( player ) )
+			return
+
 		player.ClientCommand( format( "pak_requestload %s", pak ) )
 	}
 #endif
@@ -3064,29 +3007,29 @@ string function StripStringsFromString( array<string> removeStrings, string str 
 void function PlaylistPakLoadInit()
 {
 	string pakListLoad = GetCurrentPlaylistVarString( "load_paks", "" )
-	if( pakListLoad == "" )
+	if ( pakListLoad == "" )
 		return
-		
-	LoadPaksFromPlaylist( pakListLoad )		
+
+	LoadPaksFromPlaylist( pakListLoad )
 }
-		
+
 void function LoadPaksFromPlaylist( string pakListLoadString )
 {
 	#if DEVELOPER
 		printw( "[LoadPaksFromPlaylist] load_paks:", pakListLoadString )
 	#endif
-	
+
 	string candidate
-	
+
 	array<string> pakList = split( pakListLoadString, "," )
-	foreach( string pakFile in pakList )
+	foreach ( string pakFile in pakList )
 	{
 		candidate = strip( pakFile )
-		if( candidate.find( ".rpak" ) == -1 && candidate.find( ".starpak" ) == -1 )
+		if ( candidate.find( ".rpak" ) == -1 && candidate.find( ".starpak" ) == -1 )
 			candidate = format( "%s%s", candidate, ".rpak" )
-			
+
 		#if SERVER
-			LoadPak( candidate )	
+			LoadPak( candidate )
 		#elseif CLIENT
 			entity player = GetLocalClientPlayer()
 			LoadPak( player, candidate )

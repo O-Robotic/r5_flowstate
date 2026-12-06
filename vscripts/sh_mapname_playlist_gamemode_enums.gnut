@@ -1,5 +1,5 @@
-//Todo: This legacy temp system should be revisited
-//script init:																												//mkos
+// Todo: This legacy temp system should be revisited
+// script init:																												//mkos
 global function PlayLists_Mapnames_Gamemodes_Init
 
 global function MapName
@@ -14,21 +14,21 @@ global function PrintMaps
 global function PrintGamemodes
 global function PrintRegisteredPlaylists
 
-#if SERVER 
-	global function GetPlaylistMaps //client has a copy already
+#if SERVER
+	global function GetPlaylistMaps // client has a copy already
 #endif
 
-#if DEVELOPER 
+#if DEVELOPER
 	global function DEV_CheckPlaylistRegistration
 	global function DEV_PrintPlaylistsWithNames
 	global function DEV_PrintGamemodesWithNames
 #endif
 
-//mode functions:
+// mode functions:
 global function g_bIs1v1GameType
 global function g_bSinglePlayerChampion
 
-//Todo deprecate this strategy of calling functions to return bools, make SH_globals global and index directly.
+// Todo deprecate this strategy of calling functions to return bools, make SH_globals global and index directly.
 global function Flowstate_PassivesAllowedForMode
 global function Flowstate_IsTrackerSupportedMode
 global function Flowstate_PlayerDoesRespawn
@@ -37,143 +37,140 @@ global function Flowstate_IsHaloMode
 global function Flowstate_Is4DMode
 global function Flowstate_ModeDisablesRagdolls
 
-////////////////////////////////////////////////////////////////////////////////////mkos//
-//																						//
+// //////////////////////////////////////////////////////////////////////////////////mkos//
+// 																						//
 // 								MAPNAME / PLAYLIST INIT									//
-//																						//
-//////////////////////////////////////////////////////////////////////////////////////////
+// 																						//
+// ////////////////////////////////////////////////////////////////////////////////////////
 
 global enum eMaps
 {
-	mp_rr_box, //0
-	mp_rr_canyonlands_staging, //1
-	mp_rr_canyonlands_64k_x_64k, //2
-	mp_rr_canyonlands_mu1, //3
-	mp_rr_canyonlands_mu1_night, //4
-	mp_rr_canyonlands_mu2, //5
-	mp_rr_canyonlands_mu2_tt, //6
-	mp_rr_canyonlands_mu2_mv, //7
-	mp_rr_canyonlands_mu2_ufo, //8
-	mp_rr_desertlands_64k_x_64k, //9
-	mp_rr_desertlands_64k_x_64k_nx, //10
-	mp_rr_desertlands_64k_x_64k_tt, //11
-	mp_rr_desertlands_64k_x_64k_mv, //12
-	mp_rr_desertlands_holiday, //13
-	mp_rr_desertlands_mu1, //14
-	mp_rr_desertlands_mu1_tt, //15
-	mp_rr_desertlands_mu2, //16
-	mp_rr_olympus, //17
-	mp_rr_olympus_tt, //18
-	mp_rr_party_crasher, //19
-	mp_rr_arena_phase_runner, //20
-	mp_rr_arena_composite, //21
-	mp_rr_arena_skygarden, //22
-	mp_rr_aqueduct, //23
-	mp_rr_arena_empty, //24
-	mp_lobby, //25
-	
-	
-	_MAP_COUNT //LAST
+	mp_rr_box, // 0
+	mp_rr_canyonlands_staging, // 1
+	mp_rr_canyonlands_64k_x_64k, // 2
+	mp_rr_canyonlands_mu1, // 3
+	mp_rr_canyonlands_mu1_night, // 4
+	mp_rr_canyonlands_mu2, // 5
+	mp_rr_canyonlands_mu2_tt, // 6
+	mp_rr_canyonlands_mu2_mv, // 7
+	mp_rr_canyonlands_mu2_ufo, // 8
+	mp_rr_desertlands_64k_x_64k, // 9
+	mp_rr_desertlands_64k_x_64k_nx, // 10
+	mp_rr_desertlands_64k_x_64k_tt, // 11
+	mp_rr_desertlands_64k_x_64k_mv, // 12
+	mp_rr_desertlands_holiday, // 13
+	mp_rr_desertlands_mu1, // 14
+	mp_rr_desertlands_mu1_tt, // 15
+	mp_rr_desertlands_mu2, // 16
+	mp_rr_olympus, // 17
+	mp_rr_olympus_tt, // 18
+	mp_rr_party_crasher, // 19
+	mp_rr_arena_phase_runner, // 20
+	mp_rr_arena_composite, // 21
+	mp_rr_arena_skygarden, // 22
+	mp_rr_aqueduct, // 23
+	mp_rr_arena_empty, // 24
+	mp_lobby, // 25
+
+	_MAP_COUNT // LAST
 }
 
 global enum ePlaylists
 {
-	fs_1v1, //0
-	fs_dm, //1
-	fs_tdm, //2
-	fs_prophunt, //3
-	fs_duckhunt, //4
-	survival_solos, //5
-	survival_duos, //6
-	survival_trios, //7
-	fs_surf, //8
-	fs_movementgym, //9
-	fs_infected, //10
-	survival, //11
-	survival_dev, //12
-	custom_ctf, //13
-	fs_lgduels_1v1, //14
-	fs_scenarios, //15
-	fs_haloMod_oddball, //16
-	fs_dm_fast_instagib, //17
-	fs_snd, //18
-	SURVIVAL, //19
-	fs_dm_oddball, //20
-	fs_fallingforever, //21
-	survival_firingrange, //22
-	fs_haloMod_ctf, //23
-	fs_haloMod, //24
-	fs_aimtrainer, //25
-	menufall, //26
-	flowstate_pkknockback, //27
-	fs_movementrecorder, //28
-	dev_default, //29
-	fs_ltm_mortalevoshields, //30
-	fs_ltm_armedanddangerous, //31
-	fs_doormovementpractice, //32
-	fs_grapplemovementpractice, //33
-	fs_mantlejumppractice, //34
-	fs_firstmovementmappractice, //35
-	fs_gymmovementmappractice, //36
-	survival_training, //37
-	fs_apexkart, //38
-	winterexpress, //39
-	fs_vamp_1v1, //40
-	fs_1v1_headshots_only, //41
-	fs_rankupmapmovementpractice, //42
-	fs_ithurtsmovementmappractice, //43
-	fs_9k, //44
-	fs_4d, //45
-	fs_realistic_ttv, //45
-	fs_1v1_coaching, //46
-	fs_haloMod_survival, //47
-	fs_strafeitmovementmappractice, //48
-	fs_spieslegends, //49,
-	fs_knockbackknockout, //50
-	fs_onlyup, //51
-	fs_nextbots, //52
-	fs_grapples_n_guns, //53
-	
-	_PLAYLISTS_COUNT //LAST
+	fs_1v1, // 0
+	fs_dm, // 1
+	fs_tdm, // 2
+	fs_prophunt, // 3
+	fs_duckhunt, // 4
+	survival_solos, // 5
+	survival_duos, // 6
+	survival_trios, // 7
+	fs_surf, // 8
+	fs_movementgym, // 9
+	fs_infected, // 10
+	survival, // 11
+	survival_dev, // 12
+	custom_ctf, // 13
+	fs_lgduels_1v1, // 14
+	fs_scenarios, // 15
+	fs_haloMod_oddball, // 16
+	fs_dm_fast_instagib, // 17
+	fs_snd, // 18
+	SURVIVAL, // 19
+	fs_dm_oddball, // 20
+	fs_fallingforever, // 21
+	survival_firingrange, // 22
+	fs_haloMod_ctf, // 23
+	fs_haloMod, // 24
+	fs_aimtrainer, // 25
+	menufall, // 26
+	flowstate_pkknockback, // 27
+	fs_movementrecorder, // 28
+	dev_default, // 29
+	fs_ltm_mortalevoshields, // 30
+	fs_ltm_armedanddangerous, // 31
+	fs_doormovementpractice, // 32
+	fs_grapplemovementpractice, // 33
+	fs_mantlejumppractice, // 34
+	fs_firstmovementmappractice, // 35
+	fs_gymmovementmappractice, // 36
+	survival_training, // 37
+	fs_apexkart, // 38
+	winterexpress, // 39
+	fs_vamp_1v1, // 40
+	fs_1v1_headshots_only, // 41
+	fs_rankupmapmovementpractice, // 42
+	fs_ithurtsmovementmappractice, // 43
+	fs_9k, // 44
+	fs_4d, // 45
+	fs_realistic_ttv, // 45
+	fs_1v1_coaching, // 46
+	fs_haloMod_survival, // 47
+	fs_strafeitmovementmappractice, // 48
+	fs_spieslegends, // 49,
+	fs_knockbackknockout, // 50
+	fs_onlyup, // 51
+	fs_nextbots, // 52
+	fs_grapples_n_guns, // 53
+
+	_PLAYLISTS_COUNT // LAST
 }
 
 global enum eGamemodes
 {
-	MENUFALL, //0
-	tdm, //TEAM_DEATHMATCH, //1
-	SURVIVAL, //2
-	FREELANCE, //3
-	CUSTOM_CTF, //4
-	fs_dm, //5
-	fs_aimtrainer, //6
-	fs_prophunt, //7
-	fs_duckhunt, //8
-	fs_infected, //9
-	fs_snd, //10
-	flowstate_pkknockback, //11
-	map_editor_deprecated, //12
-	fs_apexkart, //13
-	WINTEREXPRESS, //14	
-	fs_spieslegends, //15
-	
-	_GAMEMODES_COUNT //LAST
+	MENUFALL, // 0
+	tdm, // TEAM_DEATHMATCH, //1
+	SURVIVAL, // 2
+	FREELANCE, // 3
+	CUSTOM_CTF, // 4
+	fs_dm, // 5
+	fs_aimtrainer, // 6
+	fs_prophunt, // 7
+	fs_duckhunt, // 8
+	fs_infected, // 9
+	fs_snd, // 10
+	flowstate_pkknockback, // 11
+	map_editor_deprecated, // 12
+	fs_apexkart, // 13
+	WINTEREXPRESS, // 14
+	fs_spieslegends, // 15
+
+	_GAMEMODES_COUNT // LAST
 }
 
 struct
 {
-	array<string> mapNames = []	
+	array<string> mapNames = []
 	array<string> playlists = []
 	array<string> gamemodes = []
-	
+
 	int currentMap = -1
 	int currentPlaylist = -1
 	int currentGamemode = -1
-
 } SH_globals
 
-//this is the global location for defining a mode that is 1v1 based
-const array<int> playlist1v1Types = 
-[
+// this is the global location for defining a mode that is 1v1 based
+const array<int> playlist1v1Types = [
 	ePlaylists.fs_1v1,
 	ePlaylists.fs_lgduels_1v1,
 	ePlaylists.fs_vamp_1v1,
@@ -181,39 +178,37 @@ const array<int> playlist1v1Types =
 	ePlaylists.fs_scenarios
 ]
 
-const array<int> gamemode1v1Types = 
-[
-
+const array<int> gamemode1v1Types = [
 ]
 
 const PRINT_GAMEMODE_DEBUGS = true
-//////////////////////////////////////////
+// ////////////////////////////////////////
 // 			internal functions			//
-//////////////////////////////////////////
+// ////////////////////////////////////////
 
 void function __EnumsToArrays_Init()
 {
-	foreach( string strname, int num in eMaps )
+	foreach ( string strname, int num in eMaps )
 	{
-		if( num == eMaps._MAP_COUNT )
-			continue 
-			
+		if ( num == eMaps._MAP_COUNT )
+			continue
+
 		SH_globals.mapNames.append( strname.tolower() )
 	}
-	
-	foreach( string strname, int num in ePlaylists )
+
+	foreach ( string strname, int num in ePlaylists )
 	{
-		if( num == ePlaylists._PLAYLISTS_COUNT )
-			continue 
-			
+		if ( num == ePlaylists._PLAYLISTS_COUNT )
+			continue
+
 		SH_globals.playlists.append( strname.tolower() )
 	}
-	
-	foreach( string strname, int num in eGamemodes )
+
+	foreach ( string strname, int num in eGamemodes )
 	{
-		if( num == eGamemodes._GAMEMODES_COUNT )
-			continue 
-			
+		if ( num == eGamemodes._GAMEMODES_COUNT )
+			continue
+
 		SH_globals.gamemodes.append( strname.tolower() )
 	}
 }
@@ -227,117 +222,122 @@ void function __ClearEnumArrays()
 
 void function PlayLists_Mapnames_Gamemodes_Init()
 {
-	#if UI 
+	#if UI
 		__ClearEnumArrays()
-	#endif 
-	
+	#endif
+
 	__EnumsToArrays_Init()
-		
+
 	#if SERVER || CLIENT
 		string level = GetMapName()
-	#elseif UI 
+	#elseif UI
 		string level = uiGlobal.loadedLevel
-		
-			#if DEVELOPER
-				printt( "UI Mapname:", level )
-			#endif
-	#endif
-	
-		SH_globals.currentMap = getMapEnumFromName( level )
-		mAssert( SH_globals.currentMap != -1, format( "Current map \"%s\" is not registered in %s", level, FILE_NAME() ) )
-		
-		#if UI 
-			if( level != "" )
-			{
+
+		#if DEVELOPER
+			printt( "UI Mapname:", level )
 		#endif
-			
-			string currentPlaylistName = GetCurrentPlaylistName()
-			{
-				if( currentPlaylistName == "can_launch" )
-				{
-					mAssert( false, "Please specify a playlist file when launching. You \"can_launch\", but chose not to." )
-					return
-				}
-			}
-			
-			SH_globals.currentPlaylist = getPlaylistEnumFromName( currentPlaylistName )
-			mAssert( SH_globals.currentPlaylist != -1, format( "Current playlist \"%s\" is not registered in %s", currentPlaylistName, FILE_NAME() ) )
-		
-		#if UI 
-			}
-		#endif 
-	
-	
-	#if SERVER || CLIENT	
-		int currentGamemodeEnum = getGamemodeEnumFromName( GameRules_GetGameMode() )
-		string curentGamemodeName = GameRules_GetGameMode()
-	#elseif UI 
-		string curentGamemodeName = GetConVarString( "mp_gamemode" )
-		int currentGamemodeEnum = getGamemodeEnumFromName( curentGamemodeName )
-			
-			#if DEVELOPER
-				printt( "UI Playlist: ", SH_globals.currentPlaylist )
-				printt( "UI Gamemode: ", curentGamemodeName )
-			#endif
 	#endif
-		
-		SH_globals.currentGamemode = currentGamemodeEnum
-		mAssert( SH_globals.currentGamemode != -1, format( "Current gamemode \"%s\" is not registered in sh_mapname_playlist_gamemode_enums.nut", curentGamemodeName ) )
-	
-	
-	#if SERVER //prevents errors of gamemodes not loading
-		if( MapName() != eMaps.mp_lobby && Playlist() != ePlaylists.dev_default && Playlist() != ePlaylists.survival_dev && !Dev_CommandLineHasParm( "-scriptdev" ) )
+
+	SH_globals.currentMap = getMapEnumFromName( level )
+	mAssert( SH_globals.currentMap != -1, format( "Current map \"%s\" is not registered in %s", level, FILE_NAME() ) )
+
+	#if UI
+		if ( level != "" )
 		{
-			array< string > validMaps = GetPlaylistMaps( GetCurrentPlaylistName() )
-			mAssert( validMaps.contains( GetMapName() ), "Map \"%s\" is not enabled for \"%s\" in platform/playlists_r5_patch.txt. Launch with \"-scriptdev\" to ignore this assert.", GetMapName(), GetCurrentPlaylistName() )
+		#endif
+
+		string currentPlaylistName = GetCurrentPlaylistName()
+		{
+			if ( currentPlaylistName == "can_launch" )
+			{
+				mAssert( false, "Please specify a playlist file when launching. You \"can_launch\", but chose not to." )
+				return
+			}
+		}
+
+		SH_globals.currentPlaylist = getPlaylistEnumFromName( currentPlaylistName )
+		mAssert( SH_globals.currentPlaylist != -1, format( "Current playlist \"%s\" is not registered in %s", currentPlaylistName, FILE_NAME() ) )
+		#if UI
 		}
 	#endif
-	
+
+	#if SERVER || CLIENT
+		int currentGamemodeEnum = getGamemodeEnumFromName( GameRules_GetGameMode() )
+		string curentGamemodeName = GameRules_GetGameMode()
+	#elseif UI
+		string curentGamemodeName = GetConVarString( "mp_gamemode" )
+		int currentGamemodeEnum = getGamemodeEnumFromName( curentGamemodeName )
+
+		#if DEVELOPER
+			printt( "UI Playlist: ", SH_globals.currentPlaylist )
+			printt( "UI Gamemode: ", curentGamemodeName )
+		#endif
+	#endif
+
+	SH_globals.currentGamemode = currentGamemodeEnum
+	mAssert(
+		SH_globals.currentGamemode != -1,
+		format( "Current gamemode \"%s\" is not registered in sh_mapname_playlist_gamemode_enums.nut", curentGamemodeName )
+	)
+
+	#if SERVER //prevents errors of gamemodes not loading
+		if ( MapName() != eMaps.mp_lobby && Playlist() != ePlaylists.dev_default && Playlist() != ePlaylists.survival_dev && !Dev_CommandLineHasParm( "-scriptdev" ) )
+		{
+			array<string> validMaps = GetPlaylistMaps( GetCurrentPlaylistName() )
+			mAssert(
+				validMaps.contains( GetMapName() ),
+				"Map \"%s\" is not enabled for \"%s\" in platform/playlists_r5_patch.txt. Launch with \"-scriptdev\" to ignore this assert.",
+				GetMapName(),
+				GetCurrentPlaylistName()
+			)
+		}
+	#endif
+
 	AllModeConditionals_Init()
 }
 
-int function getMapEnumFromName( string mapString ) 
+int function getMapEnumFromName( string mapString )
 {
 	string mapStringLower = mapString.tolower()
-	
-	for ( int i = 0; i < eMaps._MAP_COUNT; i++ ) 
+
+	for ( int i = 0; i < eMaps._MAP_COUNT; i++ )
 	{
-		if ( SH_globals.mapNames[i].tolower() == mapStringLower ) 
+		if ( SH_globals.mapNames[ i ].tolower() == mapStringLower )
 			return i
 	}
-	
+
 	return -1
 }
 
-int function getPlaylistEnumFromName( string playlistString ) 
+int function getPlaylistEnumFromName( string playlistString )
 {
 	string playlistStringLower = playlistString.tolower()
-	
+
 	int playlistsLen = SH_globals.playlists.len()
-	for ( int i = 0; i < playlistsLen; i++ ) 
+	for ( int i = 0; i < playlistsLen; i++ )
 	{
-		if ( SH_globals.playlists[i].tolower() == playlistStringLower ) 
+		if ( SH_globals.playlists[ i ].tolower() == playlistStringLower )
 			return i
 	}
-	
+
 	SH_globals.playlists.append( playlistStringLower )
 	return ePlaylists._PLAYLISTS_COUNT
 }
 
-int function getGamemodeEnumFromName( string gamemodeString ) 
+int function getGamemodeEnumFromName( string gamemodeString )
 {
-	for ( int i = 0; i < eGamemodes._GAMEMODES_COUNT; i++ ) 
+	for ( int i = 0; i < eGamemodes._GAMEMODES_COUNT; i++ )
 	{
-		if ( SH_globals.gamemodes[i] == gamemodeString ) 
+		if ( SH_globals.gamemodes[ i ] == gamemodeString )
 			return i
 	}
-	
+
 	return -1
 }
 
-//////////////////////////////////////////
+// ////////////////////////////////////////
 // 		global script functions			//
-//////////////////////////////////////////
+// ////////////////////////////////////////
 
 int function MapName()
 {
@@ -354,9 +354,9 @@ int function Gamemode()
 	return SH_globals.currentGamemode
 }
 
-//////////////////////////////////////////
+// ////////////////////////////////////////
 // 			utility functions			//
-//////////////////////////////////////////
+// ////////////////////////////////////////
 
 array<string> function AllMapsArray()
 {
@@ -378,12 +378,12 @@ void function PrintMaps()
 	_printstringarray( SH_globals.mapNames, "All registered maps" )
 }
 
-void function PrintGamemodes() //should hook registered modes system
+void function PrintGamemodes() // should hook registered modes system
 {
 	_printstringarray( SH_globals.gamemodes, "All registered gamemodes" )
 }
 
-void function PrintRegisteredPlaylists() //can iterate playlist file as well with PrintPlaylists()
+void function PrintRegisteredPlaylists() // can iterate playlist file as well with PrintPlaylists()
 {
 	_printstringarray( SH_globals.playlists, "All registered playlists" )
 }
@@ -391,14 +391,14 @@ void function PrintRegisteredPlaylists() //can iterate playlist file as well wit
 void function _printstringarray( array<string> arr, string title = "???" )
 {
 	string prnt = format( "\n\n------ %s ------\n\n", title )
-	
-	foreach( item in arr )
+
+	foreach ( item in arr )
 		prnt += format( "	\"%s\", \n", item )
-	
+
 	printl( prnt )
 }
 
-#if SERVER 
+#if SERVER
 	array<string> function GetPlaylistMaps( string playlistName )
 	{
 		array<string> mapsArray
@@ -419,84 +419,84 @@ void function _printstringarray( array<string> arr, string title = "???" )
 
 		return mapsArray
 	}
-#endif 
+#endif
 
-#if DEVELOPER 
-	void function DEV_CheckPlaylistRegistration() //verifies playlist_r5_patch.txt file with enum structs. Used for cleanup
+#if DEVELOPER
+	void function DEV_CheckPlaylistRegistration() // verifies playlist_r5_patch.txt file with enum structs. Used for cleanup
 	{
 		array<string> allPlaylistsFromPlaylistsFile = GetAllPlaylists()
 		array<string> invalidPlaylists
-		
-		foreach( string playlistName, int idx in ePlaylists )
+
+		foreach ( string playlistName, int idx in ePlaylists )
 		{
-			if( idx == ePlaylists._PLAYLISTS_COUNT )
+			if ( idx == ePlaylists._PLAYLISTS_COUNT )
 				continue
-				
-			if( !allPlaylistsFromPlaylistsFile.contains( playlistName ) )
+
+			if ( !allPlaylistsFromPlaylistsFile.contains( playlistName ) )
 				invalidPlaylists.append( playlistName )
 		}
-		
-		if( invalidPlaylists.len() )
+
+		if ( invalidPlaylists.len() )
 		{
 			Warning( "The following playlists are registered in global enum ePlaylists but lack a playlist configuration in playlists_r5_patch.txt" )
 			_printstringarray( invalidPlaylists )
 		}
-		else 
+		else
 			printl( "All registered playlists in global enum ePlaylists are configured in playlists_r5_patch.txt" )
 	}
-	
+
 	void function DEV_PrintPlaylistsWithNames()
 	{
 		string printText
-		string playlistName 
-		
-		array< string > playlists = GetAllPlaylists()
-		foreach( string playlistCodeName in playlists )
+		string playlistName
+
+		array<string> playlists = GetAllPlaylists()
+		foreach ( string playlistCodeName in playlists )
 		{
 			playlistName = GetPlaylistVarString( playlistCodeName, "name", "no_name" )
-			
+
 			#if CLIENT || UI
 				playlistName = Localize( playlistName )
-			#endif 
-			
+			#endif
+
 			printText += format( "| `%s`   | %s       |\n", playlistCodeName, playlistName )
 		}
-	
+
 		printl( printText )
 	}
-	
+
 	void function DEV_PrintGamemodesWithNames()
-	{	
+	{
 		string printText
-		string gamemodeName 
-		
-		table< string, GamemodeSettings > gameModes = GameMode_GetAllGamemodeData()
-		
-		foreach( string gamemodeCodeName, GamemodeSettings data in gameModes )
+		string gamemodeName
+
+		table<string, GamemodeSettings> gameModes = GameMode_GetAllGamemodeData()
+
+		foreach ( string gamemodeCodeName, GamemodeSettings data in gameModes )
 		{
 			gamemodeName = data.name_localized
-			
+
 			#if CLIENT || UI
 				gamemodeName = Localize( gamemodeName )
 			#endif
-			
+
 			printText += format( "| `%s`   | %s       |\n", gamemodeCodeName, gamemodeName )
 		}
-	
+
 		printl( printText )
 	}
-#endif 
+#endif
 
-//////////////////////////////////////////
-//	gamemode conditional INIT functions	//
-//////////////////////////////////////////
+// ////////////////////////////////////////
+// 	gamemode conditional INIT functions	//
+// ////////////////////////////////////////
 
-bool function g_bIs1v1GameType() //this function should be called to set a local script bool for conditionals, not directly used as conditional
+bool function g_bIs1v1GameType() // this function should be called to set a local script bool for conditionals, not directly used as conditional
 {
 	return ( playlist1v1Types.contains( Playlist() ) || gamemode1v1Types.contains( Gamemode() ) )
 }
- 
-//add init functions here
+
+// add init functions here
 void function AllModeConditionals_Init()
 {
 	TrackerSupportedMode_Init()
@@ -506,40 +506,31 @@ void function AllModeConditionals_Init()
 	GamemodeHasSinglePlayerChampion()
 	IsHaloGamemode_Init()
 	Is4DGamemode_Init()
-	RagdollsDisabled_Init() //must be after IsHaloGamemode_Init()
+	RagdollsDisabled_Init() // must be after IsHaloGamemode_Init()
 }
 
+// /////////////////////////////////////
+// .. define init functions here
 
-
-///////////////////////////////////////
-//.. define init functions here
-
-struct  
+struct
 {
-	bool passivesAllowed		= false
-	bool trackerSupportedMode	= false
-	bool playerDoesRespawn		= false
-	bool mapHasTrain			= false
-	bool bSinglePlayerChampion	= false
-	bool dissolveDrops			= false
-	bool bIsHaloGamemode		= false
-	bool bRagdollsDisabled		= false
-	bool is4DMode				= false
-	
+	bool passivesAllowed = false
+	bool trackerSupportedMode = false
+	bool playerDoesRespawn = false
+	bool mapHasTrain = false
+	bool bSinglePlayerChampion = false
+	bool dissolveDrops = false
+	bool bIsHaloGamemode = false
+	bool bRagdollsDisabled = false
+	bool is4DMode = false
 } modeSettings
 
 //
 void function PassivesAllowed_Init()
 {
-	const array<int> allowedPassiveGamemodes = 
-	[
-		eGamemodes.SURVIVAL,
-		eGamemodes.WINTEREXPRESS,
-		eGamemodes.fs_dm
-	]
-	
-	const array<int> allowedPassivePlaylists = 
-	[
+	const array<int> allowedPassiveGamemodes = [ eGamemodes.SURVIVAL, eGamemodes.WINTEREXPRESS, eGamemodes.fs_dm ]
+
+	const array<int> allowedPassivePlaylists = [
 		ePlaylists.fs_1v1,
 		ePlaylists.fs_scenarios,
 		ePlaylists.dev_default,
@@ -555,31 +546,33 @@ void function PassivesAllowed_Init()
 
 	bool result = ( allowedPassiveGamemodes.contains( Gamemode() ) && allowedPassivePlaylists.contains( Playlist() ) )
 	#if DEVELOPER && PRINT_GAMEMODE_DEBUGS
-		if( !result )
+		if ( !result )
 		{
-			printt( format( "PRINT_GAMEMODE_DEBUGS: Mode not supported for passives. GamemodeEnum: %d - %s, PlaylistEnum: %d - %s", 
-				Gamemode(), 
-				Gamemode() > -1 ? AllGamemodesArray()[Gamemode()] : "_INVALID", 
-				Playlist(), 
-				Playlist() > - 1 ? AllPlaylistsArray()[Playlist()]  : "_INVALID"
-			))
+			printt(
+				format(
+					"PRINT_GAMEMODE_DEBUGS: Mode not supported for passives. GamemodeEnum: %d - %s, PlaylistEnum: %d - %s",
+					Gamemode(),
+					Gamemode() > -1 ? AllGamemodesArray()[ Gamemode() ] : "_INVALID",
+					Playlist(),
+					Playlist() > -1 ? AllPlaylistsArray()[ Playlist() ] : "_INVALID"
+				)
+			)
 		}
-	#endif 
-		
+	#endif
+
 	modeSettings.passivesAllowed = result
 }
 
 //
 void function TrackerSupportedMode_Init()
-{	
-	if( !GetConVarInt( "sv_onlineAuthEnable" ) )
+{
+	if ( !GetConVarInt( "sv_onlineAuthEnable" ) )
 	{
 		modeSettings.trackerSupportedMode = false
 		return
 	}
-	
-	const array<int> supportedTrackerPlaylists = 
-	[
+
+	const array<int> supportedTrackerPlaylists = [
 		ePlaylists.fs_1v1,
 		ePlaylists.fs_dm,
 		ePlaylists.fs_tdm,
@@ -594,59 +587,46 @@ void function TrackerSupportedMode_Init()
 		ePlaylists.survival_solos,
 		ePlaylists.fs_dm_fast_instagib,
 		ePlaylists.fs_snd,
-		ePlaylists.fs_realistic_ttv
+		ePlaylists.fs_realistic_ttv,
 		ePlaylists.fs_grapples_n_guns
-		//ePlaylists.survival_duos,
-		//ePlaylists.survival_trios,
+	// ePlaylists.survival_duos,
+	// ePlaylists.survival_trios,
 	]
 
-	array<int> supportedTrackerGamemodes = 
-	[
-		eGamemodes.fs_dm,
-		eGamemodes.CUSTOM_CTF,
-		eGamemodes.SURVIVAL
-	]
-		
-	bool result = ( supportedTrackerGamemodes.contains( Gamemode() ) 
-	&& supportedTrackerPlaylists.contains( Playlist() ) )
-	
+	array<int> supportedTrackerGamemodes = [ eGamemodes.fs_dm, eGamemodes.CUSTOM_CTF, eGamemodes.SURVIVAL ]
+
+	bool result = ( supportedTrackerGamemodes.contains( Gamemode() ) && supportedTrackerPlaylists.contains( Playlist() ) )
+
 	#if DEVELOPER && PRINT_GAMEMODE_DEBUGS
-		if( !result )
+		if ( !result )
 		{
-			printt
-			( 
-				format
-				( 
-					"PRINT_GAMEMODE_DEBUGS: Mode not supported for tracker. GamemodeEnum: %d - %s, PlaylistEnum: %d - %s", 
-					Gamemode(), 
-					Gamemode() > -1 ? AllGamemodesArray()[ Gamemode() ] : "_INVALID", 
-					Playlist(), 
-					Playlist() > - 1 ? AllPlaylistsArray()[ Playlist() ] : "_INVALID"
+			printt(
+				format(
+					"PRINT_GAMEMODE_DEBUGS: Mode not supported for tracker. GamemodeEnum: %d - %s, PlaylistEnum: %d - %s",
+					Gamemode(),
+					Gamemode() > -1 ? AllGamemodesArray()[ Gamemode() ] : "_INVALID",
+					Playlist(),
+					Playlist() > -1 ? AllPlaylistsArray()[ Playlist() ] : "_INVALID"
 				)
 			)
 		}
-	#endif 
-	
+	#endif
+
 	modeSettings.trackerSupportedMode = result
-	
 }
 
 //
 void function PlayerRespawnModes_Init()
 {
-	const array<int> playerRespawnModes = 
-	[
-		ePlaylists.fs_movementrecorder
-	]
-	
+	const array<int> playerRespawnModes = [ ePlaylists.fs_movementrecorder ]
+
 	modeSettings.playerDoesRespawn = ( IsFiringRangeGameMode() || playerRespawnModes.contains( Playlist() ) )
 }
 
 //
 void function MapHasTrain_Init()
 {
-	const array<int> trainEnabledMaps = 
-	[
+	const array<int> trainEnabledMaps = [
 		eMaps.mp_rr_desertlands_64k_x_64k,
 		eMaps.mp_rr_desertlands_64k_x_64k_nx,
 		eMaps.mp_rr_desertlands_64k_x_64k_tt,
@@ -655,33 +635,22 @@ void function MapHasTrain_Init()
 		eMaps.mp_rr_desertlands_mu1,
 		eMaps.mp_rr_desertlands_mu1_tt
 	]
-	
+
 	modeSettings.mapHasTrain = trainEnabledMaps.contains( MapName() )
 }
 
 //
 void function GamemodeHasSinglePlayerChampion()
 {
-	const array<int> singlePlayerChampionPlaylists =
-	[
-		ePlaylists.fs_scenarios,
-		ePlaylists.fs_1v1,
-		ePlaylists.fs_realistic_ttv
-	]
-	
+	const array<int> singlePlayerChampionPlaylists = [ ePlaylists.fs_scenarios, ePlaylists.fs_1v1, ePlaylists.fs_realistic_ttv ]
+
 	modeSettings.bSinglePlayerChampion = singlePlayerChampionPlaylists.contains( Playlist() )
 }
 
 void function IsHaloGamemode_Init()
 {
-	const array<int> haloPlaylists =
-	[
-		ePlaylists.fs_haloMod,
-		ePlaylists.fs_haloMod_ctf,
-		ePlaylists.fs_haloMod_oddball,
-		ePlaylists.fs_haloMod_survival
-	]
-	
+	const array<int> haloPlaylists = [ ePlaylists.fs_haloMod, ePlaylists.fs_haloMod_ctf, ePlaylists.fs_haloMod_oddball, ePlaylists.fs_haloMod_survival ]
+
 	bool result = GetCurrentPlaylistVarBool( "is_halo_gamemode", false ) || haloPlaylists.contains( Playlist() )
 	modeSettings.bIsHaloGamemode = result
 }
@@ -695,34 +664,31 @@ void function Is4DGamemode_Init()
 
 void function RagdollsDisabled_Init()
 {
-	const array<int> playlistDisablesRagdolls =
-	[
-		ePlaylists.fs_dm_fast_instagib,
-		ePlaylists.fs_lgduels_1v1	
-	]
-	
+	const array<int> playlistDisablesRagdolls = [ ePlaylists.fs_dm_fast_instagib, ePlaylists.fs_lgduels_1v1 ]
+
 	bool result = Flowstate_IsHaloMode() || playlistDisablesRagdolls.contains( Playlist() )
 	modeSettings.bRagdollsDisabled = result
 }
 
-//////////////////////////////////////////
-//	 gamemode conditional functions		//
-//////////////////////////////////////////
-// define functions to be called as conditionals 
-
-
+// ////////////////////////////////////////
+// 	 gamemode conditional functions		//
+// ////////////////////////////////////////
+// define functions to be called as conditionals
 
 bool function Flowstate_PassivesAllowedForMode()
 {
 	#if !UI
-		if( !Flowstate_GivePassive() )
+		if ( !Flowstate_GivePassive() )
 			return false
 	#endif
-	
+
 	#if DEVELOPER && PRINT_GAMEMODE_DEBUGS
-		if( !modeSettings.passivesAllowed ){ printt("PRINT_GAMEMODE_DEBUGS: Gamemode not defined as allowed for passives in: sh_mapname_playlist_gamemode_enums.gnut") }
-	#endif 
-	
+		if ( !modeSettings.passivesAllowed )
+		{
+			printt( "PRINT_GAMEMODE_DEBUGS: Gamemode not defined as allowed for passives in: sh_mapname_playlist_gamemode_enums.gnut" )
+		}
+	#endif
+
 	return modeSettings.passivesAllowed
 }
 

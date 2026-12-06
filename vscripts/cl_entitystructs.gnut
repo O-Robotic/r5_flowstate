@@ -13,7 +13,7 @@ global struct SegmentedHealthBar
 	var healthBarDoomed
 }
 
-global struct BurnMeterHudStruct //Have to put this struct def here so I can put an array on the player
+global struct BurnMeterHudStruct // Have to put this struct def here so I can put an array on the player
 {
 	var burnMeterProgressBar
 	var burnMeterRewardTypeIcon
@@ -21,7 +21,6 @@ global struct BurnMeterHudStruct //Have to put this struct def here so I can put
 	int burnMeterRewardID
 	float burnMeterRewardProgress
 }
-
 
 // This struct is hooked up to entity.e in code
 global struct ClientEntityStruct
@@ -31,7 +30,7 @@ global struct ClientEntityStruct
 	// for cockpit
 	entity mainVGUI
 	entity body
-	
+
 	bool isOpen
 
 	// for mainVGUI
@@ -47,17 +46,17 @@ global struct ClientEntityStruct
 
 	var overheadRui
 
-	table<string,AnimEventData> animEventDataForEntity
+	table<string, AnimEventData> animEventDataForEntity
 	array emergencyIcons
 	array emergencyRings
 
-	//Legion Variables
+	// Legion Variables
 	bool ammoSwapPlaying = false
 	bool gunShieldActive = false
-	
+
 	bool eyeForQuality_isScanned = false
 	bool isSelected = false
-	
+
 	table<string, TokenizedAnimEventData> tokenizedAnimEventDataForEntity
 
 	float localPingBeginTime = -999.0
@@ -86,7 +85,7 @@ global struct ClientEntityStruct
 	int __itemFlavorNetworkId
 	int charmItemFlavorNetworkId
 
-	int skinItemFlavorGUID  = -1
+	int skinItemFlavorGUID = -1
 	int charmItemFlavorGUID = -1
 
 	void functionref( entity, entity, var ) Callback_VortexTriggerBulletHit
@@ -95,10 +94,10 @@ global struct ClientEntityStruct
 	// for clientside clones to know abt their server counterpart
 	entity svCounterpart
 	#if(false)
-//
-//
+	//
+	//
 
-#endif //
+	#endif //
 
 	bool canBeMeleed = true
 	bool gravityOrbInteraction
@@ -106,27 +105,25 @@ global struct ClientEntityStruct
 	float lastGrappleTime
 	bool firsttime = true
 	int shieldTier
-	
-	//extra survival int property ( max shield for infinite shield )
+
+	// extra survival int property ( max shield for infinite shield )
 	int extraSurvivalProperty = -1
 
-	array<DamageHistoryStruct>       recentDamageHistory
+	array<DamageHistoryStruct> recentDamageHistory
 	string clientEntMinimapClassName
-	int    clientEntMinimapCustomState
-	int    clientEntMinimapFlags
-	float  clientEntMinimapScale = 1.0
+	int clientEntMinimapCustomState
+	int clientEntMinimapFlags
+	float clientEntMinimapScale = 1.0
 	EncodedEHandle ornull gladCardPropOwnerPlayerEEH = null
-	ItemFlavor ornull     animWindowCosmeticItemFlavor = null
-	ItemFlavor ornull     animWindowSkinItemFlavor = null
+	ItemFlavor ornull animWindowCosmeticItemFlavor = null
+	ItemFlavor ornull animWindowSkinItemFlavor = null
 }
-
 
 global struct TitanCockpitRUI
 {
 	var rui
 	int drawGroup = RUI_DRAW_COCKPIT
 }
-
 
 // This struct is hooked up to entity.p in code
 global struct ClientPlayerStruct
@@ -162,13 +159,13 @@ global struct ClientPlayerStruct
 	float sayLineLatestTime = -99.0
 	int lastSaidCommsAction
 	int lastCanceledCommsAction
-	table<int,float> commActionFlavorDebounceTimes
+	table<int, float> commActionFlavorDebounceTimes
 	float commActionFlavorGlobalDebounceTime = -30.0
 
 	array<TitanCockpitRUI> titanCockpitRUIs
 	entity cryptoActiveCamera
 	bool isInExtendedUse = false
-	table<string,int> requiredLootTypes = {}
+	table<string, int> requiredLootTypes = {}
 
 	string lastEventNotificationText
 
@@ -183,7 +180,7 @@ global struct ClientPlayerStruct
 
 	PropInfo& selectedProp
 	entity currentPropEntity
-	
+
 	EditorMode& selectedEditorMode
 	EditorMode ornull lastEditorMode
 	int ziplineUsages = 0
@@ -191,10 +188,10 @@ global struct ClientPlayerStruct
 	float delayeddamage
 	int needles = 0
 	bool ongoingneedlesexplode = false
-	
+
 	bool onetimetimer = false
 	float lasttime
-	//prophunt
+	// prophunt
 	asset PROPHUNT_LastModel
 	bool isAttackerProphunt = false
 	bool PROPHUNT_AreAnglesLocked = false
@@ -207,38 +204,36 @@ global struct ClientPlayerStruct
 	int savedAbilityTimer = 0
 	array<int> shadowFxHandles
 	int roundPlayerPoints
-	
-	//SND
+
+	// SND
 	bool playerIsPlantingBomb
 	int currentCoins
-	
-	//mokeys bubble
+
+	// mokeys bubble
 	bool insideBubbleMokey = false
-	
+
 	string snd_knifecolor = "255, 255, 255"
 	int holosprayChoice
 
-	//R5R Sword
+	// R5R Sword
 	array<VisibleEntityInCone> targetsForAoeDamage
 	bool isSecondaryMeleeAttack = false
 
 	entity launcherVictim
 	bool launcherStarted
 	int cryonadeFx
-	
-	//lightning gun 
+
+	// lightning gun
 	bool lightningGunReady
-	
-	// halo grenade 
+
+	// halo grenade
 	float haloGrenadeAttackTime
 	int numSelfRevivesUsed = 0
 	float lastUseTime
-	
+
 	float lastTimeUsedRailjump
 	bool isInAdsCustom
 }
-
-
 
 // This struct is hooked up to entity.ai in code
 global struct ClientAIStruct
@@ -249,8 +244,6 @@ global struct ClientAIStruct
 	bool firsttime = true
 	int shieldTier
 }
-
-
 
 // hooked up to entity.w in code
 global struct ClientWeaponStruct
@@ -271,18 +264,17 @@ global struct ClientWeaponStruct
 	vector PROTO_lastForwardAngle
 
 	bool useRapidHitbeep = false
-	
+
 	entity translocate_predictedInitialProjectile = null
 	entity translocate_predictedRedirectedProjectile = null
 	table ornull translocate_impactRumbleObj = null
-	bool   translocate_isADSForced = false
+	bool translocate_isADSForced = false
 	bool fromWall
 	bool wasFired
-	
+
 	bool isInAdsCustom = false
 	bool toggleShot
 }
-
 
 // hooked up to entity.proj in code
 global struct ClientProjectileStruct
@@ -301,7 +293,6 @@ global struct ClientProjectileStruct
 	void functionref( entity, DeployableCollisionParams ) deployFunc
 }
 
-
 // hooked up to entity.soul in code
 global struct ClientTitanSoulStruct
 {
@@ -309,7 +300,6 @@ global struct ClientTitanSoulStruct
 	entity lastOwner
 	int upgradeCount = 0
 }
-
 
 // hooked up to entity.decoy in code
 global struct ClientPlayerDecoyStruct
@@ -330,14 +320,8 @@ global struct ClientPlayerWaypoint
 	bool haveConfirmed
 
 	entity highlightEnt
-
-#if(false)
-
-
-
-
-
-#endif //
+	#if(false)
+	#endif //
 }
 
 global struct ClientFirstPersonProxyStruct

@@ -4,23 +4,23 @@ global function OnWeaponPrimaryAttack_weapon_mdlspawner
 global function MDLSpawner_Init
 
 #if SERVER
-global function OnWeaponNpcPrimaryAttack_weapon_mdlspawner
+	global function OnWeaponNpcPrimaryAttack_weapon_mdlspawner
 #endif // SERVER
 
 const MASTIFF_BLAST_PATTERN_LEN = 1
 
-struct {
-	float[2][MASTIFF_BLAST_PATTERN_LEN] boltOffsets = [
-		[0.0, 0.0], //
+struct
+{
+	float[ 2 ][ MASTIFF_BLAST_PATTERN_LEN ] boltOffsets = [
+		[ 0.0, 0.0 ] //
 	]
 
 	/*array boltOffsets = [
-		[0.0, 0.0], // 
+		[0.0, 0.0], //
 	]*/
 
 	var model = $"mdl/dev/empty_model.rmdl"
 } file
-
 
 void function MDLSpawner_Init()
 {
@@ -32,10 +32,10 @@ var function OnWeaponPrimaryAttack_weapon_mdlspawner( entity weapon, WeaponPrima
 }
 
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_weapon_mdlspawner( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	return FireMastiff( attackParams, false, weapon )
-}
+	var function OnWeaponNpcPrimaryAttack_weapon_mdlspawner( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		return FireMastiff( attackParams, false, weapon )
+	}
 #endif // SERVER
 
 int function FireMastiff( WeaponPrimaryAttackParams attackParams, bool playerFired, entity weapon )
@@ -43,7 +43,7 @@ int function FireMastiff( WeaponPrimaryAttackParams attackParams, bool playerFir
 	entity owner = weapon.GetWeaponOwner()
 	bool shouldCreateProjectile = false
 	#if SERVER
-	MDLSpawner_SpawnModel()	
+		MDLSpawner_SpawnModel()
 	#endif
 
 	vector attackAngles = VectorToAngles( attackParams.dir )
@@ -59,7 +59,10 @@ int function FireMastiff( WeaponPrimaryAttackParams attackParams, bool playerFir
 	float spreadFrac = Graph( zoomFrac, 0, 1, 0.05, 0.025 ) * 1.0
 
 	int boltsPerShot = weapon.GetProjectilesPerShot()
-	Assert( boltsPerShot <= MASTIFF_BLAST_PATTERN_LEN, "Not enough points in blast pattern to fire " + boltsPerShot + " bolts; check MASTIFF_BLAST_PATTERN_LEN in script" )
+	Assert(
+		boltsPerShot <= MASTIFF_BLAST_PATTERN_LEN,
+		"Not enough points in blast pattern to fire " + boltsPerShot + " bolts; check MASTIFF_BLAST_PATTERN_LEN in script"
+	)
 
 	if ( shouldCreateProjectile )
 	{
@@ -67,23 +70,23 @@ int function FireMastiff( WeaponPrimaryAttackParams attackParams, bool playerFir
 
 		for ( int index = 0; index < boltsPerShot; index++ )
 		{
-			vector upVec = baseUpVec * file.boltOffsets[index][0] * spreadFrac
-			vector rightVec = baseRightVec * file.boltOffsets[index][1] * spreadFrac
+			vector upVec = baseUpVec * file.boltOffsets[ index ][ 0 ] * spreadFrac
+			vector rightVec = baseRightVec * file.boltOffsets[ index ][ 1 ] * spreadFrac
 			vector attackDir = attackParams.dir + upVec + rightVec
 
-			bool ignoreSpread = true  // don't use the normal code spread for this weapon (ie, slightly adjusting outgoing round angle within spread cone)
-			bool deferred = index > (boltsPerShot / 2)
+			bool ignoreSpread = true // don't use the normal code spread for this weapon (ie, slightly adjusting outgoing round angle within spread cone)
+			bool deferred = index > ( boltsPerShot / 2 )
 			entity bolt = FireBallisticRoundWithDrop( weapon, attackParams.pos, attackDir, playerFired, ignoreSpread, index, deferred )
 
 			if ( IsValid( bolt ) )
 			{
 				if ( owner.IsPlayer() )
 				{
-#if CLIENT
-					EmitSoundOnEntity( bolt, "weapon_mastiff_projectile_crackle" )
-#else //
-					EmitSoundOnEntityExceptToPlayer( bolt, owner, "weapon_mastiff_projectile_crackle" )
-#endif //
+					#if CLIENT
+						EmitSoundOnEntity( bolt, "weapon_mastiff_projectile_crackle" )
+					#else //
+						EmitSoundOnEntityExceptToPlayer( bolt, owner, "weapon_mastiff_projectile_crackle" )
+					#endif //
 				}
 				else
 				{
@@ -96,27 +99,29 @@ int function FireMastiff( WeaponPrimaryAttackParams attackParams, bool playerFir
 	return 1
 }
 
-
-void function MDLSpawner_SpawnModel( )
+void function MDLSpawner_SpawnModel()
 {
 	#if SERVER
-	entity player = GetPlayerArray()[0]
-	TraceResults tr = TraceLine(
-		player.EyePosition(), player.EyePosition() + 300.0 * player.GetViewVector(),
-		[ player ], TRACE_MASK_NPCWORLDSTATIC, TRACE_COLLISION_GROUP_NONE
-	)
+		entity player = GetPlayerArray()[ 0 ]
+		TraceResults tr = TraceLine(
+			player.EyePosition(),
+			player.EyePosition() + 300.0 * player.GetViewVector(),
+			[ player ],
+			TRACE_MASK_NPCWORLDSTATIC,
+			TRACE_COLLISION_GROUP_NONE
+		)
 
-	// Dev_SpawnAllLootTypes( tr.endPos, <100, 100, 0>, <100, 100, 0>, 5 )
+		// Dev_SpawnAllLootTypes( tr.endPos, <100, 100, 0>, <100, 100, 0>, 5 )
 
-	var model = file.model
-	printt( "spawning model", model )
-	PrecacheModel( model )
-	entity ent = CreateEntity( "prop_dynamic" )
-	ent.SetValueForModelKey( model )
-	ent.SetOrigin( tr.endPos )
-	ent.SetAngles( AnglesCompose( VectorToAngles( FlattenNormalizeVec( tr.endPos - player.GetOrigin() ) ), <0, -90, 0> ) )
-	ent.kv.solid = SOLID_VPHYSICS
-	ent.Solid()
-	DispatchSpawn( ent )
+		var model = file.model
+		printt( "spawning model", model )
+		PrecacheModel( model )
+		entity ent = CreateEntity( "prop_dynamic" )
+		ent.SetValueForModelKey( model )
+		ent.SetOrigin( tr.endPos )
+		ent.SetAngles( AnglesCompose( VectorToAngles( FlattenNormalizeVec( tr.endPos - player.GetOrigin() ) ), < 0, -90, 0 > ) )
+		ent.kv.solid = SOLID_VPHYSICS
+		ent.Solid()
+		DispatchSpawn( ent )
 	#endif // SERVER
 }

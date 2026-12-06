@@ -29,13 +29,11 @@ void function OnAboutGameModeMenu_Open()
 {
 	var rui = Hud_GetRui( Hud_GetChild( file.menu, "InfoMain" ) )
 	UISize screenSize = GetScreenSize()
-//
+	//
 	RuiSetFloat2( rui, "actualRes", < screenSize.width, screenSize.height, 0 > )
 
-	
 	array<int> emblemColor = GetEmblemColor( Lobby_GetSelectedPlaylist() )
-	RuiSetColorAlpha( rui, "emblemColor", SrgbToLinear( <emblemColor[0],emblemColor[1],emblemColor[2]> / 255.0 ), emblemColor[3] / 255.0 )
-	
+	RuiSetColorAlpha( rui, "emblemColor", SrgbToLinear( < emblemColor[ 0 ], emblemColor[ 1 ], emblemColor[ 2 ] > / 255.0 ), emblemColor[ 3 ] / 255.0 )
 
 	string aboutTitle = GetPlaylistVarString( Lobby_GetSelectedPlaylist(), "name", "" )
 	string aboutText = GetPlaylistVarString( Lobby_GetSelectedPlaylist(), "about_text", "" )
@@ -45,15 +43,12 @@ void function OnAboutGameModeMenu_Open()
 
 void function OnAboutGameModeMenu_Close()
 {
-
 }
 
 void function OnAboutGameModeMenu_Show()
 {
-
 }
 
 void function OnAboutGameModeMenu_Hide()
 {
-
 }

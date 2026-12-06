@@ -2,12 +2,12 @@ global function InitMusicPackPanel
 
 struct
 {
-	var               panel
+	var panel
 	//
-	var               listPanel
-	var               previewElem
+	var listPanel
+	var previewElem
 	array<ItemFlavor> musicPackList
-	string            playingPreviewAlias
+	string playingPreviewAlias
 } file
 
 void function InitMusicPackPanel( var panel )
@@ -30,20 +30,17 @@ void function InitMusicPackPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
 }
 
-
 void function MusicPacksPanel_OnShow( var panel )
 {
 	AddCallback_OnTopLevelCustomizeContextChanged( panel, MusicPacksPanel_Update )
 	MusicPacksPanel_Update( panel )
 }
 
-
 void function MusicPacksPanel_OnHide( var panel )
 {
 	RemoveCallback_OnTopLevelCustomizeContextChanged( panel, MusicPacksPanel_Update )
 	MusicPacksPanel_Update( panel )
 }
-
 
 void function MusicPacksPanel_Update( var panel )
 {
@@ -71,13 +68,11 @@ void function MusicPacksPanel_Update( var panel )
 		foreach ( int flavIdx, ItemFlavor flav in file.musicPackList )
 		{
 			var button = Hud_GetChild( scrollPanel, "GridButton" + flavIdx )
-			CustomizeButton_UpdateAndMarkForUpdating( button, [entry], flav, PreviewMusicPack, null )
+			CustomizeButton_UpdateAndMarkForUpdating( button, [ entry ], flav, PreviewMusicPack, null )
 		}
-
 		//
 	}
 }
-
 
 void function MusicPacksPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
@@ -88,7 +83,6 @@ void function MusicPacksPanel_OnFocusChanged( var panel, var oldFocus, var newFo
 
 	UpdateFooterOptions()
 }
-
 
 void function PreviewMusicPack( ItemFlavor flav )
 {
@@ -115,5 +109,4 @@ void function PreviewMusicPack( ItemFlavor flav )
 	EmitUISound( previewAlias )
 	file.playingPreviewAlias = previewAlias
 }
-
 

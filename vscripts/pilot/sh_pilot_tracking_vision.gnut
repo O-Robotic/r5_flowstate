@@ -1,14 +1,14 @@
 global function TrackingVision_GetPriorityForPOIType
 global function TrackingVision_GetOffsetForPOI
 
-const vector TRACKING_ICON_OFFSET = <0,0,16>
-const vector TRACKING_ICON_OFFSET_SHORT = <0,0,8>
-const vector TRACKING_ICON_DEATH_OFFSET = <0,0,40> //
-global const TRACKING_DAMAGE_SOURCE_INDEX = 2	// 0 and 1 are used by CODE
-global const TRACKING_DIST_INDEX = 3			// 0 and 1 are used by CODE
+const vector TRACKING_ICON_OFFSET = < 0, 0, 16 >
+const vector TRACKING_ICON_OFFSET_SHORT = < 0, 0, 8 >
+const vector TRACKING_ICON_DEATH_OFFSET = < 0, 0, 40 > //
+global const TRACKING_DAMAGE_SOURCE_INDEX = 2 // 0 and 1 are used by CODE
+global const TRACKING_DIST_INDEX = 3 // 0 and 1 are used by CODE
 
-//Enum defining the various types of points of intrest for tracking vision.
-//Tracking events must be added to the activeTrackingEvents table in _pilot_tracking_vision.gnut before they will be networked to client.
+// Enum defining the various types of points of intrest for tracking vision.
+// Tracking events must be added to the activeTrackingEvents table in _pilot_tracking_vision.gnut before they will be networked to client.
 global enum eTrackingVisionNetworkedPOITypes
 {
 	DROPPOD,
@@ -53,8 +53,8 @@ global enum eTrackingVisionNetworkedPOITypes
 	PLAYER_LOOT_PICKUP_HELMET,
 	PLAYER_LOOT_PICKUP_BACKPACK,
 	PLAYER_LOOT_PICKUP_INCAPSHIELD,
-	//PLAYER_LOOT_PICKUP_TITAN_REPAIR,
-	//PLAYER_LOOT_PICKUP_TITAN_AMMO,
+	// PLAYER_LOOT_PICKUP_TITAN_REPAIR,
+	// PLAYER_LOOT_PICKUP_TITAN_AMMO,
 	PLAYER_LOOT_PICKUP_DATAKNIFE,
 	PLAYER_LOOT_EXCHANGE_ARMOR,
 	PLAYER_LOOT_EXCHANGE_WEAPON,
@@ -73,8 +73,8 @@ global enum eTrackingVisionNetworkedPOITypes
 	PLAYER_LOOT_DROP_HELMET,
 	PLAYER_LOOT_DROP_BACKPACK,
 	PLAYER_LOOT_DROP_INCAPSHIELD,
-	//PLAYER_LOOT_DROP_TITAN_REPAIR,
-	//PLAYER_LOOT_DROP_TITAN_AMMO,
+	// PLAYER_LOOT_DROP_TITAN_REPAIR,
+	// PLAYER_LOOT_DROP_TITAN_AMMO,
 	PLAYER_LOOT_DROP_DATAKNIFE,
 
 	PLAYER_ABILITY_DIRTY_BOMB,
@@ -86,15 +86,15 @@ global enum eTrackingVisionNetworkedPOITypes
 	PLAYER_ABILITY_PHASE_GATE,
 }
 
-//CODE enum eTrackingPOIPriority
-//{
-//	VERY_LOW,
-//	LOW,
-//	NORMAL,
-//	HIGH,
-//	VERY_HIGH,
-//	MAX,
-//}
+// CODE enum eTrackingPOIPriority
+// {
+// 	VERY_LOW,
+// 	LOW,
+// 	NORMAL,
+// 	HIGH,
+// 	VERY_HIGH,
+// 	MAX,
+// }
 
 int function TrackingVision_GetPriorityForPOIType( int poiEventID )
 {
@@ -209,11 +209,12 @@ vector function TrackingVision_GetOffsetForPOI( int poiEventID )
 
 		case eTrackingVisionNetworkedPOITypes.PLAYER_DEATH:
 			return TRACKING_ICON_DEATH_OFFSET
+
 		case eTrackingVisionNetworkedPOITypes.TITANFALL:
 		case eTrackingVisionNetworkedPOITypes.DOOR_USE:
 		case eTrackingVisionNetworkedPOITypes.DOOR_DESTROYED:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_ABILITY_DEPLOYABLE_MEDIC:
-			return <0,0,0>
+			return < 0, 0, 0 >
 
 		case eTrackingVisionNetworkedPOITypes.PLAYER_TRAVERSAL_FOOTPRINT:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_TRAVERSAL_SLIDE:
@@ -268,10 +269,10 @@ vector function TrackingVision_GetOffsetForPOI( int poiEventID )
 		case eTrackingVisionNetworkedPOITypes.PLAYER_ABILITY_JUMP_PAD:
 		case eTrackingVisionNetworkedPOITypes.PLAYER_ABILITY_PHASE_GATE:
 			return < 0, 0, 32.0 >
-			
+
 		case eTrackingVisionNetworkedPOITypes.PLAYER_ABILITY_TESLA_TRAP:
 			return < 0, 0, 50 >
-			
+
 		case eTrackingVisionNetworkedPOITypes.PLAYER_ABILITY_TROPHY_SYSTEM:
 			return < 0, 0, 8.0 >
 

@@ -8,7 +8,7 @@ global struct SentryTurretPlacementInfo
 	vector origin
 	vector angles
 	bool success = false
-	float[4] poseParamOffsets
+	float[ 4 ] poseParamOffsets
 }
 
 bool function SentryTurretsExplodeOnDeath()
@@ -23,8 +23,8 @@ bool function SentryTurretsExplodeOnDeath()
 SentryTurretPlacementInfo function CalculateViewBasedTurretLocation_Shared( entity player, TraceResults hullResult, TraceResults lineResult )
 {
 	vector viewVec = player.GetViewVector()
-	vector origin = <0,0,0>
-	vector angles = <0, VectorToAngles( viewVec ).y, 0>
+	vector origin = < 0, 0, 0 >
+	vector angles = < 0, VectorToAngles( viewVec ).y, 0 >
 	TraceResults hResult = hullResult
 	TraceResults lResult = lineResult
 
@@ -32,7 +32,7 @@ SentryTurretPlacementInfo function CalculateViewBasedTurretLocation_Shared( enti
 
 	if ( lResult.fraction == 1.0 )
 	{
-		lResult = TraceLine( lResult.endPos, lResult.endPos - <0,0,96>, player, TRACE_MASK_SOLID | TRACE_MASK_SHOT, TRACE_COLLISION_GROUP_NONE )
+		lResult = TraceLine( lResult.endPos, lResult.endPos - < 0, 0, 96 >, player, TRACE_MASK_SOLID | TRACE_MASK_SHOT, TRACE_COLLISION_GROUP_NONE )
 		if ( lResult.fraction == 1.0 )
 		{
 			info.success = false
@@ -41,7 +41,16 @@ SentryTurretPlacementInfo function CalculateViewBasedTurretLocation_Shared( enti
 			return info
 		}
 
-		hResult = TraceHull( hResult.endPos, hResult.endPos - <0,0,96>, <-30,-30,0>, <30,30,60>, player, TRACE_MASK_SOLID | TRACE_MASK_SHOT, TRACE_COLLISION_GROUP_NONE )
+		hResult =
+			TraceHull(
+				hResult.endPos,
+				hResult.endPos - < 0, 0, 96 >,
+				< -30, -30, 0 >,
+				< 30, 30, 60 >,
+				player,
+				TRACE_MASK_SOLID | TRACE_MASK_SHOT,
+				TRACE_COLLISION_GROUP_NONE
+			)
 
 		if ( hResult.fraction == 1.0 )
 		{

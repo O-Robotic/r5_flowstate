@@ -19,24 +19,24 @@ global function IsShowingMap
 
 global struct TabDef
 {
-	var                                                    button
-	var                                                    panel
-	var                                                    parentPanel
-	string                                                 title
-	bool                                                   visible = true
-	bool                                                   enabled = true
-	bool                                                   new = false
-	bool                                                   wantDividerAfter = false
-	float                                                  tabBarLeftOffsetFracIfVisible = 0.0
+	var button
+	var panel
+	var parentPanel
+	string title
+	bool visible = true
+	bool enabled = true
+	bool new = false
+	bool wantDividerAfter = false
+	float tabBarLeftOffsetFracIfVisible = 0.0
 	bool functionref( var panel, int destinationTabIndex ) canNavigateFunc = null
 
-	bool   useCustomColors
-	vector customDefaultBGCol = <1.0, 1.0, 1.0>
-	vector customDefaultBarCol = <1.0, 1.0, 1.0>
-	vector customFocusedBGCol = <1.0, 1.0, 1.0>
-	vector customFocusedBarCol = <1.0, 1.0, 1.0>
-	vector customSelectedBGCol = <1.0, 1.0, 1.0>
-	vector customSelectedBarCol = <1.0, 1.0, 1.0>
+	bool useCustomColors
+	vector customDefaultBGCol = < 1.0, 1.0, 1.0 >
+	vector customDefaultBarCol = < 1.0, 1.0, 1.0 >
+	vector customFocusedBGCol = < 1.0, 1.0, 1.0 >
+	vector customFocusedBarCol = < 1.0, 1.0, 1.0 >
+	vector customSelectedBGCol = < 1.0, 1.0, 1.0 >
+	vector customSelectedBarCol = < 1.0, 1.0, 1.0 >
 }
 
 // Footer alignment
@@ -45,44 +45,44 @@ global const int RIGHT = 1
 
 global struct InputDef
 {
-	int                          input
-	int                          alignment = LEFT
-	bool                         clickable = false
-	string                       gamepadLabel
-	var                          vguiElem
-	string                       mouseLabel
-	bool functionref()           conditionCheckFunc
-	bool                         lastConditionCheckResult
-	void functionref( var )      activateFunc
+	int input
+	int alignment = LEFT
+	bool clickable = false
+	string gamepadLabel
+	var vguiElem
+	string mouseLabel
+	bool functionref() conditionCheckFunc
+	bool lastConditionCheckResult
+	void functionref( var ) activateFunc
 	void functionref( InputDef ) updateFunc
 }
 
 global struct DialogButtonData
 {
-	string             label
+	string label
 	void functionref() activateFunc
-	string             focusMessage
-	bool               startFocused
+	string focusMessage
+	bool startFocused
 
 	void functionref( table payload ) activateFuncEx
-	table                             payload
+	table payload
 
-	bool   isDisabled = false
-	vector customColor = <1, 1, 1>
+	bool isDisabled = false
+	vector customColor = < 1, 1, 1 >
 }
 
 global struct DialogFooterData
 {
-	string             label
+	string label
 	void functionref() activateFunc
 }
 
 global struct DialogMessageRuiData
 {
 	string message = ""
-	vector style1Color = <1, 1, 1>
-	vector style2Color = <0.5, 0.5, 0.5>
-	vector style3Color = <0.5, 0.5, 0.5>
+	vector style1Color = < 1, 1, 1 >
+	vector style2Color = < 0.5, 0.5, 0.5 >
+	vector style3Color = < 0.5, 0.5, 0.5 >
 
 	float style1FontScale = 1.0
 	float style2FontScale = 1.0
@@ -91,24 +91,24 @@ global struct DialogMessageRuiData
 
 global struct DialogData
 {
-	var                    menu
-	string                 header
-	string                 message
-	DialogMessageRuiData & ruiMessage
-	array                  messageColor = [161, 161, 161, 255]
-	asset                  image
-	asset                  rightImage = $""
-	bool                   forceChoice = false
-	bool                   noChoice = false
-	bool                   noChoiceWithNavigateBack = false
-	bool                   showSpinner = false
-	bool                   showPCBackButton = false
-	float                  inputDisableTime = 0
-	table<int, bool>       coloredButton
-	bool                   darkenBackground = false
-	bool                   useFullMessageHeight = false
-	float                  timeoutDuration = -1
-	int                    magicNumber = 0
+	var menu
+	string header
+	string message
+	DialogMessageRuiData& ruiMessage
+	array messageColor = [ 161, 161, 161, 255 ]
+	asset image
+	asset rightImage = $""
+	bool forceChoice = false
+	bool noChoice = false
+	bool noChoiceWithNavigateBack = false
+	bool showSpinner = false
+	bool showPCBackButton = false
+	float inputDisableTime = 0
+	table<int, bool> coloredButton
+	bool darkenBackground = false
+	bool useFullMessageHeight = false
+	float timeoutDuration = -1
+	int magicNumber = 0
 
 	array<DialogButtonData> buttonData
 	array<DialogFooterData> footerData
@@ -118,42 +118,42 @@ global struct MenuDef
 {
 	var menu
 
-	void functionref( var )        initFunc
-	void functionref()             openFunc
-	void functionref()             closeFunc
-	void functionref()             showFunc
-	void functionref()             hideFunc
-	void functionref()             getTopLevelFunc
-	void functionref()             loseTopLevelFunc
-	void functionref()             navBackFunc
-	//void functionref()             tabChangedFunc
-	void functionref()             inputModeChangedFunc
+	void functionref( var ) initFunc
+	void functionref() openFunc
+	void functionref() closeFunc
+	void functionref() showFunc
+	void functionref() hideFunc
+	void functionref() getTopLevelFunc
+	void functionref() loseTopLevelFunc
+	void functionref() navBackFunc
+	// void functionref()             tabChangedFunc
+	void functionref() inputModeChangedFunc
 	array<void functionref( var )> thinkFuncs
 
 	array<void functionref( var )> openFuncs // TODO: replace openFunc with this version, which has parameters and allows more than one
 	array<void functionref( var )> closeFuncs // TODO: replace openFunc with this version, which has parameters and allows more than one
 
-	array<InputDef>                     footerData
+	array<InputDef> footerData
 	table<int, void functionref( var )> registeredInput
 
 	bool hasTabs = false
 
-	bool        isDialog = false
-	bool        isPopup = false
+	bool isDialog = false
+	bool isPopup = false
 	DialogData& dialogData
-	bool        isDynamicHeight = false
-	bool        gamepadCursorEnabled = true
+	bool isDynamicHeight = false
+	bool gamepadCursorEnabled = true
 
-	bool   clearBlur = true
-	float  enterTime
+	bool clearBlur = true
+	float enterTime
 	string pin_fromId = ""
 }
 
 global struct PanelDef
 {
-	void functionref( var menu )                                     initFunc
-	array<void functionref( var panel )>                             showFuncs
-	array<void functionref( var panel )>                             hideFuncs
+	void functionref( var menu ) initFunc
+	array<void functionref( var panel )> showFuncs
+	array<void functionref( var panel )> hideFuncs
 	array<void functionref( var panel, var oldFocus, var newFocus )> focusChangedFuncs
 
 	void functionref( var panel ) navUpFunc
@@ -162,7 +162,7 @@ global struct PanelDef
 
 	string tabTitle = "Default"
 
-	array<InputDef>                     footerData
+	array<InputDef> footerData
 	table<int, void functionref( var )> registeredInput
 	table<int, void functionref( var )> panelInputs // ideally would use variable above, but that system is intricately tied to footer options
 
@@ -170,26 +170,26 @@ global struct PanelDef
 
 	var defaultFocus
 
-	bool  isActive = false
-	bool  isCurrentlyShown = false
+	bool isActive = false
+	bool isCurrentlyShown = false
 	float enterTime
-	bool  panelClearBlur = false
+	bool panelClearBlur = false
 }
 
 global struct PieChartEntry
 {
-	string     displayName
-	float      numValue
-	array<int> color = [127, 127, 127, 255]
-	float      fracValue = 0.0
+	string displayName
+	float numValue
+	array<int> color = [ 127, 127, 127, 255 ]
+	float fracValue = 0.0
 }
 
 global struct PieChartData
 {
 	array<PieChartEntry> entries
-	array<int>           labelColor = [46, 49, 51, 255]
-	bool                 timeBased = false
-	float                sum = 0.0
+	array<int> labelColor = [ 46, 49, 51, 255 ]
+	bool timeBased = false
+	float sum = 0.0
 }
 
 global enum eMenuMusicContext
@@ -200,52 +200,50 @@ global enum eMenuMusicContext
 	CUSTOM,
 }
 
-
 global struct ConfirmDialogData
 {
-	string        headerText = "headerText"
-	string        messageText = "messageText"
-	array<string> okText = ["#B_BUTTON_CLOSE", "#B_BUTTON_CLOSE"]
-	array<string> yesText = ["#A_BUTTON_YES", "#YES"]
-	array<string> noText = ["#B_BUTTON_CANCEL", "#B_BUTTON_CANCEL"]
-	asset         contextImage = $""
+	string headerText = "headerText"
+	string messageText = "messageText"
+	array<string> okText = [ "#B_BUTTON_CLOSE", "#B_BUTTON_CLOSE" ]
+	array<string> yesText = [ "#A_BUTTON_YES", "#YES" ]
+	array<string> noText = [ "#B_BUTTON_CANCEL", "#B_BUTTON_CANCEL" ]
+	asset contextImage = $""
 
 	float timerEndTime = -1.0
 
-	void functionref( int )    resultCallback
+	void functionref( int ) resultCallback
 
 	int dialogType
 	var __menu
 }
 
-
 global struct UIGlobals
 {
-	table             menus = {}
-	array             allMenus = []
-	array<MenuDef>    menuStack
-	string            loadingLevel = ""
-	string            loadedLevel = ""
-	string            previousLevel = ""
-	string            previousPlaylist = ""
-	var               activeMenu = null
-	array<var>        activePanels = []
-	bool              lastMenuNavDirection = MENU_NAV_FORWARD
-	bool              lobbyFromLoadingScreen = false
-	bool              eventHandlersAdded = false
-	bool              loadoutsInitialized = false
-	bool              matchmaking = false
-	var               dialogCloseCallback = null
-	table             signalDummy = {}
-	float             dialogInputEnableTime = 0.0
-	int               activeMusicContext = eMenuMusicContext.NONE
-	string            activeMusicTrack = ""
+	table menus = {}
+	array allMenus = []
+	array<MenuDef> menuStack
+	string loadingLevel = ""
+	string loadedLevel = ""
+	string previousLevel = ""
+	string previousPlaylist = ""
+	var activeMenu = null
+	array<var> activePanels = []
+	bool lastMenuNavDirection = MENU_NAV_FORWARD
+	bool lobbyFromLoadingScreen = false
+	bool eventHandlersAdded = false
+	bool loadoutsInitialized = false
+	bool matchmaking = false
+	var dialogCloseCallback = null
+	table signalDummy = {}
+	float dialogInputEnableTime = 0.0
+	int activeMusicContext = eMenuMusicContext.NONE
+	string activeMusicTrack = ""
 	ItemFlavor ornull WORKAROUND_activeMusicPack = null
-	string ornull     desiredCustomMusicOrNull = null
-	bool              isShowingMap = false // Quickfix for beta so Esc closes the map. Longterm map should be a menu that client updates.
-	bool              kralsmods = false
+	string ornull desiredCustomMusicOrNull = null
+	bool isShowingMap = false // Quickfix for beta so Esc closes the map. Longterm map should be a menu that client updates.
+	bool kralsmods = false
 
-	//int		pilotSpawnLoadoutIndex = -1
+	// int		pilotSpawnLoadoutIndex = -1
 	int titanSpawnLoadoutIndex = -1
 
 	bool updatePilotSpawnLoadout = false
@@ -253,22 +251,22 @@ global struct UIGlobals
 
 	string editingLoadoutType = "pilot"
 	string editingLoadoutProperty = ""
-	int    editingLoadoutIndex = -1
+	int editingLoadoutIndex = -1
 	string editingItemRef = ""
-	int    editingItemType = -1
-	var    editingParentItemRef = null
-	int    editingWeaponCategory = -1
+	int editingItemType = -1
+	var editingParentItemRef = null
+	int editingWeaponCategory = -1
 
 	ItemFlavor ornull topLevelCustomizeContext
 
-	table<string, var>    ui_ChallengeProgress = {}
+	table<string, var> ui_ChallengeProgress = {}
 
-	var                     ConfirmMenuMessage
-	var                     ConfirmMenuErrorCode
+	var ConfirmMenuMessage
+	var ConfirmMenuErrorCode
 	array<DialogButtonData> dialogButtonData
 
-	array    buttonConfigs
-	array    stickConfigs
+	array buttonConfigs
+	array stickConfigs
 
 	bool videoSettingsChanged = false
 	bool SoundSettingsChanged = false
@@ -276,25 +274,25 @@ global struct UIGlobals
 	bool playingVideo = false
 	bool playingCredits = false
 
-	array<void functionref()>                resolutionChangedCallbacks
-	array<void functionref(bool)>            inputModeChangeCallbacks
-	array<void functionref(string, string)>  keyBindSetCallbacks
-	array<void functionref()>                uiShutdownCallbacks
+	array<void functionref()> resolutionChangedCallbacks
+	array<void functionref( bool )> inputModeChangeCallbacks
+	array<void functionref( string, string )> keyBindSetCallbacks
+	array<void functionref()> uiShutdownCallbacks
 
 	table<var, MenuDef> menuData
-	string              pin_lastMenuId
+	string pin_lastMenuId
 
-	table<string, int>                        intVars
-	table<string, bool>                       boolVars
-	table<string, var>                        varVars
+	table<string, int> intVars
+	table<string, bool> boolVars
+	table<string, var> varVars
 	table<string, array<void functionref()> > varChangeFuncs
 
 	array<void functionref()> onLevelInitCallbacks
 
 	bool tabButtonsRegistered = false
 
-	table                panels = {}
-	array<var>           allPanels
+	table panels = {}
+	array<var> allPanels
 	table<var, PanelDef> panelData
 
 	int launching = eLaunching.FALSE
@@ -306,34 +304,32 @@ global struct UIGlobals
 
 	bool isOptInEnabled = false
 
-	table	matchPinData = {}
-	
-	bool 	is1v1GameType
-	bool 	isAimTrainer
-	bool 	playlistbool_flowstate_1v1mode
-	
-	bool 	bIsServerAdmin = false
-	bool	bIsAutoLoadingLobby
-	float	fShutdownTime
+	table matchPinData = {}
+
+	bool is1v1GameType
+	bool isAimTrainer
+	bool playlistbool_flowstate_1v1mode
+
+	bool bIsServerAdmin = false
+	bool bIsAutoLoadingLobby
+	float fShutdownTime
 }
 
 global UIGlobals uiGlobal
 
-
 void function UICodeCallback_SmokeTestRunning( string param )
 {
-	printt( "UICodeCallback_SmokeTestRunning : " + param );
+	printt( "UICodeCallback_SmokeTestRunning : " + param )
 }
 
-
 void function UICodeCallback_UIInit()
-{				
+{
 	PIN_Init()
-	//ScriptCompilerTest()
+	// ScriptCompilerTest()
 
 	ShUtilityAll_Init()
 	LevelVarInit()
-	
+
 	AddUICallback_OnLevelInit( Load_Level_based_UIGlobals )
 	AddUICallback_OnLevelInit( UILevelLoadCallback )
 	AddUICallback_OnLevelInit( ResetDefaults )
@@ -341,7 +337,7 @@ void function UICodeCallback_UIInit()
 	VPKNotifyFile( "media/intro_captions.txt" )
 	VPKNotifyFile( "cfg/startup.cfg" )
 	VPKNotifyFile( "cfg/startup_retail.cfg" )
-	
+
 	UtilityUI_Init()
 	ShAssets_Init()
 	Settings_Init() // UI script doesn't need everything in this, reorganize
@@ -349,15 +345,15 @@ void function UICodeCallback_UIInit()
 	UIVars_Init()
 
 	PassivesShared_Init()
-	//ChallengesShared_Init()
-	//ChallengesContent_Init()
+	// ChallengesShared_Init()
+	// ChallengesContent_Init()
 	ShXP_Init()
 
 	MenuGamepadLayout_Init()
-	//MenuChallenges_Init()
+	// MenuChallenges_Init()
 	MenuUtility_Init()
-	//MenuCredits_Init()
-	//MenuMapSelect_Init()
+	// MenuCredits_Init()
+	// MenuMapSelect_Init()
 
 	RegisterSignal( "LevelShutdown" )
 	RegisterSignal( "CleanupInGameMenus" )
@@ -393,9 +389,8 @@ void function UICodeCallback_UIInit()
 		}
 	#endif
 
-	ModSystem_RunCallbacks()//MOD SYSTEM CALLBACK
+	ModSystem_RunCallbacks() // MOD SYSTEM CALLBACK
 }
-
 
 void function UICodeCallback_UIShutdown()
 {
@@ -403,14 +398,12 @@ void function UICodeCallback_UIShutdown()
 	{
 		func()
 	}
-
-	//StopUIMusic()
+	// StopUIMusic()
 }
-
 
 void function UICodeCallback_ControllerModeChanged( bool controllerModeEnabled )
 {
-	//printt( "CONTROLLER! " + controllerModeEnabled + ", " + IsControllerModeActive() )
+	// printt( "CONTROLLER! " + controllerModeEnabled + ", " + IsControllerModeActive() )
 	foreach ( callbackFunc in uiGlobal.inputModeChangeCallbacks )
 	{
 		callbackFunc( controllerModeEnabled )
@@ -429,12 +422,10 @@ void function UICodeCallback_ControllerModeChanged( bool controllerModeEnabled )
 		UpdateDialogFooterVisibility( activeMenu, controllerModeEnabled )
 }
 
-
 void function UICodeCallback_OnVideoOver()
 {
 	Signal( uiGlobal.signalDummy, "PlayVideoEnded" )
 }
-
 
 void function UpdateClientMenuOpenStateThread()
 {
@@ -456,10 +447,9 @@ void function UpdateClientMenuOpenStateThread()
 	}
 }
 
-
 void function AddUICallback_OnLevelInit( void functionref() callbackFunc )
 {
-	mAssert( !(uiGlobal.onLevelInitCallbacks.contains( callbackFunc )), "Already added " + string( callbackFunc ) + " with AddUICallback_OnLevelInit" )
+	mAssert( !( uiGlobal.onLevelInitCallbacks.contains( callbackFunc ) ), "Already added " + string( callbackFunc ) + " with AddUICallback_OnLevelInit" )
 	uiGlobal.onLevelInitCallbacks.append( callbackFunc )
 }
 
@@ -473,47 +463,40 @@ void function SetShowingMap( bool val )
 	uiGlobal.isShowingMap = val
 }
 
-
 bool function IsShowingMap()
 {
 	return uiGlobal.isShowingMap
 }
-
 
 void function AddUICallback_UIShutdown( void functionref() callbackFunc )
 {
 	uiGlobal.uiShutdownCallbacks.append( callbackFunc )
 }
 
-
 void function AddUICallback_InputModeChanged( void functionref( bool ) callbackFunc )
 {
 	uiGlobal.inputModeChangeCallbacks.append( callbackFunc )
 }
-
 
 void function AddUICallback_KeyBindSet( void functionref( string, string ) callbackFunc )
 {
 	uiGlobal.keyBindSetCallbacks.append( callbackFunc )
 }
 
-
 void function Load_Level_based_UIGlobals()
-{	
-	mAssert
-	( 
-		Playlist() != -1 && Gamemode() != -1 && MapName() != -1, 		
-		format
-		( 
-			"INVALID INIT enums -- PlaylistEnumIdx: %d GamemodeEnumIdx: %d MapNameEnumIdx: %d \n Try doing \"ui_script_reset\" if recently added.", 
+{
+	mAssert(
+		Playlist() != -1 && Gamemode() != -1 && MapName() != -1,
+		format(
+			"INVALID INIT enums -- PlaylistEnumIdx: %d GamemodeEnumIdx: %d MapNameEnumIdx: %d \n Try doing \"ui_script_reset\" if recently added.",
 			Playlist(),
 			Gamemode(),
 			MapName()
 		)
 	)
-	
+
 	uiGlobal.isAimTrainer = GetCurrentPlaylistVarBool( "firingrange_aimtrainerbycolombia", false )
-	uiGlobal.is1v1GameType = g_bIs1v1GameType() //sh_mapname_playlist_gamemode_enums.gnut
+	uiGlobal.is1v1GameType = g_bIs1v1GameType() // sh_mapname_playlist_gamemode_enums.gnut
 	uiGlobal.playlistbool_flowstate_1v1mode = GetCurrentPlaylistVarBool( "flowstate_1v1mode", false )
 }
 
@@ -522,7 +505,7 @@ void function UICallback_AdminStatus( bool status )
 	#if DEVELOPER
 		printw( "UICallback_AdminStatus", status )
 	#endif
-	
+
 	uiGlobal.bIsServerAdmin = status
 }
 

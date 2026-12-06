@@ -6,12 +6,12 @@ const DEBUG_FRONTLINE = false
 
 global struct Frontline
 {
-	vector origin = <0,0,0>
-	vector combatDir = <0,0,0>
-	vector line = <0,0,0>
+	vector origin = < 0, 0, 0 >
+	vector combatDir = < 0, 0, 0 >
+	vector line = < 0, 0, 0 >
 	float width = 2048.0
-	vector friendlyCenter = <0,0,0>
-	vector enemyCenter = <0,0,0>
+	vector friendlyCenter = < 0, 0, 0 >
+	vector enemyCenter = < 0, 0, 0 >
 	float lastCalcTime = -1.0
 }
 
@@ -79,13 +79,13 @@ void function CalculateFrontline( int team )
 
 		file.frontline.origin = ( militiaCenter + imcCenter ) * 0.5
 		file.frontline.combatDir = Normalize( militiaCenter - imcCenter ) // combatDir is for TEAM_IMC by default
-		file.frontline.line = CrossProduct( file.frontline.combatDir, <0,0,1> )
+		file.frontline.line = CrossProduct( file.frontline.combatDir, < 0, 0, 1 > )
 
 		#if DEVELOPER
 			if ( DEBUG_FRONTLINE )
 			{
-				DrawBox( militiaCenter, <-8,-8,-8>, <8,8,8>, 255, 102, 0, true, debugTime )
-				DrawBox( imcCenter, <-8,-8,-8>, <8,8,8>, 0, 0, 255, true, debugTime )
+				DrawBox( militiaCenter, < -8, -8, -8 >, < 8, 8, 8 >, 255, 102, 0, true, debugTime )
+				DrawBox( imcCenter, < -8, -8, -8 >, < 8, 8, 8 >, 0, 0, 255, true, debugTime )
 				DebugDrawLine( militiaCenter, imcCenter, 0, 255, 0, true, debugTime )
 			}
 		#endif
@@ -94,7 +94,7 @@ void function CalculateFrontline( int team )
 	#if DEVELOPER
 		if ( DEBUG_FRONTLINE )
 		{
-			DrawBox( file.frontline.origin, <-32,-32,-32>, <32,32,32>, 255, 0, 0, true, debugTime )
+			DrawBox( file.frontline.origin, < -32, -32, -32 >, < 32, 32, 32 >, 255, 0, 0, true, debugTime )
 			DebugDrawLine( file.frontline.origin - file.frontline.line * 500.0, file.frontline.origin + file.frontline.line * 500.0, 255, 0, 0, true, debugTime )
 		}
 	#endif
@@ -105,7 +105,7 @@ void function SetFrontline( vector origin, vector combatDir, float width = 2048.
 	file.frontline.origin = origin
 	file.frontline.combatDir = combatDir
 	file.frontline.width = width
-	file.frontline.line = CrossProduct( file.frontline.combatDir, <0,0,1> )
+	file.frontline.line = CrossProduct( file.frontline.combatDir, < 0, 0, 1 > )
 }
 
 vector function CalculateWeightedTeamCenter( int team )
@@ -114,10 +114,10 @@ vector function CalculateWeightedTeamCenter( int team )
 	int teamPlayersCount = teamPlayers.len()
 
 	if ( teamPlayersCount == 0 )
-		return <0,0,0>
+		return < 0, 0, 0 >
 
 	// find minimum distances between teammates
-	array<float> minTeammateDistances// = arrayofsize( teamPlayersCount, 99999.0 )
+	array<float> minTeammateDistances // = arrayofsize( teamPlayersCount, 99999.0 )
 	minTeammateDistances.resize( teamPlayersCount, 99999.0 )
 
 	for ( int i = 0; i < teamPlayersCount; i++ )
@@ -137,7 +137,7 @@ vector function CalculateWeightedTeamCenter( int team )
 		}
 	}
 
-	vector weightedOrgSum = <0,0,0>
+	vector weightedOrgSum = < 0, 0, 0 >
 	float weightSum = 0.0
 	float weight = 0.0
 	float halfPi = 1.57 // passing a fraction of this value into sin which gives us the first part of a sin wave from 0 - 1

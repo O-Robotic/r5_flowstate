@@ -83,9 +83,9 @@ var function CodeCallback_RegisterClass_CClientScriptHudElement()
 	CClientHudElement.__CodeGetChild <- CClientHudElement.GetChild
 	function CClientHudElement::GetChild( elemName )
 	{
-		if ( !(elemName in this.childElements) )
-			this.childElements[elemName] <- this.__CodeGetChild( elemName )
+		if ( !( elemName in this.childElements ) )
+			this.childElements[ elemName ] <- this.__CodeGetChild( elemName )
 
-		return this.childElements[elemName]
+		return this.childElements[ elemName ]
 	}
 }

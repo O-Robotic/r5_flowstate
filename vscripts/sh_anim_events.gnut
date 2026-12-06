@@ -1,4 +1,3 @@
-
 global function MakeAnimEventData
 global function AddAnimEvent
 global function DeleteAnimEvent
@@ -19,16 +18,16 @@ global function AddGlobalAnimEventTokenize
 global function RegisterImpactTable
 
 #if SERVER
-global function GlobalAnimEventWithStringParameter_WorldSound
-global function SendSignalFromTokens
-global function GlobalAnimEventWithStringParameter_FlagSet
+	global function GlobalAnimEventWithStringParameter_WorldSound
+	global function SendSignalFromTokens
+	global function GlobalAnimEventWithStringParameter_FlagSet
 #endif
 
 global function GlobalAnimEventWithStringParameter_CloakStart
 
 #if CLIENT
-//global function ClientCodeCallback_GetScriptAnimSkinIndex
-global function ClientCodeCallback_HandleClientAnimEvent
+	// global function ClientCodeCallback_GetScriptAnimSkinIndex
+	global function ClientCodeCallback_HandleClientAnimEvent
 #endif
 
 global struct AnimEventData
@@ -40,9 +39,9 @@ global struct AnimEventData
 
 global struct TokenizedAnimEventData
 {
-	string                                    eventName
+	string eventName
 	void functionref( entity, array<string> ) callback
-	var                                       optionalVar
+	var optionalVar
 }
 
 AnimEventData function MakeAnimEventData( string eventName, void functionref( entity ) callback, var optionalVar = null )
@@ -67,9 +66,8 @@ TokenizedAnimEventData function GetTokenizedAnimEventDataForEvent( entity ent, s
 }
 struct
 {
-	table<string,int> effectImpactTable
+	table<string, int> effectImpactTable
 } file
-
 
 void function AnimEvents_Init()
 {
@@ -108,7 +106,7 @@ void function RegisterImpactTable( string name )
 	file.effectImpactTable[ name ] <- PrecacheImpactEffectTable( name )
 }
 
-int function GetImpactTableIndex( string id  )
+int function GetImpactTableIndex( string id )
 {
 	if ( id in file.effectImpactTable )
 		return file.effectImpactTable[ id ]
@@ -158,7 +156,6 @@ var function GetOptionalTokenizedAnimEventVar( entity ent, string eventName )
 	return animEventData.optionalVar
 }
 
-
 void function AddAnimEventTokenized( entity ent, string eventName, void functionref( entity ent, array<string> tokens ) func, var optionalVar = null )
 {
 	Assert( !HasAnimEventTokenized( ent, eventName ), "Already added anim event " + eventName + " for " + ent )
@@ -170,19 +167,16 @@ void function AddAnimEventTokenized( entity ent, string eventName, void function
 	ent.e.tokenizedAnimEventDataForEntity[ eventName ] <- animEventData
 }
 
-
 void function DeleteAnimEventTokenized( entity ent, string eventName )
 {
 	Assert( HasAnimEventTokenized( ent, eventName ) )
 	delete ent.e.tokenizedAnimEventDataForEntity[ eventName ]
 }
 
-
 bool function HasAnimEventTokenized( entity ent, string eventName )
 {
 	return eventName in ent.e.tokenizedAnimEventDataForEntity
 }
-
 
 void function RunAnimEventTokenizedCallbacks( entity ent, string eventName, array<string> tokens )
 {
@@ -191,20 +185,21 @@ void function RunAnimEventTokenizedCallbacks( entity ent, string eventName, arra
 }
 // when this guy animates and hits an AE_SV_VSCRIPT_CALLBACK or AE_CL_VSCRIPT_CALLBACK event, he will
 // call the function registered to the given name
-void function AddGlobalAnimEvent( string name, void functionref(entity) func )
+void function AddGlobalAnimEvent( string name, void functionref( entity ) func )
 {
-#if SERVER
-	Assert( !( name in svGlobal.globalAnimEventCallbacks ), "Already created global anim event " + name )
-	svGlobal.globalAnimEventCallbacks[ name ] <- func
-#elseif CLIENT
-	Assert( !( name in clGlobal.globalAnimEventCallbacks ), "Already created global anim event " + name )
-	clGlobal.globalAnimEventCallbacks[ name ] <- func
-#endif
+	#if SERVER
+		Assert( !( name in svGlobal.globalAnimEventCallbacks ), "Already created global anim event " + name )
+		svGlobal.globalAnimEventCallbacks[ name ] <- func
+	#elseif CLIENT
+		Assert( !( name in clGlobal.globalAnimEventCallbacks ), "Already created global anim event " + name )
+		clGlobal.globalAnimEventCallbacks[ name ] <- func
+	#endif
 }
 
 // use this when the callback name should be tokenised ex: "set_skin:1"
-// AddGlobalAnimEventTokenize( "set_skin", GlobalAnimEvent_SetSkin ). Add an anim event like "set_skin:1" and a tokenized array will be passed to the function as ["set_skin","1"]
-void function AddGlobalAnimEventTokenize( string name, void functionref(entity,array<string>) func )
+// AddGlobalAnimEventTokenize( "set_skin", GlobalAnimEvent_SetSkin ). Add an anim event like
+// "set_skin:1" and a tokenized array will be passed to the function as ["set_skin","1"]
+void function AddGlobalAnimEventTokenize( string name, void functionref( entity, array<string> ) func )
 {
 	#if SERVER
 		Assert( !( name in svGlobal.globalAnimEventTokenizeCallbacks ), "Already created global anim event " + name )
@@ -216,56 +211,56 @@ void function AddGlobalAnimEventTokenize( string name, void functionref(entity,a
 }
 
 #if SERVER
-void function GlobalAnimEventWithStringParameter_Signal( entity guy, string msg )
-{
-	guy.Signal( msg, { signal = msg } )
-}
-
-void function GlobalAnimEventWithStringParameter_WorldSound( entity guy, string msg )
-{
-	array<string> tokens = split( msg, WHITESPACE_CHARACTERS )
-	string sound         = tokens[0]
-	vector origin
-	if ( tokens.len() == 1 )
+	void function GlobalAnimEventWithStringParameter_Signal( entity guy, string msg )
 	{
-		origin = guy.GetOrigin()
-	}
-	else
-	{
-		string tag = tokens[1]
-		int index  = guy.LookupAttachment( tag )
-		origin = guy.GetAttachmentOrigin( index )
+		guy.Signal( msg, { signal = msg } )
 	}
 
-	EmitSoundAtPosition( TEAM_ANY, origin, sound, guy )
-}
+	void function GlobalAnimEventWithStringParameter_WorldSound( entity guy, string msg )
+	{
+		array<string> tokens = split( msg, WHITESPACE_CHARACTERS )
+		string sound = tokens[ 0 ]
+		vector origin
+		if ( tokens.len() == 1 )
+		{
+			origin = guy.GetOrigin()
+		}
+		else
+		{
+			string tag = tokens[ 1 ]
+			int index = guy.LookupAttachment( tag )
+			origin = guy.GetAttachmentOrigin( index )
+		}
 
-void function GlobalAnimEventWithStringParameter_FlagSet( entity guy, string msg )
-{
-	//printl( "FLAG SET " + msg )
-	FlagSet( msg )
-}
+		EmitSoundAtPosition( TEAM_ANY, origin, sound, guy )
+	}
+
+	void function GlobalAnimEventWithStringParameter_FlagSet( entity guy, string msg )
+	{
+		// printl( "FLAG SET " + msg )
+		FlagSet( msg )
+	}
 #endif // server
 
-//"cloak_start:duration fadein"
+// "cloak_start:duration fadein"
 void function GlobalAnimEventWithStringParameter_CloakStart( entity guy, string msg )
 {
 	array<string> tokens = split( msg, WHITESPACE_CHARACTERS )
-	float duration = float( tokens[0] )
-	float fadeIn = float( tokens[1] )
+	float duration = float( tokens[ 0 ] )
+	float fadeIn = float( tokens[ 1 ] )
 
 	guy.SetCanCloak( true )
 
 	if ( guy.CanCloak() == true )
 	{
-		//guy.SetCloakDuration( fadeIn, duration, 0.1 )
+		// guy.SetCloakDuration( fadeIn, duration, 0.1 )
 		printt( "AnimEvent: EnableCloak entity: " + guy )
 		printt( "AnimEvent: EnableCloak DURATION: " + duration )
 		printt( "AnimEvent: EnableCloak FADE IN: " + fadeIn )
 	}
 	else
 	{
-		printt( "AnimEvent: Cant Cloak: "  + guy )
+		printt( "AnimEvent: Cant Cloak: " + guy )
 	}
 }
 
@@ -273,194 +268,194 @@ void function SendSignalFromTokens( entity self, array<string> tokens )
 {
 	if ( tokens.len() == 2 )
 	{
-		self.Signal( tokens[1], { signal = tokens[1] } )
+		self.Signal( tokens[ 1 ], { signal = tokens[ 1 ] } )
 	}
 	else
 	{
-		self.Signal( tokens[1], { signal = tokens[1], parm = tokens[2] } )
+		self.Signal( tokens[ 1 ], { signal = tokens[ 1 ], parm = tokens[ 2 ] } )
 	}
 }
 
 #if CLIENT
-void function ClientCodeCallback_HandleClientAnimEvent( entity self, string eventString )
-{
-	if ( HasAnimEvent( self, eventString ) )
-		thread RunAnimEventCallbacks( self, eventString )
-
-	array<string> tokens = split( eventString, ":" )
-	string eventName = tokens[0]
-
-	if ( eventName in clGlobal.clGlobalAnimEventTokenizeCallbacks )
+	void function ClientCodeCallback_HandleClientAnimEvent( entity self, string eventString )
 	{
-		thread clGlobal.clGlobalAnimEventTokenizeCallbacks[ eventName ]( self, tokens )
-		return
-	}
+		if ( HasAnimEvent( self, eventString ) )
+			thread RunAnimEventCallbacks( self, eventString )
 
-	if ( eventName in clGlobal.globalAnimEventCallbacks )
-	{
-		thread clGlobal.globalAnimEventCallbacks[ eventName ]( self )
-		return
-	}
+		array<string> tokens = split( eventString, ":" )
+		string eventName = tokens[ 0 ]
 
-	// TODO: turn these into callbacks
-	switch ( eventName )
-	{
-		case "signal":
-			SendSignalFromTokens( self, tokens )
-			break
+		if ( eventName in clGlobal.clGlobalAnimEventTokenizeCallbacks )
+		{
+			thread clGlobal.clGlobalAnimEventTokenizeCallbacks[ eventName ]( self, tokens )
+			return
+		}
 
-		case "level_signal":
-			clGlobal.levelEnt.Signal( tokens[1] )
-			break
+		if ( eventName in clGlobal.globalAnimEventCallbacks )
+		{
+			thread clGlobal.globalAnimEventCallbacks[ eventName ]( self )
+			return
+		}
 
-		case "grenade_indicator":
+		// TODO: turn these into callbacks
+		switch ( eventName )
+		{
+			case "signal":
+				SendSignalFromTokens( self, tokens )
+				break
 
-			int damageDef
-			switch ( tokens[1] )
-			{
-				case "damagedef_frag_drone_throwable":
-					entity boss = self.GetBossPlayer()
-					if ( IsValid( boss ) && boss.IsPlayer() )
-						damageDef = damagedef_frag_drone_throwable_PLAYER
-					else
-						damageDef = damagedef_frag_drone_throwable_NPC
+			case "level_signal":
+				clGlobal.levelEnt.Signal( tokens[ 1 ] )
+				break
+
+			case "grenade_indicator":
+
+				int damageDef
+				switch ( tokens[ 1 ] )
+				{
+					case "damagedef_frag_drone_throwable":
+						entity boss = self.GetBossPlayer()
+						if ( IsValid( boss ) && boss.IsPlayer() )
+							damageDef = damagedef_frag_drone_throwable_PLAYER
+						else
+							damageDef = damagedef_frag_drone_throwable_NPC
+						break
+
+					default:
+						Assert( 0, "No mapping exists for damageDef " + tokens[ 1 ] )
+						break
+				}
+
+				float damageRadius = float( expect int( Dev_DamageDef_GetSettingByKeyField( damageDef, "radius" ) ) )
+
+				entity player = GetLocalViewPlayer()
+
+				if ( IsAlive( self ) )
+					thread GrenadeArrowThink( player, self, damageRadius, 0, false )
+				break
+
+			case "cloak_start":
+				GlobalAnimEventWithStringParameter_CloakStart( self, tokens[ 1 ] )
+				break
+
+			case "pet_titan_1p_sound":
+				Assert( tokens.len() == 2 )
+				Assert( self.IsTitan() )
+				entity player = GetLocalViewPlayer()
+				if ( self.GetBossPlayerName() == player.GetPlayerName() )
+				{
+					// printt( "local player is boss player!" )
+					// printt( "Emit sound: " + tokens[1] + " on " + self )
+					EmitSoundOnEntity( self, tokens[ 1 ] )
+				}
+				break
+
+			case "pet_titan_3p_sound":
+				Assert( tokens.len() == 2 )
+				Assert( self.IsTitan() )
+				entity player = GetLocalViewPlayer()
+				if ( self.GetBossPlayerName() != player.GetPlayerName() )
+				{
+					// printt( "local player is not boss player!" )
+					// printt( "Emit sound: " + tokens[1] + " on " + self )
+					EmitSoundOnEntity( self, tokens[ 1 ] )
+				}
+				break
+
+			case "screenblur":
+				Assert( tokens.len() == 3 )
+				float blur = float( tokens[ 1 ] )
+				float blendtime = float( tokens[ 2 ] ) / 30
+				printt( "blur", blur, blendtime )
+				SetScreenBlur( blur, blendtime, EASING_SINE_INOUT )
+				break
+
+			case "fade_to_black":
+				Assert( tokens.len() == 2 )
+				entity player = GetLocalViewPlayer()
+				float fadetime = float( tokens[ 1 ] ) / 30
+				ScreenFade( player, 0, 0, 0, 255, fadetime, 10, FFADE_OUT | FFADE_PURGE )
+				break
+
+			case "fade_from_black":
+				Assert( tokens.len() == 2 )
+				entity player = GetLocalViewPlayer()
+				float fadetime = float( tokens[ 1 ] ) / 30
+				ScreenFade( player, 0, 0, 0, 255, fadetime, 0.1, FFADE_IN | FFADE_PURGE ) // 0.1 hold to fix issue with lerp
+				// 	ScreenFade( player, 0, 0, 0, 255, fadetime, 0.0, FFADE_IN | FFADE_PURGE )
+				break
+
+			case "screenshake":
+				// ex: "screenshake:5:20:3: // amplitude = 5,  frequency = 20, duration 3
+				Assert( tokens.len() == 4 )
+				ClientScreenShake( float( tokens[ 1 ] ), float( tokens[ 2 ] ), float( tokens[ 3 ] ), < 0, 0, 0 > )
+				break
+
+			case "hide_cockpit":
+				{
+					entity player = GetLocalViewPlayer()
+					entity proxy = player.GetFirstPersonProxy()
+					if ( IsValid( proxy ) && proxy == self )
+						player.GetCockpit().Hide()
 					break
+				}
+				// Best to do it like this instead of using the signalling functionality above
+				// since the above functionality is for signalling the animating entity,
+				// i.e. the prop dynamic animating instead of the player seeing the animation
 
-				default:
-					Assert( 0, "No mapping exists for damageDef " + tokens[1] )
+			case "close_vdu":
+				{
+					entity player = GetLocalViewPlayer()
+					player.Signal( "ConversationOver" )
 					break
-			}
+				}
 
-			float damageRadius = float( expect int( Dev_DamageDef_GetSettingByKeyField( damageDef, "radius" ) ) )
+			case "vdu_static_light":
+				{
+					break
+				}
 
-			entity player = GetLocalViewPlayer()
+			case "vdu_static_heavy":
+				{
+					break
+				}
 
-			if ( IsAlive( self ) )
-				thread GrenadeArrowThink( player, self, damageRadius, 0, false )
-			break
-		case "cloak_start":
-			GlobalAnimEventWithStringParameter_CloakStart( self, tokens[1] )
-			break
+			case "vdu_static_off":
+				{
+					break
+				}
 
-		case "pet_titan_1p_sound":
-			Assert( tokens.len() == 2 )
-			Assert( self.IsTitan() )
-			entity player = GetLocalViewPlayer()
-			if ( self.GetBossPlayerName() == player.GetPlayerName() )
-			{
-				//printt( "local player is boss player!" )
-				//printt( "Emit sound: " + tokens[1] + " on " + self )
-				EmitSoundOnEntity( self, tokens[1] )
-			}
-			break
+			case "screen_blackout":
+				{
+					printt( "We got screen blackout event!" )
+					break
+				}
 
-		case "pet_titan_3p_sound":
-			Assert( tokens.len() == 2 )
-			Assert( self.IsTitan() )
-			entity player = GetLocalViewPlayer()
-			if ( self.GetBossPlayerName() != player.GetPlayerName() )
-			{
-				//printt( "local player is not boss player!" )
-				//printt( "Emit sound: " + tokens[1] + " on " + self )
-				EmitSoundOnEntity( self, tokens[1] )
-			}
-			break
+			case "vdu_close":
+				{
+					break
+				}
 
-		case "screenblur":
-			Assert( tokens.len() == 3 )
-			float blur = float( tokens[1] )
-			float blendtime = float( tokens[2] ) / 30
-			printt( "blur", blur, blendtime )
-			SetScreenBlur( blur, blendtime, EASING_SINE_INOUT )
-			break
-
-		case "fade_to_black":
-			Assert( tokens.len() == 2 )
-			entity player = GetLocalViewPlayer()
-			float fadetime = float( tokens[1] ) / 30
-			ScreenFade( player, 0, 0, 0, 255, fadetime, 10, FFADE_OUT | FFADE_PURGE )
-			break
-
-		case "fade_from_black":
-			Assert( tokens.len() == 2 )
-			entity player = GetLocalViewPlayer()
-			float fadetime = float( tokens[1] ) / 30
-			ScreenFade( player, 0, 0, 0, 255, fadetime, 0.1, FFADE_IN | FFADE_PURGE ) //0.1 hold to fix issue with lerp
-			//	ScreenFade( player, 0, 0, 0, 255, fadetime, 0.0, FFADE_IN | FFADE_PURGE )
-			break
-
-		case "screenshake":
-			// ex: "screenshake:5:20:3: // amplitude = 5,  frequency = 20, duration 3
-			Assert( tokens.len() == 4 )
-			ClientScreenShake( float( tokens[1] ), float( tokens[2] ), float( tokens[3] ), <0,0,0> )
-			break
-
-		case "hide_cockpit":
-		{
-			entity player = GetLocalViewPlayer()
-			entity proxy = player.GetFirstPersonProxy()
-			if ( IsValid( proxy ) && proxy == self )
-				player.GetCockpit().Hide()
-			break
-		}
-
-		//Best to do it like this instead of using the signalling functionality above
-		//since the above functionality is for signalling the animating entity,
-		//i.e. the prop dynamic animating instead of the player seeing the animation
-		case "close_vdu":
-		{
-			entity player = GetLocalViewPlayer()
-			player.Signal( "ConversationOver" )
-			break
-		}
-
-		case "vdu_static_light":
-		{
-			break
-		}
-
-		case "vdu_static_heavy":
-		{
-			break
-		}
-
-		case "vdu_static_off":
-		{
-			break
-		}
-
-		case "screen_blackout" :
-		{
-			printt( "We got screen blackout event!" )
-			break
-		}
-
-		case "vdu_close" :
-		{
-			break
-		}
-
-		case "mp_frag_drone_fx":
-		{
-			thread PlayWarningFXOnMPFragDrone( self ) //Can't just do AE_CL_CREATE_PARTICLE_EFFECT because those effects are only stopped when the entity is destroyed as opposed to killed. See bug 159462
-			break
-		}
-
-	/*	Want to print error warning message but other valid animevents are causing a warnings. Such as HMN_Jump_Jet
+			case "mp_frag_drone_fx":
+				{
+					thread PlayWarningFXOnMPFragDrone( self ) // Can't just do AE_CL_CREATE_PARTICLE_EFFECT because those effects are only stopped when the entity is destroyed as opposed to killed. See bug 159462
+					break
+				}
+				/*	Want to print error warning message but other valid animevents are causing a warnings. Such as HMN_Jump_Jet
 		default:
 		{
 			Warning( "Unhandled AE_SV_VSCRIPT_CALLBACK event: " + eventString )
 		}
-	*/
+*/
+		}
 	}
-}
 #endif // client
 
 void function GlobalAnimEvent_Hide( entity guy )
 {
 	#if CLIENT
-	if ( !guy.IsClientOnly() )
-		return
+		if ( !guy.IsClientOnly() )
+			return
 	#endif
 
 	guy.Hide()
@@ -480,15 +475,17 @@ void function GlobalAnimEvent_Show( entity guy )
 void function GlobalAnimEvent_HideBodygroupReliable( entity ent, array<string> tokens )
 {
 	#if(CLIENT)
-		if ( !ent.IsClientOnly() )
-			return
+	if ( !ent.IsClientOnly() )
+		return
 	#endif
 
-	int bodyGroupIndex = ent.FindBodygroup( tokens[1] )
-	int bodyGroupStateStart = int( tokens[2] )
-	int bodyGroupStateEnd = int( tokens[3] )
+	int bodyGroupIndex = ent.FindBodygroup( tokens[ 1 ] )
+	int bodyGroupStateStart = int( tokens[ 2 ] )
+	int bodyGroupStateEnd = int( tokens[ 3 ] )
 
-	thread __ReliableCallbackThread( ent, ["HideBodyGroupReliable"],
+	thread __ReliableCallbackThread(
+		ent,
+		[ "HideBodyGroupReliable" ],
 		void function( entity ent ) : ( bodyGroupIndex, bodyGroupStateStart )
 		{
 			if ( IsValid( ent ) )
@@ -498,14 +495,15 @@ void function GlobalAnimEvent_HideBodygroupReliable( entity ent, array<string> t
 		{
 			if ( IsValid( ent ) )
 				ent.SetBodygroupModelByIndex( bodyGroupIndex, bodyGroupStateEnd )
-		} )
+		}
+	)
 }
 
 void function GlobalAnimEvent_EndHideBodygroupReliable( entity guy, array<string> tokens )
 {
 	#if(CLIENT)
-		if ( !guy.IsClientOnly() )
-			return
+	if ( !guy.IsClientOnly() )
+		return
 	#endif
 
 	//
@@ -519,7 +517,7 @@ void function GlobalAnimEvent_HideReliable( entity ent )
 			return
 	#endif
 
-	thread __ReliableCallbackThread( ent, ["HideReliable"], HideEnt, ShowEnt )
+	thread __ReliableCallbackThread( ent, [ "HideReliable" ], HideEnt, ShowEnt )
 }
 
 void function HideEnt( entity ent )
@@ -567,7 +565,6 @@ void function GlobalAnimEvent_FadeOverTime( entity ent, array<string> tokens )
 
 void function GlobalAnimEvent_FadeIntensityOverTime( entity ent, array<string> tokens )
 {
-
 	//
 	Assert( tokens.len() == 4 )
 
@@ -575,17 +572,15 @@ void function GlobalAnimEvent_FadeIntensityOverTime( entity ent, array<string> t
 	float fadeFrom = float( tokens[ 2 ] )
 	float fadeTo = float( tokens[ 3 ] )
 
-
 	if ( fadeTime > 0 )
 		thread PROTO_FadeModelIntensityOverTime( ent, fadeTime, fadeFrom, fadeTo )
 	else
 		ent.kv.intensity = fadeTo
-
 }
 void function GlobalAnimEvent_SetSkin( entity model, array<string> tokens )
 {
 	// ex: "set_skin:1"
 	Assert( tokens.len() == 2 )
-	int skin = int( tokens[1] )
+	int skin = int( tokens[ 1 ] )
 	model.SetSkin( skin )
 }

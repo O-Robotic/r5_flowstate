@@ -16,7 +16,6 @@ struct
 	#endif // PS4_PROG
 } file
 
-
 void function InitMainMenu( var newMenuArg )
 {
 	var menu = GetMenu( "MainMenu" )
@@ -40,7 +39,6 @@ void function InitMainMenu( var newMenuArg )
 	file.signedInDisplay = Hud_GetChild( menu, "SignInDisplay" )
 }
 
-
 void function OnMainMenu_Show()
 {
 	//
@@ -56,12 +54,10 @@ void function OnMainMenu_Show()
 	Chroma_MainMenu()
 }
 
-
 void function OnMainMenu_Close()
 {
 	HidePanel( GetPanel( "MainMenuPanel" ) )
 }
-
 
 void function ActivatePanel( var panel )
 {
@@ -77,7 +73,6 @@ void function ActivatePanel( var panel )
 	ShowPanel( panel )
 }
 
-
 void function OnMainMenu_NavigateBack()
 {
 	if ( IsSearchingForPartyServer() )
@@ -90,7 +85,6 @@ void function OnMainMenu_NavigateBack()
 		OpenConfirmExitToDesktopDialog()
 	#endif // PC_PROG
 }
-
 
 int function GetUserSignInState()
 {
@@ -105,7 +99,7 @@ int function GetUserSignInState()
 		}
 		else if ( !Console_IsSignedIn() && !Console_SkippedSignIn() )
 		{
-			//printt( "Console_IsSignedIn():", Console_IsSignedIn(), "Console_SkippedSignIn:", Console_SkippedSignIn() )
+			// printt( "Console_IsSignedIn():", Console_IsSignedIn(), "Console_SkippedSignIn:", Console_SkippedSignIn() )
 			return userSignInState.SIGNED_OUT
 		}
 
@@ -113,7 +107,6 @@ int function GetUserSignInState()
 	#endif
 	return userSignInState.SIGNED_IN
 }
-
 
 void function UpdateSignedInState()
 {
@@ -133,12 +126,11 @@ void function LaunchMP()
 	AttemptLaunch()
 }
 
-
 void function AttemptLaunch()
 {
 	if ( uiGlobal.launching == eLaunching.FALSE )
 		return
-	Assert( uiGlobal.launching == eLaunching.MULTIPLAYER ||	uiGlobal.launching == eLaunching.MULTIPLAYER_INVITE )
+	Assert( uiGlobal.launching == eLaunching.MULTIPLAYER || uiGlobal.launching == eLaunching.MULTIPLAYER_INVITE )
 
 	#if CONSOLE_PROG
 		if ( !IsEULAAccepted() )
@@ -168,7 +160,10 @@ void function AttemptLaunch()
 	#endif // PS4_PROG
 
 	const int CURRENT_INTRO_VIDEO_VERSION = 3
-	if ( (GetIntroViewedVersion() < CURRENT_INTRO_VIDEO_VERSION) || (InputIsButtonDown( KEY_LSHIFT ) && InputIsButtonDown( KEY_LCONTROL ))  || (InputIsButtonDown( BUTTON_TRIGGER_LEFT_FULL ) && InputIsButtonDown( BUTTON_TRIGGER_RIGHT_FULL )) )
+	if (
+		( GetIntroViewedVersion() < CURRENT_INTRO_VIDEO_VERSION ) || ( InputIsButtonDown( KEY_LSHIFT ) && InputIsButtonDown( KEY_LCONTROL ) ) ||
+		( InputIsButtonDown( BUTTON_TRIGGER_LEFT_FULL ) && InputIsButtonDown( BUTTON_TRIGGER_RIGHT_FULL ) )
+	)
 	{
 		if ( GetActiveMenu() == GetMenu( "PlayVideoMenu" ) )
 			return
@@ -189,15 +184,14 @@ void function AttemptLaunch()
 	#endif // PS4_PROG
 }
 
-
 #if PS4_PROG
-void function PS4_ChatRestrictionNotice()
-{
-	Plat_ShowChatRestrictionNotice()
-	while ( Plat_IsSystemMessageDialogOpen() )
-		WaitFrame()
+	void function PS4_ChatRestrictionNotice()
+	{
+		Plat_ShowChatRestrictionNotice()
+		while ( Plat_IsSystemMessageDialogOpen() )
+			WaitFrame()
 
-	file.chatRestrictionNoticeJustHandled = true
-	PrelaunchValidateAndLaunch()
-}
+		file.chatRestrictionNoticeJustHandled = true
+		PrelaunchValidateAndLaunch()
+	}
 #endif // PS4_PROG

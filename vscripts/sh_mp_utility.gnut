@@ -4,7 +4,7 @@ globalize_all_functions
 
 struct
 {
-	table<string,table<string,int> > mapModeScoreLimits
+	table<string, table<string, int> > mapModeScoreLimits
 } file
 
 int function GetRoundScoreLimit_FromPlaylist()
@@ -30,7 +30,7 @@ bool function GameMode_HasMapSpecificScoreLimits( string gameType )
 {
 	if ( gameType in file.mapModeScoreLimits )
 	{
-		if ( GetMapName() in file.mapModeScoreLimits[gameType] )
+		if ( GetMapName() in file.mapModeScoreLimits[ gameType ] )
 			return true
 	}
 	return false
@@ -38,13 +38,13 @@ bool function GameMode_HasMapSpecificScoreLimits( string gameType )
 
 int function GameMode_GetMapSpecificScoreLimit( string gameType )
 {
-	return file.mapModeScoreLimits[gameType][GetMapName()]
+	return file.mapModeScoreLimits[ gameType ][ GetMapName() ]
 }
 
-void function GameMode_SetMapSpecificScoreLimit( table<string,int> mapModeScoreTable, string gameType )
+void function GameMode_SetMapSpecificScoreLimit( table<string, int> mapModeScoreTable, string gameType )
 {
 	Assert( !( gameType in file.mapModeScoreLimits ), "GAMETYPE has already been added to mapModeScoreLimits" )
-	file.mapModeScoreLimits[gameType] <- mapModeScoreTable
+	file.mapModeScoreLimits[ gameType ] <- mapModeScoreTable
 }
 
 bool function IsSuddenDeathGameMode()
@@ -76,7 +76,7 @@ bool function IsRoundWinningKillReplayPlaying()
 	return expect bool( level.nv.roundWinningKillReplayPlaying )
 }
 
-bool function HasRoundScoreLimitBeenReached() //Different from RoundScoreLimit_Complete in that it only checks to see if the score required has been reached. Allows us to use it on the client to cover 90% of the cases we want
+bool function HasRoundScoreLimitBeenReached() // Different from RoundScoreLimit_Complete in that it only checks to see if the score required has been reached. Allows us to use it on the client to cover 90% of the cases we want
 {
 	if ( !IsRoundBased() )
 		return false
@@ -98,19 +98,23 @@ bool function HasRoundScoreLimitBeenReached() //Different from RoundScoreLimit_C
 bool function IsTitanAvailable( entity player )
 {
 	var varIndex = ( player.GetEntIndex() - 1 ) / 32
-	var shiftIndex = player.GetEntIndex() - 1 - (varIndex*32)
-	var elimMask = (1 << shiftIndex)
+	var shiftIndex = player.GetEntIndex() - 1 - ( varIndex * 32 )
+	var elimMask = ( 1 << shiftIndex )
 
-	switch( varIndex )
+	switch ( varIndex )
 	{
 		case 0:
-			return ( level.nv.titanAvailableBits0 & elimMask) != 0
+			return ( level.nv.titanAvailableBits0 & elimMask ) != 0
+
 		case 1:
-			return ( level.nv.titanAvailableBits1 & elimMask) != 0
+			return ( level.nv.titanAvailableBits1 & elimMask ) != 0
+
 		case 2:
-			return ( level.nv.titanAvailableBits2 & elimMask) != 0
+			return ( level.nv.titanAvailableBits2 & elimMask ) != 0
+
 		case 3:
-			return ( level.nv.titanAvailableBits3 & elimMask) != 0
+			return ( level.nv.titanAvailableBits3 & elimMask ) != 0
+
 		default:
 			unreachable
 	}
@@ -120,19 +124,23 @@ bool function IsTitanAvailable( entity player )
 bool function IsRespawnAvailable( entity player )
 {
 	var varIndex = ( player.GetEntIndex() - 1 ) / 32
-	var shiftIndex = player.GetEntIndex() - 1 - (varIndex*32)
-	var elimMask = (1 << shiftIndex)
+	var shiftIndex = player.GetEntIndex() - 1 - ( varIndex * 32 )
+	var elimMask = ( 1 << shiftIndex )
 
-	switch( varIndex )
+	switch ( varIndex )
 	{
 		case 0:
-			return ( level.nv.respawnAvailableBits0 & elimMask) != 0
+			return ( level.nv.respawnAvailableBits0 & elimMask ) != 0
+
 		case 1:
-			return ( level.nv.respawnAvailableBits1 & elimMask) != 0
+			return ( level.nv.respawnAvailableBits1 & elimMask ) != 0
+
 		case 2:
-			return ( level.nv.respawnAvailableBits2 & elimMask) != 0
+			return ( level.nv.respawnAvailableBits2 & elimMask ) != 0
+
 		case 3:
-			return ( level.nv.respawnAvailableBits3 & elimMask) != 0
+			return ( level.nv.respawnAvailableBits3 & elimMask ) != 0
+
 		default:
 			unreachable
 	}
@@ -143,8 +151,8 @@ bool function IsPrivateMatchSpectator( entity player )
 {
 	// JFS
 	#if SERVER
-	if ( !player.p.clientScriptInitialized )
-		return false
+		if ( !player.p.clientScriptInitialized )
+			return false
 	#endif
 
 	if ( IsPrivateMatch() && player.GetPersistentVarAsInt( "privateMatchState" ) == 1 )
@@ -154,19 +162,18 @@ bool function IsPrivateMatchSpectator( entity player )
 }
 
 #if CLIENT
-void function SendFPSToServer()
-{
-	//printt( "######################" )
-	//printt( "ReportFPS ON CLIENT!!!" )
-	//printt( "Direction:", direction )
-	int frameRate = int( GetClientFPS() + 0.5 )
-	//int frameRate = RandomInt(60)
-	//printt( "FrameRate:", frameRate )
-	//printt( "######################" )
+	void function SendFPSToServer()
+	{
+		// printt( "######################" )
+		// printt( "ReportFPS ON CLIENT!!!" )
+		// printt( "Direction:", direction )
+		int frameRate = int( GetClientFPS() + 0.5 )
+		// int frameRate = RandomInt(60)
+		// printt( "FrameRate:", frameRate )
+		// printt( "######################" )
 
-	entity player = GetLocalClientPlayer()
-	player.ClientCommand( "CurrentFPS " + frameRate )
-}
+		entity player = GetLocalClientPlayer()
+		player.ClientCommand( "CurrentFPS " + frameRate )
+	}
 #endif
-
 

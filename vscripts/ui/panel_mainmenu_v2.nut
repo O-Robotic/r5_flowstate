@@ -8,7 +8,6 @@ struct
 	var status
 
 	bool is_working
-	
 } file
 
 void function InitR5RMainMenuPanel( var panel )
@@ -17,7 +16,7 @@ void function InitR5RMainMenuPanel( var panel )
 	RegisterSignal( "EndSearchForPartyServerTimeout" )
 	RegisterSignal( "SetLaunchState" )
 	RegisterSignal( "MainMenu_Think" )
-	
+
 	file.panel = GetPanel( "MainMenuPanel" )
 	file.menu = GetParentMenu( file.panel )
 	file.launchButton = Hud_GetChild( panel, "LaunchButton" )
@@ -38,23 +37,21 @@ void function OpenEULAReviewFromFooter( var button )
 
 void function LaunchButton_OnActivate( var button )
 {
-	if( file.is_working )
+	if ( file.is_working )
 		return
 
-	if( developer() ) //(mk): must use function call developer() here
+	if ( developer() ) // (mk): must use function call developer() here
 	{
-		if( !HasSeenDevWarning() && GetConVarInt( "show_dev_warning_dialogue" ) == 1 )
+		if ( !HasSeenDevWarning() && GetConVarInt( "show_dev_warning_dialogue" ) == 1 )
 		{
 			OpenDevWarningDialog()
 			return
 		}
-		
 		#if ( false ) //for npp
-		
-		#endif 
+		#endif
 	}
-	
-	if( !IsEULAAccepted() && !HasSeenEula() ) //(mk): Force open eula as a fallback during continue click if not accepted and also not seen.
+
+	if ( !IsEULAAccepted() && !HasSeenEula() ) // (mk): Force open eula as a fallback during continue click if not accepted and also not seen.
 	{
 		OpenEULADialog( false )
 		return
@@ -68,16 +65,16 @@ void function LaunchLobby()
 	file.is_working = true
 
 	ShowSpinner( true )
-	
+
 	#if LISTEN_SERVER
 		wait 1
 		CreateServer( "Lobby", "", "mp_lobby", "dev_default", eServerVisibility.OFFLINE )
-	#else 
-		wait 1 //(mk): for effect
+	#else
+		wait 1 // (mk): for effect
 		IsClientModeWarningDialog( true )
 		OpenDevWarningDialog()
 	#endif // LISTEN_SERVER
-	
+
 	ShowSpinner( false )
 
 	file.is_working = false
@@ -95,19 +92,19 @@ void function OnMainMenuPanel_Show( var panel )
 	var statusRui = Hud_GetRui( Hud_GetChild( file.panel, "Status" ) )
 
 	RuiSetGameTime( statusDetailsRui, "initTime", Time() )
-	RuiSetString( statusRui, "prompt", Localize("#MAINMENU_CONTINUE") )
+	RuiSetString( statusRui, "prompt", Localize( "#MAINMENU_CONTINUE" ) )
 	RuiSetBool( statusRui, "showPrompt", false )
 	RuiSetBool( statusRui, "showSpinner", true )
 	Hud_SetVisible( file.launchButton, false )
-	
+
 	thread WaitToShowMainMenu()
 }
 
 void function WaitToShowMainMenu()
 {
-	while( uiGlobal.bIsAutoLoadingLobby ) //(mk): when leaving a match via menu, scripts will attempt to auto load lobby in listen server. Wait for that state to prevent a crash from attempting to launch two servers on different threads
+	while ( uiGlobal.bIsAutoLoadingLobby ) // (mk): when leaving a match via menu, scripts will attempt to auto load lobby in listen server. Wait for that state to prevent a crash from attempting to launch two servers on different threads
 		WaitFrame()
-		
+
 	ShowSpinner( false )
 	Hud_SetVisible( file.launchButton, true )
 }

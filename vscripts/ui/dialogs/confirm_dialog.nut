@@ -41,7 +41,6 @@ void function InitConfirmDialog( var newMenuArg )
 	AddMenuEventHandler( menu, eUIEvent.MENU_NAVIGATE_BACK, ConfirmDialog_OnNavigateBack )
 }
 
-
 void function InitOKDialog( var newMenuArg )
 {
 	var menu = GetMenu( "OKDialog" )
@@ -54,7 +53,6 @@ void function InitOKDialog( var newMenuArg )
 	AddMenuEventHandler( menu, eUIEvent.MENU_CLOSE, ConfirmDialog_OnClose )
 	AddMenuEventHandler( menu, eUIEvent.MENU_NAVIGATE_BACK, ConfirmDialog_OnNavigateBack )
 }
-
 
 void function OpenConfirmDialogFromData( ConfirmDialogData dialogData )
 {
@@ -71,7 +69,6 @@ void function OpenConfirmDialogFromData( ConfirmDialogData dialogData )
 	AdvanceMenu( GetMenu( "ConfirmDialog" ) )
 }
 
-
 void function OpenABDialogFromData( ConfirmDialogData dialogData )
 {
 	Assert( file.showDialogData == null )
@@ -85,7 +82,6 @@ void function OpenABDialogFromData( ConfirmDialogData dialogData )
 	AdvanceMenu( GetMenu( "ConfirmDialog" ) )
 }
 
-
 void function OpenOKDialogFromData( ConfirmDialogData dialogData )
 {
 	Assert( file.showDialogData == null )
@@ -98,7 +94,6 @@ void function OpenOKDialogFromData( ConfirmDialogData dialogData )
 	AdvanceMenu( GetMenu( "OKDialog" ) )
 }
 
-
 void function Dialog_OnOpen()
 {
 	Assert( file.showDialogData != null )
@@ -109,26 +104,25 @@ void function Dialog_OnOpen()
 	RuiSetString( contentRui, "messageText", _confirmData().messageText )
 	RuiSetAsset( contentRui, "contextImage", _confirmData().contextImage )
 
-	if ( _confirmData().timerEndTime != -1  )
+	if ( _confirmData().timerEndTime != -1 )
 		RuiSetGameTime( contentRui, "endTime", _confirmData().timerEndTime )
 
 	if ( _confirmData().dialogType == eDialogType.CONFIRM )
 	{
-		AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_A, true, _confirmData().yesText[0], _confirmData().yesText[1], ConfirmDialog_Yes )
-		AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_B, true, _confirmData().noText[0], _confirmData().noText[1], ConfirmDialog_No )
+		AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_A, true, _confirmData().yesText[ 0 ], _confirmData().yesText[ 1 ], ConfirmDialog_Yes )
+		AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_B, true, _confirmData().noText[ 0 ], _confirmData().noText[ 1 ], ConfirmDialog_No )
 	}
 	else if ( _confirmData().dialogType == eDialogType.AB )
 	{
-		AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_X, true, _confirmData().yesText[0], _confirmData().yesText[1], ConfirmDialog_Yes )
-		AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_Y, true, _confirmData().noText[0], _confirmData().noText[1], ConfirmDialog_No )
+		AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_X, true, _confirmData().yesText[ 0 ], _confirmData().yesText[ 1 ], ConfirmDialog_Yes )
+		AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_Y, true, _confirmData().noText[ 0 ], _confirmData().noText[ 1 ], ConfirmDialog_No )
 	}
 	else
 	{
-		if ( _confirmData().yesText[0] != "" )
-			AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_B, true, _confirmData().okText[0], _confirmData().okText[1], ConfirmDialog_Yes )
+		if ( _confirmData().yesText[ 0 ] != "" )
+			AddMenuFooterOption( _confirmData().__menu, LEFT, BUTTON_B, true, _confirmData().okText[ 0 ], _confirmData().okText[ 1 ], ConfirmDialog_Yes )
 	}
 }
-
 
 ConfirmDialogData function _confirmData()
 {
@@ -136,12 +130,10 @@ ConfirmDialogData function _confirmData()
 	return expect ConfirmDialogData( file.showDialogData )
 }
 
-
 void function ConfirmDialog_OnClose()
 {
 	file.showDialogData = null
 }
-
 
 void function ConfirmDialog_OnNavigateBack()
 {
@@ -151,21 +143,19 @@ void function ConfirmDialog_OnNavigateBack()
 		confirmData.resultCallback( eDialogResult.CANCEL )
 }
 
-
 void function ConfirmDialog_Yes( var button )
 {
 	// todo(bm): AddMenuFooterOption registers the inputs, and it seems flakey.
 	if ( file.showDialogData == null )
 		return
 
-	ConfirmDialogData confirmData = _confirmData()	
-	if ( GetActiveMenu() == confirmData.__menu )	
+	ConfirmDialogData confirmData = _confirmData()
+	if ( GetActiveMenu() == confirmData.__menu )
 		CloseActiveMenu()
 
 	if ( confirmData.resultCallback != null )
 		confirmData.resultCallback( eDialogResult.YES )
 }
-
 
 void function ConfirmDialog_No( var button )
 {

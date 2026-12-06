@@ -3,13 +3,12 @@ global function AddCallback_OnLeaveMatch
 
 struct
 {
-	array< void functionref(entity) > onLeaveMatchCallbacks
-	
+	array<void functionref( entity )> onLeaveMatchCallbacks
 } file
 
 void function MenuCallbacks_Init()
 {
-    AddClientCommandCallback( "LeaveMatch", ClientCommandCallback_LeaveMatch )
+	AddClientCommandCallback( "LeaveMatch", ClientCommandCallback_LeaveMatch )
 }
 
 bool function ClientCommandCallback_LeaveMatch( entity player, array<string> args )
@@ -17,26 +16,26 @@ bool function ClientCommandCallback_LeaveMatch( entity player, array<string> arg
 	foreach ( func in file.onLeaveMatchCallbacks )
 		func( player )
 
-    // Maybe save persistent data here.
+	// Maybe save persistent data here.
 	thread function() : ( player )
 	{
-		if( player.IsObserver() )
+		if ( player.IsObserver() )
 		{
 			PlayerStopSpectating( player )
 			WaitFrame()
-			
-			if( !IsValid( player ) ) 
+
+			if ( !IsValid( player ) )
 				return
 		}
-		
+
 		ClientCommand( player, "disconnect" )
 	}()
-		
-    return true
+
+	return true
 }
 
-void function AddCallback_OnLeaveMatch( void functionref(entity) func )
+void function AddCallback_OnLeaveMatch( void functionref( entity ) func )
 {
-	Assert( !file.onLeaveMatchCallbacks.contains(func) )
+	Assert( !file.onLeaveMatchCallbacks.contains( func ) )
 	file.onLeaveMatchCallbacks.append( func )
 }

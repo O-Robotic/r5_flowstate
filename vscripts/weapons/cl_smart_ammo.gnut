@@ -7,21 +7,20 @@ global function SmartAmmo_LockedOntoWarningHUD_Update
 global function SmartAmmo_SetStatusWarning
 global function SmartAmmo_ClearStatusWarning
 
-const SMART_AMMO_VICTIM_LOCKED_SOUND = "Titan_Cockpit_TitanLocking_Warning"  // sound the lockon detector uses to tell players they've been locked
+const SMART_AMMO_VICTIM_LOCKED_SOUND = "Titan_Cockpit_TitanLocking_Warning" // sound the lockon detector uses to tell players they've been locked
 
-
-/******************************************/
-/*				CLIENT FUNCTIONS		  */
-/******************************************/
+/* **************************************** */
+/* CLIENT FUNCTIONS */
+/* **************************************** */
 
 // lockon detector won't alert until this much of the total lock time has passed
 const SmartAmmo_DetectorStartFracOverrides = {
-	//[ "mp_weapon_smart_pistol" ] <- (SMART_AMMO_PLAYER_MAX_LOCKS - 1) * 0.25,
+	// [ "mp_weapon_smart_pistol" ] <- (SMART_AMMO_PLAYER_MAX_LOCKS - 1) * 0.25,
 	// HAX; make smart pistol not display lock indicator
-	//[ "mp_weapon_smart_pistol" ] <- 1200.0,
-	[ "mp_weapon_rocket_launcher" ] = 0.0,
-	[ "mp_titanweapon_shoulder_rockets" ] = 0.8,
-	[ "mp_titanweapon_homing_rockets" ] = 0.8,
+	// [ "mp_weapon_smart_pistol" ] <- 1200.0,
+	["mp_weapon_rocket_launcher"] = 0.0,
+	["mp_titanweapon_shoulder_rockets"] = 0.8,
+	["mp_titanweapon_homing_rockets"] = 0.8,
 }
 
 struct
@@ -49,7 +48,6 @@ void function SmartAmmoClient_AddClient( entity player )
 	var rui = CreateCockpitPostFXRui( $"ui/lockon_hud.rpak", HUD_Z_BASE )
 	file.lockon_hud = rui
 }
-
 
 void function SmartAmmo_SetStatusWarning( string warningText, float duration = 0.0 )
 {
@@ -89,13 +87,12 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 		if ( IsValid( weapon ) )
 		{
 			entity weaponOwner = weapon.GetWeaponOwner()
-			if ( IsValid( weaponOwner )
-				&& GetWeaponDamageNear( weapon, player ) > 0 )
+			if ( IsValid( weaponOwner ) && GetWeaponDamageNear( weapon, player ) > 0 )
 			{
-		lockingWeapons.append( weapon )
-		lockingEnemies.append( weaponOwner )
-	}
-}
+				lockingWeapons.append( weapon )
+				lockingEnemies.append( weaponOwner )
+			}
+		}
 	}
 
 	entity activeLockingWeapon
@@ -122,13 +119,13 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 	}
 	else if ( lockingWeapons.len() > 0 )
 	{
-		activeLockingWeapon = lockingWeapons[0]
+		activeLockingWeapon = lockingWeapons[ 0 ]
 		highestLockSource = activeLockingWeapon.GetWeaponOwner()
 	}
 	else
 	{
-		//entity soul = GetSoulFromPlayer( player )
-		vector borderColor = <1,1,1>
+		// entity soul = GetSoulFromPlayer( player )
+		vector borderColor = < 1, 1, 1 >
 
 		if ( file.statusWarning != "" )
 		{
@@ -141,7 +138,7 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 			RuiSetFloat3( file.lockon_hud, "borderColor", borderColor )
 		}
-		else if ( StatusEffect_GetSeverity( player, eStatusEffect.lockon_detected) )
+		else if ( StatusEffect_GetSeverity( player, eStatusEffect.lockon_detected ) )
 		{
 			RuiSetString( file.lockon_hud, "lockMessage", "#LOCKON_WARNING" )
 			RuiSetGameTime( file.lockon_hud, "lockEndTime", RUI_BADGAMETIME )
@@ -151,7 +148,8 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "westLock", false )
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 			RuiSetFloat3( file.lockon_hud, "borderColor", borderColor )
-		}else if ( StatusEffect_GetSeverity( player, eStatusEffect.turretlockon_detected) )
+		}
+		else if ( StatusEffect_GetSeverity( player, eStatusEffect.turretlockon_detected ) )
 		{
 			RuiSetString( file.lockon_hud, "lockMessage", "TURRET LOCKED ON" )
 			RuiSetGameTime( file.lockon_hud, "lockEndTime", RUI_BADGAMETIME )
@@ -160,19 +158,23 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "southLock", false )
 			RuiSetBool( file.lockon_hud, "westLock", false )
 			RuiSetBool( file.lockon_hud, "eastLock", false )
-			RuiSetFloat3( file.lockon_hud, "borderColor", <151, 57, 189>/100 )
+			RuiSetFloat3( file.lockon_hud, "borderColor", < 151, 57, 189 > / 100 )
 		}
-		//else if ( StatusEffect_GetSeverity( player, eStatusEffect.lockon_detected_titan) || (soul != null && StatusEffect_GetSeverity( soul, eStatusEffect.lockon_detected_titan) && player.IsTitan() ))
-		//{
-		//	RuiSetString( file.lockon_hud, "lockMessage", "#LOCKON_WARNING_TITAN" )
-		//	RuiSetGameTime( file.lockon_hud, "lockEndTime", RUI_BADGAMETIME )
-		//	RuiSetBool( file.lockon_hud, "isVisible", true )
-		//	RuiSetBool( file.lockon_hud, "northLock", false )
-		//	RuiSetBool( file.lockon_hud, "southLock", false )
-		//	RuiSetBool( file.lockon_hud, "westLock", false )
-		//	RuiSetBool( file.lockon_hud, "eastLock", false )
-		//}
-		else if ( (StatusEffect_GetSeverity( player, eStatusEffect.maphack_detected ) || StatusEffect_GetSeverity( player, eStatusEffect.sonar_detected )) && !player.IsCloaked( true ) )
+		// else if ( StatusEffect_GetSeverity( player, eStatusEffect.lockon_detected_titan) || (soul != null
+		// && StatusEffect_GetSeverity( soul, eStatusEffect.lockon_detected_titan) && player.IsTitan() ))
+		// {
+		// 	RuiSetString( file.lockon_hud, "lockMessage", "#LOCKON_WARNING_TITAN" )
+		// 	RuiSetGameTime( file.lockon_hud, "lockEndTime", RUI_BADGAMETIME )
+		// 	RuiSetBool( file.lockon_hud, "isVisible", true )
+		// 	RuiSetBool( file.lockon_hud, "northLock", false )
+		// 	RuiSetBool( file.lockon_hud, "southLock", false )
+		// 	RuiSetBool( file.lockon_hud, "westLock", false )
+		// 	RuiSetBool( file.lockon_hud, "eastLock", false )
+		// }
+		else if (
+			( StatusEffect_GetSeverity( player, eStatusEffect.maphack_detected ) || StatusEffect_GetSeverity( player, eStatusEffect.sonar_detected ) ) &&
+			!player.IsCloaked( true )
+		)
 		{
 			if ( StatusEffect_GetSeverity( player, eStatusEffect.damage_received_multiplier ) )
 				RuiSetString( file.lockon_hud, "lockMessage", "#VULNERABLE_WARNING" )
@@ -201,8 +203,9 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 		}
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.placing_phase_tunnel ) > 0.0 )
 		{
-			//RuiSetString( file.lockon_hud, "lockMessage", "#PHASE_TUNNEL_STATUS" )
-			//RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + ( PHASE_TUNNEL_PLACEMENT_DURATION * StatusEffect_GetSeverity( player, eStatusEffect.placing_phase_tunnel ) ) )
+			// RuiSetString( file.lockon_hud, "lockMessage", "#PHASE_TUNNEL_STATUS" )
+			// RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + ( PHASE_TUNNEL_PLACEMENT_DURATION
+			// * StatusEffect_GetSeverity( player, eStatusEffect.placing_phase_tunnel ) ) )
 			RuiSetString( file.lockon_hud, "lockMessage", "#PHASE_TUNNEL_STATUS_DISTANCE" )
 			RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + ( 100 * StatusEffect_GetSeverity( player, eStatusEffect.placing_phase_tunnel ) ) )
 			RuiSetBool( file.lockon_hud, "isVisible", true )
@@ -211,10 +214,10 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "westLock", false )
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 
-			//SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
-			RuiSetFloat3( file.lockon_hud, "borderColor", <1, 0.846873462, 0.0722718611> )
+			// SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
+			RuiSetFloat3( file.lockon_hud, "borderColor", < 1, 0.846873462, 0.0722718611 > )
 		}
-		else if ( StatusEffect_GetSeverity( player, eStatusEffect.tethered) )
+		else if ( StatusEffect_GetSeverity( player, eStatusEffect.tethered ) )
 		{
 			RuiSetString( file.lockon_hud, "lockMessage", "#TETHER_WARNING" )
 			RuiSetGameTime( file.lockon_hud, "lockEndTime", RUI_BADGAMETIME )
@@ -225,40 +228,40 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 			RuiSetFloat3( file.lockon_hud, "borderColor", borderColor )
 		}
-		//else if ( player.GetActiveWeapon( eActiveInventorySlot.mainHand ) != null && player.GetActiveWeapon( eActiveInventorySlot.mainHand ).GetScriptFlags0() & WEAPONFLAG_AMPED && Time() < player.GetActiveWeapon( eActiveInventorySlot.mainHand ).GetScriptTime0() )
-		//{
-		//	RuiSetString( file.lockon_hud, "lockMessage", "#AMPED_STATUS" )
-		//	RuiSetGameTime( file.lockon_hud, "lockEndTime", player.GetActiveWeapon( eActiveInventorySlot.mainHand ).GetScriptTime0() )
-		//	RuiSetBool( file.lockon_hud, "isVisible", true )
-		//	RuiSetBool( file.lockon_hud, "northLock", false )
-		//	RuiSetBool( file.lockon_hud, "southLock", false )
-		//	RuiSetBool( file.lockon_hud, "westLock", false )
-		//	RuiSetBool( file.lockon_hud, "eastLock", false )
-		//}
-		
+		// else if ( player.GetActiveWeapon( eActiveInventorySlot.mainHand ) != null && player.GetActiveWeapon( eActiveInventorySlot.mainHand
+		// ).GetScriptFlags0() & WEAPONFLAG_AMPED && Time() < player.GetActiveWeapon( eActiveInventorySlot.mainHand ).GetScriptTime0() )
+		// {
+		// 	RuiSetString( file.lockon_hud, "lockMessage", "#AMPED_STATUS" )
+		// 	RuiSetGameTime( file.lockon_hud, "lockEndTime", player.GetActiveWeapon( eActiveInventorySlot.mainHand ).GetScriptTime0() )
+		// 	RuiSetBool( file.lockon_hud, "isVisible", true )
+		// 	RuiSetBool( file.lockon_hud, "northLock", false )
+		// 	RuiSetBool( file.lockon_hud, "southLock", false )
+		// 	RuiSetBool( file.lockon_hud, "westLock", false )
+		// 	RuiSetBool( file.lockon_hud, "eastLock", false )
+		// }
 		// else if ( StatusEffect_GetSeverity( player, eStatusEffect.split_timeline ) > 0.0 )
 		// {
-			// RuiSetString( file.lockon_hud, "lockMessage", "#SPLIT_TIMELINE_STATUS" )
-			// RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + ( SPLIT_TIMELINE_DURATION * StatusEffect_GetSeverity( player, eStatusEffect.split_timeline) ) )
-			// RuiSetBool( file.lockon_hud, "isVisible", true )
-			// RuiSetBool( file.lockon_hud, "northLock", false )
-			// RuiSetBool( file.lockon_hud, "southLock", false )
-			// RuiSetBool( file.lockon_hud, "westLock", false )
-			// RuiSetBool( file.lockon_hud, "eastLock", false )
-			// RuiSetFloat3( file.lockon_hud, "borderColor", borderColor )
+		// RuiSetString( file.lockon_hud, "lockMessage", "#SPLIT_TIMELINE_STATUS" )
+		// RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + ( SPLIT_TIMELINE_DURATION * StatusEffect_GetSeverity( player, eStatusEffect.split_timeline) ) )
+		// RuiSetBool( file.lockon_hud, "isVisible", true )
+		// RuiSetBool( file.lockon_hud, "northLock", false )
+		// RuiSetBool( file.lockon_hud, "southLock", false )
+		// RuiSetBool( file.lockon_hud, "westLock", false )
+		// RuiSetBool( file.lockon_hud, "eastLock", false )
+		// RuiSetFloat3( file.lockon_hud, "borderColor", borderColor )
 		// }
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.hunt_mode ) > 0.0 )
 		{
 			RuiSetString( file.lockon_hud, "lockMessage", "#HUNT_MODE_STATUS" )
-			RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + StatusEffect_GetTimeRemaining( player, eStatusEffect.hunt_mode) )
+			RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + StatusEffect_GetTimeRemaining( player, eStatusEffect.hunt_mode ) )
 			RuiSetBool( file.lockon_hud, "isVisible", true )
 			RuiSetBool( file.lockon_hud, "northLock", false )
 			RuiSetBool( file.lockon_hud, "southLock", false )
 			RuiSetBool( file.lockon_hud, "westLock", false )
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 
-			//SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
-			RuiSetFloat3( file.lockon_hud, "borderColor", <1, 0.846873462, 0.0722718611> )
+			// SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
+			RuiSetFloat3( file.lockon_hud, "borderColor", < 1, 0.846873462, 0.0722718611 > )
 		}
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.rev_shell_targeted ) > 0.0 )
 		{
@@ -270,7 +273,7 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "westLock", false )
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 
-			//SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
+			// SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
 			RuiSetFloat3( file.lockon_hud, "borderColor", SrgbToLinear( < 165, 3, 252 > / 255.0 ) )
 		}
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.bubble_bunker ) > 0.0 )
@@ -283,8 +286,8 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "westLock", false )
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 
-			//SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
-			RuiSetFloat3( file.lockon_hud, "borderColor", SrgbToLinear( <66, 215, 245> / 255.0 ) )
+			// SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
+			RuiSetFloat3( file.lockon_hud, "borderColor", SrgbToLinear( < 66, 215, 245 > / 255.0 ) )
 		}
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.rhapsody_tactical ) > 0.0 )
 		{
@@ -296,7 +299,7 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "westLock", false )
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 
-			//SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
+			// SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
 			RuiSetFloat3( file.lockon_hud, "borderColor", SrgbToLinear( < 165, 3, 252 > / 255.0 ) )
 		}
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.cryonade ) > 0.0 )
@@ -309,7 +312,7 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "westLock", false )
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 
-			//SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
+			// SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
 			RuiSetFloat3( file.lockon_hud, "borderColor", SrgbToLinear( < 124, 252, 250 > / 255.0 ) )
 		}
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.player_carrying_oddball ) > 0.0 )
@@ -322,13 +325,13 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			RuiSetBool( file.lockon_hud, "westLock", false )
 			RuiSetBool( file.lockon_hud, "eastLock", false )
 
-			//SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
+			// SrgbToLinear( <255,237,76> / 255.0 ) // can't get the ultimate highlight color from bakery becase it takes way too long to do every frame.
 			RuiSetFloat3( file.lockon_hud, "borderColor", SrgbToLinear( < 255, 120, 32 > / 255.0 ) )
 		}
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.fireproof ) > 0.0 )
 		{
 			RuiSetString( file.lockon_hud, "lockMessage", "#FIREPROOF_STATUS" )
-			RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + StatusEffect_GetTimeRemaining( player, eStatusEffect.fireproof) )
+			RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + StatusEffect_GetTimeRemaining( player, eStatusEffect.fireproof ) )
 			RuiSetBool( file.lockon_hud, "isVisible", true )
 			RuiSetBool( file.lockon_hud, "northLock", false )
 			RuiSetBool( file.lockon_hud, "southLock", false )
@@ -339,7 +342,7 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.protection ) > 0.0 )
 		{
 			RuiSetString( file.lockon_hud, "lockMessage", "#PROTECTION_STATUS" )
-			RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + StatusEffect_GetTimeRemaining( player, eStatusEffect.protection) )
+			RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + StatusEffect_GetTimeRemaining( player, eStatusEffect.protection ) )
 			RuiSetBool( file.lockon_hud, "isVisible", true )
 			RuiSetBool( file.lockon_hud, "northLock", false )
 			RuiSetBool( file.lockon_hud, "southLock", false )
@@ -350,7 +353,7 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 		else if ( StatusEffect_GetSeverity( player, eStatusEffect.burning ) > 0.0 )
 		{
 			RuiSetString( file.lockon_hud, "lockMessage", "#BURNING_STATUS" )
-			RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + StatusEffect_GetTimeRemaining( player, eStatusEffect.burning) )
+			RuiSetGameTime( file.lockon_hud, "lockEndTime", Time() + StatusEffect_GetTimeRemaining( player, eStatusEffect.burning ) )
 			RuiSetBool( file.lockon_hud, "isVisible", true )
 			RuiSetBool( file.lockon_hud, "northLock", false )
 			RuiSetBool( file.lockon_hud, "southLock", false )
@@ -363,10 +366,9 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			float blockWeight = StatusEffect_GetSeverity( player, eStatusEffect.device_blocked )
 			float deviceBlockedCount = RoundToNearestInt( ( ( blockWeight ) * 100 ) - 1 )
 
-			//We have both detected and blocked one or more devices.
+			// We have both detected and blocked one or more devices.
 			if ( deviceBlockedCount > 0 )
 			{
-
 				RuiSetString( file.lockon_hud, "lockMessage", "#DEVICE_DETECTED_BLOCKED_WARNING" )
 
 				RuiSetGameTime( file.lockon_hud, "lockEndTime", RUI_BADGAMETIME )
@@ -387,12 +389,12 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			float detectWeight = StatusEffect_GetSeverity( player, eStatusEffect.device_detected )
 			float deviceDetectCount = RoundToNearestInt( ( ( detectWeight ) * 100 ) - 2 )
 
-			//Detected only
+			// Detected only
 
 			if ( deviceDetectCount == -1 )
 			{
 				RuiSetBool( file.lockon_hud, "isVisible", false )
-				//RuiSetString( file.lockon_hud, "lockMessage", "#DEVICE_DETECTED_WARNING_NONE" )
+				// RuiSetString( file.lockon_hud, "lockMessage", "#DEVICE_DETECTED_WARNING_NONE" )
 				return
 			}
 			else if ( deviceDetectCount == 0 )
@@ -402,18 +404,18 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 			else if ( deviceDetectCount == 1 )
 			{
 				RuiSetString( file.lockon_hud, "lockMessage", "#DEVICE_DETECTED_WARNING" )
-				borderColor = <1.0, 0.0, 0.0>
+				borderColor = < 1.0, 0.0, 0.0 >
 			}
 			else if ( deviceDetectCount <= 10 )
 			{
 				string text = Localize( "#DEVICES_DETECTED_WARNING", deviceDetectCount )
 				RuiSetString( file.lockon_hud, "lockMessage", text )
-				borderColor = <1.0, 0.0, 0.0>
+				borderColor = < 1.0, 0.0, 0.0 >
 			}
 			else
 			{
 				RuiSetString( file.lockon_hud, "lockMessage", "#DEVICES_DETECTED_WARNING_MANY" )
-				borderColor = <1.0, 0.0, 0.0>
+				borderColor = < 1.0, 0.0, 0.0 >
 			}
 
 			RuiSetGameTime( file.lockon_hud, "lockEndTime", RUI_BADGAMETIME )
@@ -432,7 +434,7 @@ void function SmartAmmo_LockedOntoWarningHUD_Update()
 		return
 	}
 
-	//printt( lockedFraction, highestLockSource, activeLockingWeapon )
+	// printt( lockedFraction, highestLockSource, activeLockingWeapon )
 
 	float reqFracForDetection = TARGET_SET_FRACTION
 	if ( lockedFraction > TARGET_SET_FRACTION && IsValid( highestLockSource ) )
@@ -516,23 +518,23 @@ table function GetActiveLockQuadrants( entity player, array<entity> lockingEnemi
 {
 	vector playerOrg = player.GetOrigin()
 	table arrows
-	arrows.forward 	<- false
-	arrows.back 	<- false
-	arrows.left 	<- false
-	arrows.right 	<- false
+	arrows.forward <- false
+	arrows.back <- false
+	arrows.left <- false
+	arrows.right <- false
 
 	foreach ( enemy in lockingEnemies )
 	{
 		vector org = enemy.GetOrigin()
 
-		vector playerOrg2D = <playerOrg.x, playerOrg.y, 0>
-		vector lockOrg2D = <org.x, org.y, 0>
+		vector playerOrg2D = < playerOrg.x, playerOrg.y, 0 >
+		vector lockOrg2D = < org.x, org.y, 0 >
 
 		vector forward = player.GetViewVector()
-		vector forward2D = <forward.x, forward.y, 0>
+		vector forward2D = < forward.x, forward.y, 0 >
 
 		vector right = player.GetViewRight()
-		vector right2D = <right.x, right.y, 0>
+		vector right2D = < right.x, right.y, 0 >
 
 		vector orgDiff = Normalize( lockOrg2D - playerOrg2D )
 
@@ -541,20 +543,20 @@ table function GetActiveLockQuadrants( entity player, array<entity> lockingEnemi
 
 		float dotRight = DotProduct( right2D, orgDiff )
 
-		//printt( "deg:", deg )
+		// printt( "deg:", deg )
 
 		// key: top down, first, separate into four primary quadrants (foursquare style)
 		//   - q1 upperleft, q2 upperright, q3 lowerright, q4 lowerleft
 		// Second: to map to the arrows we split each foursquare quadrant in half and check the degrees; half means one arrow, half means the other
 
 		string dir
-		if ( dotForward >= 0 && dotRight >= 0 )			// q2
+		if ( dotForward >= 0 && dotRight >= 0 ) // q2
 			dir = deg <= 45 ? "forward" : "right"
-		else if ( dotForward > 0 && dotRight < 0 )		// q1
+		else if ( dotForward > 0 && dotRight < 0 ) // q1
 			dir = deg <= 45 ? "forward" : "left"
-		else if ( dotForward <= 0 && dotRight >= 0 )	// q3
+		else if ( dotForward <= 0 && dotRight >= 0 ) // q3
 			dir = deg <= 135 ? "right" : "back"
-		else 											// q4
+		else // q4
 			dir = deg <= 135 ? "left" : "back"
 
 		if ( !arrows[ dir ] )
@@ -576,7 +578,7 @@ string function MakeLockingOnWarningDisplayString( array<entity> lockingEnemies,
 		string activeLockingWeaponType = activeLockingWeapon.GetWeaponClass()
 		if ( activeLockingWeaponType == "human" )
 		{
-			if ( lockingEnemies[0].IsNPC() )
+			if ( lockingEnemies[ 0 ].IsNPC() )
 				return "#HUD_ENEMY_LOCKING"
 			else
 				return "#HUD_ENEMY_PILOT_LOCKING"
@@ -592,7 +594,7 @@ string function MakeLockingOnWarningDisplayString( array<entity> lockingEnemies,
 	unreachable
 }
 
-//Almost entirely the same as MakeLockingOnWarningDisplayString.
+// Almost entirely the same as MakeLockingOnWarningDisplayString.
 string function MakeLockedOnWarningDisplayString( array<entity> lockingEnemies, entity activeLockingWeapon )
 {
 	if ( lockingEnemies.len() > 1 )
@@ -605,7 +607,7 @@ string function MakeLockedOnWarningDisplayString( array<entity> lockingEnemies, 
 		string activeLockingWeaponType = activeLockingWeapon.GetWeaponClass()
 		if ( activeLockingWeaponType == "human" )
 		{
-			if ( lockingEnemies[0].IsNPC() )
+			if ( lockingEnemies[ 0 ].IsNPC() )
 				return "#HUD_ENEMY_LOCK"
 			else
 				return "#HUD_ENEMY_PILOT_LOCK"

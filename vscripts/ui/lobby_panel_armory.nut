@@ -2,9 +2,9 @@ global function InitArmoryPanel
 
 struct
 {
-	var                       panel
-	array<var>                buttons
-	table<var, ItemFlavor>    buttonToCategory
+	var panel
+	array<var> buttons
+	table<var, ItemFlavor> buttonToCategory
 
 	var miscCustomizeButton
 } file
@@ -17,7 +17,7 @@ void function InitArmoryPanel( var panel )
 
 	SetPanelTabTitle( panel, "#ARMORY" )
 	SetPanelTabTitle( panel, "#LOADOUT" )
-	Hud_SetY( file.buttons[0], 120 )
+	Hud_SetY( file.buttons[ 0 ], 120 )
 
 	AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, ArmoryPanel_OnShow )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, ArmoryPanel_OnHide )
@@ -37,7 +37,6 @@ void function InitArmoryPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_A, false, "#A_BUTTON_CUSTOMIZE_WEAPON", "", null, IsButtonFocused )
 }
 
-
 bool function IsButtonFocused()
 {
 	if ( file.buttons.contains( GetFocus() ) )
@@ -49,7 +48,6 @@ bool function IsButtonFocused()
 	return false
 }
 
-
 void function ArmoryPanel_OnShow( var panel )
 {
 	file.buttonToCategory.clear()
@@ -59,17 +57,15 @@ void function ArmoryPanel_OnShow( var panel )
 	array<ItemFlavor> categories = GetAllWeaponCategories()
 
 	foreach ( index, button in file.buttons )
-		CategoryButton_Init( button, categories[index] )
+		CategoryButton_Init( button, categories[ index ] )
 
 	MiscCustomizeButton_Init( file.miscCustomizeButton )
 }
-
 
 void function ArmoryPanel_OnHide( var panel )
 {
 	file.buttonToCategory.clear()
 }
-
 
 void function ArmoryPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
@@ -82,10 +78,9 @@ void function ArmoryPanel_OnFocusChanged( var panel, var oldFocus, var newFocus 
 	UpdateFooterOptions()
 }
 
-
 void function CategoryButton_Init( var button, ItemFlavor category )
 {
-	bool isNew = (Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.WeaponCategoryButton[category] ) > 0)
+	bool isNew = ( Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.WeaponCategoryButton[ category ] ) > 0 )
 	Hud_SetNew( button, isNew )
 
 	var rui = Hud_GetRui( button )
@@ -93,13 +88,12 @@ void function CategoryButton_Init( var button, ItemFlavor category )
 	RuiSetImage( rui, "buttonImage", ItemFlavor_GetIcon( category ) )
 	RuiSetInt( rui, "numPips", GetWeaponsInCategory( category ).len() )
 
-	file.buttonToCategory[button] <- category
+	file.buttonToCategory[ button ] <- category
 }
-
 
 void function MiscCustomizeButton_Init( var button )
 {
-	bool isNew = (Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.GameCustomizationButton ) > 0)
+	bool isNew = ( Newness_ReverseQuery_GetNewCount( NEWNESS_QUERIES.GameCustomizationButton ) > 0 )
 	Hud_SetNew( button, isNew )
 
 	var rui = Hud_GetRui( button )
@@ -107,23 +101,20 @@ void function MiscCustomizeButton_Init( var button )
 	RuiSetInt( rui, "numPips", 3 )
 }
 
-
 void function CategoryButton_OnGetFocus( var button )
 {
-	ItemFlavor category = file.buttonToCategory[button]
+	ItemFlavor category = file.buttonToCategory[ button ]
 
 	printt( ItemFlavor_GetHumanReadableRef( category ) )
 }
 
-
 void function CategoryButton_OnActivate( var button )
 {
-	ItemFlavor category = file.buttonToCategory[button]
+	ItemFlavor category = file.buttonToCategory[ button ]
 	SetTopLevelCustomizeContext( category )
 
 	AdvanceMenu( GetMenu( "CustomizeWeaponMenu" ) )
 }
-
 
 void function MiscCustomizeButton_OnActivate( var button )
 {

@@ -26,7 +26,6 @@ void function OnWeaponDeactivate_melee_bloodhound_axe( entity weapon )
 {
 	//
 	weapon.StopWeaponEffect( AXE_FX_ATTACK_SWIPE_FP, AXE_FX_ATTACK_SWIPE_3P )
-
 }
 
 #endif //

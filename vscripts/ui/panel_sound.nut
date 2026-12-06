@@ -8,23 +8,22 @@ struct
 {
 	table<var, string> buttonTitles
 	table<var, string> buttonDescriptions
-	var                detailsPanel
-	var				   contentPanel
-	var                itemDescriptionBox
+	var detailsPanel
+	var contentPanel
+	var itemDescriptionBox
 
-	var 			   audioLanguageButton
+	var audioLanguageButton
 	#if PC_PROG
-	var 			   voiceSensitivityButton
-	var 			   voiceSensitivitySliderRui
+		var voiceSensitivityButton
+		var voiceSensitivitySliderRui
 	#endif
 
-	array<ConVarData>    conVarDataList
+	array<ConVarData> conVarDataList
 
 	string miles_language
 
 	var processingDialog
 } file
-
 
 void function InitSoundPanel( var panel )
 {
@@ -37,7 +36,12 @@ void function InitSoundPanel( var panel )
 	var contentPanel = Hud_GetChild( panel, "ContentPanel" )
 	file.contentPanel = contentPanel
 
-	SetupSettingsSlider( Hud_GetChild( contentPanel, "SldMasterVolume" ), "#MASTER_VOLUME", "#OPTIONS_MENU_MASTER_VOLUME_DESC", $"rui/menu/settings/settings_audio" )
+	SetupSettingsSlider(
+		Hud_GetChild( contentPanel, "SldMasterVolume" ),
+		"#MASTER_VOLUME",
+		"#OPTIONS_MENU_MASTER_VOLUME_DESC",
+		$"rui/menu/settings/settings_audio"
+	)
 
 	file.audioLanguageButton = Hud_GetChild( contentPanel, "SwchAudioLanguage" )
 	SetupSettingsButton( file.audioLanguageButton, "#AUDIO_LANGUAGE", "#OPTIONS_MENU_AUDIO_LANGUAGE_DESC", $"rui/menu/settings/settings_audio" )
@@ -45,14 +49,44 @@ void function InitSoundPanel( var panel )
 
 	file.miles_language = GetConVarString( "miles_language" )
 
-	SetupSettingsSlider( Hud_GetChild( contentPanel, "SldDialogueVolume" ), "#MENU_DIALOGUE_VOLUME_CLASSIC", "#OPTIONS_MENU_DIALOGUE_VOLUME_DESC", $"rui/menu/settings/settings_audio" )
-	SetupSettingsSlider( Hud_GetChild( contentPanel, "SldSFXVolume" ), "#MENU_SFX_VOLUME_CLASSIC", "#OPTIONS_MENU_SFX_VOLUME_DESC", $"rui/menu/settings/settings_audio" )
-	SetupSettingsSlider( Hud_GetChild( contentPanel, "SldMusicVolume" ), "#MENU_MUSIC_VOLUME_CLASSIC", "#OPTIONS_MENU_MUSIC_VOLUME_DESC", $"rui/menu/settings/settings_audio" )
-	SetupSettingsSlider( Hud_GetChild( contentPanel, "SldLobbyMusicVolume" ), "#MENU_LOBBY_MUSIC_VOLUME", "#OPTIONS_MENU_LOBBY_MUSIC_VOLUME_DESC", $"rui/menu/settings/settings_audio" )
-	SetupSettingsButton( Hud_GetChild( contentPanel, "SwchChatSpeechToText" ), "#MENU_CHAT_SPEECH_TO_TEXT", "#OPTIONS_MENU_CHAT_SPEECH_TO_TEXT_DESC", $"rui/menu/settings/settings_audio" )
+	SetupSettingsSlider(
+		Hud_GetChild( contentPanel, "SldDialogueVolume" ),
+		"#MENU_DIALOGUE_VOLUME_CLASSIC",
+		"#OPTIONS_MENU_DIALOGUE_VOLUME_DESC",
+		$"rui/menu/settings/settings_audio"
+	)
+	SetupSettingsSlider(
+		Hud_GetChild( contentPanel, "SldSFXVolume" ),
+		"#MENU_SFX_VOLUME_CLASSIC",
+		"#OPTIONS_MENU_SFX_VOLUME_DESC",
+		$"rui/menu/settings/settings_audio"
+	)
+	SetupSettingsSlider(
+		Hud_GetChild( contentPanel, "SldMusicVolume" ),
+		"#MENU_MUSIC_VOLUME_CLASSIC",
+		"#OPTIONS_MENU_MUSIC_VOLUME_DESC",
+		$"rui/menu/settings/settings_audio"
+	)
+	SetupSettingsSlider(
+		Hud_GetChild( contentPanel, "SldLobbyMusicVolume" ),
+		"#MENU_LOBBY_MUSIC_VOLUME",
+		"#OPTIONS_MENU_LOBBY_MUSIC_VOLUME_DESC",
+		$"rui/menu/settings/settings_audio"
+	)
+	SetupSettingsButton(
+		Hud_GetChild( contentPanel, "SwchChatSpeechToText" ),
+		"#MENU_CHAT_SPEECH_TO_TEXT",
+		"#OPTIONS_MENU_CHAT_SPEECH_TO_TEXT_DESC",
+		$"rui/menu/settings/settings_audio"
+	)
 	Hud_SetVisible( Hud_GetChild( contentPanel, "SwchChatSpeechToText" ), IsAccessibilityAvailable() )
 	#if PC_PROG
-		SetupSettingsButton( Hud_GetChild( contentPanel, "SwchChatTextToSpeech" ), "#MENU_CHAT_TEXT_TO_SPEECH", "#OPTIONS_MENU_CHAT_TEXT_TO_SPEECH_DESC", $"rui/menu/settings/settings_audio" )
+		SetupSettingsButton(
+			Hud_GetChild( contentPanel, "SwchChatTextToSpeech" ),
+			"#MENU_CHAT_TEXT_TO_SPEECH",
+			"#OPTIONS_MENU_CHAT_TEXT_TO_SPEECH_DESC",
+			$"rui/menu/settings/settings_audio"
+		)
 		Hud_SetVisible( Hud_GetChild( contentPanel, "SwchChatTextToSpeech" ), IsAccessibilityAvailable() )
 
 		file.voiceSensitivityButton = Hud_GetChild( contentPanel, "SldOpenMicSensitivity" )
@@ -61,19 +95,29 @@ void function InitSoundPanel( var panel )
 		HudElem_SetRuiArg( Hud_GetChild( file.voiceSensitivityButton, "PnlDefaultMark" ), "heightScale", 0.7 )
 
 		SetupSettingsSlider( Hud_GetChild( contentPanel, "SldOpenMicSensitivity" ), "#OPEN_MIC_SENS", "#OPEN_MIC_SENS_DESC", $"rui/menu/settings/settings_audio" )
-		SetupSettingsButton( Hud_GetChild( contentPanel, "SwchPushToTalk" ), "#OPTIONS_MENU_VOICE_CHAT_MIC", "#OPTIONS_MENU_VOICE_CHAT_MIC_DESC", $"rui/menu/settings/settings_audio" )
+		SetupSettingsButton(
+			Hud_GetChild( contentPanel, "SwchPushToTalk" ),
+			"#OPTIONS_MENU_VOICE_CHAT_MIC",
+			"#OPTIONS_MENU_VOICE_CHAT_MIC_DESC",
+			$"rui/menu/settings/settings_audio"
+		)
 		var slider = Hud_GetChild( contentPanel, "SldVoiceChatVolume" )
 		SetupSettingsSlider( slider, "#VOICE_CHAT_VOLUME", "#OPTIONS_MENU_VOICE_CHAT_DESC", $"rui/menu/settings/settings_audio" )
 		AddButtonEventHandler( slider, UIE_CHANGE, OnVoiceChatVolumeSettingChanged )
-		SetupSettingsButton( Hud_GetChild( contentPanel, "SwchSoundWithoutFocus" ), "#SOUND_WITHOUT_FOCUS", "#OPTIONS_MENU_SOUND_WITHOUT_FOCUS", $"rui/menu/settings/settings_audio" )
+		SetupSettingsButton(
+			Hud_GetChild( contentPanel, "SwchSoundWithoutFocus" ),
+			"#SOUND_WITHOUT_FOCUS",
+			"#OPTIONS_MENU_SOUND_WITHOUT_FOCUS",
+			$"rui/menu/settings/settings_audio"
+		)
 		SetupSettingsButton( Hud_GetChild( contentPanel, "SwchSpeakerConfig" ), "#WINDOWS_AUDIO_CONFIGURATION", "", $"rui/menu/settings/settings_audio" )
-	#elseif(CONSOLE_PROG)
+		#elseif(CONSOLE_PROG)
 		var button = Hud_GetChild( contentPanel, "SwchMuteVoiceChat" )
 		SetupSettingsButton( button, "#OPTIONS_MENU_VOICE_CHAT_DISABLE", "#OPTIONS_MENU_VOICE_CHAT_DISABLE_DESC", $"rui/menu/settings/settings_audio" )
 		AddButtonEventHandler( button, UIE_CHANGE, OnDisableVoiceChatSettingChanged )
 	#endif
 
-	//AddEventHandlerToButtonClass( menu, "LeftRuiFooterButtonClass", UIE_GET_FOCUS, FooterButton_Focused )
+	// AddEventHandlerToButtonClass( menu, "LeftRuiFooterButtonClass", UIE_GET_FOCUS, FooterButton_Focused )
 
 	ScrollPanel_InitPanel( panel )
 	ScrollPanel_InitScrollBar( panel, Hud_GetChild( panel, "ScrollBar" ) )
@@ -81,9 +125,9 @@ void function InitSoundPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 	AddPanelFooterOption( panel, LEFT, BUTTON_BACK, true, "#BACKBUTTON_RESTORE_DEFAULTS", "#RESTORE_DEFAULTS", OpenConfirmRestoreSoundDefaultsDialog )
 	AddPanelFooterOption( panel, LEFT, -1, false, "#FOOTER_CHOICE_HINT", "" )
-	//#if DURANGO_PROG
-	//AddPanelFooterOption( panel, LEFT, BUTTON_Y, false, "#Y_BUTTON_XBOX_HELP", "", OpenXboxHelp )
-	//#endif // DURANGO_PROG
+	// #if DURANGO_PROG
+	// AddPanelFooterOption( panel, LEFT, BUTTON_Y, false, "#Y_BUTTON_XBOX_HELP", "", OpenXboxHelp )
+	// #endif // DURANGO_PROG
 
 	file.conVarDataList.append( CreateSettingsConVarData( "TalkIsStream", eConVarType.INT ) )
 	file.conVarDataList.append( CreateSettingsConVarData( "miles_occlusion", eConVarType.INT ) )
@@ -95,13 +139,12 @@ void function InitSoundPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_Y, true, "#Y_BUTTON_APPLY", "#APPLY", ApplySoundSettingsButton_Activate, AreSoundSettingsChanged )
 }
 
-
 bool function AreSoundSettingsChanged()
 {
-	#if DEVELOPER 
+	#if DEVELOPER
 		printt( "uiGlobal.SoundSettingsChanged:", uiGlobal.SoundSettingsChanged )
 	#endif
-		
+
 	return uiGlobal.SoundSettingsChanged
 }
 
@@ -120,27 +163,30 @@ void function DiscardAudioSettingsDialog( var panel, int desiredTabIndex = -1 )
 	ConfirmDialogData dialogData
 	dialogData.headerText = "#APPLY_CHANGES_AUDIO"
 	dialogData.messageText = "#APPLY_CHANGES_AUDIO_DESC"
-	dialogData.yesText = ["#A_BUTTON_DISCARD", "#DISCARD"]
+	dialogData.yesText = [ "#A_BUTTON_DISCARD", "#DISCARD" ]
 
-	dialogData.resultCallback = void function ( int result ) : ( panel, desiredTabIndex )
-	{
-		if ( result == eDialogResult.YES )
+	dialogData.resultCallback =
+		void function( int result ) : ( panel, desiredTabIndex )
 		{
-			thread (void function() : ( panel, desiredTabIndex )
+			if ( result == eDialogResult.YES )
 			{
-				uiGlobal.SoundSettingsChanged = false
-				if ( desiredTabIndex <= 0 )
-				{
-					if ( GetActiveMenu() == GetMenu( "MiscMenu" ) )
+				thread (
+					void function() : ( panel, desiredTabIndex )
+					{
+						uiGlobal.SoundSettingsChanged = false
+						if ( desiredTabIndex <= 0 )
+						{
+							if ( GetActiveMenu() == GetMenu( "MiscMenu" ) )
 
-					return
-				}
+								return
+						}
 
-				TabData tabData = GetTabDataForPanel( panel )
-				ActivateTab( tabData, desiredTabIndex )
-			})()
+						TabData tabData = GetTabDataForPanel( panel )
+						ActivateTab( tabData, desiredTabIndex )
+					}
+				)()
+			}
 		}
-	}
 
 	OpenConfirmDialogFromData( dialogData )
 }
@@ -151,11 +197,10 @@ void function OnSoundPanel_Show( var panel )
 	Hud_SetEnabled( file.audioLanguageButton, IsAudioLanguageChangeAllowed() )
 
 	#if PC_PROG
-	OnVoiceChatVolumeSettingChanged( panel )
-	thread UpdateVoiceMeter()
+		OnVoiceChatVolumeSettingChanged( panel )
+		thread UpdateVoiceMeter()
 	#endif
 }
-
 
 void function OnSoundPanel_Hide( var panel )
 {
@@ -167,13 +212,11 @@ void function OnSoundPanel_Hide( var panel )
 	SavePlayerSettings()
 }
 
-
 void function OnAudioLanguageControlChanged( var button )
 {
 	uiGlobal.SoundSettingsChanged = true
 	UpdateFooterOptions()
 }
-
 
 bool function IsAudioLanguageChanged()
 {
@@ -185,7 +228,6 @@ bool function IsAudioLanguageChanged()
 
 	return true
 }
-
 
 void function RebootMiles()
 {
@@ -215,31 +257,28 @@ void function RebootMiles()
 	EmitUISound( "UI_Menu_Top5_Equip_Badge" )
 }
 
-
 array<ConVarData> function SoundPanel_GetConVarData()
 {
 	return file.conVarDataList
 }
 
-
 void function FooterButton_Focused( var button )
 {
 }
 
-
 #if PC_PROG
-void function UpdateVoiceMeter()
-{
-	Signal( uiGlobal.signalDummy, "UpdateVoiceMeter" )
-	EndSignal( uiGlobal.signalDummy, "UpdateVoiceMeter" )
-
-	while ( true )
+	void function UpdateVoiceMeter()
 	{
-		RuiSetFloat( file.voiceSensitivitySliderRui, "voiceProgress", GetConVarFloat( "speex_audio_value" ) / 10000.0 )
-		RuiSetFloat( file.voiceSensitivitySliderRui, "voiceThreshhold", GetConVarFloat( "speex_quiet_threshold" ) / 10000.0 )
-		WaitFrame()
+		Signal( uiGlobal.signalDummy, "UpdateVoiceMeter" )
+		EndSignal( uiGlobal.signalDummy, "UpdateVoiceMeter" )
+
+		while ( true )
+		{
+			RuiSetFloat( file.voiceSensitivitySliderRui, "voiceProgress", GetConVarFloat( "speex_audio_value" ) / 10000.0 )
+			RuiSetFloat( file.voiceSensitivitySliderRui, "voiceThreshhold", GetConVarFloat( "speex_quiet_threshold" ) / 10000.0 )
+			WaitFrame()
+		}
 	}
-}
 #endif
 
 void function OpenConfirmRestoreSoundDefaultsDialog( var button )
@@ -252,7 +291,6 @@ void function OpenConfirmRestoreSoundDefaultsDialog( var button )
 	OpenConfirmDialogFromData( data )
 }
 
-
 void function OnConfirmDialogResult( int result )
 {
 	switch ( result )
@@ -263,27 +301,27 @@ void function OnConfirmDialogResult( int result )
 }
 
 #if PC_PROG
-void function OnVoiceChatVolumeSettingChanged( var slider )
-{
-	bool isVoiceVolumeZero = GetConVarFloat( "sound_volume_voice" ) == 0.0
-	LockSpeechToText( isVoiceVolumeZero )
-}
+	void function OnVoiceChatVolumeSettingChanged( var slider )
+	{
+		bool isVoiceVolumeZero = GetConVarFloat( "sound_volume_voice" ) == 0.0
+		LockSpeechToText( isVoiceVolumeZero )
+	}
 #endif
 
 #if CONSOLE_PROG
-void function OnDisableVoiceChatSettingChanged( var button )
-{
-	bool isVoiceChatDisabled = !GetConVarBool( "voice_enabled" )
-	var speechToTextButton = Hud_GetChild( file.contentPanel, "SwchChatSpeechToText" )
-	LockSpeechToText( isVoiceChatDisabled )
-}
+	void function OnDisableVoiceChatSettingChanged( var button )
+	{
+		bool isVoiceChatDisabled = !GetConVarBool( "voice_enabled" )
+		var speechToTextButton = Hud_GetChild( file.contentPanel, "SwchChatSpeechToText" )
+		LockSpeechToText( isVoiceChatDisabled )
+	}
 #endif
 
 void function LockSpeechToText( bool shouldLock )
 {
 	var speechToTextButton = Hud_GetChild( file.contentPanel, "SwchChatSpeechToText" )
 	Hud_SetLocked( speechToTextButton, shouldLock )
-	if( shouldLock )
+	if ( shouldLock )
 		SetConVarBool( "speechtotext_enabled", false )
 }
 
@@ -298,13 +336,13 @@ void function RestoreSoundDefaults()
 	SetConVarToDefault( "closecaption" )
 	if ( IsAudioLanguageChangeAllowed() )
 		SetConVarToDefault( "miles_language" )
-		SetConVarToDefault( "miles_channels" )
-		SetConVarToDefault( "TalkIsStream" )
-		SetConVarToDefault( "hudchat_play_text_to_speech" )
-		SetConVarToDefault( "sound_volume_voice" )
-		SetConVarToDefault( "miles_occlusion" )
-		SetConVarToDefault( "sound_without_focus" )
-		SetConVarToDefault( "speex_quiet_threshold" )
+	SetConVarToDefault( "miles_channels" )
+	SetConVarToDefault( "TalkIsStream" )
+	SetConVarToDefault( "hudchat_play_text_to_speech" )
+	SetConVarToDefault( "sound_volume_voice" )
+	SetConVarToDefault( "miles_occlusion" )
+	SetConVarToDefault( "sound_without_focus" )
+	SetConVarToDefault( "speex_quiet_threshold" )
 
 	SaveSettingsConVars( file.conVarDataList )
 	SavePlayerSettings()

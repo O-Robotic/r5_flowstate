@@ -1,7 +1,7 @@
-//global function ReplacementTitansDrop_Init
-//global function GetTitanReplacementPoint
+// global function ReplacementTitansDrop_Init
+// global function GetTitanReplacementPoint
 global function HullTraceDropPoint
-//global function DebugTitanSpawn
+// global function DebugTitanSpawn
 global function TitanFindDropNodes
 global function TitanHulldropSpawnpoint
 
@@ -34,7 +34,6 @@ struct
 void function EntitiesDidLoad()
 {
 }
-
 
 void function AddDroppoint( entity ent )
 {
@@ -90,7 +89,9 @@ void function AddDroppoint( entity ent )
 // 		DebugDrawLine( playerOrg, playerOrg + AnglesToForward( Vector( 0, yaw - TITANDROP_MAX_FOV, 0 ) ) * 500, 128, 128, 128, true, interval )
 // 		DebugDrawLine( playerOrg, playerOrg + AnglesToForward( Vector( 0, yaw + TITANDROP_MAX_FOV, 0 ) ) * 500, 128, 128, 128, true, interval )
 
-// 		int node = GetBestNodeForPosInWedge( pathNodeSearchPos, playerEyePos, yaw, TITANDROP_MIN_FOV, TITANDROP_MAX_FOV, TITANDROP_FOV_PENALTY, dataIndex, /*ANALYSIS_STEPS*/ 8 )
+// 		int node = GetBestNodeForPosInWedge( pathNodeSearchPos, playerEyePos, yaw,
+// TITANDROP_MIN_FOV, TITANDROP_MAX_FOV, TITANDROP_FOV_PENALTY, dataIndex, /*ANALYSIS_STEPS*/ 8
+// )
 
 // 		if ( node >= 0 )
 // 		{
@@ -127,7 +128,9 @@ void function AddDroppoint( entity ent )
 // 	//local playerOrg = 		Vector(-281.036224, 34.857925, 800.031250)
 
 // 	if ( !forDebugging )
-// 		printt( "Requested replacement Titan from eye pos " + playerEyePos + " view angles " + playerEyeAngles + " player origin " + playerOrg + " map " + GetMapName() )
+// 		printt( "Requested replacement Titan from eye pos " + playerEyePos + " view
+// angles " + playerEyeAngles + " player origin " + playerOrg + " map " +
+// GetMapName() )
 
 // 	vector playerEyeForward = AnglesToForward( playerEyeAngles )
 
@@ -182,7 +185,8 @@ void function AddDroppoint( entity ent )
 // 		pathNodeSearchPos = GetPathNodeSearchPos( playerOrg, playerEyePos, playerEyeForward, false )
 // 	}
 
-// 	int node = GetBestNodeForPosInWedge( pathNodeSearchPos, playerEyePos, playerEyeAngles.y, TITANDROP_MIN_FOV, TITANDROP_MAX_FOV, TITANDROP_FOV_PENALTY, dataIndex, /*ANALYSIS_STEPS*/ 8 )
+// 	int node = GetBestNodeForPosInWedge( pathNodeSearchPos, playerEyePos, playerEyeAngles.y,
+// TITANDROP_MIN_FOV, TITANDROP_MAX_FOV, TITANDROP_FOV_PENALTY, dataIndex, /*ANALYSIS_STEPS*/ 8 )
 
 // 	if ( node < 0 )
 // 	{
@@ -221,9 +225,12 @@ void function AddDroppoint( entity ent )
 vector function GetPathNodeSearchPosWithLookPos( vector playerOrg, vector playerEyePos, vector playerEyeForward, vector playerLookPos, bool debug )
 {
 	float dist2DSqr = Distance2DSqr( playerOrg, playerLookPos )
-	if ( dist2DSqr > (TITANDROP_PATHNODESEARCH_EXACTDIST / TITANDROP_PATHNODESEARCH_DISTFRAC) * (TITANDROP_PATHNODESEARCH_EXACTDIST / TITANDROP_PATHNODESEARCH_DISTFRAC) )
+	if (
+		dist2DSqr >
+		( TITANDROP_PATHNODESEARCH_EXACTDIST / TITANDROP_PATHNODESEARCH_DISTFRAC ) * ( TITANDROP_PATHNODESEARCH_EXACTDIST / TITANDROP_PATHNODESEARCH_DISTFRAC )
+	)
 	{
-		return playerOrg + (playerLookPos - playerOrg) * TITANDROP_PATHNODESEARCH_DISTFRAC
+		return playerOrg + ( playerLookPos - playerOrg ) * TITANDROP_PATHNODESEARCH_DISTFRAC
 	}
 	else if ( dist2DSqr > TITANDROP_PATHNODESEARCH_EXACTDIST * TITANDROP_PATHNODESEARCH_EXACTDIST )
 	{
@@ -240,7 +247,7 @@ vector function GetPathNodeSearchPosWithLookPos( vector playerOrg, vector player
 
 vector function GetPathNodeSearchPos( vector playerOrg, vector playerEyePos, vector playerEyeForward, bool debug )
 {
-	vector diagonallyDown = Normalize( <playerEyeForward.x, playerEyeForward.y, 0> )
+	vector diagonallyDown = Normalize( < playerEyeForward.x, playerEyeForward.y, 0 > )
 	diagonallyDown.z = TITANDROP_GROUNDSEARCH_ZDIR
 
 	vector startPos = playerEyePos + playerEyeForward * TITANDROP_GROUNDSEARCH_FORWARDDIST
@@ -250,10 +257,10 @@ vector function GetPathNodeSearchPos( vector playerOrg, vector playerEyePos, vec
 
 	if ( debug )
 	{
-		DebugDrawLine( playerEyePos, startPos, 128,128,200, true, 0.1 )
-		DebugDrawLine( startPos, result.endPos, 128,128,200, true, 0.1 )
+		DebugDrawLine( playerEyePos, startPos, 128, 128, 200, true, 0.1 )
+		DebugDrawLine( startPos, result.endPos, 128, 128, 200, true, 0.1 )
 		if ( result.fraction < 1 )
-			DebugDrawLine( result.endPos, result.endPos + playerEyeForward * TITANDROP_FALLBACK_DIST, 128,128,200, true, 0.1 )
+			DebugDrawLine( result.endPos, result.endPos + playerEyeForward * TITANDROP_FALLBACK_DIST, 128, 128, 200, true, 0.1 )
 	}
 
 	if ( result.fraction < 1 )
@@ -270,10 +277,10 @@ vector ornull function GetReplacementTrace( vector startPos, vector viewVector )
 		viewDirLen2D = 0.1
 
 	vector endPos = startPos + ( viewVector * ( TITANDROP_LOS_DIST / viewDirLen2D ) )
-	int mask = TRACE_MASK_SOLID & (~CONTENTS_WINDOW)
+	int mask = TRACE_MASK_SOLID & ( ~CONTENTS_WINDOW )
 	TraceResults result = TraceLine( startPos, endPos, null, mask, TRACE_COLLISION_GROUP_NONE )
-	//DebugDrawLine( result.endPos, endPos, 255, 0, 0, true, 20.0 )
-	//DebugDrawLine( startPos, result.endPos, 0, 255, 0, true, 20.0 )
+	// DebugDrawLine( result.endPos, endPos, 255, 0, 0, true, 20.0 )
+	// DebugDrawLine( startPos, result.endPos, 0, 255, 0, true, 20.0 )
 
 	if ( result.fraction == 1 )
 		return null
@@ -287,9 +294,9 @@ vector ornull function GetReplacementTrace( vector startPos, vector viewVector )
 	{
 		endPos = result.endPos
 
-		if ( result.surfaceNormal.Dot( <0.0, 0.0, 1.0> ) < 0.7 )
+		if ( result.surfaceNormal.Dot( < 0.0, 0.0, 1.0 > ) < 0.7 )
 		{
-			//DebugDrawLine( endPos, Vector(0,0,0), 0, 200, 0, true, 5.0 )
+			// DebugDrawLine( endPos, Vector(0,0,0), 0, 200, 0, true, 5.0 )
 			// pull it back towards player
 			float titanRadius = GetBoundsMax( HULL_TITAN ).x * 1.2
 			endPos -= viewVector * titanRadius
@@ -299,13 +306,13 @@ vector ornull function GetReplacementTrace( vector startPos, vector viewVector )
 		}
 	}
 
-	vector ornull clampedEndPos = NavMesh_ClampPointForHullWithExtents( endPos, HULL_TITAN, <160.0, 160.0, 80.0> )
-	
+	vector ornull clampedEndPos = NavMesh_ClampPointForHullWithExtents( endPos, HULL_TITAN, < 160.0, 160.0, 80.0 > )
+
 	if ( !clampedEndPos )
 		return null
-	
+
 	expect vector( clampedEndPos )
-	
+
 	vector dir = clampedEndPos - startPos
 	if ( DotProduct2D( dir, viewVector ) < 0 )
 		return null
@@ -316,24 +323,24 @@ vector ornull function GetReplacementTrace( vector startPos, vector viewVector )
 var function HullTraceDropPoint( FlightPath flightPath, vector baseOrigin, float heightCapMax = 190 )
 {
 	float heightCapMin = -512
-	vector startOrigin = baseOrigin + Vector( 0,0,1000 )
-	vector endOrigin = baseOrigin + Vector( 0,0, heightCapMin )
+	vector startOrigin = baseOrigin + Vector( 0, 0, 1000 )
+	vector endOrigin = baseOrigin + Vector( 0, 0, heightCapMin )
 
 	int mask = flightPath.traceMask
 
 	TraceResults result = TraceHull( startOrigin, endOrigin, flightPath.mins, flightPath.maxs, null, mask, TRACE_COLLISION_GROUP_NONE )
-	//DebugDrawLine( startOrigin, result.endPos, 0, 255, 0, true, 5.0 )
-	//DebugDrawLine( result.endPos, endOrigin, 255, 0, 0, true, 5.0 )
+	// DebugDrawLine( startOrigin, result.endPos, 0, 255, 0, true, 5.0 )
+	// DebugDrawLine( result.endPos, endOrigin, 255, 0, 0, true, 5.0 )
 
-//	DebugDrawLine( startOrigin, baseOrigin, 0, 255, 0, true, 5.0 )
-//	DebugDrawLine( baseOrigin, endOrigin, 255, 0, 0, true, 5.0 )
-//	local offset = Vector(0.15, 0.15, 0.0 )
-//	DebugDrawLine( startOrigin + offset, result.endPos + offset, 0, 255, 0, true, 5.0 )
-//	DebugDrawLine( result.endPos + offset, endOrigin + offset, 255, 0, 0, true, 5.0 )
-//	DrawArrow( baseOrigin, Vector(0,0,0), 5.0, 50 )
-//	DebugDrawLine( result.endPos, baseOrigin, 255, 255, 255, true, 4.5 )
+	// 	DebugDrawLine( startOrigin, baseOrigin, 0, 255, 0, true, 5.0 )
+	// 	DebugDrawLine( baseOrigin, endOrigin, 255, 0, 0, true, 5.0 )
+	// 	local offset = Vector(0.15, 0.15, 0.0 )
+	// 	DebugDrawLine( startOrigin + offset, result.endPos + offset, 0, 255, 0, true, 5.0 )
+	// 	DebugDrawLine( result.endPos + offset, endOrigin + offset, 255, 0, 0, true, 5.0 )
+	// 	DrawArrow( baseOrigin, Vector(0,0,0), 5.0, 50 )
+	// 	DebugDrawLine( result.endPos, baseOrigin, 255, 255, 255, true, 4.5 )
 
-/*
+	/*
 	printt( " " )
 	printt( "Hull drop " )
 	printt( "start " + startOrigin )
@@ -354,13 +361,12 @@ var function HullTraceDropPoint( FlightPath flightPath, vector baseOrigin, float
 	return result.endPos
 }
 
-
 entity function FindSpawnpoint_ForReplacementTitan( vector origin )
 {
 	Assert( GetScriptManagedEntArrayLen( file.replacementSpawnpointsID ) > 0 )
 
 	array<entity> spawnpoints = GetScriptManagedEntArray( file.replacementSpawnpointsID )
-	entity selectedSpawnpoint = spawnpoints[0]
+	entity selectedSpawnpoint = spawnpoints[ 0 ]
 
 	float closestDist = -1
 	foreach ( spawnpoint in spawnpoints )
@@ -376,7 +382,6 @@ entity function FindSpawnpoint_ForReplacementTitan( vector origin )
 			closestDist = dist
 			selectedSpawnpoint = spawnpoint
 		}
-
 	}
 
 	Assert( selectedSpawnpoint )
@@ -385,21 +390,21 @@ entity function FindSpawnpoint_ForReplacementTitan( vector origin )
 
 bool function TitanFindDropNodes( FlightPath flightPath, vector baseOrigin, float yaw )
 {
-//	return TitanFindDropNodesReloadable( flightPath, baseOrigin, yaw )
-//}
-//function TitanFindDropNodesReloadable( flightPath, baseOrigin, yaw )
-//{
+	// 	return TitanFindDropNodesReloadable( flightPath, baseOrigin, yaw )
+	// }
+	// function TitanFindDropNodesReloadable( flightPath, baseOrigin, yaw )
+	// {
 	if ( NearTitanfallBlocker( baseOrigin ) )
 		return false
 
 	asset model = flightPath.model
 	string animation = flightPath.anim
-	//local flightPath = GetAnalysisForModel( model, animation )
+	// local flightPath = GetAnalysisForModel( model, animation )
 
 	vector origin = baseOrigin
-	vector angles = Vector(0,yaw,0)
-	//entity titan = CreatePropDynamic( model, origin, Vector(0,0,0) )
-	//entity titan = CreateNPCTitanFromSettings( "titan_atlas", TEAM_IMC, origin, angles )
+	vector angles = Vector( 0, yaw, 0 )
+	// entity titan = CreatePropDynamic( model, origin, Vector(0,0,0) )
+	// entity titan = CreateNPCTitanFromSettings( "titan_atlas", TEAM_IMC, origin, angles )
 
 	entity titan = expect entity( level.ainTestTitan )
 
@@ -434,10 +439,8 @@ bool function TitanFindDropNodes( FlightPath flightPath, vector baseOrigin, floa
 	return true
 }
 
-
 var function TitanHulldropSpawnpoint( FlightPath flightPath, vector origin, float _ )
 {
 	return HullTraceDropPoint( flightPath, origin, 20 )
 }
-
 

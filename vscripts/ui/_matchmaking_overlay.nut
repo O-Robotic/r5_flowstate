@@ -12,7 +12,8 @@ const string MATCHMAKING_AUDIO_CONNECTING = "ui_menu_apex_launch"
 
 struct
 {
-	struct {
+	struct
+	{
 		string playlistName = ""
 		int mapIdx = -1
 		int modeIdx = -1
@@ -33,14 +34,13 @@ void function InitMatchmakingOverlay()
 	RegisterUIVarChangeCallback( "gameStartTime", GameStartTime_Changed )
 
 	file.matchStatusRuis = GetElementsByClassnameForMenus( "MatchmakingStatusRui", uiGlobal.allMenus )
-	//foreach ( var el in file.matchStatusRuis )
-		//printt( "matchStatusRuis ", GetParentMenu( el ).GetHudName() )
-
-	//RegisterSignal( "UpdateMatchmakingStatus" )
-	//RegisterSignal( "BypassWaitBeforeRestartingMatchmaking" )
-	//RegisterSignal( "PutPlayerInMatchmakingAfterDelay" )
-	//RegisterSignal( "CancelRestartingMatchmaking" )
-	//RegisterSignal( "LeaveParty" )
+	// foreach ( var el in file.matchStatusRuis )
+	// printt( "matchStatusRuis ", GetParentMenu( el ).GetHudName() )
+	// RegisterSignal( "UpdateMatchmakingStatus" )
+	// RegisterSignal( "BypassWaitBeforeRestartingMatchmaking" )
+	// RegisterSignal( "PutPlayerInMatchmakingAfterDelay" )
+	// RegisterSignal( "CancelRestartingMatchmaking" )
+	// RegisterSignal( "LeaveParty" )
 }
 
 function GameStartTime_Changed()
@@ -88,13 +88,13 @@ string function GetActiveSearchingPlaylist()
 
 float function CalcMatchmakingWaitTime()
 {
-	float result = ((file.matchmakingStartTime > 0.01) ? (Time() - file.matchmakingStartTime) : 0.0)
+	float result = ( ( file.matchmakingStartTime > 0.01 ) ? ( Time() - file.matchmakingStartTime ) : 0.0 )
 	return result
 }
 
-void function UpdateTimeToRestartMatchmaking( float time )//JFS: This uses UI time instead of server time, which leads to awkwardness in MatchmakingSetCountdownTimer() and the rui involved
+void function UpdateTimeToRestartMatchmaking( float time ) // JFS: This uses UI time instead of server time, which leads to awkwardness in MatchmakingSetCountdownTimer() and the rui involved
 {
-	file.timeToRestartMatchMaking  = time
+	file.timeToRestartMatchMaking = time
 
 	if ( time > 0 )
 	{
@@ -124,9 +124,8 @@ void function UpdateRestartMatchmakingStatus( float time )
 
 void function MatchmakingOverlay_InitForHubLevelConnect()
 {
-	//thread UpdateMatchmakingStatus()
+	// thread UpdateMatchmakingStatus()
 }
-
 
 bool function IsConnectingToMatch()
 {
@@ -256,9 +255,9 @@ void function HideMatchmakingStatusIcons()
 
 void function ShowMatchmakingStatusIcons()
 {
-	if (GetActiveMenu() == GetMenu( "LobbyMenu" ) )
+	if ( GetActiveMenu() == GetMenu( "LobbyMenu" ) )
 	{
-		Hud_SetVisible( Hud_GetChild( GetMenu( "LobbyMenu" ), "MatchmakingStatus" ),  GetMenuActiveTabIndex( GetMenu( "LobbyMenu" ) ) != 0 )
+		Hud_SetVisible( Hud_GetChild( GetMenu( "LobbyMenu" ), "MatchmakingStatus" ), GetMenuActiveTabIndex( GetMenu( "LobbyMenu" ) ) != 0 )
 	}
 
 	foreach ( element in file.matchStatusRuis )
@@ -291,7 +290,7 @@ void function MatchmakingSetCountdownVisible( bool state )
 	MMStatusOnHUD_SetCountdownVisible( state )
 }
 
-void function MatchmakingSetCountdownTimer( float time, bool useServerTime = true ) //JFS: useServerTime bool is awkward, comes from level.ui.gameStartTime using server time and UpdateTimeToRestartMatchmaking() uses UI time.
+void function MatchmakingSetCountdownTimer( float time, bool useServerTime = true ) // JFS: useServerTime bool is awkward, comes from level.ui.gameStartTime using server time and UpdateTimeToRestartMatchmaking() uses UI time.
 {
 	foreach ( element in file.matchStatusRuis )
 		MMStatusRui_SetCountdownTimer( Hud_GetRui( element ), time, useServerTime )

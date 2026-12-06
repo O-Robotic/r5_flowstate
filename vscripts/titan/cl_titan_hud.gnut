@@ -22,7 +22,8 @@ void function TitanCockpitHudInit( entity cockpit )
 }
 
 void function TitanCockpitHudInit_Internal( entity cockpit )
-{/*
+{
+/*
 	OnThreadEnd(
 		function () : ()
 		{
@@ -56,21 +57,21 @@ void function TitanCockpitHudInit_Internal( entity cockpit )
 	thread TitanCockpitThink( cockpit )*/
 }
 
-//bool function ShouldDrawRodeoVGUI( entity player )
-//{
-//	if ( !IsAlive( player ) )
-//		return false
+// bool function ShouldDrawRodeoVGUI( entity player )
+// {
+// 	if ( !IsAlive( player ) )
+// 		return false
 //
-//	if ( !player.IsTitan() )
-//		return false
+// 	if ( !player.IsTitan() )
+// 		return false
 //
-//	entity soul = player.GetTitanSoul()
-//	entity titan = soul.GetTitan()
-//	if ( IsValid( GetFriendlyRodeoPilot( titan ) ) )
-//		return true
+// 	entity soul = player.GetTitanSoul()
+// 	entity titan = soul.GetTitan()
+// 	if ( IsValid( GetFriendlyRodeoPilot( titan ) ) )
+// 		return true
 //
-//	return soul.GetLastRodeoHitTime() > 0
-//}
+// 	return soul.GetLastRodeoHitTime() > 0
+// }
 
 void function TitanCockpitThink( entity cockpit )
 {
@@ -167,7 +168,8 @@ void function TitanCockpit_WarningAudio( entity cockpit, entity player )
 }
 
 void function UpdateHudEMPState( entity player, entity cockpit )
-{/*
+{
+/*
 	// Get Alpha
 	int alpha = 255
 	if ( cockpit.s.empInfo.startTime != 0 )
@@ -193,7 +195,6 @@ void function UpdateHudEMPState( entity player, entity cockpit )
 		}
 	}*/
 }
-
 
 bool function TitanShouldNotifyLowHealth( entity player, entity cockpit )
 {

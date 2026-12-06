@@ -4,12 +4,11 @@ global function InitQuipsPanel
 
 struct
 {
-	var               panel
-	var               listPanel
+	var panel
+	var listPanel
 	array<ItemFlavor> quipList
-	string 				lastSoundPlayed
+	string lastSoundPlayed
 } file
-
 
 void function InitQuipsPanel( var panel )
 {
@@ -24,10 +23,19 @@ void function InitQuipsPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_A, false, "#A_BUTTON_SELECT", "", null, CustomizeMenus_IsFocusedItem )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK_LEGEND", "#X_BUTTON_UNLOCK_LEGEND", null, CustomizeMenus_IsFocusedItemParentItemLocked )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, CustomizeMenus_IsFocusedItemEquippable )
-	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_CLEAR", "#X_BUTTON_CLEAR", null, bool function () : ()
-	{
-		return ( CustomizeMenus_IsFocusedItemUnlocked() && !CustomizeMenus_IsFocusedItemEquippable() )
-	} )
+	AddPanelFooterOption(
+		panel,
+		LEFT,
+		BUTTON_X,
+		false,
+		"#X_BUTTON_CLEAR",
+		"#X_BUTTON_CLEAR",
+		null,
+		bool function() : ()
+		{
+			return ( CustomizeMenus_IsFocusedItemUnlocked() && !CustomizeMenus_IsFocusedItemEquippable() )
+		}
+	)
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
 	//
 	//
@@ -35,13 +43,11 @@ void function InitQuipsPanel( var panel )
 	//
 }
 
-
 void function QuipsPanel_OnShow( var panel )
 {
 	AddCallback_OnTopLevelCustomizeContextChanged( panel, QuipsPanel_Update )
 	QuipsPanel_Update( panel )
 }
-
 
 void function QuipsPanel_OnHide( var panel )
 {
@@ -53,7 +59,6 @@ void function QuipsPanel_OnHide( var panel )
 		Hud_SetSelected( Hud_GetChild( scrollPanel, "GridButton0" ), true )
 	}
 }
-
 
 void function QuipsPanel_Update( var panel )
 {
@@ -76,13 +81,22 @@ void function QuipsPanel_Update( var panel )
 
 		array<LoadoutEntry> entries
 		LoadoutEntry entry
-		for ( int i=0; i<MAX_QUIPS_EQUIPPED; i++ )
+		for ( int i = 0; i < MAX_QUIPS_EQUIPPED; i++ )
 		{
-			entry   = Loadout_CharacterQuip( character, i )
+			entry = Loadout_CharacterQuip( character, i )
 			entries.append( entry )
 		}
 
-		file.quipList = clone GetLoadoutItemsSortedForMenu( entry, ( int function( ItemFlavor a ) : () { return 0 } ) )
+		file.quipList =
+			clone GetLoadoutItemsSortedForMenu(
+				entry,
+				(
+					int function( ItemFlavor a ) : ()
+					{
+						return 0
+					}
+				)
+			)
 		SortQuipsAndFilter( character, file.quipList )
 
 		Hud_InitGridButtons( file.listPanel, file.quipList.len() )
@@ -95,7 +109,6 @@ void function QuipsPanel_Update( var panel )
 	}
 }
 
-
 void function QuipsPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
 	if ( !IsValid( panel ) ) //
@@ -105,7 +118,6 @@ void function QuipsPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 
 	UpdateFooterOptions()
 }
-
 
 void function PreviewQuip( ItemFlavor flav )
 {
@@ -129,16 +141,13 @@ void function PreviewQuip( ItemFlavor flav )
 			file.lastSoundPlayed = quipAlias
 		}
 	}
-
 }
-
 
 void function StopLastPlayedQuip()
 {
 	if ( file.lastSoundPlayed != "" )
 		StopUISoundByName( file.lastSoundPlayed )
 }
-
 
 void function SortQuipsAndFilter( ItemFlavor character, array<ItemFlavor> emoteList )
 {
@@ -149,7 +158,7 @@ void function SortQuipsAndFilter( ItemFlavor character, array<ItemFlavor> emoteL
 		if ( LoadoutSlot_IsReady( LocalClientEHI(), emoteSlot ) )
 		{
 			ItemFlavor quip = LoadoutSlot_GetItemFlavor( LocalClientEHI(), emoteSlot )
-			equippedQuipSet[quip] <- i
+			equippedQuipSet[ quip ] <- i
 		}
 	}
 
@@ -158,11 +167,11 @@ void function SortQuipsAndFilter( ItemFlavor character, array<ItemFlavor> emoteL
 
 	for ( int i = emoteList.len() - 1; i >= 0; i-- )
 	{
-		bool isEmpty = CharacterQuip_IsTheEmpty( emoteList[i] )
+		bool isEmpty = CharacterQuip_IsTheEmpty( emoteList[ i ] )
 
 		if ( isEmpty )
 		{
-			firstEmpty = emoteList[i]
+			firstEmpty = emoteList[ i ]
 			emptyShown = true
 		}
 
@@ -170,34 +179,36 @@ void function SortQuipsAndFilter( ItemFlavor character, array<ItemFlavor> emoteL
 			emoteList.remove( i )
 	}
 
-	emoteList.sort( int function( ItemFlavor a, ItemFlavor b ) : ( equippedQuipSet ) {
-		bool a_isEquipped = (a in equippedQuipSet)
-		bool b_isEquipped = (b in equippedQuipSet)
-		if ( a_isEquipped != b_isEquipped )
-			return (a_isEquipped ? -1 : 1)
-
-		if ( ItemFlavor_GetType( a ) != ItemFlavor_GetType( b ) )
+	emoteList.sort(
+		int function( ItemFlavor a, ItemFlavor b ) : ( equippedQuipSet )
 		{
-			int diff = ItemFlavor_GetType( a ) - ItemFlavor_GetType( b )
-			return diff / abs( diff )
-		}
-		else
-		{
-			int itemType = ItemFlavor_GetType( a )
+			bool a_isEquipped = ( a in equippedQuipSet )
+			bool b_isEquipped = ( b in equippedQuipSet )
+			if ( a_isEquipped != b_isEquipped )
+				return ( a_isEquipped ? -1 : 1 )
 
-			int aQuality = ItemFlavor_HasQuality( a ) ? ItemFlavor_GetQuality( a ) : -1
-			int bQuality = ItemFlavor_HasQuality( b ) ? ItemFlavor_GetQuality( b ) : -1
-			if ( aQuality > bQuality )
-				return -1
-			else if ( aQuality < bQuality )
-				return 1
+			if ( ItemFlavor_GetType( a ) != ItemFlavor_GetType( b ) )
+			{
+				int diff = ItemFlavor_GetType( a ) - ItemFlavor_GetType( b )
+				return diff / abs( diff )
+			}
+			else
+			{
+				int itemType = ItemFlavor_GetType( a )
 
-			return SortStringAlphabetize( Localize( ItemFlavor_GetLongName( a ) ), Localize( ItemFlavor_GetLongName( b ) ) )
+				int aQuality = ItemFlavor_HasQuality( a ) ? ItemFlavor_GetQuality( a ) : -1
+				int bQuality = ItemFlavor_HasQuality( b ) ? ItemFlavor_GetQuality( b ) : -1
+				if ( aQuality > bQuality )
+					return -1
+				else if ( aQuality < bQuality )
+					return 1
+
+				return SortStringAlphabetize( Localize( ItemFlavor_GetLongName( a ) ), Localize( ItemFlavor_GetLongName( b ) ) )
+			}
+			unreachable
 		}
-		unreachable
-	} )
+	)
 }
-
 
 bool function ShouldDisplayQuip( ItemFlavor quip, table<ItemFlavor, int> equippedQuipSet, int quipIndex, ItemFlavor character )
 {

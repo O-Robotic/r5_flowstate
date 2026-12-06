@@ -21,14 +21,14 @@ void function RefreshUIMaps()
 {
 	var scrollPanel = Hud_GetChild( file.listPanel, "ScrollPanel" )
 
-	array<string> availableMapsForPlaylist = GetPlaylistMaps(ServerSettings.svPlaylist)
+	array<string> availableMapsForPlaylist = GetPlaylistMaps( ServerSettings.svPlaylist )
 	Hud_InitGridButtons( file.listPanel, availableMapsForPlaylist.len() )
-	
+
 	foreach ( int id, string map in availableMapsForPlaylist )
 	{
 		var button = Hud_GetChild( scrollPanel, "GridButton" + id )
-        var rui = Hud_GetRui( button )
-	    RuiSetString( rui, "buttonText", GetUIMapName( map ) )
+		var rui = Hud_GetRui( button )
+		RuiSetString( rui, "buttonText", GetUIMapName( map ) )
 
 		// If the button has not already had its event handlers registered, add them!
 		if ( !( button in file.map_button_table ) )
@@ -37,13 +37,12 @@ void function RefreshUIMaps()
 			Hud_AddEventHandler( button, UIE_CLICK, SelectServerMap )
 			Hud_AddEventHandler( button, UIE_GET_FOCUS, OnMapHover )
 			Hud_AddEventHandler( button, UIE_LOSE_FOCUS, OnMapUnHover )
-
 			// Store the map name that corresponds with this button
 			// so that we can skip adding event handlers on future calls
-			//file.map_button_table[ button ] <- map //(mk): do not leave stale data on refresh
+			// file.map_button_table[ button ] <- map //(mk): do not leave stale data on refresh
 		}
-		
-		file.map_button_table[ button ] <- map //(mk): always update the button map for the newly selected playlist
+
+		file.map_button_table[ button ] <- map // (mk): always update the button map for the newly selected playlist
 	}
 
 	Hud_SetHeight( Hud_GetChild( file.panel, "PanelBG" ), Hud_GetHeight( file.listPanel ) + 1 )
@@ -51,7 +50,7 @@ void function RefreshUIMaps()
 
 void function SelectServerMap( var button )
 {
-	//Set selected server map
+	// Set selected server map
 	EmitUISound( "menu_accept" )
 	SetSelectedServerMap( file.map_button_table[ button ] )
 }

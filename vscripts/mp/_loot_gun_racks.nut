@@ -4,7 +4,7 @@ global function GunRacks_AddLootItemToRack
 global function GunRacks_SetRackOff
 global function GunRacks_CreateAndSetupUpWeapon
 #if DEVELOPER
-global function DumpGunRackContent
+	global function DumpGunRackContent
 #endif
 
 global const string GUN_RACK_CLASS_NAME = "script_gun_rack"
@@ -15,7 +15,7 @@ const asset GUNRACK_MODEL_OFF = $"mdl/industrial/gun_rack_arm_down_new_off.rmdl"
 struct
 {
 	array<entity> allGunRacks
-	table<entity,entity> lootToRackTable
+	table<entity, entity> lootToRackTable
 
 	string gunRackLootOverride
 	bool onMovingGeo
@@ -23,7 +23,10 @@ struct
 
 void function GunRacks_Init()
 {
-	if (MapName() != eMaps.mp_rr_desertlands_mu2 && MapName() != eMaps.mp_rr_desertlands_mu1_tt && MapName() != eMaps.mp_rr_desertlands_mu1 && MapName() != eMaps.mp_rr_olympus && MapName() != eMaps.mp_rr_olympus_tt && MapName() != eMaps.mp_rr_olympus_tt)
+	if (
+		MapName() != eMaps.mp_rr_desertlands_mu2 && MapName() != eMaps.mp_rr_desertlands_mu1_tt && MapName() != eMaps.mp_rr_desertlands_mu1 &&
+		MapName() != eMaps.mp_rr_olympus && MapName() != eMaps.mp_rr_olympus_tt && MapName() != eMaps.mp_rr_olympus_tt
+	)
 		return
 
 	PrecacheModel( GUNRACK_MODEL )
@@ -40,7 +43,7 @@ void function OnEntitiesDidLoad()
 {
 	// Spawn Weapons on racks
 	array<entity> gunRackArray = GetAllGunRacks()
-	foreach( gunRack in gunRackArray )
+	foreach ( gunRack in gunRackArray )
 	{
 		file.onMovingGeo = false
 		if ( gunRack.HasKey( "onMovingGeo" ) )
@@ -64,8 +67,8 @@ void function OnEntitiesDidLoad()
 			else if ( gunRack.HasKey( "loot_group" ) && gunRack.kv.loot_group != "" )
 			{
 				string lootGroup = string( gunRack.kv.loot_group ).tolower()
-				//if ( !SURVIVAL_IsValidLootGroup( lootGroup ) )
-					//continue
+				// if ( !SURVIVAL_IsValidLootGroup( lootGroup ) )
+				// continue
 				lootRef = SURVIVAL_GetWeightedItemFromGroup( lootGroup )
 				Assert( SURVIVAL_Loot_IsRefValid( lootRef ), "loot_group (" + lootGroup + ") generated an invalid loot ref (" + lootRef + ")" )
 			}
@@ -117,17 +120,17 @@ void function GunRacks_AddLootItemToRack( entity gunRack, entity lootEnt )
 entity function GunRacks_CreateAndSetupUpWeapon( entity gunRack, string lootRef )
 {
 	vector rackAngles = gunRack.GetAngles()
-	vector lootAngles = AnglesCompose( rackAngles, <-85, 180, 0> )
+	vector lootAngles = AnglesCompose( rackAngles, < -85, 180, 0 > )
 	if ( lootRef == "mp_weapon_bow" )
-		lootAngles = AnglesCompose( lootAngles, <85, 0, 0> )
+		lootAngles = AnglesCompose( lootAngles, < 85, 0, 0 > )
 
 	vector lootOrigin = PositionOffsetFromEnt( gunRack, 2, 0, 47 )
 
-	entity lootEnt = SpawnGenericLoot( lootRef, lootOrigin , lootAngles, 500 )
+	entity lootEnt = SpawnGenericLoot( lootRef, lootOrigin, lootAngles, 500 )
 
 	if ( file.onMovingGeo )
 	{
-		TraceResults trace = TraceLineHighDetail( lootEnt.GetOrigin(), lootEnt.GetOrigin() - <0, 0, 88>, lootEnt, LOOT_TRACE, LOOT_COLLISION_GROUP )
+		TraceResults trace = TraceLineHighDetail( lootEnt.GetOrigin(), lootEnt.GetOrigin() - < 0, 0, 88 >, lootEnt, LOOT_TRACE, LOOT_COLLISION_GROUP )
 		if ( IsValid( trace.hitEnt ) && trace.hitEnt.HasPusherAncestor() )
 			lootEnt.SetParent( trace.hitEnt, "", true, 0 )
 	}
@@ -142,7 +145,7 @@ array<entity> function GetAllGunRacks()
 
 void function GunRack_OnPlayerLootPickedUp( entity player, entity lootEnt, string ref, int unitsPickedUp, bool willDestroy, entity deathBox, int pickupFlags )
 {
-	//if ( lootEnt in file.lootToRackTable )
+	// if ( lootEnt in file.lootToRackTable )
 	{
 		entity gunRack = file.lootToRackTable[ lootEnt ]
 		gunRack.SetModel( GUNRACK_MODEL_OFF )
@@ -151,12 +154,12 @@ void function GunRack_OnPlayerLootPickedUp( entity player, entity lootEnt, strin
 }
 
 #if DEVELOPER
-void function DumpGunRackContent()
-{
-	foreach( loot, rack in file.lootToRackTable )
+	void function DumpGunRackContent()
 	{
-		printt( loot.GetModelName(), rack.GetOrigin() )
+		foreach ( loot, rack in file.lootToRackTable )
+		{
+			printt( loot.GetModelName(), rack.GetOrigin() )
+		}
 	}
-}
 
 #endif

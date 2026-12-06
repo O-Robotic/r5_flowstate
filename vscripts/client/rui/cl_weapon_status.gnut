@@ -24,32 +24,32 @@ global function GetTacticalRui
 global function GetUltimateRui
 
 #if DEVELOPER
-global function DEV_TestUltimateStates
-global function GetUltimateWeaponState
+	global function DEV_TestUltimateStates
+	global function GetUltimateWeaponState
 #endif //DEVELOPER
 
 global enum eUltimateState
 {
-	CHARGING    // weapon is counting down
-	READY        // ready to be used - pulling out the grenade would still keep it in this state since it can be aborted.
-	ACTIVE        // weapon has been activated
+	CHARGING // weapon is counting down
+	READY // ready to be used - pulling out the grenade would still keep it in this state since it can be aborted.
+	ACTIVE // weapon has been activated
 }
 
 struct
 {
-	var    ammo_status_hint
-	var    ability_left_hud
-	var    ability_center_hud
-	var    ability_right_hud
-	var    weapon_hud_rui
-	int    ultimateVideoChannel
+	var ammo_status_hint
+	var ability_left_hud
+	var ability_center_hud
+	var ability_right_hud
+	var weapon_hud_rui
+	int ultimateVideoChannel
 	entity lastSelectedPrimaryWeapon
 
-	bool[6] slotVisible = [true, true, true, true, true, true]
-	bool    ammo_counter_visible = true
+	bool[ 6 ] slotVisible = [ true, true, true, true, true, true ]
+	bool ammo_counter_visible = true
 
 	array<void functionref( entity, var, int )> weaponStatusUpdateCallbacks
-	array<void functionref( entity, var )>      primaryWeaponStatusUpdateCallbacks
+	array<void functionref( entity, var )> primaryWeaponStatusUpdateCallbacks
 
 	#if DEVELOPER
 		bool devTestingUltimateStates
@@ -98,7 +98,6 @@ void function AddCallback_OnPrimaryWeaponStatusUpdate( void functionref( entity,
 	file.primaryWeaponStatusUpdateCallbacks.append( func )
 }
 
-
 void function AddCallback_OnWeaponStatusUpdate( void functionref( entity, var, int ) func )
 {
 	Assert( !file.weaponStatusUpdateCallbacks.contains( func ) )
@@ -116,14 +115,14 @@ void function ClWeaponStatus_RefreshWeaponStatus( entity player )
 	InitWeaponStatusRuis( GetLocalViewPlayer() )
 }
 
-
 var function ClWeaponStatus_GetWeaponHudRui( entity player, entity weapon = null )
 {
 	if ( weapon == null )
 		return file.weapon_hud_rui
 
 	var index = weapon.GetWeaponInfoFileKeyField( "offhand_default_inventory_slot" )
-	//int index = weapon.GetWeaponSettingInt( eWeaponVar.offhand_default_inventory_slot ) // TODO: Will always return int with default of 0, but this would match OFFHAND_RIGHT
+	// int index = weapon.GetWeaponSettingInt( eWeaponVar.offhand_default_inventory_slot )
+	// // TODO: Will always return int with default of 0, but this would match OFFHAND_RIGHT
 
 	if ( index == null )
 		return file.weapon_hud_rui
@@ -132,7 +131,6 @@ var function ClWeaponStatus_GetWeaponHudRui( entity player, entity weapon = null
 
 	return GetRuiForIndex( player, index )
 }
-
 
 void function ClWeaponStatus_AddClient( entity player )
 {
@@ -167,7 +165,7 @@ void function ClWeaponStatus_AddClient( entity player )
 		RuiTrackFloat( rui, "bleedoutEndTime", player, RUI_TRACK_SCRIPT_NETWORK_VAR, GetNetworkedVariableIndex( "bleedoutEndTime" ) )
 		RuiTrackFloat( rui, "reviveEndTime", player, RUI_TRACK_SCRIPT_NETWORK_VAR, GetNetworkedVariableIndex( "reviveEndTime" ) )
 		RuiSetInt( rui, "ultimateCredits", -1 )
-		//RuiTrackInt( rui, "ultimateCredits", player, RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( "ultimateCredits" ) )
+		// RuiTrackInt( rui, "ultimateCredits", player, RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( "ultimateCredits" ) )
 		file.ability_left_hud = rui
 	}
 
@@ -186,11 +184,10 @@ void function ClWeaponStatus_AddClient( entity player )
 	UpdateWeaponStatusOnBindingChange()
 }
 
-
 void function ClWeaponStatus_RefreshWeaponInfo()
 {
 	// this gets called when a weapons attachments change
-	entity player       = GetLocalViewPlayer()
+	entity player = GetLocalViewPlayer()
 	entity activeWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
 
 	if ( !IsWeaponInPrimarySlot( player, activeWeapon ) )
@@ -205,7 +202,7 @@ bool function IsWeaponInPrimarySlot( entity player, entity weapon )
 	entity weaponInSlot0 = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_0 )
 	entity weaponInSlot1 = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_1 )
 
-	bool isInPrimarySlot = IsValid( weapon ) && (weapon == weaponInSlot0 || weapon == weaponInSlot1)
+	bool isInPrimarySlot = IsValid( weapon ) && ( weapon == weaponInSlot0 || weapon == weaponInSlot1 )
 	return isInPrimarySlot
 }
 
@@ -264,14 +261,14 @@ void function UpdateHudDataForMainWeapons( entity player, entity selectedWeapon 
 
 	entity weaponInSlot0 = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_0 )
 	entity weaponInSlot1 = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_1 )
-	bool noWeapon        = !IsValid( weaponInSlot0 ) && !IsValid( weaponInSlot1 ) && !isOffhandUsesAmmoStatus
-	bool isMainWeapon    = IsValid( selectedWeapon ) && (selectedWeapon == weaponInSlot0 || selectedWeapon == weaponInSlot1 )
-	bool isTitan =			player.IsTitan()
+	bool noWeapon = !IsValid( weaponInSlot0 ) && !IsValid( weaponInSlot1 ) && !isOffhandUsesAmmoStatus
+	bool isMainWeapon = IsValid( selectedWeapon ) && ( selectedWeapon == weaponInSlot0 || selectedWeapon == weaponInSlot1 )
+	bool isTitan = player.IsTitan()
 
 	if ( noWeapon || isTitan )
 	{
 		ClearRuiWeaponData( rui, isTitan )
-		RuiSetFloat( file.ammo_status_hint, "lowAmmoFrac", 0.0 )    //
+		RuiSetFloat( file.ammo_status_hint, "lowAmmoFrac", 0.0 ) //
 		return
 	}
 
@@ -343,7 +340,6 @@ void function UpdateHudDataForMainWeapons( entity player, entity selectedWeapon 
 	}
 }
 
-
 void function ClearRuiWeaponData( var rui, bool isTitan )
 {
 	RuiSetInt( rui, "sightTier", 0 )
@@ -369,7 +365,7 @@ void function ClearRuiWeaponData( var rui, bool isTitan )
 
 	RuiSetImage( rui, "hudIcon", $"" )
 
-	RuiSetFloat3( rui, "ammoColor", SrgbToLinear( <0.5, 0.5, 0.5> ) )
+	RuiSetFloat3( rui, "ammoColor", SrgbToLinear( < 0.5, 0.5, 0.5 > ) )
 	RuiSetImage( rui, "ammoIcon", $"rui/hud/gametype_icons/survival/sur_ammo_blank" )
 
 	RuiSetInt( rui, "weaponTabSelected", -1 )
@@ -380,9 +376,8 @@ void function ClearRuiWeaponData( var rui, bool isTitan )
 
 	ClearWeaponToggleHUD()
 
-	RuiSetBool( rui, "isVisible", (GetHudDefaultVisibility() && file.ammo_counter_visible && !isTitan) )
+	RuiSetBool( rui, "isVisible", ( GetHudDefaultVisibility() && file.ammo_counter_visible && !isTitan ) )
 }
-
 
 void function UpdateRUIWeaponData( entity player, var rui, entity weapon, int tabIndex, bool selected )
 {
@@ -393,7 +388,7 @@ void function UpdateRUIWeaponData( entity player, var rui, entity weapon, int ta
 		PrimaryWeapon_UpdateFireSelectHUD( weapon )
 		UpdateModsOnSurvivalWeaponRui( rui, weapon )
 
-		RuiSetBool( rui, "isVisible", (GetHudDefaultVisibility() && file.ammo_counter_visible && !player.IsTitan()) )
+		RuiSetBool( rui, "isVisible", ( GetHudDefaultVisibility() && file.ammo_counter_visible && !player.IsTitan() ) )
 		RuiSetBool( rui, "isTitan", player.IsTitan() )
 		RuiSetBool( rui, "isWeaponAmped", weapon.GetWeaponSettingBool( eWeaponVar.is_burn_mod ) )
 
@@ -427,7 +422,7 @@ void function UpdateRUIWeaponData( entity player, var rui, entity weapon, int ta
 				}
 			}
 
-			vector ammoColor  = SrgbToLinear( <0.5, 0.5, 0.5> )
+			vector ammoColor = SrgbToLinear( < 0.5, 0.5, 0.5 > )
 			asset ammoIcon = weaponData.fakeAmmoIcon == $"" ? $"rui/hud/gametype_icons/survival/sur_ammo_unique" : weaponData.fakeAmmoIcon
 			bool isLegendary = weaponData.tier == 4
 			bool isCPWeapon = weaponData.tier == 5
@@ -435,8 +430,8 @@ void function UpdateRUIWeaponData( entity player, var rui, entity weapon, int ta
 			{
 				LootData ammoData = SURVIVAL_Loot_GetLootDataByRef( weaponData.ammoType )
 				if ( weaponData.ammoType in ammoColors && weaponData.tier < 4 )
-					ammoColor = SrgbToLinear( ammoColors[weaponData.ammoType] )
-				else if ( weaponData.tier == 4)
+					ammoColor = SrgbToLinear( ammoColors[ weaponData.ammoType ] )
+				else if ( weaponData.tier == 4 )
 					ammoColor = SrgbToLinear( AMMO_LEGENDARY_COLOR )
 
 				if ( ammoData.hudIcon != $"" )
@@ -447,12 +442,12 @@ void function UpdateRUIWeaponData( entity player, var rui, entity weapon, int ta
 			{
 				ammoColor = SrgbToLinear( AMMO_LEGENDARY_COLOR )
 			}
-			
+
 			if ( isCPWeapon )
 			{
-				ammoColor = SrgbToLinear( <216, 0, 73> / 255.0 )
+				ammoColor = SrgbToLinear( < 216, 0, 73 > / 255.0 )
 			}
-			
+
 			RuiSetFloat3( rui, "ammoColorTab" + tabIndex, ammoColor )
 			if ( selected )
 			{
@@ -465,28 +460,28 @@ void function UpdateRUIWeaponData( entity player, var rui, entity weapon, int ta
 	else
 	{
 		RuiSetString( rui, "weaponNameTab" + tabIndex, "" )
-		RuiSetFloat3( rui, "ammoColorTab" + tabIndex, <0.0, 0.0, 0.0> )
+		RuiSetFloat3( rui, "ammoColorTab" + tabIndex, < 0.0, 0.0, 0.0 > )
 		if ( selected )
 		{
 			RuiSetImage( rui, "ammoIcon", $"" )
-			RuiSetFloat3( rui, "ammoColor", <0.0, 0.0, 0.0> )
+			RuiSetFloat3( rui, "ammoColor", < 0.0, 0.0, 0.0 > )
 		}
 	}
-	if(RGB_HUD)
-		thread RGBRui(rui)
+	if ( RGB_HUD )
+		thread RGBRui( rui )
 }
 
-void function RGBRui(var rui)
+void function RGBRui( var rui )
 {
 	entity player = GetLocalClientPlayer()
-	while(RGB_HUD)
+	while ( RGB_HUD )
 	{
-		int randomr = RandomInt(255)
-		int randomg = RandomInt(255) 
-		int randomb = RandomInt(255)	
-		RuiSetFloat3( rui, "ammoColor", SrgbToLinear( <randomr, randomg, randomb> / 255.0 ))
-		RuiSetFloat3( rui, "ammoColorTab0", SrgbToLinear( <randomr, randomg, randomb> / 255.0 ))
-		RuiSetFloat3( rui, "ammoColorTab1", SrgbToLinear( <randomr, randomg, randomb> / 255.0 ))
+		int randomr = RandomInt( 255 )
+		int randomg = RandomInt( 255 )
+		int randomb = RandomInt( 255 )
+		RuiSetFloat3( rui, "ammoColor", SrgbToLinear( < randomr, randomg, randomb > / 255.0 ) )
+		RuiSetFloat3( rui, "ammoColorTab0", SrgbToLinear( < randomr, randomg, randomb > / 255.0 ) )
+		RuiSetFloat3( rui, "ammoColorTab1", SrgbToLinear( < randomr, randomg, randomb > / 255.0 ) )
 		wait 0.1
 	}
 }
@@ -555,12 +550,12 @@ void function PrimaryWeapon_UpdateFireSelectHUD( entity weapon )
 			SetWeaponToggleHUD( $"rui/hud/weapon_toggle/single_gun", "#FIRE_MODE_SINGLE", true )
 		}
 	}
-	 else if ( weapon.HasMod( "hopup_energy_choke" ) )
-	 {
-		  if ( weapon.HasMod( "choke" ) )
-			  SetWeaponToggleHUD( $"rui/hud/weapon_toggle/choke_enabled", "#ENERGY_CHOKE_ENABLED", true )
-		  else
-			  SetWeaponToggleHUD( $"rui/hud/weapon_toggle/choke_disabled", "#ENERGY_CHOKE_DISABLED", true )
+	else if ( weapon.HasMod( "hopup_energy_choke" ) )
+	{
+		if ( weapon.HasMod( "choke" ) )
+			SetWeaponToggleHUD( $"rui/hud/weapon_toggle/choke_enabled", "#ENERGY_CHOKE_ENABLED", true )
+		else
+			SetWeaponToggleHUD( $"rui/hud/weapon_toggle/choke_disabled", "#ENERGY_CHOKE_DISABLED", true )
 	}
 	else
 	{
@@ -583,30 +578,17 @@ void function PrimaryWeapon_UpdateFireSelectHUD( entity weapon )
 	}
 }
 
-
 const table<string, string> ruiAttachmentAllowedArgs = {
-	barrel = "barrelAllowed"
-	grip = "gripAllowed"
-	mag = "magAllowed"
-	sight = "sightAllowed"
+	barrel = "barrelAllowed",
+	grip = "gripAllowed",
+	mag = "magAllowed",
+	sight = "sightAllowed",
 	hopup = "hopupAllowed"
 }
 
-const table<string, string> ruiAttachmentTierArgs = {
-	barrel = "barrelTier"
-	grip = "gripTier"
-	mag = "magTier"
-	sight = "sightTier"
-	hopup = "hopupTier"
-}
+const table<string, string> ruiAttachmentTierArgs = { barrel = "barrelTier", grip = "gripTier", mag = "magTier", sight = "sightTier", hopup = "hopupTier" }
 
-const table<string, string> ruiAttachmentIconArgs = {
-	barrel = "barrelIcon"
-	grip = "gripIcon"
-	mag = "magIcon"
-	sight = "sightIcon"
-	hopup = "hopupIcon"
-}
+const table<string, string> ruiAttachmentIconArgs = { barrel = "barrelIcon", grip = "gripIcon", mag = "magIcon", sight = "sightIcon", hopup = "hopupIcon" }
 
 void function UpdateModsOnSurvivalWeaponRui( var rui, entity weapon )
 {
@@ -624,9 +606,9 @@ void function UpdateModsOnSurvivalWeaponRui( var rui, entity weapon )
 		array<string> attachments = GetAllAttachmentPoints()
 		foreach ( attachmentName in attachments )
 		{
-			RuiSetBool( rui, ruiAttachmentAllowedArgs[attachmentName], false )
-			RuiSetInt( rui, ruiAttachmentTierArgs[attachmentName], 0 )
-			RuiSetImage( rui, ruiAttachmentIconArgs[attachmentName], $"" )
+			RuiSetBool( rui, ruiAttachmentAllowedArgs[ attachmentName ], false )
+			RuiSetInt( rui, ruiAttachmentTierArgs[ attachmentName ], 0 )
+			RuiSetImage( rui, ruiAttachmentIconArgs[ attachmentName ], $"" )
 		}
 		return
 	}
@@ -644,7 +626,7 @@ void function UpdateModsOnSurvivalWeaponRui( var rui, entity weapon )
 
 		if ( AttachmentPointSupported( attachmentName, weaponRef ) )
 		{
-			RuiSetBool( rui, ruiAttachmentAllowedArgs[attachmentName], true )
+			RuiSetBool( rui, ruiAttachmentAllowedArgs[ attachmentName ], true )
 
 			string mod = GetInstalledWeaponAttachmentForPoint( weapon, attachmentName )
 			if ( SURVIVAL_Loot_IsRefValid( mod ) )
@@ -652,27 +634,26 @@ void function UpdateModsOnSurvivalWeaponRui( var rui, entity weapon )
 				LootData data = SURVIVAL_Loot_GetLootDataByRef( mod )
 				string attachmentStyle = GetAttachmentPointStyle( attachmentName, weaponRef )
 				if ( isAttachmentLockedWeapon && attachmentStyle != "sight" )
-					RuiSetInt( rui, ruiAttachmentTierArgs[attachmentName], weaponData.tier )
+					RuiSetInt( rui, ruiAttachmentTierArgs[ attachmentName ], weaponData.tier )
 				else
-					RuiSetInt( rui, ruiAttachmentTierArgs[attachmentName], data.tier )
-				RuiSetImage( rui, ruiAttachmentIconArgs[attachmentName], data.hudIcon )
+					RuiSetInt( rui, ruiAttachmentTierArgs[ attachmentName ], data.tier )
+				RuiSetImage( rui, ruiAttachmentIconArgs[ attachmentName ], data.hudIcon )
 			}
 			else
 			{
 				string attachmentStyle = GetAttachmentPointStyle( attachmentName, weaponRef )
 
-				RuiSetInt( rui, ruiAttachmentTierArgs[attachmentName], 0 )
-				RuiSetImage( rui, ruiAttachmentIconArgs[attachmentName], emptyAttachmentSlotImages[attachmentStyle] )
+				RuiSetInt( rui, ruiAttachmentTierArgs[ attachmentName ], 0 )
+				RuiSetImage( rui, ruiAttachmentIconArgs[ attachmentName ], emptyAttachmentSlotImages[ attachmentStyle ] )
 			}
 		}
 		else
 		{
-			RuiSetBool( rui, ruiAttachmentAllowedArgs[attachmentName], false )
-			RuiSetImage( rui, ruiAttachmentIconArgs[attachmentName], $"" )
+			RuiSetBool( rui, ruiAttachmentAllowedArgs[ attachmentName ], false )
+			RuiSetImage( rui, ruiAttachmentIconArgs[ attachmentName ], $"" )
 		}
 	}
 }
-
 
 void function ClearWeaponToggleHUD()
 {
@@ -684,12 +665,10 @@ void function ClearWeaponToggleHUD()
 	}
 }
 
-
 bool function WeaponHasFireModeSelect( entity weapon )
 {
 	if ( DoesModExist( weapon, "hopup_selectfire" ) && IsModActive( weapon, "hopup_selectfire" ) )
 		return true
-                      
 	else if ( DoesModExist( weapon, "hopup_highcal_rounds" ) && IsModActive( weapon, "hopup_highcal_rounds" ) )
 		return true
 	else if ( DoesModExist( weapon, "hopup_double_tap" ) && IsModActive( weapon, "hopup_double_tap" ) )
@@ -700,7 +679,6 @@ bool function WeaponHasFireModeSelect( entity weapon )
 	return false
 }
 
-
 bool function WeaponIsUsingAltFireMode( entity weapon )
 {
 	if ( DoesModExist( weapon, "hopup_highcal_rounds" ) && IsModActive( weapon, "hopup_highcal_rounds" ) )
@@ -709,12 +687,11 @@ bool function WeaponIsUsingAltFireMode( entity weapon )
 		return IsModActive( weapon, "altfire_double_tap" )
 	if ( DoesModExist( weapon, "altfire" ) )
 		return IsModActive( weapon, "altfire" )
-		
+
 	if ( DoesModExist( weapon, "hopup_selectfire" ) && IsModActive( weapon, "hopup_selectfire" ) )
 		return IsModActive( weapon, "hopup_selectfire" )
 	return false
 }
-
 
 void function SetWeaponToggleHUD( asset icon, string modeName, bool hasFireMode, bool isAltFire = true )
 {
@@ -728,7 +705,6 @@ void function SetWeaponToggleHUD( asset icon, string modeName, bool hasFireMode,
 	}
 }
 
-
 void function UpdateFireSelectHint( entity player, entity weapon, string mod )
 {
 	string message = ""
@@ -740,7 +716,7 @@ void function UpdateFireSelectHint( entity player, entity weapon, string mod )
 		message = "#FIRE_MODE_AUTO"
 
 	if ( message != "" )
-		AnnouncementMessageRight( player, Localize( "#FIRE_MODE_COLON", Localize( message ) ), "", <1, 1, 1>, $"", 1.0 )
+		AnnouncementMessageRight( player, Localize( "#FIRE_MODE_COLON", Localize( message ) ), "", < 1, 1, 1 >, $"", 1.0 )
 }
 
 void function UpdateChokeHint( entity player, entity weapon, string mod )
@@ -751,7 +727,7 @@ void function UpdateChokeHint( entity player, entity weapon, string mod )
 	else
 		message = "#ENERGY_CHOKE_DISABLED"
 
-	AnnouncementMessageRight( player, Localize( message ), "", <1, 1, 1>, $"", 1.0 )
+	AnnouncementMessageRight( player, Localize( message ), "", < 1, 1, 1 >, $"", 1.0 )
 }
 
 void function OnPlayerAddWeaponMod( entity player, entity weapon, string mod )
@@ -766,7 +742,6 @@ void function OnPlayerAddWeaponMod( entity player, entity weapon, string mod )
 		UpdateChokeHint( player, weapon, mod )
 	}
 }
-
 
 void function OnPlayerRemoveWeaponMod( entity player, entity weapon, string mod )
 {
@@ -783,16 +758,9 @@ void function OnPlayerRemoveWeaponMod( entity player, entity weapon, string mod 
 
 bool function IsModAltfireMod( string mod )
 {
-	if ( mod == "altfire" || mod == "altfire_highcal" || mod == "altfire_double_tap" || mod == "altfire_selectfire")
+	if ( mod == "altfire" || mod == "altfire_highcal" || mod == "altfire_double_tap" || mod == "altfire_selectfire" )
 		return true
-                         
-                                         
-             
-       
-                         
-                                         
-             
-       
+
 	if ( mod == "shatter_rounds_mode" )
 		return true
 
@@ -805,15 +773,16 @@ bool function CanShowWeaponCycleHint( entity selectedWeapon, entity weaponInSlot
 		return false
 
 	if ( selectedWeapon.ShouldAutoCycleWhenOutOfAmmo() )
-		return false  // it'll happen automatically
+		return false // it'll happen automatically
 
-	bool haveAnotherValidPrimary =  ((IsValid( weaponInSlot0 ) && (selectedWeapon != weaponInSlot0)) || (IsValid( weaponInSlot1 ) && (selectedWeapon != weaponInSlot1)))
+	bool haveAnotherValidPrimary = (
+		( IsValid( weaponInSlot0 ) && ( selectedWeapon != weaponInSlot0 ) ) || ( IsValid( weaponInSlot1 ) && ( selectedWeapon != weaponInSlot1 ) )
+	)
 	if ( !haveAnotherValidPrimary )
 		return true
 
 	return false
 }
-
 
 bool function CanShowReloadHint()
 {
@@ -822,16 +791,15 @@ bool function CanShowReloadHint()
 		return false
 
 	int gamePadUseScheme = GetConVarInt( "gamepad_use_type" )
-	entity useEnt        = localViewPlayer.GetUsePromptEntity()
-	if ( (gamePadUseScheme == eGamepadUseSchemeType.TAP_TO_USE_TAP_TO_RELOAD) && IsValid( useEnt ) )
+	entity useEnt = localViewPlayer.GetUsePromptEntity()
+	if ( ( gamePadUseScheme == eGamepadUseSchemeType.TAP_TO_USE_TAP_TO_RELOAD ) && IsValid( useEnt ) )
 		return false
 
-	if ( (gamePadUseScheme == eGamepadUseSchemeType.TAP_TO_USE_HOLD_TO_RELOAD) && IsValid( useEnt ) )
+	if ( ( gamePadUseScheme == eGamepadUseSchemeType.TAP_TO_USE_HOLD_TO_RELOAD ) && IsValid( useEnt ) )
 		return false
 
 	return true
 }
-
 
 void function WeaponStatusSetWeaponInspect( bool inspect )
 {
@@ -849,7 +817,6 @@ void function WeaponStatusSetWeaponInspect( bool inspect )
 	}
 }
 
-
 void function InitWeaponRuiTracks( var rui, entity player, entity weapon )
 {
 	RuiTrackFloat( rui, "maxMagAmmo", weapon, RUI_TRACK_WEAPON_CLIP_AMMO_MAX )
@@ -865,7 +832,6 @@ void function InitWeaponRuiTracks( var rui, entity player, entity weapon )
 
 	RuiTrackImage( rui, "hudIcon", weapon, RUI_TRACK_WEAPON_HUD_ICON )
 }
-
 
 void function OnPlayerClassChanged( entity player )
 {
@@ -887,14 +853,12 @@ void function OnLifeStateChanged( entity player, int oldLifeState, int newLifeSt
 	InitWeaponStatusRuis( player )
 }
 
-
 void function OnKillReplayEnded()
 {
 	entity player = GetLocalViewPlayer()
 
 	InitWeaponStatusRuis( player )
 }
-
 
 void function UpdateOffhandRuis( entity player )
 {
@@ -908,14 +872,13 @@ void function UpdateOffhandRuis( entity player )
 		UpdateOffhandRuiVisibility( file.ability_center_hud, "%offhand0%" )
 		UpdateOffhandRuiVisibility( file.ability_right_hud, "%offhand2%" )
 	}
-
 	// need to recreate this since RuiTrackInt cannot be undone with RuiSetInt
-	//RuiDestroy( file.dpad_left_hud )
-	//var rui = CreateCockpitRui( $"ui/inventory_hud.rpak" )
-	//RuiSetInt( rui, "xPos", 1 )
-	//RuiSetInt( rui, "yPos", 1 )
-	//file.dpad_left_hud = rui
-	//UpdateOffhandRuiVisibility( file.dpad_left_hud, "%offhand4%" )
+	// RuiDestroy( file.dpad_left_hud )
+	// var rui = CreateCockpitRui( $"ui/inventory_hud.rpak" )
+	// RuiSetInt( rui, "xPos", 1 )
+	// RuiSetInt( rui, "yPos", 1 )
+	// file.dpad_left_hud = rui
+	// UpdateOffhandRuiVisibility( file.dpad_left_hud, "%offhand4%" )
 }
 
 array<void functionref( entity )> s_callbacks_OnInitWeaponStatusRuis
@@ -929,7 +892,7 @@ void function InitWeaponStatusRuis( entity player )
 {
 	player.Signal( "EndTrackOffhandWeaponSlot" )
 
-	foreach( func in s_callbacks_OnInitWeaponStatusRuis )
+	foreach ( func in s_callbacks_OnInitWeaponStatusRuis )
 		func( player )
 
 	UpdateOffhandRuis( player )
@@ -942,7 +905,6 @@ void function InitWeaponStatusRuis( entity player )
 	}
 }
 
-
 void function UpdateOffhandRuiVisibility( var rui, string hintText )
 {
 	if ( GetConVarInt( "hud_setting_showButtonHints" ) != 0 )
@@ -951,7 +913,6 @@ void function UpdateOffhandRuiVisibility( var rui, string hintText )
 		RuiSetString( rui, "hintText", "" )
 }
 
-
 void function TrackPrimaryWeaponEnabled( entity player, var rui, string endString )
 {
 	player.EndSignal( endString )
@@ -959,16 +920,20 @@ void function TrackPrimaryWeaponEnabled( entity player, var rui, string endStrin
 
 	while ( IsAlive( player ) )
 	{
-		bool weaponUsesAmmoStatus 	= false
-		entity selectedWeapon	 	= player.GetActiveWeapon( eActiveInventorySlot.mainHand )
+		bool weaponUsesAmmoStatus = false
+		entity selectedWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
 		if ( IsValid( selectedWeapon ) )
-			weaponUsesAmmoStatus = !player.IsUsingOffhandWeapon( eActiveInventorySlot.mainHand ) || selectedWeapon.GetWeaponSettingBool( eWeaponVar.offhand_uses_hud_ammo_status )
+			weaponUsesAmmoStatus =
+				!player.IsUsingOffhandWeapon( eActiveInventorySlot.mainHand ) || selectedWeapon.GetWeaponSettingBool( eWeaponVar.offhand_uses_hud_ammo_status )
 
-		RuiSetBool( rui, "weaponIsUp", player.GetWeaponDisableFlags() != WEAPON_DISABLE_FLAGS_ALL && player.GetWeaponDisableFlags() != WEAPON_DISABLE_FLAGS_MAIN && weaponUsesAmmoStatus )
+		RuiSetBool(
+			rui,
+			"weaponIsUp",
+			player.GetWeaponDisableFlags() != WEAPON_DISABLE_FLAGS_ALL && player.GetWeaponDisableFlags() != WEAPON_DISABLE_FLAGS_MAIN && weaponUsesAmmoStatus
+		)
 		WaitFrame()
 	}
 }
-
 
 void function TrackOffhandWeaponSlot( entity player, var rui, int slot )
 {
@@ -1004,14 +969,14 @@ void function TrackOffhandWeaponSlot( entity player, var rui, int slot )
 			break
 	}
 
-	entity lastWeapon               = null
-	bool wasVisible                 = file.slotVisible[slot]
+	entity lastWeapon = null
+	bool wasVisible = file.slotVisible[ slot ]
 	while ( IsAlive( player ) )
 	{
 		entity weapon = player.GetOffhandWeapon( slot )
-		if ( weapon != lastWeapon || file.slotVisible[slot] != wasVisible )
+		if ( weapon != lastWeapon || file.slotVisible[ slot ] != wasVisible )
 		{
-			if ( IsValid( weapon ) && file.slotVisible[slot] )
+			if ( IsValid( weapon ) && file.slotVisible[ slot ] )
 			{
 				thread InitOffhandRui( rui, player, weapon )
 			}
@@ -1029,6 +994,7 @@ void function TrackOffhandWeaponSlot( entity player, var rui, int slot )
 				else
 					UpdateOffhandRuiVisibility( rui, "%offhand4%" )
 				break
+
 			case OFFHAND_LEFT:
 				UpdateOffhandRuiVisibility( rui, "%offhand1%" )
 				break
@@ -1038,11 +1004,10 @@ void function TrackOffhandWeaponSlot( entity player, var rui, int slot )
 			func( player, rui, slot )
 
 		lastWeapon = weapon
-		wasVisible = file.slotVisible[slot]
+		wasVisible = file.slotVisible[ slot ]
 		WaitFrame()
 	}
 }
-
 
 void function UltimateWeaponStatusUpdate( entity player, var rui, int slot )
 {
@@ -1063,9 +1028,9 @@ void function UltimateWeaponStatusUpdate( entity player, var rui, int slot )
 		return
 
 	int maxClipCount = weapon.GetWeaponPrimaryClipCountMax()
-	int clipCount    = weapon.GetWeaponPrimaryClipCount()
+	int clipCount = weapon.GetWeaponPrimaryClipCount()
 
-	bool ultimateReady = (clipCount >= maxClipCount)
+	bool ultimateReady = ( clipCount >= maxClipCount )
 
 	if ( ultimateReady && GetUltimateWeaponState() < eUltimateState.READY )
 		UltimateWeaponStateSet( eUltimateState.READY )
@@ -1074,11 +1039,10 @@ void function UltimateWeaponStatusUpdate( entity player, var rui, int slot )
 	// might have to add an else herer to turn it so active once we don't do this every frame to handle spectating fully
 }
 
-
 int currentUltimateState = eUltimateState.CHARGING
 void function UltimateWeaponStateSet( int ultimateWeaponState )
 {
-	if( Flowstate_IsHaloMode() )
+	if ( Flowstate_IsHaloMode() )
 		return
 
 	int lastUltimateState = currentUltimateState
@@ -1089,7 +1053,7 @@ void function UltimateWeaponStateSet( int ultimateWeaponState )
 
 	Signal( clGlobal.levelEnt, "ultimate_weapon_status_changed" )
 
-	switch( currentUltimateState )
+	switch ( currentUltimateState )
 	{
 		case eUltimateState.CHARGING:
 			UltimateWeaponStateCharging()
@@ -1104,7 +1068,6 @@ void function UltimateWeaponStateSet( int ultimateWeaponState )
 			break
 	}
 }
-
 
 int function GetUltimateWeaponState()
 {
@@ -1126,53 +1089,50 @@ void function UltimateWeaponStateCharging()
 	RuiSetGameTime( file.ability_left_hud, "regenBeginTime", Time() )
 }
 
-
 void function UltimateWeaponStateReady()
 {
-	// this is being tracked by chargeFrac in the rui. We have a callback for it now, but it doesn't trigger when using infinite ammo etc. so I'm not using it for now.
+	// this is being tracked by chargeFrac in the rui. We have a callback for it now,
+	// but it doesn't trigger when using infinite ammo etc. so I'm not using it for now.
 }
-
 
 void function UltimateWeaponStateActive()
 {
 	RuiSetGameTime( file.ability_left_hud, "ultimateActivatedTime", Time() )
 }
 
-
 void function UltimateReadyVideoFinished( int channel )
 {
 	#if DEVELOPER
 		printt( "UltimateReadyVideoFinished" )
-	#endif 
-	
+	#endif
+
 	Signal( clGlobal.levelEnt, "ultimate_video_finished" )
 }
 
 #if DEVELOPER
-void function DEV_TestUltimateStates()
-{
-	thread DEV_TestUltimateStatesThread()
-}
+	void function DEV_TestUltimateStates()
+	{
+		thread DEV_TestUltimateStatesThread()
+	}
 
-void function DEV_TestUltimateStatesThread()
-{
-	Assert ( IsNewThread(), "Must be threaded off." )
+	void function DEV_TestUltimateStatesThread()
+	{
+		Assert( IsNewThread(), "Must be threaded off." )
 
-	file.devTestingUltimateStates = true
+		file.devTestingUltimateStates = true
 
-	UltimateWeaponStateSet( eUltimateState.CHARGING )
-	wait 0.5
-	UltimateWeaponStateSet( eUltimateState.READY )
-	wait 5
-	UltimateWeaponStateSet( eUltimateState.ACTIVE )
-	wait 5
-	UltimateWeaponStateSet( eUltimateState.CHARGING )
+		UltimateWeaponStateSet( eUltimateState.CHARGING )
+		wait 0.5
+		UltimateWeaponStateSet( eUltimateState.READY )
+		wait 5
+		UltimateWeaponStateSet( eUltimateState.ACTIVE )
+		wait 5
+		UltimateWeaponStateSet( eUltimateState.CHARGING )
 
-	wait 2
-	file.devTestingUltimateStates = false
-}
+		wait 2
+		file.devTestingUltimateStates = false
+	}
 #endif //DEVELOPER
-
 
 void function TrackATWeaponSlot( entity player, var rui )
 {
@@ -1186,20 +1146,20 @@ void function TrackATWeaponSlot( entity player, var rui )
 		}
 	)
 
-	entity lastWeapon     = null
-	bool wasVisible       = file.slotVisible[OFFHAND_INVENTORY]
+	entity lastWeapon = null
+	bool wasVisible = file.slotVisible[ OFFHAND_INVENTORY ]
 	bool wasHoldingWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand ) == player.GetAntiTitanWeapon()
 	while ( IsAlive( player ) )
 	{
-		entity weapon        = player.GetAntiTitanWeapon()
-		entity activeWeapon  = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
+		entity weapon = player.GetAntiTitanWeapon()
+		entity activeWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
 		bool isHoldingWeapon = weapon == activeWeapon
-		if ( weapon != lastWeapon || file.slotVisible[OFFHAND_INVENTORY] != wasVisible || isHoldingWeapon != wasHoldingWeapon )
+		if ( weapon != lastWeapon || file.slotVisible[ OFFHAND_INVENTORY ] != wasVisible || isHoldingWeapon != wasHoldingWeapon )
 		{
-			if ( IsValid( weapon ) && file.slotVisible[OFFHAND_INVENTORY] && !isHoldingWeapon )
+			if ( IsValid( weapon ) && file.slotVisible[ OFFHAND_INVENTORY ] && !isHoldingWeapon )
 			{
 				thread InitOffhandRui( rui, player, weapon )
-				RuiSetFloat2( rui, "iconSizeScale", <1.5, 0.75, 0> )
+				RuiSetFloat2( rui, "iconSizeScale", < 1.5, 0.75, 0 > )
 			}
 			else
 			{
@@ -1208,7 +1168,7 @@ void function TrackATWeaponSlot( entity player, var rui )
 		}
 
 		lastWeapon = weapon
-		wasVisible = file.slotVisible[OFFHAND_INVENTORY]
+		wasVisible = file.slotVisible[ OFFHAND_INVENTORY ]
 		wasHoldingWeapon = isHoldingWeapon
 		WaitFrame()
 	}
@@ -1284,15 +1244,15 @@ void function TrackATWeaponSlot( entity player, var rui )
 
 void function InitOffhandRui( var rui, entity player, entity weapon )
 {
-	Assert ( IsNewThread(), "Must be threaded off." )
+	Assert( IsNewThread(), "Must be threaded off." )
 
-	EndSignal( player, "OnDestroy" ) //LoadoutSlot_WaitForItemFlavor could take time so player and weapon might get destroyed
+	EndSignal( player, "OnDestroy" ) // LoadoutSlot_WaitForItemFlavor could take time so player and weapon might get destroyed
 	EndSignal( weapon, "OnDestroy" )
 
 	RuiSetGameTime( rui, "hintTime", Time() )
 
 	RuiSetBool( rui, "isTitan", player.IsTitan() )
-	RuiSetBool( rui, "isVisible", (GetHudDefaultVisibility() && !player.IsTitan()) )
+	RuiSetBool( rui, "isVisible", ( GetHudDefaultVisibility() && !player.IsTitan() ) )
 	RuiSetBool( rui, "isReverseCharge", false )
 	bool isPaused = weapon.HasMod( "survival_ammo_regen_paused" )
 	RuiSetBool( rui, "isPaused", isPaused )
@@ -1316,7 +1276,7 @@ void function InitOffhandRui( var rui, entity player, entity weapon )
 
 	RuiSetInt( rui, "ammoMinToFire", weapon.GetWeaponSettingInt( eWeaponVar.ammo_min_to_fire ) )
 
-	ItemFlavor character                    = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
+	ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
 	CharacterHudUltimateColorData colorData = CharacterClass_GetHudUltimateColorData( character )
 
 	RuiSetColorAlpha( rui, "ultimateColor", SrgbToLinear( colorData.ultimateColor ), 1 )
@@ -1330,7 +1290,9 @@ void function InitOffhandRui( var rui, entity player, entity weapon )
 			RuiSetFloat( rui, "readyFrac", 0.0 )
 
 		case eWeaponCooldownType.ammo:
-			int maxAmmoReady = weapon.UsesClipsForAmmo() ? weapon.GetWeaponSettingInt( eWeaponVar.ammo_clip_size ) : weapon.GetWeaponPrimaryAmmoCountMax( weapon.GetActiveAmmoSource() )
+			int maxAmmoReady = weapon.UsesClipsForAmmo()
+				? weapon.GetWeaponSettingInt( eWeaponVar.ammo_clip_size )
+				: weapon.GetWeaponPrimaryAmmoCountMax( weapon.GetActiveAmmoSource() )
 			int ammoPerShot = weapon.GetWeaponSettingInt( eWeaponVar.ammo_per_shot )
 			int ammoMinToFire = weapon.GetWeaponSettingInt( eWeaponVar.ammo_min_to_fire )
 
@@ -1345,7 +1307,8 @@ void function InitOffhandRui( var rui, entity player, entity weapon )
 
 			RuiTrackFloat( rui, "useFrac", weapon, RUI_TRACK_STATUS_EFFECT_SEVERITY, eStatusEffect.simple_timer )
 
-			//RuiSetFloat( rui, "refillRate", weapon.GetWeaponSettingFloat( eWeaponVar.regen_ammo_refill_rate ) ) // todo(dw): updated live by TrackOffhandWeaponSlot for now
+			// RuiSetFloat( rui, "refillRate", weapon.GetWeaponSettingFloat( eWeaponVar.regen_ammo_refill_rate
+			// ) ) // todo(dw): updated live by TrackOffhandWeaponSlot for now
 			break
 
 		case eWeaponCooldownType.vortex_drain:
@@ -1367,7 +1330,6 @@ void function ClWeaponStatus_UpdateShowButtonHint()
 	if ( file.weapon_hud_rui != null )
 		RuiSetBool( file.weapon_hud_rui, "showButtonHints", ShouldShowButtonHints() )
 }
-
 
 var function GetRuiForIndex( entity player, int offhandIndex )
 {
@@ -1407,12 +1369,10 @@ var function GetRuiForIndex( entity player, int offhandIndex )
 	return rui
 }
 
-
 bool function GetHudDefaultVisibility()
 {
 	return true
 }
-
 
 bool function IsWeaponInPrimarySlot2( entity player, entity weapon )
 {

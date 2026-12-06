@@ -1,14 +1,15 @@
 global function ThemedShopPanel_Init
 
-struct {
-	var        panel
+struct
+{
+	var panel
 	array<var> offerButtons
-	var        itemGroup1Rui
-	var        itemGroup2Rui
+	var itemGroup1Rui
+	var itemGroup2Rui
 
-	ItemFlavor ornull          activeThemedShopEvent
+	ItemFlavor ornull activeThemedShopEvent
 	table<var, GRXScriptOffer> offerButtonToOfferMap
-	var                        WORKAROUND_currentlyFocusedOfferButtonForFooters
+	var WORKAROUND_currentlyFocusedOfferButtonForFooters
 } file
 
 int NUM_OFFER_BUTTONS = 7
@@ -39,7 +40,6 @@ void function ThemedShopPanel_Init( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, IsFocusedItemEquippable )
 }
 
-
 void function ThemedShopPanel_OnShow( var panel )
 {
 	UI_SetPresentationType( ePresentationType.WEAPON_CATEGORY )
@@ -47,7 +47,6 @@ void function ThemedShopPanel_OnShow( var panel )
 	AddCallbackAndCallNow_OnGRXInventoryStateChanged( ThemedShopPanel_UpdateGRXDependantElements )
 	AddCallbackAndCallNow_OnGRXOffersRefreshed( ThemedShopPanel_UpdateGRXDependantElements )
 }
-
 
 void function ThemedShopPanel_OnHide( var panel )
 {
@@ -59,13 +58,12 @@ void function ThemedShopPanel_OnHide( var panel )
 	RemoveCallback_OnGRXOffersRefreshed( ThemedShopPanel_UpdateGRXDependantElements )
 }
 
-
 void function ThemedShopPanel_UpdateGRXDependantElements()
 {
-	bool isInventoryReady                   = GRX_IsInventoryReady()
+	bool isInventoryReady = GRX_IsInventoryReady()
 	ItemFlavor ornull activeThemedShopEvent = GetActiveThemedShopEvent( GetUnixTimestamp() )
-	bool haveActiveThemedShopEvent          = (activeThemedShopEvent != null)
-	bool menuIsUsable                       = isInventoryReady && haveActiveThemedShopEvent
+	bool haveActiveThemedShopEvent = ( activeThemedShopEvent != null )
+	bool menuIsUsable = isInventoryReady && haveActiveThemedShopEvent
 
 	file.activeThemedShopEvent = activeThemedShopEvent
 	file.offerButtonToOfferMap.clear()
@@ -84,7 +82,7 @@ void function ThemedShopPanel_UpdateGRXDependantElements()
 		RuiSetColorAlpha( file.itemGroup2Rui, "headerTextColor", SrgbToLinear( ThemedShopEvent_GetItemGroupHeaderTextColor( activeThemedShopEvent, 2 ) ), 1.0 )
 		RuiSetString( file.itemGroup2Rui, "bgImage", ThemedShopEvent_GetItemGroupBackgroundImage( activeThemedShopEvent, 2 ) )
 
-		string offerGRXLocation      = ThemedShopEvent_GetGRXOfferLocation( activeThemedShopEvent )
+		string offerGRXLocation = ThemedShopEvent_GetGRXOfferLocation( activeThemedShopEvent )
 		array<GRXScriptOffer> offers = GRX_GetLocationOffers( offerGRXLocation )
 
 		//
@@ -100,14 +98,18 @@ void function ThemedShopPanel_UpdateGRXDependantElements()
 		//
 		//
 
-		offers.sort( int function( GRXScriptOffer a, GRXScriptOffer b ) {
-			int aSlot = ("slot" in a.attributes ? int(a.attributes["slot"]) : 99999)
-			int bSlot = ("slot" in b.attributes ? int(b.attributes["slot"]) : 99999)
-			if ( aSlot != bSlot )
-				return aSlot - bSlot
+		offers.sort(
+			int function( GRXScriptOffer a, GRXScriptOffer b )
+			{
+				int aSlot = ( "slot" in a.attributes ? int( a.attributes[ "slot" ] ) : 99999 )
+				int bSlot = ( "slot" in b.attributes ? int( b.attributes[ "slot" ] ) : 99999 )
+				if ( aSlot != bSlot )
+					return aSlot - bSlot
 
-			return ItemFlavor_GetGUID( ItemFlavorBag_GetSingleOutputItemFlavor_Assert( a.output ) ) - ItemFlavor_GetGUID( ItemFlavorBag_GetSingleOutputItemFlavor_Assert( b.output ) )
-		} )
+				return ItemFlavor_GetGUID( ItemFlavorBag_GetSingleOutputItemFlavor_Assert( a.output ) ) -
+					ItemFlavor_GetGUID( ItemFlavorBag_GetSingleOutputItemFlavor_Assert( b.output ) )
+			}
+		)
 
 		if ( offers.len() != file.offerButtons.len() )
 		{
@@ -126,12 +128,12 @@ void function ThemedShopPanel_UpdateGRXDependantElements()
 			}
 
 			Hud_Show( offerButton )
-			GRXScriptOffer offer = offers[offerButtonIdx]
-			file.offerButtonToOfferMap[offerButton] <- offer
+			GRXScriptOffer offer = offers[ offerButtonIdx ]
+			file.offerButtonToOfferMap[ offerButton ] <- offer
 			ItemFlavor singleOutputFlav = ItemFlavorBag_GetSingleOutputItemFlavor_Assert( offer.output )
-			int remainingTime           = offer.expireTime - GetUnixTimestamp()
+			int remainingTime = offer.expireTime - GetUnixTimestamp()
 
-			bool shouldHighlight = (offerButtonIdx < 4)
+			bool shouldHighlight = ( offerButtonIdx < 4 )
 
 			Assert( offer.prices.len() == 1 )
 
@@ -160,21 +162,28 @@ void function ThemedShopPanel_UpdateGRXDependantElements()
 			RuiSetInt( rui, "itemRarity", ItemFlavor_GetQuality( singleOutputFlav ) )
 			RuiSetImage( rui, "itemImg", offer.image )
 
-			PriceDisplayData priceData = GRX_GetPriceDisplayData( offer.prices[0] )
+			PriceDisplayData priceData = GRX_GetPriceDisplayData( offer.prices[ 0 ] )
 			RuiSetImage( rui, "priceSymbol", priceData.symbol )
 			RuiSetString( rui, "priceAmount", priceData.amount )
-			RuiSetGameTime( rui, "expireTime", remainingTime > 0 ? (Time() + remainingTime) : RUI_BADGAMETIME )
+			RuiSetGameTime( rui, "expireTime", remainingTime > 0 ? ( Time() + remainingTime ) : RUI_BADGAMETIME )
 			//
 
 			bool isOwned = false
 			if ( ItemFlavor_GetGRXMode( singleOutputFlav ) == eItemFlavorGRXMode.REGULAR )
 				isOwned = GRX_IsItemOwnedByPlayer_AllowOutOfDateData( singleOutputFlav )
 			else if ( singleOutputFlav == TEMP_GetVoidwalkerBundle() )
-				isOwned = GRX_IsItemOwnedByPlayer_AllowOutOfDateData( GetItemFlavorByAsset( $"settings/itemflav/character_skin/wraith/season02_event02_legendary_01.rpak" ) )
+				isOwned =
+					GRX_IsItemOwnedByPlayer_AllowOutOfDateData( GetItemFlavorByAsset( $"settings/itemflav/character_skin/wraith/season02_event02_legendary_01.rpak" ) )
 			RuiSetBool( rui, "isOwned", isOwned )
 
 			RuiSetImage( rui, "sourceIcon", ItemFlavor_HasSourceTag( singleOutputFlav ) ? ItemFlavor_GetSourceIcon( singleOutputFlav ) : $"" )
-			RuiSetImage( rui, "plusUpIcon", singleOutputFlav == GetItemFlavorByAsset( $"settings/itemflav/character_skin/wraith/season02_event02_legendary_01.rpak" ) ? $"rui/events/themed_shop_events/bonus_features_icon" : $"" )
+			RuiSetImage(
+				rui,
+				"plusUpIcon",
+				singleOutputFlav == GetItemFlavorByAsset( $"settings/itemflav/character_skin/wraith/season02_event02_legendary_01.rpak" )
+					? $"rui/events/themed_shop_events/bonus_features_icon"
+					: $""
+			)
 		}
 	}
 	else
@@ -189,25 +198,22 @@ void function ThemedShopPanel_UpdateGRXDependantElements()
 	UpdateFocusStuff( focus )
 }
 
-
 void function OfferButton_OnGetFocus( var btn )
 {
 	UpdateFocusStuff( btn )
 }
-
 
 void function OfferButton_OnLoseFocus( var btn )
 {
 	UpdateFocusStuff( null )
 }
 
-
 void function OfferButton_OnActivate( var btn )
 {
 	if ( !Hud_IsEnabled( btn ) )
 		return
 
-	GRXScriptOffer offer = file.offerButtonToOfferMap[btn]
+	GRXScriptOffer offer = file.offerButtonToOfferMap[ btn ]
 	ItemFlavor offerFlav = ItemFlavorBag_GetSingleOutputItemFlavor_Assert( offer.output )
 	if ( !IsItemFlavorInspectable( offerFlav ) )
 	{
@@ -220,13 +226,12 @@ void function OfferButton_OnActivate( var btn )
 	SetStoreItemPresentationModeActive( offer )
 }
 
-
 void function OfferButton_OnAltActivate( var btn )
 {
 	if ( !Hud_IsEnabled( btn ) )
 		return
 
-	GRXScriptOffer offer = file.offerButtonToOfferMap[btn]
+	GRXScriptOffer offer = file.offerButtonToOfferMap[ btn ]
 	ItemFlavor offerFlav = ItemFlavorBag_GetSingleOutputItemFlavor_Assert( offer.output )
 	if ( !IsItemFlavorEquippable( offerFlav ) )
 		return
@@ -235,13 +240,12 @@ void function OfferButton_OnAltActivate( var btn )
 	EquipItemFlavorInAppropriateLoadoutSlot( offerFlav )
 }
 
-
 bool function IsFocusedItemInspectable()
 {
 	var focus = file.WORKAROUND_currentlyFocusedOfferButtonForFooters //
 	if ( focus in file.offerButtonToOfferMap )
 	{
-		GRXScriptOffer offer = file.offerButtonToOfferMap[focus]
+		GRXScriptOffer offer = file.offerButtonToOfferMap[ focus ]
 		ItemFlavor offerFlav = ItemFlavorBag_GetSingleOutputItemFlavor_Assert( offer.output )
 		return IsItemFlavorInspectable( offerFlav )
 	}
@@ -249,13 +253,12 @@ bool function IsFocusedItemInspectable()
 	return false
 }
 
-
 bool function IsFocusedItemEquippable()
 {
 	var focus = file.WORKAROUND_currentlyFocusedOfferButtonForFooters //
 	if ( focus in file.offerButtonToOfferMap )
 	{
-		GRXScriptOffer offer = file.offerButtonToOfferMap[focus]
+		GRXScriptOffer offer = file.offerButtonToOfferMap[ focus ]
 		ItemFlavor offerFlav = ItemFlavorBag_GetSingleOutputItemFlavor_Assert( offer.output )
 		return IsItemFlavorEquippable( offerFlav )
 	}
@@ -263,12 +266,10 @@ bool function IsFocusedItemEquippable()
 	return false
 }
 
-
 void function UpdateFocusStuff( var focusedOfferButtonOrNull )
 {
 	file.WORKAROUND_currentlyFocusedOfferButtonForFooters = focusedOfferButtonOrNull
 
 	UpdateFooterOptions() //
 }
-
 

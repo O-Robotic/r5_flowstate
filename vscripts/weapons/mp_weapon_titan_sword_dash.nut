@@ -6,8 +6,8 @@ global function TitanSword_Dash_TryDash
 global function TitanSword_Dash_IsDashing
 
 #if CLIENT
-global function ServerCallback_StopDash
-global function TrackDashSprintFx
+	global function ServerCallback_StopDash
+	global function TrackDashSprintFx
 #endif
 
 const float TITAN_SWORD_CHARGE_DASH_SEC = 0.0
@@ -15,7 +15,7 @@ const float TITAN_SWORD_DASH_SPEED = 1400
 const float TITAN_SWORD_DASH_SPEED_AIR = 950
 
 const float TITAN_SWORD_DASH_NOT_READY_DEBOUNCE_TIME_SEC = 1
-const float TITAN_SWORD_MAIN_INSTRUCTIONS_DEBOUNCE_TIME = 30 
+const float TITAN_SWORD_MAIN_INSTRUCTIONS_DEBOUNCE_TIME = 30
 const float TITAN_SWORD_INSTRUCTIONS_DEBOUNCE_TIME = 10
 
 const bool TITAN_SWORD_LOS_DEBUG = false
@@ -24,8 +24,8 @@ const asset VFX_TITAN_SWORD_DASH_1P = $"P_sprint_FP"
 const asset VFX_TITAN_SWORD_DASH_3P = $"P_pilot_dash_3P"
 const asset VFX_TITAN_SWORD_DASH_JETS = $"P_pilot_dash_launch_thruster"
 
-const string VFX_TITAN_SWORD_DASH_START_IMPACT = "pilot_dash_start" 
-const string VFX_TITAN_SWORD_DASH_SKID_IMPACT = "pilot_dash" 
+const string VFX_TITAN_SWORD_DASH_START_IMPACT = "pilot_dash_start"
+const string VFX_TITAN_SWORD_DASH_SKID_IMPACT = "pilot_dash"
 
 const string SFX_TITAN_SWORD_DASH_1P = "titan_phasedash_activate_1p"
 const string SFX_TITAN_SWORD_DASH_3P = "titansword_special_dash_3p"
@@ -34,7 +34,7 @@ const string SFX_TITAN_SWORD_DASH_IMPACT = "titansword_special_dash_obstacle_1p"
 struct
 {
 	int sprintFxHandle = -1
-}file
+} file
 
 void function MpWeaponTitanSword_Dash_Init()
 {
@@ -45,7 +45,7 @@ void function MpWeaponTitanSword_Dash_Init()
 	RegisterSignal( SIG_TITAN_SWORD_DASH_STOPPED )
 
 	#if CLIENT
-	AddCreateCallback( "player", OnPlayerCreated )
+		AddCreateCallback( "player", OnPlayerCreated )
 	#endif
 }
 
@@ -59,7 +59,6 @@ void function TitanSword_Dash_OnWeaponDeactivate( entity player, entity weapon )
 
 void function TitanSword_Dash_ClearMods( entity weapon )
 {
-	
 }
 
 void function TitanSword_Dash_StartDashing( entity player, float duration )
@@ -81,7 +80,7 @@ void function TitanSword_Dash_StopDashing( entity player )
 		player.Signal( SIG_TITAN_SWORD_DASH_STOPPED )
 		return
 	#endif
-	
+
 	StatusEffect_StopAllOfType( player, eStatusEffect.titan_sword_dash )
 	player.Signal( SIG_TITAN_SWORD_DASH_STOPPED )
 }
@@ -108,7 +107,7 @@ bool function TitanSword_Dash_TryDash( entity player, entity weapon )
 		#if CLIENT
 			HidePlayerHint( "Dash charging" )
 		#endif
-		return true 
+		return true
 	}
 
 	return false
@@ -129,7 +128,7 @@ void function TitanSword_Dash_Thread( entity player )
 		return
 
 	printt( "DASH STARTED: ", player )
-	
+
 	player.PlayerMelee_SetAttackRecoveryShouldBeQuick( true )
 	player.PlayerMelee_EndAttack()
 	player.Signal( SIG_TITAN_SWORD_DASH_ACTIVATED )
@@ -141,15 +140,15 @@ void function TitanSword_Dash_Thread( entity player )
 	player.EndSignal( SIG_TITAN_SWORD_DASH_STOPPED )
 
 	#if CLIENT
-		if ( !InPrediction() || (InPrediction() && IsFirstTimePredicted()) )
+		if ( !InPrediction() || ( InPrediction() && IsFirstTimePredicted() ) )
 			EmitSoundOnEntity( player, SFX_TITAN_SWORD_DASH_1P )
 	#endif
 
 	float duration = 0.4
 	vector startPos = player.GetOrigin()
-	TitanSword_Dash_StartDashing( player, duration + 0.1 ) 
+	TitanSword_Dash_StartDashing( player, duration + 0.1 )
 
-	vector fwdAdjusted = AnglesCompose( player.EyeAngles(), <90, 0, 0> )
+	vector fwdAdjusted = AnglesCompose( player.EyeAngles(), < 90, 0, 0 > )
 	fwdAdjusted.x = 90
 
 	vector eyeAngles = player.EyeAngles()
@@ -160,207 +159,208 @@ void function TitanSword_Dash_Thread( entity player )
 
 	float dashSpeed = player.IsOnGround() ? TITAN_SWORD_DASH_SPEED : TITAN_SWORD_DASH_SPEED_AIR
 
-	vector dashVec  = launchFwd * dashSpeed
+	vector dashVec = launchFwd * dashSpeed
 	if ( StatusEffect_GetSeverity( player, eStatusEffect.titan_sword_dash_sickness ) > 0 )
 	{
 		dashVec.z = player.GetVelocity().z * 0.85
 	}
 
 	#if SERVER
-	thread FS_CheckDashPathEntities( player )
+		thread FS_CheckDashPathEntities( player )
 
-	OnThreadEnd(
-		function() : ( player, dashVec, dashSpeed )
-		{
-			if( !IsValid( player ) )
-				return
-			
-			vector vel = player.GetVelocity()
-			float velScalar = vel.Length()
-			if( player.IsOnGround() && !player.IsSliding() &&  velScalar > dashSpeed*0.45 )
+		OnThreadEnd(
+			function() : ( player, dashVec, dashSpeed )
 			{
-				player.SetVelocity( Normalize( dashVec ) * ( dashSpeed * 0.45 ) )
-				printt( "player broken (?) " )
+				if ( !IsValid( player ) )
+					return
+
+				vector vel = player.GetVelocity()
+				float velScalar = vel.Length()
+				if ( player.IsOnGround() && !player.IsSliding() && velScalar > dashSpeed * 0.45 )
+				{
+					player.SetVelocity( Normalize( dashVec ) * ( dashSpeed * 0.45 ) )
+					printt( "player broken (?) " )
+				}
+
+				TitanSword_Dash_StopDashing( player )
 			}
+		)
 
-			TitanSword_Dash_StopDashing( player ) 
+		player.SetVelocity( dashVec )
+
+		foreach ( sPlayer in GetPlayerArray() )
+		{
+			if ( sPlayer == player )
+				continue
+
+			if ( player.GetTeam() == sPlayer.GetTeam() )
+				EmitSoundOnEntityOnlyToPlayer( player, sPlayer, "titan_phasedash_activate_3p" )
+			else
+				EmitSoundOnEntityOnlyToPlayer( player, sPlayer, "titan_phasedash_activate_3p_enemy" )
 		}
-	)
-
-	player.SetVelocity( dashVec )
-
-	foreach(sPlayer in GetPlayerArray() )
-	{
-		if( sPlayer == player )
-			continue
-		
-		if( player.GetTeam() == sPlayer.GetTeam() )
-			EmitSoundOnEntityOnlyToPlayer( player, sPlayer, "titan_phasedash_activate_3p" )
-		else
-			EmitSoundOnEntityOnlyToPlayer( player, sPlayer, "titan_phasedash_activate_3p_enemy" )
-	}
 	#endif
-	
+
 	if ( !player.IsOnGround() )
 		StatusEffect_AddTimed( player, eStatusEffect.titan_sword_dash_sickness, 1.0, 5.0, 0.0 )
 
 	wait 0.1
 
-	if( !IsValid( player ) || !IsAlive( player ) ) 
+	if ( !IsValid( player ) || !IsAlive( player ) )
 		return
 
 	wait duration
-	
-	if( !IsValid( player ) ) 
+
+	if ( !IsValid( player ) )
 		return
 
 	printt( "PLAYER DASHED: ", Distance( startPos, player.GetOrigin() ) )
 	#if SERVER
-	foreach(sPlayer in GetPlayerArray() )
-	{
-		if( sPlayer == player )
-			continue
-		
-		if( player.GetTeam() == sPlayer.GetTeam() )
-			StopSoundOnEntity( player, "titan_phasedash_activate_3p" )
-		else
-			StopSoundOnEntity( player, "titan_phasedash_activate_3p_enemy" )
-	}
+		foreach ( sPlayer in GetPlayerArray() )
+		{
+			if ( sPlayer == player )
+				continue
+
+			if ( player.GetTeam() == sPlayer.GetTeam() )
+				StopSoundOnEntity( player, "titan_phasedash_activate_3p" )
+			else
+				StopSoundOnEntity( player, "titan_phasedash_activate_3p_enemy" )
+		}
 	#endif
 	player.Signal( SIG_TITAN_SWORD_DASH_STOPPED )
-
 }
- 
+
 #if CLIENT
-void function ServerCallback_StopDash()
-{
-	entity player = GetLocalViewPlayer()
-	if ( IsValid( player ) )
-		TitanSword_Dash_StopDashing( player )
-}
-
-
-void function OnPlayerCreated( entity player )
-{
-	if( !IsValid( player ) || player != GetLocalViewPlayer() )
-		return
-	
-	thread TrackDashSprintFx( player )
-}
-
-void function TrackDashSprintFx( entity player )
-{
-	// printt( "TrackDashSprintFx restarted" )
-	player.EndSignal( "OnDestroy" )
-	player.EndSignal( "OnDeath" )
-
-	player.Signal( SIG_TITAN_SWORD_DASH_ONACTIVATE )
-	player.EndSignal( SIG_TITAN_SWORD_DASH_ONACTIVATE )
-
-	OnThreadEnd(
-		function() : ( player )
-		{
-			if( EffectDoesExist( file.sprintFxHandle ) )
-				EffectStop( file.sprintFxHandle, true, false )
-		}
-	)
-
-	while ( true )
+	void function ServerCallback_StopDash()
 	{
-		WaitFrame()
+		entity player = GetLocalViewPlayer()
+		if ( IsValid( player ) )
+			TitanSword_Dash_StopDashing( player )
+	}
 
-		if( !IsValid( player.GetCockpit() ) )
-			continue
+	void function OnPlayerCreated( entity player )
+	{
+		if ( !IsValid( player ) || player != GetLocalViewPlayer() )
+			return
 
-		if( file.sprintFxHandle == -1 )
-		{
-			file.sprintFxHandle = StartParticleEffectOnEntity( player.GetCockpit(), GetParticleSystemIndex( VFX_TITAN_SWORD_DASH_1P ), FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
-			EffectSetIsWithCockpit( file.sprintFxHandle, true )
-		}
+		thread TrackDashSprintFx( player )
+	}
 
-		bool shouldSprint = TitanSword_Dash_IsDashing( player )
-		
-		if ( !shouldSprint && EffectDoesExist( file.sprintFxHandle ) && file.sprintFxHandle != -1 )
+	void function TrackDashSprintFx( entity player )
+	{
+		// printt( "TrackDashSprintFx restarted" )
+		player.EndSignal( "OnDestroy" )
+		player.EndSignal( "OnDeath" )
+
+		player.Signal( SIG_TITAN_SWORD_DASH_ONACTIVATE )
+		player.EndSignal( SIG_TITAN_SWORD_DASH_ONACTIVATE )
+
+		OnThreadEnd(
+			function() : ( player )
+			{
+				if ( EffectDoesExist( file.sprintFxHandle ) )
+					EffectStop( file.sprintFxHandle, true, false )
+			}
+		)
+
+		while ( true )
 		{
-			EffectSleep( file.sprintFxHandle )
-		}
-		else if ( shouldSprint && EffectDoesExist( file.sprintFxHandle ) && file.sprintFxHandle != -1 )
-		{
-			EffectWake( file.sprintFxHandle )
+			WaitFrame()
+
+			if ( !IsValid( player.GetCockpit() ) )
+				continue
+
+			if ( file.sprintFxHandle == -1 )
+			{
+				file.sprintFxHandle = StartParticleEffectOnEntity( player.GetCockpit(), GetParticleSystemIndex( VFX_TITAN_SWORD_DASH_1P ), FX_PATTACH_ABSORIGIN_FOLLOW, -1 )
+				EffectSetIsWithCockpit( file.sprintFxHandle, true )
+			}
+
+			bool shouldSprint = TitanSword_Dash_IsDashing( player )
+
+			if ( !shouldSprint && EffectDoesExist( file.sprintFxHandle ) && file.sprintFxHandle != -1 )
+			{
+				EffectSleep( file.sprintFxHandle )
+			}
+			else if ( shouldSprint && EffectDoesExist( file.sprintFxHandle ) && file.sprintFxHandle != -1 )
+			{
+				EffectWake( file.sprintFxHandle )
+			}
 		}
 	}
-}
 #endif
 
 #if SERVER
-void function FS_CheckDashPathEntities( entity player )
-{
-	EndSignal( player, "OnDeath" )
-	EndSignal( player, "OnDestroy" )
-	EndSignal( player, SIG_TITAN_SWORD_DASH_STOPPED )
-	vector mins = player.GetPlayerMins()
-	vector maxs = player.GetPlayerMaxs()
-	vector eyePos
-	array<entity> ignoreEnts = [ player]
-	TraceResults result
-
-	vector eyeAngles = player.EyeAngles()
-	eyeAngles.x = 0
-	vector launchFwd = FlattenNormalizeVec( AnglesToForward( eyeAngles ) )
-	bool dontstop = false
-
-	while( IsValid( player ) && TitanSword_Dash_IsDashing( player ) )
+	void function FS_CheckDashPathEntities( entity player )
 	{
-		eyePos = player.EyePosition()
-		eyeAngles = player.EyeAngles()
+		EndSignal( player, "OnDeath" )
+		EndSignal( player, "OnDestroy" )
+		EndSignal( player, SIG_TITAN_SWORD_DASH_STOPPED )
+		vector mins = player.GetPlayerMins()
+		vector maxs = player.GetPlayerMaxs()
+		vector eyePos
+		array<entity> ignoreEnts = [ player ]
+		TraceResults result
+
+		vector eyeAngles = player.EyeAngles()
 		eyeAngles.x = 0
-		launchFwd = FlattenNormalizeVec( AnglesToForward( eyeAngles ) )
+		vector launchFwd = FlattenNormalizeVec( AnglesToForward( eyeAngles ) )
+		bool dontstop = false
 
-		result = TraceHull( eyePos, eyePos + launchFwd * 500, mins, maxs, ignoreEnts, TRACE_MASK_SHOT, TRACE_COLLISION_GROUP_NONE )
-
-		printt( "PLAYER DASHING!!! - ", result.fraction, result.hitEnt, result.endPos, "Dist: ", Distance( result.endPos, eyePos ) )
-
-		if( IsValid( result.hitEnt ) && !result.hitEnt.IsPlayer() && !IsWorldSpawn( result.hitEnt ) && FS_TitanSword_CanGoThroughBlockingEntity( result.hitEnt ) && Distance( result.endPos, eyePos ) < 100 )
+		while ( IsValid( player ) && TitanSword_Dash_IsDashing( player ) )
 		{
-			printt( "PLAYER GOING THROUGH ALLOWED ENT" )
+			eyePos = player.EyePosition()
+			eyeAngles = player.EyeAngles()
+			eyeAngles.x = 0
+			launchFwd = FlattenNormalizeVec( AnglesToForward( eyeAngles ) )
+
+			result = TraceHull( eyePos, eyePos + launchFwd * 500, mins, maxs, ignoreEnts, TRACE_MASK_SHOT, TRACE_COLLISION_GROUP_NONE )
+
+			printt( "PLAYER DASHING!!! - ", result.fraction, result.hitEnt, result.endPos, "Dist: ", Distance( result.endPos, eyePos ) )
+
+			if (
+				IsValid( result.hitEnt ) && !result.hitEnt.IsPlayer() && !IsWorldSpawn( result.hitEnt ) && FS_TitanSword_CanGoThroughBlockingEntity( result.hitEnt ) &&
+				Distance( result.endPos, eyePos ) < 100
+			)
+			{
+				printt( "PLAYER GOING THROUGH ALLOWED ENT" )
+				WaitFrame()
+				continue
+			}
+
+			if ( result.fraction < 1 && Distance( result.endPos, eyePos ) < 100 )
+			{
+				printt( "PLAYER DASHING FORCED TO STOP" )
+				player.Signal( SIG_TITAN_SWORD_DASH_STOPPED )
+				Remote_CallFunction_NonReplay( player, "ServerCallback_StopDash" )
+
+				// add door destroy
+				break
+			}
+
 			WaitFrame()
-			continue
 		}
+	}
 
-		if( result.fraction < 1 && Distance( result.endPos, eyePos ) < 100 )
+	bool function FS_TitanSword_CanGoThroughBlockingEntity( entity blockingEntity )
+	{
+		if ( !IsValid( blockingEntity ) )
+			return false
+
+		if ( blockingEntity.GetScriptName() == BUBBLE_SHIELD_SCRIPTNAME )
 		{
-			printt( "PLAYER DASHING FORCED TO STOP" )
-			player.Signal( SIG_TITAN_SWORD_DASH_STOPPED )
-			Remote_CallFunction_NonReplay( player, "ServerCallback_StopDash" )
-
-			// add door destroy
-			break
+			return true
 		}
 
-		WaitFrame()
-	}
-}
+		if ( blockingEntity.GetScriptName() == TROPHY_SYSTEM_NAME )
+		{
+			return false
+		}
 
-bool function FS_TitanSword_CanGoThroughBlockingEntity( entity blockingEntity )
-{
-	if ( !IsValid( blockingEntity ) )
-		return false
+		if ( blockingEntity.GetScriptName() == CARE_PACKAGE_SCRIPTNAME )
+		{
+			return false
+		}
 
-	if ( blockingEntity.GetScriptName() == BUBBLE_SHIELD_SCRIPTNAME )
-	{
-		return true
-	}
-
-	if ( blockingEntity.GetScriptName() == TROPHY_SYSTEM_NAME )
-	{
 		return false
 	}
-
-	if ( blockingEntity.GetScriptName() == CARE_PACKAGE_SCRIPTNAME )
-	{
-		return false
-	}
-
-	return false
-}
-#endif	
+#endif

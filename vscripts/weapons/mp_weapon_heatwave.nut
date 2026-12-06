@@ -1,6 +1,3 @@
-
-
-
 global function OnWeaponActivate_heatwave
 global function OnWeaponDeactivate_heatwave
 global function OnWeaponPrimaryAttack_heatwave
@@ -12,47 +9,48 @@ const HEATWAVE_PATTERN = 6
 void function MpWeaponHeatwave_Init()
 
 {
-#if CLIENT
-// RegisterConCommandTriggeredCallback( "+zoom", ActivateAltfire )
-#endif	
+	#if CLIENT
+		// RegisterConCommandTriggeredCallback( "+zoom", ActivateAltfire )
+	#endif
 }
 
-struct {
-	float[2][HEATWAVE_PATTERN] boltOffsets = [
-		[0.0, 0.3], //
-		[0.0, 0.6], //
-		[0.0, 1.2], //
-		[0.0, -0.3], //
-		[0.0, -0.6], //
-		[0.0, -1.2], //
+struct
+{
+	float[ 2 ][ HEATWAVE_PATTERN ] boltOffsets = [
+		[ 0.0, 0.3 ], //
+		[ 0.0, 0.6 ], //
+		[ 0.0, 1.2 ], //
+		[ 0.0, -0.3 ], //
+		[ 0.0, -0.6 ], //
+		[ 0.0, -1.2 ] //
 	]
 
-	float[2][HEATWAVE_PATTERN] boltOffsetsVertical = [
-		[0.3, 0], //
-		[0.6, 0], //
-		[1.2, 0], //
-		[-0.3, 0], //
-		[-0.6, 0], //
-		[-1.2, 0], //
+	float[ 2 ][ HEATWAVE_PATTERN ] boltOffsetsVertical = [
+		[ 0.3, 0 ], //
+		[ 0.6, 0 ], //
+		[ 1.2, 0 ], //
+		[ -0.3, 0 ], //
+		[ -0.6, 0 ], //
+		[ -1.2, 0 ] //
 	]
 } file
 
 void function OnWeaponActivate_heatwave( entity weapon )
 
 {
-	//do something here? fxs?
+	// do something here? fxs?
 }
 
 void function OnWeaponDeactivate_heatwave( entity weapon )
 
 {
-	//do something here? fxs?
+	// do something here? fxs?
 }
 
 var function OnWeaponPrimaryAttack_heatwave( entity weapon, WeaponPrimaryAttackParams attackParams )
 
-{	
-	//EmitSoundOnEntity( weapon, "explo_spectre" )
+{
+	// EmitSoundOnEntity( weapon, "explo_spectre" )
 	return FireHeatwave( attackParams, true, weapon )
 }
 
@@ -101,34 +99,34 @@ int function FireHeatwave( WeaponPrimaryAttackParams attackParams, bool playerFi
 		{
 			vector upVec
 			vector rightVec
-			
-			if(IsModActive( weapon, "altfire" ))
-			
+
+			if ( IsModActive( weapon, "altfire" ) )
+
 			{
-				upVec = baseUpVec * file.boltOffsetsVertical[index][0] * spreadFrac
-				rightVec = baseRightVec * file.boltOffsetsVertical[index][1] * spreadFrac	
-			}				
+				upVec = baseUpVec * file.boltOffsetsVertical[ index ][ 0 ] * spreadFrac
+				rightVec = baseRightVec * file.boltOffsetsVertical[ index ][ 1 ] * spreadFrac
+			}
 			else
 			{
-				upVec = baseUpVec * file.boltOffsets[index][0] * spreadFrac
-				rightVec = baseRightVec * file.boltOffsets[index][1] * spreadFrac	
+				upVec = baseUpVec * file.boltOffsets[ index ][ 0 ] * spreadFrac
+				rightVec = baseRightVec * file.boltOffsets[ index ][ 1 ] * spreadFrac
 			}
-				
+
 			vector attackDir = attackParams.dir + upVec + rightVec
 
-			bool ignoreSpread = true  // don't use the normal code spread for this weapon (ie, slightly adjusting outgoing round angle within spread cone)
-			bool deferred = index > (boltsPerShot / 2)
+			bool ignoreSpread = true // don't use the normal code spread for this weapon (ie, slightly adjusting outgoing round angle within spread cone)
+			bool deferred = index > ( boltsPerShot / 2 )
 			entity bolt = FireBallisticRoundWithDrop( weapon, attackParams.pos, attackDir, playerFired, ignoreSpread, index, deferred )
 
 			if ( IsValid( bolt ) )
 			{
 				if ( owner.IsPlayer() )
 				{
-#if CLIENT
-					EmitSoundOnEntity( bolt, "weapon_mastiff_projectile_crackle" )
-#else //
-					EmitSoundOnEntityExceptToPlayer( bolt, owner, "weapon_mastiff_projectile_crackle" )
-#endif //
+					#if CLIENT
+						EmitSoundOnEntity( bolt, "weapon_mastiff_projectile_crackle" )
+					#else //
+						EmitSoundOnEntityExceptToPlayer( bolt, owner, "weapon_mastiff_projectile_crackle" )
+					#endif //
 				}
 				else
 				{
@@ -142,10 +140,10 @@ int function FireHeatwave( WeaponPrimaryAttackParams attackParams, bool playerFi
 }
 
 #if CLIENT
-void function ActivateAltfire(entity player)
+	void function ActivateAltfire( entity player )
 
-{
-	player.ClientCommand("+scriptCommand3")
-	player.ClientCommand("-scriptCommand3")
-}
+	{
+		player.ClientCommand( "+scriptCommand3" )
+		player.ClientCommand( "-scriptCommand3" )
+	}
 #endif

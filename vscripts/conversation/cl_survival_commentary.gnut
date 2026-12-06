@@ -1,16 +1,15 @@
-//=========================================================
-//	cl_survival_commentary.gnut
-//=========================================================
+// =========================================================
+// 	cl_survival_commentary.gnut
+// =========================================================
 
-//////////////////////
-//////////////////////
-//// Global Types ////
-//////////////////////
-//////////////////////
-
+// ////////////////////
+// ////////////////////
+// // Global Types ////
+// ////////////////////
+// ////////////////////
 
 const float FLEX_SCREEN_A_WIDTH = 1200
-const float FLEX_SCREEN_A_HEIGHT =  1200
+const float FLEX_SCREEN_A_HEIGHT = 1200
 const float FLEX_SCREEN_A_INSET = 128.0
 
 global function ClSurvivalCommentary_Init
@@ -21,68 +20,73 @@ global function SurvivalCommentary_IsEnabled
 global function GetBattleChatterAlias1P3P
 
 #if DEVELOPER
-global function GetBattleChatterAlias1P3PWithTempVoice
+	global function GetBattleChatterAlias1P3PWithTempVoice
 #endif // DEVELOPER
 
 global function ServerCallback_Survival_PlayCrowdEvent
 global function ServerCallback_Survival_NewKillLeader
 global function ServerCallback_Survival_HighlightedPlayerKilled
 
-
-
-
-
-///////////////////////
-///////////////////////
-//// Private Types ////
-///////////////////////
-///////////////////////
+// /////////////////////
+// /////////////////////
+// // Private Types ////
+// /////////////////////
+// /////////////////////
 struct
 {
 	array<EnvironmentSpeaker> speakers
-	bool isCommentaryPlaying               = false
-	string currentCommentaryLinePlaying    = ""
-	bool endCircleChantStarted             = false
+	bool isCommentaryPlaying = false
+	string currentCommentaryLinePlaying = ""
+	bool endCircleChantStarted = false
 
-	array<string> crowd_quietLoopAliases   = ["survival_crowd_quiet_atmo_lp_01","survival_crowd_quiet_atmo_lp_02","survival_crowd_quiet_atmo_lp_03","survival_crowd_quiet_atmo_lp_04"]
-	array<string> crowd_activeLoopAliases  = ["survival_crowd_active_atmo_lp_01","survival_crowd_active_atmo_lp_02","survival_crowd_active_atmo_lp_03","survival_crowd_active_atmo_lp_04"]
-	array<string> crowd_cheerLoopAliases   = ["survival_crowd_cheering_lp_01", "survival_crowd_cheering_lp_02", "survival_crowd_cheering_lp_03"]
-	array<string> crowd_ovationLoopAliases = ["survival_crowd_ovation_lp_01", "survival_crowd_ovation_lp_02", "survival_crowd_ovation_lp_03"]
+	array<string> crowd_quietLoopAliases = [
+		"survival_crowd_quiet_atmo_lp_01",
+		"survival_crowd_quiet_atmo_lp_02",
+		"survival_crowd_quiet_atmo_lp_03",
+		"survival_crowd_quiet_atmo_lp_04"
+	]
+	array<string> crowd_activeLoopAliases = [
+		"survival_crowd_active_atmo_lp_01",
+		"survival_crowd_active_atmo_lp_02",
+		"survival_crowd_active_atmo_lp_03",
+		"survival_crowd_active_atmo_lp_04"
+	]
+	array<string> crowd_cheerLoopAliases = [ "survival_crowd_cheering_lp_01", "survival_crowd_cheering_lp_02", "survival_crowd_cheering_lp_03" ]
+	array<string> crowd_ovationLoopAliases = [ "survival_crowd_ovation_lp_01", "survival_crowd_ovation_lp_02", "survival_crowd_ovation_lp_03" ]
 
-	array<string> crowd_cheerOneshot       = ["survival_crowd_cheering_01", "survival_crowd_cheering_02","survival_crowd_cheering_03","survival_crowd_cheering_04"]
-	array<string> crowd_roarOneshot        = ["survival_crowd_roar_01", "survival_crowd_roar_02","survival_crowd_roar_03","survival_crowd_roar_04"]
-	array<string> crowd_booOneshot         = ["survival_crowd_boo_01","survival_crowd_boo_02","survival_crowd_boo_03","survival_crowd_boo_04"]
+	array<string> crowd_cheerOneshot = [ "survival_crowd_cheering_01", "survival_crowd_cheering_02", "survival_crowd_cheering_03", "survival_crowd_cheering_04" ]
+	array<string> crowd_roarOneshot = [ "survival_crowd_roar_01", "survival_crowd_roar_02", "survival_crowd_roar_03", "survival_crowd_roar_04" ]
+	array<string> crowd_booOneshot = [ "survival_crowd_boo_01", "survival_crowd_boo_02", "survival_crowd_boo_03", "survival_crowd_boo_04" ]
 
-	array<string> crowd_chants             = ["survival_crowd_chanting"]
+	array<string> crowd_chants = [ "survival_crowd_chanting" ]
 
 	var testFlexScreenRui
 
 	string currentSpeakerPrefix
 
 	bool didPlayerPlacementReview = false
-	bool isEnabled                = false
+	bool isEnabled = false
 } file
 
-
-///////////////////
-///////////////////
-//// Internals ////
-///////////////////
-///////////////////
+// /////////////////
+// /////////////////
+// // Internals ////
+// /////////////////
+// /////////////////
 bool function SurvivalCommentary_IsEnabled()
 {
 	return file.isEnabled
 }
-/////////////////////////////////////////////////////////////////////////////////////////////
+// ///////////////////////////////////////////////////////////////////////////////////////////
 //
-//	███████╗███████╗████████╗██╗   ██╗██████╗     ███████╗████████╗██╗   ██╗███████╗███████╗
-//	██╔════╝██╔════╝╚══██╔══╝██║   ██║██╔══██╗    ██╔════╝╚══██╔══╝██║   ██║██╔════╝██╔════╝
-//	███████╗█████╗     ██║   ██║   ██║██████╔╝    ███████╗   ██║   ██║   ██║█████╗  █████╗
-//	╚════██║██╔══╝     ██║   ██║   ██║██╔═══╝     ╚════██║   ██║   ██║   ██║██╔══╝  ██╔══╝
-//	███████║███████╗   ██║   ╚██████╔╝██║         ███████║   ██║   ╚██████╔╝██║     ██║
-//	╚══════╝╚══════╝   ╚═╝    ╚═════╝ ╚═╝         ╚══════╝   ╚═╝    ╚═════╝ ╚═╝     ╚═╝
+// 	███████╗███████╗████████╗██╗   ██╗██████╗     ███████╗████████╗██╗   ██╗███████╗███████╗
+// 	██╔════╝██╔════╝╚══██╔══╝██║   ██║██╔══██╗    ██╔════╝╚══██╔══╝██║   ██║██╔════╝██╔════╝
+// 	███████╗█████╗     ██║   ██║   ██║██████╔╝    ███████╗   ██║   ██║   ██║█████╗  █████╗
+// 	╚════██║██╔══╝     ██║   ██║   ██║██╔═══╝     ╚════██║   ██║   ██║   ██║██╔══╝  ██╔══╝
+// 	███████║███████╗   ██║   ╚██████╔╝██║         ███████║   ██║   ╚██████╔╝██║     ██║
+// 	╚══════╝╚══════╝   ╚═╝    ╚═════╝ ╚═╝         ╚══════╝   ╚═╝    ╚═════╝ ╚═╝     ╚═╝
 //
-/////////////////////////////////////////////////////////////////////////////////////////////
+// ///////////////////////////////////////////////////////////////////////////////////////////
 
 void function ClSurvivalCommentary_Init()
 {
@@ -104,53 +108,54 @@ void function ClSurvivalCommentary_Init()
 	file.isEnabled = true
 }
 
-///////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////////
 //
-//	██████╗ ██╗      █████╗ ██╗   ██╗
-//	██╔══██╗██║     ██╔══██╗╚██╗ ██╔╝
-//	██████╔╝██║     ███████║ ╚████╔╝
-//	██╔═══╝ ██║     ██╔══██║  ╚██╔╝
-//	██║     ███████╗██║  ██║   ██║
-//	╚═╝     ╚══════╝╚═╝  ╚═╝   ╚═╝
+// 	██████╗ ██╗      █████╗ ██╗   ██╗
+// 	██╔══██╗██║     ██╔══██╗╚██╗ ██╔╝
+// 	██████╔╝██║     ███████║ ╚████╔╝
+// 	██╔═══╝ ██║     ██╔══██║  ╚██╔╝
+// 	██║     ███████╗██║  ██║   ██║
+// 	╚═╝     ╚══════╝╚═╝  ╚═╝   ╚═╝
 //
-///////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////////
 
-void function PlaySoundWithDelay(vector origin, string alias, float delay = 0.0)
+void function PlaySoundWithDelay( vector origin, string alias, float delay = 0.0 )
 {
 	wait delay
 	EmitSoundAtPosition( TEAM_BOTH, origin, alias )
 }
 
-////////////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////////////
 //
-//	 ██████╗██████╗  ██████╗ ██╗    ██╗██████╗ ███████╗
-//	██╔════╝██╔══██╗██╔═══██╗██║    ██║██╔══██╗██╔════╝
-//	██║     ██████╔╝██║   ██║██║ █╗ ██║██║  ██║███████╗
-//	██║     ██╔══██╗██║   ██║██║███╗██║██║  ██║╚════██║
-//	╚██████╗██║  ██║╚██████╔╝╚███╔███╔╝██████╔╝███████║
-//	 ╚═════╝╚═╝  ╚═╝ ╚═════╝  ╚══╝╚══╝ ╚═════╝ ╚══════╝
+// 	 ██████╗██████╗  ██████╗ ██╗    ██╗██████╗ ███████╗
+// 	██╔════╝██╔══██╗██╔═══██╗██║    ██║██╔══██╗██╔════╝
+// 	██║     ██████╔╝██║   ██║██║ █╗ ██║██║  ██║███████╗
+// 	██║     ██╔══██╗██║   ██║██║███╗██║██║  ██║╚════██║
+// 	╚██████╗██║  ██║╚██████╔╝╚███╔███╔╝██████╔╝███████║
+// 	 ╚═════╝╚═╝  ╚═╝ ╚═════╝  ╚══╝╚══╝ ╚═════╝ ╚══════╝
 //
-////////////////////////////////////////////////////////////////
+// //////////////////////////////////////////////////////////////
 
-void function ServerCallback_Survival_PlayCrowdEvent( vector eventOrigin, int eventType)
+void function ServerCallback_Survival_PlayCrowdEvent( vector eventOrigin, int eventType )
 {
-	switch(eventType)
+	switch ( eventType )
 	{
 		case eSurvivalEventType.WINNER_WINNER:
 			string ovationAlias = SelecRandomOvationAlias()
-			float randomDelay = RandomFloatRange(0.25, 1.5)
+			float randomDelay = RandomFloatRange( 0.25, 1.5 )
 
-			for(int i=0;i<file.speakers.len();i++)
+			for ( int i = 0; i < file.speakers.len(); i++ )
 			{
 				thread PlaySoundWithDelay( eventOrigin, ovationAlias, randomDelay )
-				file.speakers[i].crowdOvationAlias = ovationAlias
-				file.speakers[i].ovationLoopSecondsToTimeout = 60 + RandomFloatRange( 0.25, 0.5 )
+				file.speakers[ i ].crowdOvationAlias = ovationAlias
+				file.speakers[ i ].ovationLoopSecondsToTimeout = 60 + RandomFloatRange( 0.25, 0.5 )
 				thread SpeakerTrackingTowardsOvationShutdown( i )
 				CommentaryDebugText( eventOrigin, "Ovation", 60 )
 			}
 			break
+
 		case eSurvivalEventType.PILOT_WOUNDED:
-	/*		string alias
+			/*		string alias
 			string debugText = ""
 
 			if (file.endCircleChantStarted)
@@ -220,7 +225,7 @@ void function ServerCallback_Survival_PlayCrowdEvent( vector eventOrigin, int ev
 			break
 
 		case eSurvivalEventType.PILOT_KILL:
-/*			string alias = SelecRandomCrowdOneshot()
+			/*			string alias = SelecRandomCrowdOneshot()
 			string ovationAlias = SelecRandomOvationAlias()
 			float randomDelay = RandomFloatRange(0.25, 0.5)
 
@@ -267,62 +272,64 @@ void function ServerCallback_Survival_PlayCrowdEvent( vector eventOrigin, int ev
 
 			CommentaryDebugSphere(eventOrigin, 200, 50, 50, 5)*/
 			break
+
 		case eSurvivalEventType.CIRCLE_MOVES_1MIN:
-			//if (file.endCircleChantStarted)
-			//	return
+			// if (file.endCircleChantStarted)
+			// 	return
 
 			entity localViewPlayer = GetLocalViewPlayer()
 
-			if(!IsValid(localViewPlayer))
+			if ( !IsValid( localViewPlayer ) )
 				return
 
-			array<int> speakerInRangeIndexes = GetSpeakersInRange(localViewPlayer.GetOrigin())
+			array<int> speakerInRangeIndexes = GetSpeakersInRange( localViewPlayer.GetOrigin() )
 
 			string alias = "music_survival_circleclosing_60sec"
-			//file.endCircleChantStarted = true
-			float randomDelay = RandomFloatRange(2.0, 3.0)
+			// file.endCircleChantStarted = true
+			float randomDelay = RandomFloatRange( 2.0, 3.0 )
 
-			foreach(index in speakerInRangeIndexes)
+			foreach ( index in speakerInRangeIndexes )
 			{
-				CommentaryDebugSphere(file.speakers[index].origin,  200, 50, 50, 5)
-				thread PlaySoundWithDelay(file.speakers[index].origin, alias, randomDelay)
-				file.speakers[index].crowdEndMatchChantAlias = alias
-				thread SpeakerTrackingTowardsChantShutdown(index)
-				CommentaryDebugText(eventOrigin, "Chant Start - Circle Moving in 30 seconds", 30)
+				CommentaryDebugSphere( file.speakers[ index ].origin, 200, 50, 50, 5 )
+				thread PlaySoundWithDelay( file.speakers[ index ].origin, alias, randomDelay )
+				file.speakers[ index ].crowdEndMatchChantAlias = alias
+				thread SpeakerTrackingTowardsChantShutdown( index )
+				CommentaryDebugText( eventOrigin, "Chant Start - Circle Moving in 30 seconds", 30 )
 			}
 
 			break
+
 		case eSurvivalEventType.PLAYERS_ALIVE_5:
 		case eSurvivalEventType.SQUADS_ALIVE_3:
-			if (file.endCircleChantStarted)
+			if ( file.endCircleChantStarted )
 				return
 
-			if (RandomFloatRange(0, 99) > CHANCE_FOR_END_CIRCLE_CHANTING)
+			if ( RandomFloatRange( 0, 99 ) > CHANCE_FOR_END_CIRCLE_CHANTING )
 				return
 
-			array<int> speakerInRangeIndexes = GetSpeakersInRange(eventOrigin)
+			array<int> speakerInRangeIndexes = GetSpeakersInRange( eventOrigin )
 
 			string alias = "music_survival_circleclosing_60sec"
 			file.endCircleChantStarted = true
-			float randomDelay = RandomFloatRange(2.0, 3.0)
+			float randomDelay = RandomFloatRange( 2.0, 3.0 )
 
-			foreach(index in speakerInRangeIndexes)
+			foreach ( index in speakerInRangeIndexes )
 			{
-				CommentaryDebugSphere(file.speakers[index].origin,  200, 50, 50, 5)
-				thread PlaySoundWithDelay(file.speakers[index].origin, alias, randomDelay)
-				file.speakers[index].crowdEndMatchChantAlias = alias
-				thread SpeakerTrackingTowardsEndMatchChantShutdown(index)
-				CommentaryDebugText(eventOrigin, "Chant Start - Low Player Count", STANDARD_CROWD_CHEER_TIME)
+				CommentaryDebugSphere( file.speakers[ index ].origin, 200, 50, 50, 5 )
+				thread PlaySoundWithDelay( file.speakers[ index ].origin, alias, randomDelay )
+				file.speakers[ index ].crowdEndMatchChantAlias = alias
+				thread SpeakerTrackingTowardsEndMatchChantShutdown( index )
+				CommentaryDebugText( eventOrigin, "Chant Start - Low Player Count", STANDARD_CROWD_CHEER_TIME )
 			}
 			break
 	}
 }
 
-void function SpeakerTrackingTowardsQuietShutdown(int index )
+void function SpeakerTrackingTowardsQuietShutdown( int index )
 {
-	file.speakers[index].speakerEnt.EndSignal( "SoundStartingQuiet" )
+	file.speakers[ index ].speakerEnt.EndSignal( "SoundStartingQuiet" )
 
-	wait STANDARD_CROWD_QUIET_TIME + RandomFloatRange(0.25, 2.0)
+	wait STANDARD_CROWD_QUIET_TIME + RandomFloatRange( 0.25, 2.0 )
 
 	/*float tickTime = 0.1
 
@@ -332,18 +339,18 @@ void function SpeakerTrackingTowardsQuietShutdown(int index )
 		file.speakers[index].quietLoopSecondsToTimeout = file.speakers[index].quietLoopSecondsToTimeout - tickTime
 	}*/
 
-	EmitSoundAtPosition( TEAM_BOTH, file.speakers[index].origin, file.speakers[index].crowdQuietAlias + "_stop" )
+	EmitSoundAtPosition( TEAM_BOTH, file.speakers[ index ].origin, file.speakers[ index ].crowdQuietAlias + "_stop" )
 	WaitFrame()
-	file.speakers[index].crowdQuietAlias = ""
+	file.speakers[ index ].crowdQuietAlias = ""
 }
 
-void function SpeakerTrackingTowardsActiveShutdown(int index )
+void function SpeakerTrackingTowardsActiveShutdown( int index )
 {
-	file.speakers[index].speakerEnt.EndSignal( "SoundStartingActive" )
+	file.speakers[ index ].speakerEnt.EndSignal( "SoundStartingActive" )
 
-	wait STANDARD_CROWD_ACTIVE_TIME + RandomFloatRange(0.25, 2.0)
+	wait STANDARD_CROWD_ACTIVE_TIME + RandomFloatRange( 0.25, 2.0 )
 
-/*	float tickTime = 0.1
+	/*	float tickTime = 0.1
 
 	while (file.speakers[index].activeLoopSecondsToTimeout > 0)
 	{
@@ -351,16 +358,16 @@ void function SpeakerTrackingTowardsActiveShutdown(int index )
 		file.speakers[index].activeLoopSecondsToTimeout = file.speakers[index].activeLoopSecondsToTimeout - tickTime
 	}*/
 
-	EmitSoundAtPosition( TEAM_BOTH, file.speakers[index].origin, file.speakers[index].crowdActiveAlias + "_stop" )
+	EmitSoundAtPosition( TEAM_BOTH, file.speakers[ index ].origin, file.speakers[ index ].crowdActiveAlias + "_stop" )
 	WaitFrame()
-	file.speakers[index].crowdActiveAlias = ""
+	file.speakers[ index ].crowdActiveAlias = ""
 }
 
-void function SpeakerTrackingTowardsCheerShutdown(int index )
+void function SpeakerTrackingTowardsCheerShutdown( int index )
 {
-	file.speakers[index].speakerEnt.EndSignal( "SoundStartingCheer" )
+	file.speakers[ index ].speakerEnt.EndSignal( "SoundStartingCheer" )
 
-	wait STANDARD_CROWD_CHEER_TIME + RandomFloatRange(0.25, 2.0)
+	wait STANDARD_CROWD_CHEER_TIME + RandomFloatRange( 0.25, 2.0 )
 
 	/*float tickTime = 0.1
 
@@ -370,18 +377,18 @@ void function SpeakerTrackingTowardsCheerShutdown(int index )
 		file.speakers[index].cheerLoopSecondsToTimeout = file.speakers[index].cheerLoopSecondsToTimeout - tickTime
 	}*/
 
-	EmitSoundAtPosition( TEAM_BOTH, file.speakers[index].origin, file.speakers[index].crowdCheerAlias + "_stop" )
+	EmitSoundAtPosition( TEAM_BOTH, file.speakers[ index ].origin, file.speakers[ index ].crowdCheerAlias + "_stop" )
 	WaitFrame()
-	file.speakers[index].crowdCheerAlias = ""
+	file.speakers[ index ].crowdCheerAlias = ""
 }
 
-void function SpeakerTrackingTowardsOvationShutdown(int index )
+void function SpeakerTrackingTowardsOvationShutdown( int index )
 {
-	file.speakers[index].speakerEnt.EndSignal( "SoundStartingOvation" )
+	file.speakers[ index ].speakerEnt.EndSignal( "SoundStartingOvation" )
 
-	wait STANDARD_CROWD_OVATION_TIME + RandomFloatRange(0.25, 2.0)
+	wait STANDARD_CROWD_OVATION_TIME + RandomFloatRange( 0.25, 2.0 )
 
-/*	float tickTime = 0.1
+	/*	float tickTime = 0.1
 
 	while (file.speakers[index].ovationLoopSecondsToTimeout > 0)
 	{
@@ -389,14 +396,14 @@ void function SpeakerTrackingTowardsOvationShutdown(int index )
 		file.speakers[index].ovationLoopSecondsToTimeout = file.speakers[index].ovationLoopSecondsToTimeout - tickTime
 	}*/
 
-	EmitSoundAtPosition( TEAM_BOTH, file.speakers[index].origin, file.speakers[index].crowdOvationAlias + "_stop" )
+	EmitSoundAtPosition( TEAM_BOTH, file.speakers[ index ].origin, file.speakers[ index ].crowdOvationAlias + "_stop" )
 	wait STANDARD_DELAY_BETWEEN_SPEAKER_OVATIONS
-	file.speakers[index].crowdOvationAlias = ""
+	file.speakers[ index ].crowdOvationAlias = ""
 }
 
-void function SpeakerTrackingTowardsChantShutdown(int index )
+void function SpeakerTrackingTowardsChantShutdown( int index )
 {
-	file.speakers[index].speakerEnt.EndSignal( "SoundStartingChant" )
+	file.speakers[ index ].speakerEnt.EndSignal( "SoundStartingChant" )
 
 	wait STANDARD_CROWD_CHANT_BEFORE_CIRCLE_CLOSE_TIME
 
@@ -408,84 +415,85 @@ void function SpeakerTrackingTowardsChantShutdown(int index )
 		file.speakers[index].cheerLoopSecondsToTimeout = file.speakers[index].cheerLoopSecondsToTimeout - tickTime
 	}*/
 
-	//EmitSoundAtPosition( TEAM_BOTH, file.speakers[index].origin, file.speakers[index].crowdChantAlias + "_stop" )
+	// EmitSoundAtPosition( TEAM_BOTH, file.speakers[index].origin, file.speakers[index].crowdChantAlias + "_stop" )
 	WaitFrame()
-	file.speakers[index].crowdChantAlias = ""
+	file.speakers[ index ].crowdChantAlias = ""
 }
 
-void function SpeakerTrackingTowardsEndMatchChantShutdown(int index )
+void function SpeakerTrackingTowardsEndMatchChantShutdown( int index )
 {
-	while (GetPlayerArray_Alive().len() > 1)
+	while ( GetPlayerArray_Alive().len() > 1 )
 	{
 		wait 1
 	}
 }
 
-void function SpeakerTrackingOneShotTimeOut(int index )
+void function SpeakerTrackingOneShotTimeOut( int index )
 {
 	float tickTime = 0.1
 
-	while (file.speakers[index].oneShotDelayBetweenReuse > 0)
+	while ( file.speakers[ index ].oneShotDelayBetweenReuse > 0 )
 	{
 		wait tickTime
 
-		file.speakers[index].oneShotDelayBetweenReuse = file.speakers[index].oneShotDelayBetweenReuse - tickTime
+		file.speakers[ index ].oneShotDelayBetweenReuse = file.speakers[ index ].oneShotDelayBetweenReuse - tickTime
 	}
 
 	WaitFrame()
-	file.speakers[index].crowdRoarAlias = ""
+	file.speakers[ index ].crowdRoarAlias = ""
 }
 
 string function SelecRandomQuietAlias()
 {
-	return file.crowd_quietLoopAliases[RandomIntRangeInclusive(0, file.crowd_quietLoopAliases.len() - 1)]
+	return file.crowd_quietLoopAliases[ RandomIntRangeInclusive( 0, file.crowd_quietLoopAliases.len() - 1 ) ]
 }
 
 string function SelecRandomActiveAlias()
 {
-	return file.crowd_activeLoopAliases[RandomIntRangeInclusive(0, file.crowd_activeLoopAliases.len() - 1)]
+	return file.crowd_activeLoopAliases[ RandomIntRangeInclusive( 0, file.crowd_activeLoopAliases.len() - 1 ) ]
 }
 
 string function SelecRandomCheerAlias()
 {
-	return file.crowd_cheerLoopAliases[RandomIntRangeInclusive(0, file.crowd_cheerLoopAliases.len() - 1)]
+	return file.crowd_cheerLoopAliases[ RandomIntRangeInclusive( 0, file.crowd_cheerLoopAliases.len() - 1 ) ]
 }
 
 string function SelecRandomOvationAlias()
 {
-	return file.crowd_ovationLoopAliases[RandomIntRangeInclusive(0, file.crowd_ovationLoopAliases.len() - 1)]
+	return file.crowd_ovationLoopAliases[ RandomIntRangeInclusive( 0, file.crowd_ovationLoopAliases.len() - 1 ) ]
 }
 
 string function SelecRandomChantAlias()
 {
-	return file.crowd_chants[RandomIntRangeInclusive(0, file.crowd_chants.len() - 1)]
+	return file.crowd_chants[ RandomIntRangeInclusive( 0, file.crowd_chants.len() - 1 ) ]
 }
 
 string function SelecRandomCrowdOneshot()
 {
-	int randomReaction = RandomIntRangeInclusive(0, 1)
+	int randomReaction = RandomIntRangeInclusive( 0, 1 )
 
-	switch(randomReaction)
+	switch ( randomReaction )
 	{
 		case 0:
-			return file.crowd_roarOneshot[RandomIntRangeInclusive(0, file.crowd_roarOneshot.len() - 1)]
+			return file.crowd_roarOneshot[ RandomIntRangeInclusive( 0, file.crowd_roarOneshot.len() - 1 ) ]
+
 		case 1:
-			return file.crowd_booOneshot[RandomIntRangeInclusive(0, file.crowd_booOneshot.len() - 1)]
+			return file.crowd_booOneshot[ RandomIntRangeInclusive( 0, file.crowd_booOneshot.len() - 1 ) ]
 	}
 
 	unreachable
 }
 
-///////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////////
 //
-//	███╗   ███╗███████╗███████╗███████╗ █████╗  ██████╗ ███████╗███████╗
-//	████╗ ████║██╔════╝██╔════╝██╔════╝██╔══██╗██╔════╝ ██╔════╝██╔════╝
-//	██╔████╔██║█████╗  ███████╗███████╗███████║██║  ███╗█████╗  ███████╗
-//	██║╚██╔╝██║██╔══╝  ╚════██║╚════██║██╔══██║██║   ██║██╔══╝  ╚════██║
-//	██║ ╚═╝ ██║███████╗███████║███████║██║  ██║╚██████╔╝███████╗███████║
-//	╚═╝     ╚═╝╚══════╝╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚══════╝
+// 	███╗   ███╗███████╗███████╗███████╗ █████╗  ██████╗ ███████╗███████╗
+// 	████╗ ████║██╔════╝██╔════╝██╔════╝██╔══██╗██╔════╝ ██╔════╝██╔════╝
+// 	██╔████╔██║█████╗  ███████╗███████╗███████║██║  ███╗█████╗  ███████╗
+// 	██║╚██╔╝██║██╔══╝  ╚════██║╚════██║██╔══██║██║   ██║██╔══╝  ╚════██║
+// 	██║ ╚═╝ ██║███████╗███████║███████║██║  ██║╚██████╔╝███████╗███████║
+// 	╚═╝     ╚═╝╚══════╝╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚══════╝
 //
-///////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////////
 
 void function ServerCallback_Survival_NewKillLeader( entity killLeader, int numKills )
 {
@@ -500,21 +508,24 @@ void function ServerCallback_Survival_NewKillLeader( entity killLeader, int numK
 
 	Obituary_Print_Localized( Localize( "#SURVIVAL_NEWKILLLEADER_OBIT", playerName, numKills ), playerNameColor )
 
-	if (GetLocalViewPlayer() == killLeader)
-		AnnouncementMessageSweep( GetLocalClientPlayer(), "#SURVIVAL_YOUAREKILLLEADER", Localize( "#SURVIVAL_KILLLEADERKILLS", numKills, GetPlayerInfoColor( killLeader ) ) )
+	if ( GetLocalViewPlayer() == killLeader )
+		AnnouncementMessageSweep(
+			GetLocalClientPlayer(),
+			"#SURVIVAL_YOUAREKILLLEADER",
+			Localize( "#SURVIVAL_KILLLEADERKILLS", numKills, GetPlayerInfoColor( killLeader ) )
+		)
 }
 
-
-void function ServerCallback_Survival_HighlightedPlayerKilled(entity killedPlayer, entity killer, int playerType)
+void function ServerCallback_Survival_HighlightedPlayerKilled( entity killedPlayer, entity killer, int playerType )
 {
 	string playerName
 	vector playerNameColor
 
-	if(IsValid(killedPlayer))
+	if ( IsValid( killedPlayer ) )
 	{
 		EHI playerEHI = ToEHI( killedPlayer )
 		playerName = GetPlayerName( playerEHI )
-		playerNameColor = killedPlayer.GetTeam() == GetLocalViewPlayer().GetTeam() ? GetPlayerInfoColor( killedPlayer ) : <255, 255, 255>
+		playerNameColor = killedPlayer.GetTeam() == GetLocalViewPlayer().GetTeam() ? GetPlayerInfoColor( killedPlayer ) : < 255, 255, 255 >
 
 		entity localClientPlayer = GetLocalClientPlayer()
 
@@ -528,43 +539,48 @@ void function ServerCallback_Survival_HighlightedPlayerKilled(entity killedPlaye
 		{
 			Obituary_Print_Localized( Localize( "#SURVIVAL_KILLLEADER_OBIT", playerName ), playerNameColor )
 			if ( localClientPlayer == killer && killer != killedPlayer )
-				AnnouncementMessageSweep( localClientPlayer, "#SURVIVAL_YOUKILLED_KILLLEADER", Localize( killedPlayer.GetPlayerName() ), GetPlayerInfoColor( killedPlayer ) )
+				AnnouncementMessageSweep(
+					localClientPlayer,
+					"#SURVIVAL_YOUKILLED_KILLLEADER",
+					Localize( killedPlayer.GetPlayerName() ),
+					GetPlayerInfoColor( killedPlayer )
+				)
 		}
 	}
 }
 
-void function EmitSoundToPlayer_IfValid( entity player, string alias)
+void function EmitSoundToPlayer_IfValid( entity player, string alias )
 {
-	if (IsValid(player))
-		EmitSoundOnEntity( player, alias)
+	if ( IsValid( player ) )
+		EmitSoundOnEntity( player, alias )
 }
 
-///////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////////
 //
-//	██╗   ██╗████████╗██╗██╗     ██╗████████╗██╗   ██╗
-//	██║   ██║╚══██╔══╝██║██║     ██║╚══██╔══╝╚██╗ ██╔╝
-//	██║   ██║   ██║   ██║██║     ██║   ██║    ╚████╔╝
-//	██║   ██║   ██║   ██║██║     ██║   ██║     ╚██╔╝
-//	╚██████╔╝   ██║   ██║███████╗██║   ██║      ██║
-//	 ╚═════╝    ╚═╝   ╚═╝╚══════╝╚═╝   ╚═╝      ╚═╝
+// 	██╗   ██╗████████╗██╗██╗     ██╗████████╗██╗   ██╗
+// 	██║   ██║╚══██╔══╝██║██║     ██║╚══██╔══╝╚██╗ ██╔╝
+// 	██║   ██║   ██║   ██║██║     ██║   ██║    ╚████╔╝
+// 	██║   ██║   ██║   ██║██║     ██║   ██║     ╚██╔╝
+// 	╚██████╔╝   ██║   ██║███████╗██║   ██║      ██║
+// 	 ╚═════╝    ╚═╝   ╚═╝╚══════╝╚═╝   ╚═╝      ╚═╝
 //
-///////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////////////////////////////////////////////////////////
 
 array<int> function GetSpeakersInRange( vector origin, float maxDistance = MAX_SPEAKER_DISTANCE_FROM_EVENT_FOR_CROWD )
 {
 	array<int> speakersInRangeIndexes
 
-	if (file.speakers.len() == 0)
-		printt("WARNING: You have no speakers setup in your level. Commentary and crowd sounds will not play.")
+	if ( file.speakers.len() == 0 )
+		printt( "WARNING: You have no speakers setup in your level. Commentary and crowd sounds will not play." )
 
 	float dist
 
-	foreach (index, speaker in file.speakers)
+	foreach ( index, speaker in file.speakers )
 	{
 		dist = Distance( origin, speaker.origin )
-		if (dist <= maxDistance)
+		if ( dist <= maxDistance )
 		{
-			speakersInRangeIndexes.append(index)
+			speakersInRangeIndexes.append( index )
 		}
 	}
 
@@ -582,15 +598,15 @@ string function GetBattleChatterAlias1P3P( entity player, string aliasSubname, b
 }
 
 #if DEVELOPER
-string function GetBattleChatterAlias1P3PWithTempVoice( string aliasSubname, bool firstPerson )
-{
-	string voice = TEMP_VOICE
-	string perspective = firstPerson ? "1p" : "3p"
-	string result = "diag_mp_" + voice + "_" + aliasSubname + "_" + perspective
-	if ( result in FORBIDDEN_DIALOGUE_EVENT_NAMES )
-		return ""
-	return result
-}
+	string function GetBattleChatterAlias1P3PWithTempVoice( string aliasSubname, bool firstPerson )
+	{
+		string voice = TEMP_VOICE
+		string perspective = firstPerson ? "1p" : "3p"
+		string result = "diag_mp_" + voice + "_" + aliasSubname + "_" + perspective
+		if ( result in FORBIDDEN_DIALOGUE_EVENT_NAMES )
+			return ""
+		return result
+	}
 #endif //
 
 string function SurvivalCommentary_GetCurrentSpeakerPrefix()
@@ -603,13 +619,13 @@ void function SurvivalCommentary_ClearCurrentSpeakerPrefix()
 	file.currentSpeakerPrefix = ""
 }
 
-void function DEV_ShowAllSpeakerLocations(float time = 7, float size = 256)
+void function DEV_ShowAllSpeakerLocations( float time = 7, float size = 256 )
 {
-	printt("Number of speaker locations: " + file.speakers.len())
+	printt( "Number of speaker locations: " + file.speakers.len() )
 
-	foreach (speaker in file.speakers)
+	foreach ( speaker in file.speakers )
 	{
-		CommentaryDebugSphere(speaker.origin, 50, 50, 200, time, size)
+		CommentaryDebugSphere( speaker.origin, 50, 50, 200, time, size )
 	}
 }
 

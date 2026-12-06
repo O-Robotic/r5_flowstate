@@ -8,8 +8,8 @@ global function DoesConversationExist
 
 global function IsForcedDialogueOnly
 global function GetAllConversationData
-global function GetIndexToConversationTable //(mk): set to 2000 in remote func
-global function GetConversationToIndexTable //(mk): set to 2000 in remote func
+global function GetIndexToConversationTable // (mk): set to 2000 in remote func
+global function GetConversationToIndexTable // (mk): set to 2000 in remote func
 global function GetConversationStruct
 global function GetConversationName
 global function GetConversationDebounce
@@ -27,10 +27,10 @@ global function ShouldPlaySquadConversation
 
 int convIndex
 
-global const int GENERIC_PILOT	=	0
-global const int BLISK_ID		=	1
-global const int SPYGLASS_ID	=	2
-global const int GRAVES_ID		=	3
+global const int GENERIC_PILOT = 0
+global const int BLISK_ID = 1
+global const int SPYGLASS_ID = 2
+global const int GRAVES_ID = 3
 
 global struct ConversationStruct
 {
@@ -39,7 +39,7 @@ global struct ConversationStruct
 	float lastPlayedTime
 	int range
 	array<string> inheritedDebounceConversations
-	table<int, array> conversationTable //Mainly an SP concept at this point in time
+	table<int, array> conversationTable // Mainly an SP concept at this point in time
 }
 
 struct
@@ -48,7 +48,6 @@ struct
 	table<string, int> convToIndex
 	table<string, ConversationStruct> conversations
 } file
-
 
 void function DialogueShared_Init()
 {
@@ -61,7 +60,7 @@ void function DialogueShared_Init()
 	#endif
 
 	#if HAS_GAMEMODES
-	GameStateDialog_Init()
+		GameStateDialog_Init()
 	#endif
 
 	Weapon_Dialogue_Init()
@@ -90,17 +89,17 @@ void function RegisterConversation( string conversation, int priority, float deb
 	file.conversations[ conversation ] <- dataStruct
 }
 
-table< string, ConversationStruct > function GetAllConversationData()
+table<string, ConversationStruct> function GetAllConversationData()
 {
 	return file.conversations
 }
 
-table< int, string > function GetIndexToConversationTable()
+table<int, string> function GetIndexToConversationTable()
 {
 	return file.indexToConv
 }
 
-table< string, int> function GetConversationToIndexTable()
+table<string, int> function GetConversationToIndexTable()
 {
 	return file.convToIndex
 }
@@ -209,7 +208,7 @@ array<string> function AI_Dialogue_AliasAllVoices( string aliasPreVoice, string 
 		if ( !voiceAvailability[ useIndex ] )
 			useIndex = firstAvailableVoiceIndex
 
-		string radioAlias = aliasPreVoice + (useIndex + 1) + aliasPostVoice
+		string radioAlias = aliasPreVoice + ( useIndex + 1 ) + aliasPostVoice
 
 		res.append( radioAlias )
 	}
@@ -232,13 +231,13 @@ bool function ShouldPlaySquadConversation( entity player, string conversationTyp
 
 	if ( IsForcedDialogueOnly( player ) )
 	{
-		//printt( "ForcedDialogueOnly, not playing AI Conversation:"  + conversationType )
+		// printt( "ForcedDialogueOnly, not playing AI Conversation:"  + conversationType )
 		return false
 	}
 
 	if ( !GetGlobalNetBool( "squadConversationEnabled" ) )
 	{
-		//printt( "SquadConversationEnabled is false, not playing AI Conversation:"  + conversationType )
+		// printt( "SquadConversationEnabled is false, not playing AI Conversation:"  + conversationType )
 		return false
 	}
 
@@ -250,5 +249,4 @@ bool function ShouldPlaySquadConversation( entity player, string conversationTyp
 
 	return DistanceSqr( player.GetOrigin(), org ) <= rangeSqr
 }
-
 

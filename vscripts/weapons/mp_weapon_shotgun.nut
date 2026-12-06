@@ -3,7 +3,7 @@ global function OnWeaponDeactivate_weapon_shotgun
 global function OnWeaponPrimaryAttack_weapon_shotgun
 
 #if SERVER
-global function OnWeaponNpcPrimaryAttack_weapon_shotgun
+	global function OnWeaponNpcPrimaryAttack_weapon_shotgun
 #endif // #if SERVER
 global function OnProjectileCollision_weapon_shotgun
 
@@ -21,7 +21,6 @@ void function OnWeaponDeactivate_weapon_shotgun( entity weapon )
 
 void function UpdateDoubleTapShotgunBoltPairing( entity weapon )
 {
-
 	bool isPredictedOrServer = InPrediction() && IsFirstTimePredicted()
 	#if SERVER
 
@@ -31,14 +30,13 @@ void function UpdateDoubleTapShotgunBoltPairing( entity weapon )
 
 	const string BOLT_MOD_BASE = "shotgun_bolt_"
 	const string DOUBLE_TAP_SUFFIX = "_double_tap"
-	array<string> levels = ["l1", "l2", "l3"]
+	array<string> levels = [ "l1", "l2", "l3" ]
 	#if SERVER
 
 	#endif
 
 	if ( weapon.HasMod( "hopup_double_tap" ) )
 	{
-
 		foreach ( string level in levels )
 		{
 			string boltModBase = BOLT_MOD_BASE + level
@@ -68,11 +66,11 @@ var function OnWeaponPrimaryAttack_weapon_shotgun( entity weapon, WeaponPrimaryA
 }
 
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_weapon_shotgun( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	bool playerFired = false
-	Fire_EVA_Shotgun( weapon, attackParams, playerFired )
-}
+	var function OnWeaponNpcPrimaryAttack_weapon_shotgun( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		bool playerFired = false
+		Fire_EVA_Shotgun( weapon, attackParams, playerFired )
+	}
 #endif // #if SERVER
 
 int function Fire_EVA_Shotgun( entity weapon, WeaponPrimaryAttackParams attackParams, bool playerFired = true )
@@ -93,6 +91,6 @@ int function Fire_EVA_Shotgun( entity weapon, WeaponPrimaryAttackParams attackPa
 void function OnProjectileCollision_weapon_shotgun( entity projectile, vector pos, vector normal, entity hitEnt, int hitbox, bool isCritical )
 {
 	#if SERVER
-	// TODO: IMPLEMENT
+		// TODO: IMPLEMENT
 	#endif //
 }

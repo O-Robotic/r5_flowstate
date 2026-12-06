@@ -1,15 +1,15 @@
 global function ShCarePackage_Init
 global function GetCarePackagePlacementInfo
-//global function OnWeaponPrimaryAttack_care_package
+// global function OnWeaponPrimaryAttack_care_package
 global function OnWeaponActivate_care_package
 global function OnWeaponDeactivate_care_package
 global function GetSkinForCarePackageModel
 
 #if CLIENT
-global function SetCarePackageDeployed
+	global function SetCarePackageDeployed
 #endif //CLIENT
 #if SERVER
-global function CreateCarePackageAirdrop
+	global function CreateCarePackageAirdrop
 #endif //SERVER
 
 global const asset CARE_PACKAGE_AIRDROP_MODEL = $"mdl/vehicle/droppod_loot/droppod_loot_animated.rmdl"
@@ -26,9 +26,9 @@ global struct CarePackagePlacementInfo
 
 struct
 {
-#if CLIENT
-	bool carePackageDeployed
-#endif
+	#if CLIENT
+		bool carePackageDeployed
+	#endif
 } file
 
 /* USE THIS AS A TEMPLATE FOR FUTURE WEAPONS
@@ -76,17 +76,17 @@ void function ShCarePackage_Init()
 }
 
 #if SERVER
-void function MpAbilityCarePackage_ClientConnected( entity player )
-{
-}
+	void function MpAbilityCarePackage_ClientConnected( entity player )
+	{
+	}
 
-void function CreateCarePackageAirdrop( vector origin, vector angles, array<string> contents, entity fxToStop = null, string animationName = "droppod_loot_drop", entity owner = null, string sourceWeaponClassName = "" )
-{
-	if( animationName == "droppod_loot_drop_lifeline" )
-		thread AirdropItems_Lifeline( origin, angles, contents, fxToStop, animationName, owner, 1, sourceWeaponClassName )
-	else
-		thread AirdropItems( origin, angles, contents, fxToStop, animationName, owner, GetSkinForCarePackageModel( owner ), sourceWeaponClassName )
-}
+	void function CreateCarePackageAirdrop( vector origin, vector angles, array<string> contents, entity fxToStop = null, string animationName = "droppod_loot_drop", entity owner = null, string sourceWeaponClassName = "" )
+	{
+		if ( animationName == "droppod_loot_drop_lifeline" )
+			thread AirdropItems_Lifeline( origin, angles, contents, fxToStop, animationName, owner, 1, sourceWeaponClassName )
+		else
+			thread AirdropItems( origin, angles, contents, fxToStop, animationName, owner, GetSkinForCarePackageModel( owner ), sourceWeaponClassName )
+	}
 #endif // SERVER
 
 void function OnWeaponActivate_care_package( entity weapon )
@@ -96,17 +96,15 @@ void function OnWeaponActivate_care_package( entity weapon )
 
 	#if CLIENT
 		SetCarePackageDeployed( false )
-		if ( !InPrediction() ) //Stopgap fix for Bug 146443
+		if ( !InPrediction() ) // Stopgap fix for Bug 146443
 			return
 	#endif
 
-
 	#if SERVER
 		StatusEffect_AddEndless( ownerPlayer, eStatusEffect.placing_care_package, 1.0 )
-		//ownerPlayer.Server_TurnOffhandWeaponsDisabledOn()
+		// ownerPlayer.Server_TurnOffhandWeaponsDisabledOn()
 	#endif
 }
-
 
 void function OnWeaponDeactivate_care_package( entity weapon )
 {
@@ -114,13 +112,13 @@ void function OnWeaponDeactivate_care_package( entity weapon )
 	Assert( ownerPlayer.IsPlayer() )
 
 	#if CLIENT
-		if ( !InPrediction() ) //Stopgap fix for Bug 146443
+		if ( !InPrediction() ) // Stopgap fix for Bug 146443
 			return
 	#endif
 
 	#if SERVER
 		StatusEffect_StopAllOfType( ownerPlayer, eStatusEffect.placing_care_package )
-		//ownerPlayer.Server_TurnOffhandWeaponsDisabledOff()
+		// ownerPlayer.Server_TurnOffhandWeaponsDisabledOff()
 	#endif
 }
 
@@ -130,34 +128,34 @@ CarePackagePlacementInfo function GetCarePackagePlacementInfo( entity player )
 	const MAX_DOWN_ANGLE = 75
 	const VELOCITY_MULTIPLIER = 800
 
-		const MAX_UP_ANGLE_FAST = -10
-		const MAX_DOWN_ANGLE_FAST = 70
-		const VELOCITY_MULTIPLIER_FAST = 1600
-		const TRACE_TIME_FAST = 1.6
+	const MAX_UP_ANGLE_FAST = -10
+	const MAX_DOWN_ANGLE_FAST = 70
+	const VELOCITY_MULTIPLIER_FAST = 1600
+	const TRACE_TIME_FAST = 1.6
 
 	const TRACE_TIME = 1.25
 	const MIN_DIST_SQR = 72 * 72
-	const PARENT_VELOCITY = <0,0,0>
-	const SIGHT_TRACE_OFFSET = <0,0,48>
+	const PARENT_VELOCITY = < 0, 0, 0 >
+	const SIGHT_TRACE_OFFSET = < 0, 0, 48 >
 
 	bool failed = false
 	bool hide = false
 
 	CarePackagePlacementInfo placementInfo
-	vector startPos    = player.EyePosition()
+	vector startPos = player.EyePosition()
 	vector flatForward = FlattenVector( player.GetViewVector() )
-	vector placementAngles = ClampAngles( VectorToAngles( flatForward ) + <0,180,0> )
+	vector placementAngles = ClampAngles( VectorToAngles( flatForward ) + < 0, 180, 0 > )
 
 	vector eyeAngles = player.EyeAngles()
 	GravityLandData landData
-			float pitch = GraphCapped( eyeAngles.x, MAX_UP_ANGLE, MAX_DOWN_ANGLE, 0, 1 )
-			pitch = PlacementEasing( pitch )
+	float pitch = GraphCapped( eyeAngles.x, MAX_UP_ANGLE, MAX_DOWN_ANGLE, 0, 1 )
+	pitch = PlacementEasing( pitch )
 
-			float clampedPitch = GraphCapped( pitch, 0, 1, MAX_UP_ANGLE, MAX_DOWN_ANGLE )
-			vector clampedEyeAngles = < clampedPitch, eyeAngles.y, eyeAngles.z >
-			vector objectVelocity = AnglesToForward( clampedEyeAngles ) * VELOCITY_MULTIPLIER
+	float clampedPitch = GraphCapped( pitch, 0, 1, MAX_UP_ANGLE, MAX_DOWN_ANGLE )
+	vector clampedEyeAngles = < clampedPitch, eyeAngles.y, eyeAngles.z >
+	vector objectVelocity = AnglesToForward( clampedEyeAngles ) * VELOCITY_MULTIPLIER
 
-			landData = GetGravityLandData( startPos, PARENT_VELOCITY, objectVelocity, TRACE_TIME, false )
+	landData = GetGravityLandData( startPos, PARENT_VELOCITY, objectVelocity, TRACE_TIME, false )
 
 	TraceResults traceResults = landData.traceResults
 
@@ -222,104 +220,104 @@ int function GetSkinForCarePackageModel( entity player )
 		printt( "got character", characterRef )
 	#endif
 
-	switch( characterRef )
+	switch ( characterRef )
 	{
 		case "character_lifeline":
 		default:
 			return 1
 	}
-	//Assert( false, "Tried to get skin for CarePackage with unsupported character" )
+	// Assert( false, "Tried to get skin for CarePackage with unsupported character" )
 
 	unreachable
 }
 
 #if CLIENT
-void function OnBeginPlacingCarePackage( entity player, int statusEffect, bool actuallyChanged )
-{
-	if ( player != GetLocalViewPlayer() )
-		return
-
-	thread DeployableCarePackagePlacement( player, CARE_PACKAGE_AIRDROP_MODEL )
-}
-
-void function OnEndPlacingCarePackage( entity player, int statusEffect, bool actuallyChanged )
-{
-	if ( player != GetLocalViewPlayer() )
-		return
-
-	player.Signal( "DeployableCarePackagePlacement" )
-}
-
-void function DeployableCarePackagePlacement( entity player, asset carePackageModel )
-{
-	player.EndSignal( "DeployableCarePackagePlacement" )
-
-	entity carePackage = CreateCarePackageProxy( carePackageModel )
-	carePackage.EnableRenderAlways()
-	carePackage.Show()
-	DeployableModelHighlight( carePackage )
-
-	carePackage.SetSkin( GetSkinForCarePackageModel( player ) )
-
-	OnThreadEnd(
-		function() : ( carePackage )
-		{
-			if ( IsValid( carePackage ) )
-				thread DestroyCarePackageProxy( carePackage )
-
-			HidePlayerHint( "#WPN_CARE_PACKAGE_PLAYER_HINT" )
-		}
-	)
-
-	AddPlayerHint( 3.0, 0.25, $"", "#WPN_CARE_PACKAGE_PLAYER_HINT" )
-
-	while ( true )
+	void function OnBeginPlacingCarePackage( entity player, int statusEffect, bool actuallyChanged )
 	{
-		CarePackagePlacementInfo placementInfo = GetCarePackagePlacementInfo( player )
+		if ( player != GetLocalViewPlayer() )
+			return
 
-		carePackage.SetOrigin( placementInfo.origin )
-		carePackage.SetAngles( placementInfo.angles )
-
-		if ( !placementInfo.failed )
-			DeployableModelHighlight( carePackage )
-		else
-			DeployableModelInvalidHighlight( carePackage )
-
-		if ( placementInfo.hide )
-			carePackage.Hide()
-		else
-			carePackage.Show()
-
-		WaitFrame()
+		thread DeployableCarePackagePlacement( player, CARE_PACKAGE_AIRDROP_MODEL )
 	}
-}
 
-entity function CreateCarePackageProxy( asset modelName ) //TODO: Needs work if we do different turret models
-{
-	entity carePackage = CreateClientSidePropDynamic( <0,0,0>, <0,0,0>, modelName )
-	carePackage.kv.renderamt = 255
-	carePackage.kv.rendermode = 3
-	carePackage.kv.rendercolor = "255 255 255 255"
+	void function OnEndPlacingCarePackage( entity player, int statusEffect, bool actuallyChanged )
+	{
+		if ( player != GetLocalViewPlayer() )
+			return
 
-	carePackage.Anim_Play( "ref" )
-	carePackage.Hide()
+		player.Signal( "DeployableCarePackagePlacement" )
+	}
 
-	return carePackage
-}
+	void function DeployableCarePackagePlacement( entity player, asset carePackageModel )
+	{
+		player.EndSignal( "DeployableCarePackagePlacement" )
 
-void function DestroyCarePackageProxy( entity ent )
-{
-	Assert( IsNewThread(), "Must be threaded off" )
-	ent.EndSignal( "OnDestroy" )
+		entity carePackage = CreateCarePackageProxy( carePackageModel )
+		carePackage.EnableRenderAlways()
+		carePackage.Show()
+		DeployableModelHighlight( carePackage )
 
-	if ( file.carePackageDeployed )
-		wait 0.225
+		carePackage.SetSkin( GetSkinForCarePackageModel( player ) )
 
-	ent.Destroy()
-}
+		OnThreadEnd(
+			function() : ( carePackage )
+			{
+				if ( IsValid( carePackage ) )
+					thread DestroyCarePackageProxy( carePackage )
 
-void function SetCarePackageDeployed( bool state )
-{
-	file.carePackageDeployed = state
-}
+				HidePlayerHint( "#WPN_CARE_PACKAGE_PLAYER_HINT" )
+			}
+		)
+
+		AddPlayerHint( 3.0, 0.25, $"", "#WPN_CARE_PACKAGE_PLAYER_HINT" )
+
+		while ( true )
+		{
+			CarePackagePlacementInfo placementInfo = GetCarePackagePlacementInfo( player )
+
+			carePackage.SetOrigin( placementInfo.origin )
+			carePackage.SetAngles( placementInfo.angles )
+
+			if ( !placementInfo.failed )
+				DeployableModelHighlight( carePackage )
+			else
+				DeployableModelInvalidHighlight( carePackage )
+
+			if ( placementInfo.hide )
+				carePackage.Hide()
+			else
+				carePackage.Show()
+
+			WaitFrame()
+		}
+	}
+
+	entity function CreateCarePackageProxy( asset modelName ) // TODO: Needs work if we do different turret models
+	{
+		entity carePackage = CreateClientSidePropDynamic( < 0, 0, 0 >, < 0, 0, 0 >, modelName )
+		carePackage.kv.renderamt = 255
+		carePackage.kv.rendermode = 3
+		carePackage.kv.rendercolor = "255 255 255 255"
+
+		carePackage.Anim_Play( "ref" )
+		carePackage.Hide()
+
+		return carePackage
+	}
+
+	void function DestroyCarePackageProxy( entity ent )
+	{
+		Assert( IsNewThread(), "Must be threaded off" )
+		ent.EndSignal( "OnDestroy" )
+
+		if ( file.carePackageDeployed )
+			wait 0.225
+
+		ent.Destroy()
+	}
+
+	void function SetCarePackageDeployed( bool state )
+	{
+		file.carePackageDeployed = state
+	}
 #endif

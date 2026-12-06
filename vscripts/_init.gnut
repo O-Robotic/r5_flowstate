@@ -1,11 +1,11 @@
 #if DEVELOPER
-untyped
+	untyped
 #endif
 
-//=========================================================
-//	_init
+// =========================================================
+// 	_init
 //  Called on newgame or transitions, AFTER entities have been created and initialized
-//=========================================================
+// =========================================================
 
 global function CodeCallback_PostEntityInit
 
@@ -19,11 +19,11 @@ void function CodeCallback_PostEntityInit()
 	Assert( !_initialized )
 	_initialized = true
 
-	svGlobal.bEntitiesDidLoad = true //(mk): Used to assert entities have loaded during or before EntitiesDidLoad callbacks.
-	
+	svGlobal.bEntitiesDidLoad = true // (mk): Used to assert entities have loaded during or before EntitiesDidLoad callbacks.
+
 	RunCallbacks_EntitiesDidLoad()
 
-	FlagSet( "EntitiesDidLoad" ) //(mk): All EntitiesDidLoad callbacks have completed.
+	FlagSet( "EntitiesDidLoad" ) // (mk): All EntitiesDidLoad callbacks have completed.
 
 	#if DEVELOPER
 		array<entity> startPoints = GetEntArrayByClass_Expensive( "info_player_start" )

@@ -14,9 +14,9 @@ global function LowPop_SetRankedDatacenter
 global function ToRelativeTimeString
 
 #if DEVELOPER
-global function DisplayLowPopWarning
+	global function DisplayLowPopWarning
 
-const bool DEBUG_LOW_POP = false
+	const bool DEBUG_LOW_POP = false
 #endif
 
 struct
@@ -26,14 +26,14 @@ struct
 	var dialogFrame
 	var dialogContent
 
-	void functionref(int) onButtonClickCallback
+	void functionref( int ) onButtonClickCallback
 	table<var, MatchmakingDatacenterETA> buttonToDatacenter
 
-#if DEVELOPER
-	array<MatchmakingDatacenterETA> fakeDatacenters
-	int fakeHomeDatacenter = 0
-	int fakeRankedDatacenter = 0
-#endif
+	#if DEVELOPER
+		array<MatchmakingDatacenterETA> fakeDatacenters
+		int fakeHomeDatacenter = 0
+		int fakeRankedDatacenter = 0
+	#endif
 } file
 
 void function InitLowPopDialog( var newMenuArg ) //
@@ -65,27 +65,27 @@ void function InitLowPopDialog( var newMenuArg ) //
 	AddMenuEventHandler( menu, eUIEvent.MENU_CLOSE, OnLowPopMenuClose )
 
 	#if DEVELOPER
-	GenerateFakeDatacenter( "australia", 150 , 300 )
-	GenerateFakeDatacenter( "japan", 150 , 100 )
-	GenerateFakeDatacenter( "west us", 200 , 50 )
-	GenerateFakeDatacenter( "east us", 350 , 50 )
-	GenerateFakeDatacenter( "europe", 500 , 90 )
+		GenerateFakeDatacenter( "australia", 150, 300 )
+		GenerateFakeDatacenter( "japan", 150, 100 )
+		GenerateFakeDatacenter( "west us", 200, 50 )
+		GenerateFakeDatacenter( "east us", 350, 50 )
+		GenerateFakeDatacenter( "europe", 500, 90 )
 	#endif
 }
 
 #if DEVELOPER
-void function GenerateFakeDatacenter( string name, int latency, int etaSeconds )
-{
-	MatchmakingDatacenterETA fakeData
-	fakeData.datacenterIdx = file.fakeDatacenters.len()
-	fakeData.datacenterName = name
-	fakeData.idealStartUTC = GetUnixTimestamp() + 15000
-	fakeData.idealStartUTC = fakeData.idealStartUTC + 1200
-	fakeData.latency = latency
-	fakeData.etaSeconds = etaSeconds
-	UpdateMatchmakingDatacenterETASeconds( fakeData )
-	file.fakeDatacenters.append( fakeData )
-}
+	void function GenerateFakeDatacenter( string name, int latency, int etaSeconds )
+	{
+		MatchmakingDatacenterETA fakeData
+		fakeData.datacenterIdx = file.fakeDatacenters.len()
+		fakeData.datacenterName = name
+		fakeData.idealStartUTC = GetUnixTimestamp() + 15000
+		fakeData.idealStartUTC = fakeData.idealStartUTC + 1200
+		fakeData.latency = latency
+		fakeData.etaSeconds = etaSeconds
+		UpdateMatchmakingDatacenterETASeconds( fakeData )
+		file.fakeDatacenters.append( fakeData )
+	}
 #endif
 
 void function GetLowPopDatacenters( string playlistName )
@@ -103,7 +103,7 @@ void function GetLowPopDatacenters( string playlistName )
 	printt( "\tetaSeconds", rankedDC.etaSeconds, " idealStartUTC", rankedDC.idealStartUTC, "idealEndUTC", rankedDC.idealEndUTC )
 
 	printf( "All datacenters:" )
-	array< MatchmakingDatacenterETA > matchmakingDatacenterETAs = GetMatchmakingDatacenterETAs( playlistName )
+	array<MatchmakingDatacenterETA> matchmakingDatacenterETAs = GetMatchmakingDatacenterETAs( playlistName )
 	foreach ( MatchmakingDatacenterETA dc in matchmakingDatacenterETAs )
 	{
 		printt( "datacenter[", dc.datacenterIdx, "]", dc.datacenterName )
@@ -120,9 +120,9 @@ void function OnLowPopMenuOpen()
 	MatchmakingDatacenterETA currentDatacenter = GetCurrentRankedMatchmakingDatacenterETA( Lobby_GetSelectedPlaylist() )
 
 	array<MatchmakingDatacenterETA> datacenters
-	for ( int i=0; i<dcs.len() && i<buttons.len()-1; i++ )
+	for ( int i = 0; i < dcs.len() && i < buttons.len() - 1; i++ )
 	{
-		datacenters.append( dcs[i] )
+		datacenters.append( dcs[ i ] )
 	}
 	datacenters.append( currentDatacenter )
 
@@ -146,20 +146,20 @@ void function PopulateMenuFromDatacenterList( array<MatchmakingDatacenterETA> da
 	HudElem_SetRuiArg( file.dialogContent, "messageText", ToRelativeTimeString( currentDatacenter.etaSeconds, 30 ) )
 	HudElem_SetRuiArg( file.dialogContent, "reqsText", "#LOWPOP_CHANGE_DATACENTER" )
 
-	for ( int i=0; i<buttons.len(); i++ )
+	for ( int i = 0; i < buttons.len(); i++ )
 	{
-		var button = buttons[i]
+		var button = buttons[ i ]
 
 		if ( i < numValidDatacenters )
 		{
 			int buttonOffset = minint( buttons.len(), numValidDatacenters )
-			int offset = int( (-0.5*(Hud_GetWidth( button ) + margin)*buttonOffset) + ((Hud_GetWidth( button ) + margin)*(i + 0.5)) )
+			int offset = int( ( -0.5 * ( Hud_GetWidth( button ) + margin ) * buttonOffset ) + ( ( Hud_GetWidth( button ) + margin ) * ( i + 0.5 ) ) )
 
 			Hud_SetX( button, offset )
 			Hud_Show( button )
 			var rui = Hud_GetRui( button )
 
-			MatchmakingDatacenterETA info = datacenters[i]
+			MatchmakingDatacenterETA info = datacenters[ i ]
 
 			RuiSetString( rui, "name", info.datacenterName.toupper() )
 			RuiSetString( rui, "etaString", ToRelativeTimeString( info.etaSeconds, 30 ) )
@@ -187,13 +187,12 @@ void function PopulateMenuFromDatacenterList( array<MatchmakingDatacenterETA> da
 
 void function OnLowPopMenuClose()
 {
-
 }
 
 //
 array<MatchmakingDatacenterETA> function GetValidMatchmakingDatacenterETASorted( string playlistName, bool compareETAtoCurrent = true )
 {
-	array< MatchmakingDatacenterETA > datas = GetMatchmakingDatacenterETAs( playlistName )
+	array<MatchmakingDatacenterETA> datas = GetMatchmakingDatacenterETAs( playlistName )
 
 	#if DEVELOPER
 		if ( DEBUG_LOW_POP )
@@ -205,7 +204,7 @@ array<MatchmakingDatacenterETA> function GetValidMatchmakingDatacenterETASorted(
 
 	MatchmakingDatacenterETA currentDatacenter = GetCurrentRankedMatchmakingDatacenterETA( playlistName )
 
-	array< MatchmakingDatacenterETA > results
+	array<MatchmakingDatacenterETA> results
 
 	int maxPingAllowed = GetConVarInt( "match_rankedMaxPing" )
 
@@ -306,12 +305,12 @@ void function OpenLowPopDialogFromButton( var button )
 	array<var> buttons = GetElementsByClassname( file.menu, "DatacenterButton" )
 	array<MatchmakingDatacenterETA> datacenters
 	bool hasHomeDC = false
-	for ( int i=0; i<dcs.len() && i<buttons.len()-1; i++ )
+	for ( int i = 0; i < dcs.len() && i < buttons.len() - 1; i++ )
 	{
-		if ( dcs[i].datacenterIdx == homeDC.datacenterIdx )
+		if ( dcs[ i ].datacenterIdx == homeDC.datacenterIdx )
 			hasHomeDC = true
 
-		datacenters.append( dcs[i] )
+		datacenters.append( dcs[ i ] )
 	}
 
 	if ( !hasHomeDC && datacenters.len() < buttons.len() - 1 )
@@ -326,7 +325,7 @@ void function OpenLowPopDialogFromButton( var button )
 	HudElem_SetRuiArg( file.dialogContent, "reqsText", "#LOWPOP_CHANGE_DATACENTER" )
 }
 
-void function OpenLowPopDialog( void functionref(int) onButtonClickCallback )
+void function OpenLowPopDialog( void functionref( int ) onButtonClickCallback )
 {
 	bool hasOtherOptions = GetValidMatchmakingDatacenterETASorted( Lobby_GetSelectedPlaylist() ).len() > 0
 
@@ -362,7 +361,7 @@ void function DisplayLowPopWarning()
 	}
 	else
 	{
-		string peakTimeString = ToRelativeTimeString( (currentDatacenter.idealStartUTC - GetUnixTimestamp()) )
+		string peakTimeString = ToRelativeTimeString( ( currentDatacenter.idealStartUTC - GetUnixTimestamp() ) )
 		dialogData.messageText = Localize( "#LOWPOP_EST_MATCHMAKING_TIME_WARNING_W_PEAK", timeString, peakTimeString )
 	}
 
@@ -371,7 +370,7 @@ void function DisplayLowPopWarning()
 
 void function OnDatacenterButtonClick( var button )
 {
-	if (!( button in file.buttonToDatacenter ))
+	if ( !( button in file.buttonToDatacenter ) )
 		return
 
 	MatchmakingDatacenterETA data = file.buttonToDatacenter[ button ]
@@ -403,9 +402,9 @@ int function GetMaxGoodETA( string playlist )
 
 string function ToRelativeTimeString( int timestamp, int minsCap = 0 )
 {
-	int mins = timestamp/60
-	int hours = mins/60
-	int minsAfterHours = mins - (60*hours)
+	int mins = timestamp / 60
+	int hours = mins / 60
+	int minsAfterHours = mins - ( 60 * hours )
 
 	string timeString
 
@@ -433,7 +432,6 @@ string function ToRelativeTimeString( int timestamp, int minsCap = 0 )
 	{
 		timeString = Localize( "#ETA_SECONDS_DISPLAY", timestamp )
 	}
-
 
 	return timeString
 }

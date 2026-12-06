@@ -1,4 +1,4 @@
-//Ship Bombardment Wrapper Functions
+// Ship Bombardment Wrapper Functions
 global function Bombardment_Init
 
 global function Bombardment_MortarBarrageFocused
@@ -47,7 +47,7 @@ struct bombardmentInfo
 
 struct
 {
-	table< entity, bombardmentInfo > playerLastBombardmentInfo
+	table<entity, bombardmentInfo> playerLastBombardmentInfo
 } file
 
 /*
@@ -60,7 +60,7 @@ struct
                 | |                                                                                             __/ |
                 |_|                                                                                            |___/
 */
-//INIT FUNCTION
+// INIT FUNCTION
 void function Bombardment_Init()
 {
 	PrecacheParticleSystem( PHYS_ROCK_TRAIL )
@@ -83,31 +83,32 @@ entity function VerifyBombardmentWeapon( entity player, string weaponName )
 	return player.GetOffhandWeapon( OFFHAND_RIGHT )
 }
 
-//This type of bombardment drops concentrated shell fire within the specifed radius of a focal point. It is intended to soften a single position with focused fire.
+// This type of bombardment drops concentrated shell fire within the specifed radius
+// of a focal point. It is intended to soften a single position with focused fire.
 void function Bombardment_MortarBarrageFocused( entity weapon, asset marker, vector gunOrigin, vector targetOrigin, float radius, int density, float duration, float delay = 0 )
 {
 	weapon.EndSignal( "OnDestroy" )
-	if( IsValid( weapon.GetWeaponOwner() ) )
+	if ( IsValid( weapon.GetWeaponOwner() ) )
 		EndSignal( weapon.GetWeaponOwner(), "CleanUpPlayerAbilities" )
-	
+
 	var activateSound = weapon.GetWeaponInfoFileKeyField( "sound_incoming_first" )
 	if ( activateSound != null )
 	{
 		expect string( activateSound )
-		EmitSoundAtPosition( TEAM_ANY, <gunOrigin.x, gunOrigin.y, targetOrigin.z + DEFAULT_BOMBARDMENT_HEIGHT>, activateSound, weapon ) //Play activationSound at same height regardless of height of actual bombardment
+		EmitSoundAtPosition( TEAM_ANY, < gunOrigin.x, gunOrigin.y, targetOrigin.z + DEFAULT_BOMBARDMENT_HEIGHT >, activateSound, weapon ) // Play activationSound at same height regardless of height of actual bombardment
 	}
 
 	Assert( IsNewThread(), "Must be threaded off" )
 	if ( delay > 0 )
-		wait(delay)
+		wait ( delay )
 
 	float endTime = Time() + duration
 	float verticalOffset = gunOrigin.z - targetOrigin.z
 	float calculationOffset = 2000 //
 
-	//array< array<vector> > bombardmentZones
-	array< vector > bombardmentZones = Bombardment_GetDistributedRandomGroundPositionsInCircle( targetOrigin, radius, density, verticalOffset - calculationOffset )
-	array< array<vector> > bombardmentZoneTargets
+	// array< array<vector> > bombardmentZones
+	array<vector> bombardmentZones = Bombardment_GetDistributedRandomGroundPositionsInCircle( targetOrigin, radius, density, verticalOffset - calculationOffset )
+	array<array<vector> > bombardmentZoneTargets
 	foreach ( vector zoneCenter in bombardmentZones )
 	{
 		array<vector> zoneTargets = Bombardment_GetDistributedRandomGroundPositionsInCircle( zoneCenter, radius / 2, density, calculationOffset )
@@ -120,11 +121,11 @@ void function Bombardment_MortarBarrageFocused( entity weapon, asset marker, vec
 
 	while ( Time() < endTime )
 	{
-		//Randomize order of bombardment zones
+		// Randomize order of bombardment zones
 		bombardmentZoneTargets.randomize()
 
-		//Randomize order of targets in each bombardment zone.
-		foreach ( array<vector> zoneTargets in bombardmentZoneTargets  )
+		// Randomize order of targets in each bombardment zone.
+		foreach ( array<vector> zoneTargets in bombardmentZoneTargets )
 		{
 			zoneTargets.randomize()
 		}
@@ -135,9 +136,9 @@ void function Bombardment_MortarBarrageFocused( entity weapon, asset marker, vec
 
 		for ( int i = 0; i < density; i++ )
 		{
-			EmitSoundAtPosition( TEAM_ANY, <gunOrigin.x, gunOrigin.y, targetOrigin.z + DEFAULT_BOMBARDMENT_HEIGHT>, fireSound, weapon ) //Play fireSound at same height regardless of height of actual bombardment
+			EmitSoundAtPosition( TEAM_ANY, < gunOrigin.x, gunOrigin.y, targetOrigin.z + DEFAULT_BOMBARDMENT_HEIGHT >, fireSound, weapon ) // Play fireSound at same height regardless of height of actual bombardment
 
-			foreach( array<vector> zoneTargets in bombardmentZoneTargets )
+			foreach ( array<vector> zoneTargets in bombardmentZoneTargets )
 			{
 				vector target = zoneTargets[ i ]
 				vector driftTarget = Bombardment_GetRandomGroundPosInCircle( target, radius / 4, calculationOffset )
@@ -146,7 +147,7 @@ void function Bombardment_MortarBarrageFocused( entity weapon, asset marker, vec
 
 				if ( !soundPlayed )
 				{
-					EmitSoundAtPosition( TEAM_ANY, targetOrigin + <0, 0, 2000>, "Gibraltar_DefensiveBombardment_Incomings_Comp_3P", weapon )
+					EmitSoundAtPosition( TEAM_ANY, targetOrigin + < 0, 0, 2000 >, "Gibraltar_DefensiveBombardment_Incomings_Comp_3P", weapon )
 					soundPlayed = true
 
 					bombardmentInfo playerBombInfo
@@ -163,30 +164,31 @@ void function Bombardment_MortarBarrageFocused( entity weapon, asset marker, vec
 	}
 }
 
-//This type of bombardment drops a cluster of mortars on a target from a single origin point in a single burst. It is meant to dislodge enemies from elevated positions.
+// This type of bombardment drops a cluster of mortars on a target from a single origin
+// point in a single burst. It is meant to dislodge enemies from elevated positions.
 void function Bombardment_MortarAirBurstFocused( entity weapon, asset marker, vector gunOrigin, vector targetOrigin, float radius, int density, float delay = 0 )
 {
 	weapon.EndSignal( "OnDestroy" )
-	if( IsValid( weapon.GetWeaponOwner() ) )
+	if ( IsValid( weapon.GetWeaponOwner() ) )
 		EndSignal( weapon.GetWeaponOwner(), "CleanUpPlayerAbilities" )
-	
+
 	var activateSound = weapon.GetWeaponInfoFileKeyField( "sound_incoming_first" )
 	if ( activateSound != null )
 	{
 		expect string( activateSound )
-		EmitSoundAtPosition( TEAM_ANY, <gunOrigin.x, gunOrigin.y, targetOrigin.z + DEFAULT_BOMBARDMENT_HEIGHT>, activateSound, weapon ) //Play activationSound at same height regardless of height of actual bombardment
+		EmitSoundAtPosition( TEAM_ANY, < gunOrigin.x, gunOrigin.y, targetOrigin.z + DEFAULT_BOMBARDMENT_HEIGHT >, activateSound, weapon ) // Play activationSound at same height regardless of height of actual bombardment
 	}
 
 	Assert( IsNewThread(), "Must be threaded off" )
 	if ( delay > 0 )
-		wait(delay)
+		wait ( delay )
 
 	float verticalOffset = gunOrigin.z - targetOrigin.z
-	float calculationOffset = 200 //200 offset is arbitrary, just needs to be non-zero and positive to avoid successive calls to Bombardment_GetDistributedRandomGroundPositionsInCircle pushing up vertical origin of the bombardment
+	float calculationOffset = 200 // 200 offset is arbitrary, just needs to be non-zero and positive to avoid successive calls to Bombardment_GetDistributedRandomGroundPositionsInCircle pushing up vertical origin of the bombardment
 
-	//array< array<vector> > bombardmentZones
-	array< vector > bombardmentZones = Bombardment_GetDistributedRandomGroundPositionsInCircle( targetOrigin, radius, density, verticalOffset - calculationOffset )
-	array< array<vector> > bombardmentZoneTargets
+	// array< array<vector> > bombardmentZones
+	array<vector> bombardmentZones = Bombardment_GetDistributedRandomGroundPositionsInCircle( targetOrigin, radius, density, verticalOffset - calculationOffset )
+	array<array<vector> > bombardmentZoneTargets
 	foreach ( vector zoneCenter in bombardmentZones )
 	{
 		array<vector> zoneTargets = Bombardment_GetDistributedRandomGroundPositionsInCircle( zoneCenter, radius / 3, density, calculationOffset )
@@ -195,11 +197,11 @@ void function Bombardment_MortarAirBurstFocused( entity weapon, asset marker, ve
 
 	int times = 0
 
-	//Randomize order of bombardment zones
+	// Randomize order of bombardment zones
 	bombardmentZoneTargets.randomize()
 
-	//Randomize order of targets in each bombardment zone.
-	foreach ( array<vector> zoneTargets in bombardmentZoneTargets  )
+	// Randomize order of targets in each bombardment zone.
+	foreach ( array<vector> zoneTargets in bombardmentZoneTargets )
 	{
 		zoneTargets.randomize()
 	}
@@ -208,11 +210,11 @@ void function Bombardment_MortarAirBurstFocused( entity weapon, asset marker, ve
 
 	for ( int i = 0; i < density; i++ )
 	{
-		EmitSoundAtPosition( TEAM_ANY, <gunOrigin.x, gunOrigin.y, targetOrigin.z + DEFAULT_BOMBARDMENT_HEIGHT>, fireSound, weapon ) //Play fireSound at same height regardless of height of actual bombardment
+		EmitSoundAtPosition( TEAM_ANY, < gunOrigin.x, gunOrigin.y, targetOrigin.z + DEFAULT_BOMBARDMENT_HEIGHT >, fireSound, weapon ) // Play fireSound at same height regardless of height of actual bombardment
 
 		bool soundPlayed = false
 
-		foreach( array<vector> zoneTargets in bombardmentZoneTargets )
+		foreach ( array<vector> zoneTargets in bombardmentZoneTargets )
 		{
 			string projectileSound
 
@@ -227,7 +229,7 @@ void function Bombardment_MortarAirBurstFocused( entity weapon, asset marker, ve
 			}
 
 			vector target = zoneTargets[ i ]
-			vector driftTarget = target //Bombardment_GetRandomGroundPosInCircle( target, radius / 4, calculationOffset )
+			vector driftTarget = target // Bombardment_GetRandomGroundPosInCircle( target, radius / 4, calculationOffset )
 
 			thread MortarFromWeapon( weapon, marker, 0.0, gunOrigin, driftTarget, projectileSound, verticalOffset )
 		}
@@ -236,8 +238,9 @@ void function Bombardment_MortarAirBurstFocused( entity weapon, asset marker, ve
 	}
 }
 
-//This type of bombardment begins at a starting point and progresses in a specified direction bombarding along the given width of a line perpendicular to its direction of advance.
-//It is intended to be used offensively.
+// This type of bombardment begins at a starting point and progresses in a specified direction
+// bombarding along the given width of a line perpendicular to its direction of advance.
+// It is intended to be used offensively.
 void function Bombardment_MortarBarrageCreeping( entity weapon, asset markerFx, vector dir, vector gunOrigin, vector targetOrigin, float width, float stepLength, int stepCount, float stepInterval, float delay = 0 )
 {
 	weapon.EndSignal( "OnDestroy" )
@@ -245,72 +248,72 @@ void function Bombardment_MortarBarrageCreeping( entity weapon, asset markerFx, 
 	Assert( IsNewThread(), "Must be threaded off" )
 
 	if ( delay > 0 )
-		wait(delay)
+		wait ( delay )
 
 	float creepDist = stepLength * stepCount
-	float duration  = stepInterval * stepCount
-	//printt( "TOTAL DISTANCE: " + creepDist )
-	//printt( "TOTAL DURATION: " + duration )
+	float duration = stepInterval * stepCount
+	// printt( "TOTAL DISTANCE: " + creepDist )
+	// printt( "TOTAL DURATION: " + duration )
 
-	//Get direction bombardment should creep.
-	vector cross        = CrossProduct( dir, <0, 0, 1> )
-	int mortarsPerStep  = int ( floor( width / stepLength ) )
+	// Get direction bombardment should creep.
+	vector cross = CrossProduct( dir, < 0, 0, 1 > )
+	int mortarsPerStep = int( floor( width / stepLength ) )
 	float mortarSpacing = width / mortarsPerStep
-	vector stepOrigin   = targetOrigin
+	vector stepOrigin = targetOrigin
 
 	float verticalOffset = gunOrigin.z - targetOrigin.z
 
 	if ( BOMBARDMENT_DEBUG )
 	{
-		DebugDrawLine( targetOrigin, targetOrigin + (dir * creepDist), COLOR_RED, true, 20.0 )
-		DebugDrawLine( targetOrigin, targetOrigin + (cross * (width / 2)), COLOR_GREEN, true, 20.0 )
+		DebugDrawLine( targetOrigin, targetOrigin + ( dir * creepDist ), COLOR_RED, true, 20.0 )
+		DebugDrawLine( targetOrigin, targetOrigin + ( cross * ( width / 2 ) ), COLOR_GREEN, true, 20.0 )
 	}
 
-	//Generate a battry of gun positions to fire from.
-	array< vector > gunOrigins
-	vector gunStartingPoint = (gunOrigin + (cross * (width / 2)))
+	// Generate a battry of gun positions to fire from.
+	array<vector> gunOrigins
+	vector gunStartingPoint = ( gunOrigin + ( cross * ( width / 2 ) ) )
 	for ( int i = 0; i < mortarsPerStep; i++ )
 	{
-		vector testPos = gunStartingPoint - (cross * (mortarSpacing * i))
-		vector gunPos  = (testPos + < 0, 0, 4000 >)
+		vector testPos = gunStartingPoint - ( cross * ( mortarSpacing * i ) )
+		vector gunPos = ( testPos + < 0, 0, 4000 > )
 		gunOrigins.append( gunPos )
 	}
 
-	//Get targets along bombarment line
-	array< array<vector> > bombardmentSteps
+	// Get targets along bombarment line
+	array<array<vector> > bombardmentSteps
 	for ( int i = 0; i < stepCount; i++ )
 	{
-		vector startingPoint      = (stepOrigin + (cross * (width / 2)))
+		vector startingPoint = ( stepOrigin + ( cross * ( width / 2 ) ) )
 		array<vector> stepTargets = []
 		for ( int j = 0; j < mortarsPerStep; j++ )
 		{
-			//Create a sawtooth bombardment pattern
-			//On Even Steps Even Targets Step Forward
-			//On Odd Steps Odd Targets Step Backward
-			vector staggerOffset = <0,0,0>
+			// Create a sawtooth bombardment pattern
+			// On Even Steps Even Targets Step Forward
+			// On Odd Steps Odd Targets Step Backward
+			vector staggerOffset = < 0, 0, 0 >
 			if ( IsEven( j ) )
 			{
 				staggerOffset = ( dir * stepLength )
 			}
 
-			vector testPos      = ( startingPoint + staggerOffset ) - (cross * (mortarSpacing * j))
-			vector mortarTarget = (testPos + < 0, 0, 4000 >)
+			vector testPos = ( startingPoint + staggerOffset ) - ( cross * ( mortarSpacing * j ) )
+			vector mortarTarget = ( testPos + < 0, 0, 4000 > )
 			mortarTarget = OriginToGround( mortarTarget )
 
 			stepTargets.append( mortarTarget )
 		}
-		//Randomize the order of the bombardment line so that they don't land in the same order.
-		//stepTargets.randomize()
+		// Randomize the order of the bombardment line so that they don't land in the same order.
+		// stepTargets.randomize()
 		bombardmentSteps.append( stepTargets )
 
-		//Advance the bombardment forward
-		stepOrigin += (dir * stepLength)
+		// Advance the bombardment forward
+		stepOrigin += ( dir * stepLength )
 	}
 
-	//walk through the barrage.
+	// walk through the barrage.
 	foreach ( int i, array<vector> stepTargets in bombardmentSteps )
 	{
-		Assert ( stepTargets.len() == gunOrigins.len(), "There are not enough gun origins for the number of mortars we are firing." )
+		Assert( stepTargets.len() == gunOrigins.len(), "There are not enough gun origins for the number of mortars we are firing." )
 
 		var projectileSound = weapon.GetWeaponInfoFileKeyField( "sound_incoming" )
 		if ( projectileSound != null )
@@ -336,14 +339,15 @@ void function CreepingBarrage_BombardLineStep( entity weapon, asset markerFx, ar
 
 		float randDelay = RandomFloatRange( 0.125, 0.5 )
 
-		//Add a little random drift to shells.
+		// Add a little random drift to shells.
 		vector targetFinal = Bombardment_GetRandomGroundPosInCircle( mortarTarget, 128, verticalOffset )
 		thread MortarFromWeapon( weapon, markerFx, randDelay, gunOrigins[ i ], targetFinal, "", verticalOffset )
 	}
 }
 
-//This type of bombardment begins at a starting point and progresses in a specified direction bombarding along the given width of a line perpendicular to its direction of advance. Shells detonate on a delay after they land.
-//It is intended to be used offensively.
+// This type of bombardment begins at a starting point and progresses in a specified direction bombarding along the
+// given width of a line perpendicular to its direction of advance. Shells detonate on a delay after they land.
+// It is intended to be used offensively.
 const bool DETCORD_ZIGZAG_PATTERN = true
 void function Bombardment_MortarBarrageDetCord( entity weapon, asset markerFx, vector dir, vector gunOrigin, vector targetOrigin, float width, float stepLength, int stepCount, float stepInterval, float delay = 0 )
 {
@@ -359,38 +363,38 @@ void function Bombardment_MortarBarrageDetCord( entity weapon, asset markerFx, v
 	Assert( IsNewThread(), "Must be threaded off" )
 
 	if ( delay > 0 )
-		wait(delay)
+		wait ( delay )
 
 	float creepDist = stepLength * stepCount
-	float duration  = stepInterval * stepCount
-	//printt( "TOTAL DISTANCE: " + creepDist )
-	//printt( "TOTAL DURATION: " + duration )
+	float duration = stepInterval * stepCount
+	// printt( "TOTAL DISTANCE: " + creepDist )
+	// printt( "TOTAL DURATION: " + duration )
 
-	//Get direction bombardment should creep.
-	vector cross        = CrossProduct( dir, <0, 0, 1> )
-	int mortarsPerStep  = int ( floor( width / stepLength ) )
+	// Get direction bombardment should creep.
+	vector cross = CrossProduct( dir, < 0, 0, 1 > )
+	int mortarsPerStep = int( floor( width / stepLength ) )
 	float mortarSpacing = width / mortarsPerStep
-	vector stepOrigin   = targetOrigin
+	vector stepOrigin = targetOrigin
 	vector offsetGunOrigin = gunOrigin + dir * creepDist / 2
 
 	float verticalOffset = gunOrigin.z - targetOrigin.z
 
 	if ( BOMBARDMENT_DEBUG )
 	{
-		DebugDrawLine( targetOrigin, targetOrigin + (dir * creepDist), COLOR_RED, true, 20.0 )
-		DebugDrawLine( targetOrigin, targetOrigin + (cross * (width / 2)), COLOR_GREEN, true, 20.0 )
+		DebugDrawLine( targetOrigin, targetOrigin + ( dir * creepDist ), COLOR_RED, true, 20.0 )
+		DebugDrawLine( targetOrigin, targetOrigin + ( cross * ( width / 2 ) ), COLOR_GREEN, true, 20.0 )
 	}
 
-	//Get targets along bombarment line
-	array< array<vector> > bombardmentSteps
+	// Get targets along bombarment line
+	array<array<vector> > bombardmentSteps
 	for ( int i = 0; i < stepCount; i++ )
 	{
-		vector startingPoint      = (stepOrigin + (cross * (width / 2)))
+		vector startingPoint = ( stepOrigin + ( cross * ( width / 2 ) ) )
 		array<vector> stepTargets = []
 		for ( int j = 0; j < mortarsPerStep; j++ )
 		{
-			vector testPos      = ( startingPoint ) - (cross * (mortarSpacing * j))
-			vector mortarTarget = (testPos + < 0, 0, 4000 >)
+			vector testPos = ( startingPoint ) - ( cross * ( mortarSpacing * j ) )
+			vector mortarTarget = ( testPos + < 0, 0, 4000 > )
 			mortarTarget = OriginToGround( mortarTarget )
 
 			stepTargets.append( mortarTarget )
@@ -398,23 +402,23 @@ void function Bombardment_MortarBarrageDetCord( entity weapon, asset markerFx, v
 
 		if ( DETCORD_ZIGZAG_PATTERN )
 		{
-			//Alternate shell order running from right to left and left to right.
+			// Alternate shell order running from right to left and left to right.
 			if ( IsOdd( i ) )
 				stepTargets.reverse()
 		}
 
 		bombardmentSteps.append( stepTargets )
 
-		//Advance the bombardment forward
-		stepOrigin += (dir * stepLength)
+		// Advance the bombardment forward
+		stepOrigin += ( dir * stepLength )
 	}
 
 	bombardmentInfo playerBombInfo
-	playerBombInfo.pos = targetOrigin + (dir * (creepDist / 2.0))
+	playerBombInfo.pos = targetOrigin + ( dir * ( creepDist / 2.0 ) )
 	playerBombInfo.type = eBombardmentType.CREEPING
 	file.playerLastBombardmentInfo[ weapon.GetOwner() ] <- playerBombInfo
 
-	//walk through the barrage.
+	// walk through the barrage.
 	foreach ( int i, array<vector> stepTargets in bombardmentSteps )
 	{
 		float fireInterval = ( stepInterval / mortarsPerStep )
@@ -434,33 +438,32 @@ void function DetCordBarrage_BombardLineStep( entity weapon, asset markerFx, vec
 	{
 		float delay = ( i * fireInterval )
 
-		//Add a little random drift to shells.
+		// Add a little random drift to shells.
 		vector targetFinal = Bombardment_GetRandomGroundPosInCircle( mortarTarget, 128, verticalOffset )
 		thread MortarFromWeapon( weapon, markerFx, delay, gunOrigin, targetFinal, "Bangalore_Ultimate_Rocket_Trails", verticalOffset )
 	}
 }
 
-void function MortarFromWeapon( entity weapon, asset markerFx, float delay, vector gunOrigin, vector target, string projectileSound = "", float verticalOffset = DEFAULT_BOMBARDMENT_HEIGHT  )
+void function MortarFromWeapon( entity weapon, asset markerFx, float delay, vector gunOrigin, vector target, string projectileSound = "", float verticalOffset = DEFAULT_BOMBARDMENT_HEIGHT )
 {
 	weapon.EndSignal( "OnDestroy" )
-	if( IsValid( weapon.GetWeaponOwner() ) )
+	if ( IsValid( weapon.GetWeaponOwner() ) )
 		EndSignal( weapon.GetWeaponOwner(), "CleanUpPlayerAbilities" )
-	
+
 	wait delay
 
-	//DebugDrawSphere( target, 25, <210, 0, 0>, true, 2.0 )
+	// DebugDrawSphere( target, 25, <210, 0, 0>, true, 2.0 )
 	bool isWeaponPlayerOffhand = false
 	entity weaponOwner = weapon.GetWeaponOwner()
 	if ( IsValid( weaponOwner ) && weaponOwner.IsPlayer() && IsWeaponOffhand( weapon ) )
 		isWeaponPlayerOffhand = true
-
 
 	vector fwd = Normalize( target - gunOrigin )
 	WeaponFireMissileParams fireMissileParams
 	fireMissileParams.pos = gunOrigin
 	fireMissileParams.dir = fwd
 	fireMissileParams.speed = 1
-	fireMissileParams.scriptTouchDamageType = damageTypes.projectileImpact// | DF_IMPACT
+	fireMissileParams.scriptTouchDamageType = damageTypes.projectileImpact // | DF_IMPACT
 	fireMissileParams.scriptExplosionDamageType = damageTypes.explosive
 	fireMissileParams.doRandomVelocAndThinkVars = false
 	fireMissileParams.clientPredicted = false
@@ -469,19 +472,18 @@ void function MortarFromWeapon( entity weapon, asset markerFx, float delay, vect
 	if ( !IsValid( missile ) )
 		return
 
-	float delayForFX = ( verticalOffset - DEFAULT_BOMBARDMENT_HEIGHT )/DEFAULT_BOMBARDMENT_HEIGHT * 2.1
+	float delayForFX = ( verticalOffset - DEFAULT_BOMBARDMENT_HEIGHT ) / DEFAULT_BOMBARDMENT_HEIGHT * 2.1
 
-
-	thread PlayMarkerFXForMortarWithDelay( markerFx, target, weapon.GetOwner(), isWeaponPlayerOffhand, missile, delayForFX  )
+	thread PlayMarkerFXForMortarWithDelay( markerFx, target, weapon.GetOwner(), isWeaponPlayerOffhand, missile, delayForFX )
 
 	if ( isWeaponPlayerOffhand )
 		AddToUltimateRealm( weapon.GetWeaponOwner(), missile )
 
-	if( IsValid( weapon.GetWeaponOwner() ) )
+	if ( IsValid( weapon.GetWeaponOwner() ) )
 		AddToTrackedEnts( weapon.GetWeaponOwner(), missile )
 
 	if ( projectileSound != "" )
-		thread PlaySoundForMortarWithDelay( projectileSound, missile, delayForFX  )
+		thread PlaySoundForMortarWithDelay( projectileSound, missile, delayForFX )
 
 	missile.WaitSignal( "OnDestroy" )
 
@@ -492,18 +494,18 @@ void function MortarFromWeapon( entity weapon, asset markerFx, float delay, vect
 		AddToUltimateRealm( weapon.GetWeaponOwner(), shake )
 }
 
-void function PlayMarkerFXForMortarWithDelay( asset markerFx, vector target, entity weaponOwner, bool isWeaponPlayerOffHand, entity missile, float delay = 0.0  )
+void function PlayMarkerFXForMortarWithDelay( asset markerFx, vector target, entity weaponOwner, bool isWeaponPlayerOffHand, entity missile, float delay = 0.0 )
 {
-	missile.EndSignal( "OnDestroy"  )
+	missile.EndSignal( "OnDestroy" )
 
-	if ( delay > 0.0  )
+	if ( delay > 0.0 )
 		wait delay
 
 	int index = GetParticleSystemIndex( markerFx )
 	if ( index != 0 )
 	{
-		entity targetEffect = StartParticleEffectInWorld_ReturnEntity( index, target, <0, 0, 1> )
-		EffectSetControlPointVector( targetEffect, 1, <BURN_R, BURN_G, BURN_B> )
+		entity targetEffect = StartParticleEffectInWorld_ReturnEntity( index, target, < 0, 0, 1 > )
+		EffectSetControlPointVector( targetEffect, 1, < BURN_R, BURN_G, BURN_B > )
 
 		if ( isWeaponPlayerOffHand )
 			AddToUltimateRealm( weaponOwner, targetEffect )
@@ -521,9 +523,9 @@ void function PlayMarkerFXForMortarWithDelay( asset markerFx, vector target, ent
 
 void function PlaySoundForMortarWithDelay( string projectileSound, entity missile, float delay = 0.0 )
 {
-	missile.EndSignal( "OnDestroy"  )
+	missile.EndSignal( "OnDestroy" )
 
-	if ( delay > 0.0  )
+	if ( delay > 0.0 )
 		wait delay
 
 	EmitSoundOnEntity( missile, projectileSound )
@@ -539,18 +541,18 @@ void function PlaySoundForMortarWithDelay( string projectileSound, entity missil
 
 */
 
-//Function gets a random point within the given radius of the given point that can be hit from the sky.
+// Function gets a random point within the given radius of the given point that can be hit from the sky.
 vector function Bombardment_GetRandomGroundPosInCircle( vector centerOrigin, float radius, float verticalOffset )
 {
-	float a     = RandomFloatRange( 0, 1 )
-	float b     = RandomFloatRange( 0, 1 )
-	float theta = (PI * 2) * a
-	float r     = sqrt( b )
+	float a = RandomFloatRange( 0, 1 )
+	float b = RandomFloatRange( 0, 1 )
+	float theta = ( PI * 2 ) * a
+	float r = sqrt( b )
 
-	float offsetX = (r * cos( theta )) * radius
-	float offsetY = (r * sin( theta )) * radius
+	float offsetX = ( r * cos( theta ) ) * radius
+	float offsetY = ( r * sin( theta ) ) * radius
 
-	vector clusterTarget = (centerOrigin + < offsetX, offsetY, verticalOffset >)
+	vector clusterTarget = ( centerOrigin + < offsetX, offsetY, verticalOffset > )
 	clusterTarget = OriginToGround( clusterTarget )
 
 	return clusterTarget
@@ -562,7 +564,7 @@ array<vector> function Bombardment_GetDistributedRandomGroundPositionsInCircle( 
 
 	float subRadius = radius / 2
 
-	//Get Sub-circle origins
+	// Get Sub-circle origins
 	array<vector> circleOrigins
 	for ( int i = 1; i <= density; i++ )
 	{
@@ -574,68 +576,68 @@ array<vector> function Bombardment_GetDistributedRandomGroundPositionsInCircle( 
 
 	if ( BOMBARDMENT_DEBUG )
 	{
-		DebugDrawCircle( centerOrigin, <0, 0, 0>, radius, COLOR_RED, true, 10.0, 16 )
-		foreach ( vector circleOrigin in  circleOrigins )
+		DebugDrawCircle( centerOrigin, < 0, 0, 0 >, radius, COLOR_RED, true, 10.0, 16 )
+		foreach ( vector circleOrigin in circleOrigins )
 		{
-			DebugDrawCircle( circleOrigin, <0, 0, 0>, subRadius, COLOR_GREEN, true, 10.0, 16 )
+			DebugDrawCircle( circleOrigin, < 0, 0, 0 >, subRadius, COLOR_GREEN, true, 10.0, 16 )
 		}
 	}
 
 	return circleOrigins
 }
 
-//Function gets a random point within a ring around a central point that can be hit from the sky given a min and max radius.
+// Function gets a random point within a ring around a central point that can be hit from the sky given a min and max radius.
 vector function Bombardment_GetRandomGroundPosInRing( vector centerOrigin, float innerRadius, float outerRadius, float verticalOffset )
 {
-	float bRange = GraphCapped( (outerRadius * outerRadius) - (innerRadius * innerRadius), 0.0, outerRadius * outerRadius, 1.0, 0.0 )
+	float bRange = GraphCapped( ( outerRadius * outerRadius ) - ( innerRadius * innerRadius ), 0.0, outerRadius * outerRadius, 1.0, 0.0 )
 
-	//printt( bRange )
+	// printt( bRange )
 
-	float a     = RandomFloatRange( 0, 1 )
-	float b     = RandomFloatRange( bRange, 1 )
-	float theta = (PI * 2) * a
-	float r     = sqrt( b )
+	float a = RandomFloatRange( 0, 1 )
+	float b = RandomFloatRange( bRange, 1 )
+	float theta = ( PI * 2 ) * a
+	float r = sqrt( b )
 
-	float offsetX = (r * cos( theta )) * outerRadius
-	float offsetY = (r * sin( theta )) * outerRadius
+	float offsetX = ( r * cos( theta ) ) * outerRadius
+	float offsetY = ( r * sin( theta ) ) * outerRadius
 
-	vector clusterTarget = (centerOrigin + < offsetX, offsetY, verticalOffset >)
+	vector clusterTarget = ( centerOrigin + < offsetX, offsetY, verticalOffset > )
 	clusterTarget = OriginToGround( clusterTarget )
 
 	if ( BOMBARDMENT_DEBUG )
 	{
-		DebugDrawCircle( centerOrigin, <0, 0, 0>, innerRadius, COLOR_RED, true, 10.0, 16 )
-		DebugDrawCircle( centerOrigin, <0, 0, 0>, outerRadius, COLOR_RED, true, 10.0, 16 )
+		DebugDrawCircle( centerOrigin, < 0, 0, 0 >, innerRadius, COLOR_RED, true, 10.0, 16 )
+		DebugDrawCircle( centerOrigin, < 0, 0, 0 >, outerRadius, COLOR_RED, true, 10.0, 16 )
 		DebugDrawSphere( clusterTarget, 32.0, COLOR_RED, true, 10.0 )
 	}
 
 	return clusterTarget
 }
 
-//Function gets an array of points that can be hit from the sky at regular intervals around the edge of a circle of a give radius.
+// Function gets an array of points that can be hit from the sky at regular intervals around the edge of a circle of a give radius.
 array<vector> function Bombardment_GetGroundPositionsOnCircleEdge( vector centerOrigin, float radius, int pointCount, float verticalOffset )
 {
 	array<vector> targets
 	for ( int i = 0; i < pointCount; i++ )
 	{
-		//Get our position
+		// Get our position
 		float aStep = GraphCapped( i, 0, pointCount, 0.0, 1.0 )
 		printt( aStep )
 
-		float a     = aStep
-		float b     = 1
-		float theta = (PI * 2) * a
-		float r     = sqrt( b )
+		float a = aStep
+		float b = 1
+		float theta = ( PI * 2 ) * a
+		float r = sqrt( b )
 
-		float offsetX = (r * cos( theta )) * radius
-		float offsetY = (r * sin( theta )) * radius
+		float offsetX = ( r * cos( theta ) ) * radius
+		float offsetY = ( r * sin( theta ) ) * radius
 
-		vector clusterTarget = (centerOrigin + < offsetX, offsetY, verticalOffset >)
+		vector clusterTarget = ( centerOrigin + < offsetX, offsetY, verticalOffset > )
 		clusterTarget = OriginToGround( clusterTarget )
 
 		if ( BOMBARDMENT_DEBUG )
 		{
-			DebugDrawCircle( centerOrigin, <0, 0, 0>, radius, COLOR_RED, true, 10.0, 16 )
+			DebugDrawCircle( centerOrigin, < 0, 0, 0 >, radius, COLOR_RED, true, 10.0, 16 )
 			DebugDrawSphere( clusterTarget, 32.0, COLOR_RED, true, 10.0 )
 		}
 
@@ -645,24 +647,24 @@ array<vector> function Bombardment_GetGroundPositionsOnCircleEdge( vector center
 	return targets
 }
 
-//Function gets an array of points that can be hit from the sky at regular intervals around the edge of a circle of a give radius.
+// Function gets an array of points that can be hit from the sky at regular intervals around the edge of a circle of a give radius.
 array<vector> function Bombardment_GetGroundPositionsForRingOfCircles( vector centerOrigin, float circleRadius, float maxRingRadius )
 {
-	int circleCount = int ( RoundToNearestInt( PI / asin( circleRadius / maxRingRadius ) ) )
+	int circleCount = int( RoundToNearestInt( PI / asin( circleRadius / maxRingRadius ) ) )
 	float centerAngle = 2 * PI / ( circleCount - 1 )
 	float ringRadius = circleRadius / sin( centerAngle / 2 )
 
-	//Debug draw our max radius and our actual radius
+	// Debug draw our max radius and our actual radius
 	if ( BOMBARDMENT_DEBUG )
 	{
-		DebugDrawCircle( centerOrigin, <0, 0, 0>, maxRingRadius, COLOR_RED, true, 10.0, 16 )
-		DebugDrawCircle( centerOrigin, <0, 0, 0>, ringRadius, COLOR_CYAN, true, 10.0, 16 )
+		DebugDrawCircle( centerOrigin, < 0, 0, 0 >, maxRingRadius, COLOR_RED, true, 10.0, 16 )
+		DebugDrawCircle( centerOrigin, < 0, 0, 0 >, ringRadius, COLOR_CYAN, true, 10.0, 16 )
 	}
 
-	//Determine number of radians to rotate per circle.
+	// Determine number of radians to rotate per circle.
 	float radiansPerCircle = ( PI * 2 ) / circleCount
 
-	//Generate Circle Origins
+	// Generate Circle Origins
 	array<vector> circleOrigins
 	for ( int i = 0; i < circleCount; i++ )
 	{
@@ -675,7 +677,7 @@ array<vector> function Bombardment_GetGroundPositionsForRingOfCircles( vector ce
 		circleOrigins.append( circleToGround )
 
 		if ( BOMBARDMENT_DEBUG )
-			DebugDrawCircle( circleToGround, <0, 0, 0>, circleRadius, COLOR_RED, true, 10.0, 16 )
+			DebugDrawCircle( circleToGround, < 0, 0, 0 >, circleRadius, COLOR_RED, true, 10.0, 16 )
 	}
 
 	return circleOrigins
@@ -683,133 +685,131 @@ array<vector> function Bombardment_GetGroundPositionsForRingOfCircles( vector ce
 
 struct GroundPosData
 {
-	float  weight
+	float weight
 	vector origin
 }
 
-//Given an ideal location, and xy axis weight, a z axis weight, and a hull. This function should return a ground point that can accomidate the hull and be struck from the sky.
-vector function Bombardment_GetWeightedGroundPosInRadius( vector idealPos, float xyWeight, float zUpWeight, float zDownWeight, int hull, float radius, float stepDist,
-		int stepCount, int searchDensity )
+// Given an ideal location, and xy axis weight, a z axis weight, and a hull. This function
+// should return a ground point that can accomidate the hull and be struck from the sky.
+vector function Bombardment_GetWeightedGroundPosInRadius( vector idealPos, float xyWeight, float zUpWeight, float zDownWeight, int hull, float radius, float stepDist, int stepCount, int searchDensity )
 {
-	//Evaluate our ideal point
-	int solidMask            = TRACE_MASK_SOLID
-	int collisionGroup       = TRACE_COLLISION_GROUP_NONE
+	// Evaluate our ideal point
+	int solidMask = TRACE_MASK_SOLID
+	int collisionGroup = TRACE_COLLISION_GROUP_NONE
 	array<entity> ignoreEnts = []
 
-	float minFrac = 1.0//0.99
-	float maxZUp  = 96.0
-	vector mins   = GetBoundsMin( hull ) + < -96, -96, 0 >
-	vector maxs   = GetBoundsMax( hull ) + < 96, 96, 0 >
-	//printt( "MINS: " + mins )
-	//printt( "MAXS: " + maxs )
+	float minFrac = 1.0 // 0.99
+	float maxZUp = 96.0
+	vector mins = GetBoundsMin( hull ) + < -96, -96, 0 >
+	vector maxs = GetBoundsMax( hull ) + < 96, 96, 0 >
+	// printt( "MINS: " + mins )
+	// printt( "MAXS: " + maxs )
 
 	TraceResults result
 	float testZOffset = maxs.z / 2
-	vector tracePoint = idealPos + <0, 0, testZOffset>
-	result = TraceHull( tracePoint + <0, 0, 10000>, tracePoint, mins, maxs, ignoreEnts, solidMask, collisionGroup )
-	//	PrintTraceResults( result )
+	vector tracePoint = idealPos + < 0, 0, testZOffset >
+	result = TraceHull( tracePoint + < 0, 0, 10000 >, tracePoint, mins, maxs, ignoreEnts, solidMask, collisionGroup )
+	// 	PrintTraceResults( result )
 
-	//Ideal position is will do just fine.
+	// Ideal position is will do just fine.
 	if ( result.fraction >= minFrac )
 		return idealPos
 
 	if ( BOMBARDMENT_DEBUG )
-		DebugDrawCircle( idealPos, <0, 0, 0>, radius, COLOR_RED, true, 60.0, 16 )
+		DebugDrawCircle( idealPos, < 0, 0, 0 >, radius, COLOR_RED, true, 60.0, 16 )
 
-	//Handle the case where our ideal position is no good.
+	// Handle the case where our ideal position is no good.
 	array<vector> testPoints = Bombardment_GetGroundPositionsOnCircleEdge( idealPos, radius, searchDensity, testZOffset )
 
-	//Test and weight our initial test points.
+	// Test and weight our initial test points.
 	GroundPosData bestData = Bombardment_TestWeightedPoints( idealPos, testPoints, xyWeight, zUpWeight, zDownWeight, mins, maxs, minFrac, -1.0 )
 
-	//If we found a real point, return that point.
+	// If we found a real point, return that point.
 	float bestZOffset = bestData.origin.z - idealPos.z
-	//	printt( "IDEAL Z: " + idealPos.z )
-	//	printt( "BEST Z: " + bestPoint.z )
-	//	printt( "BEST Z OFFSET: " + bestZOffset )
+	// 	printt( "IDEAL Z: " + idealPos.z )
+	// 	printt( "BEST Z: " + bestPoint.z )
+	// 	printt( "BEST Z OFFSET: " + bestZOffset )
 	if ( bestData.origin != idealPos && bestZOffset <= maxZUp )
 		return bestData.origin
 
 	array<GroundPosData> bestDataArray = []
 	bestDataArray.append( bestData )
 
-	//Expand search ring if needed.
-	float currentInner  = radius
-	float currentOuter  = radius
-	int currentDensity  = 1
+	// Expand search ring if needed.
+	float currentInner = radius
+	float currentOuter = radius
+	int currentDensity = 1
 	float currentWeight = bestData.weight
 	for ( int i = 0; i < stepCount; i++ )
 	{
 		currentInner = currentOuter
 		currentOuter += stepDist
 
-		//Expand search density based on the expansion size of the the circle radius.
-		currentDensity = int ( floor ( searchDensity * (currentOuter / radius) ) )
-		//printt( "CURRENT SEARCH DENSITY: " + currentDensity )
+		// Expand search density based on the expansion size of the the circle radius.
+		currentDensity = int( floor( searchDensity * ( currentOuter / radius ) ) )
+		// printt( "CURRENT SEARCH DENSITY: " + currentDensity )
 
 		if ( BOMBARDMENT_DEBUG )
-			DebugDrawCircle( idealPos, <0, 0, 0>, currentOuter, COLOR_RED, true, 60.0, 16 )
+			DebugDrawCircle( idealPos, < 0, 0, 0 >, currentOuter, COLOR_RED, true, 60.0, 16 )
 
-		//Get test points for this step
+		// Get test points for this step
 		array<vector> stepTestPoints = Bombardment_GetGroundPositionsOnCircleEdge( idealPos, currentOuter, currentDensity, bestZOffset )
-		GroundPosData bestStepData   = Bombardment_TestWeightedPoints( idealPos, stepTestPoints, xyWeight, zUpWeight, zDownWeight, mins, maxs, minFrac, currentWeight )
+		GroundPosData bestStepData = Bombardment_TestWeightedPoints( idealPos, stepTestPoints, xyWeight, zUpWeight, zDownWeight, mins, maxs, minFrac, currentWeight )
 
-		//If we found a real point, return that point.
+		// If we found a real point, return that point.
 		float bestStepZOffset = bestStepData.origin.z - idealPos.z
-		//	printt( "BEST STEP Z OFFSET: " + bestStepZOffset )
+		// 	printt( "BEST STEP Z OFFSET: " + bestStepZOffset )
 		if ( bestStepData.origin != idealPos && bestStepZOffset <= maxZUp )
 			return bestStepData.origin
 
-		//Update our best weight.
+		// Update our best weight.
 		currentWeight = bestStepData.weight
 
 		bestDataArray.append( bestStepData )
 	}
 
-	//If we still don't have a good point go back through the best of our previous searches.
+	// If we still don't have a good point go back through the best of our previous searches.
 	GroundPosData bestOfAllData = Bombardment_GetBestWeightedPoint( bestDataArray )
 	if ( bestOfAllData.origin != idealPos )
 		return bestOfAllData.origin
 
-	//Handle case where no point can be found.
+	// Handle case where no point can be found.
 	return idealPos
 }
 
-
-GroundPosData function Bombardment_TestWeightedPoints( vector idealPos, array<vector> testPoints, float xyWeight, float zUpWeight, float zDownWeight,
-		vector hullMins, vector hullMaxes, float minFrac, float bestWeight = -1.0 )
+GroundPosData function Bombardment_TestWeightedPoints( vector idealPos, array<vector> testPoints, float xyWeight, float zUpWeight, float zDownWeight, vector hullMins, vector hullMaxes, float minFrac, float bestWeight = -1.0 )
 {
-	int solidMask            = TRACE_MASK_PLAYERSOLID//TRACE_MASK_SOLID
-	int collisionGroup       = TRACE_COLLISION_GROUP_PLAYER//TRACE_COLLISION_GROUP_NONE
+	int solidMask = TRACE_MASK_PLAYERSOLID // TRACE_MASK_SOLID
+	int collisionGroup = TRACE_COLLISION_GROUP_PLAYER // TRACE_COLLISION_GROUP_NONE
 	array<entity> ignoreEnts = []
 
-	//Get the highest of our vertical test points offset it slightly upward and use it as the starting point for all our traces to minimize the distance we need to trace our hulls.
+	// Get the highest of our vertical test points offset it slightly upward and use it as the
+	// starting point for all our traces to minimize the distance we need to trace our hulls.
 	float highestZPoint = Bombardment_GetHighestZPos( testPoints )
 	highestZPoint += 8.0
 
 	float testZOffset = hullMaxes.z / 2
 
-	//Test and weight our initial test points
+	// Test and weight our initial test points
 	GroundPosData bestData
 	bestData.weight = bestWeight
 	bestData.origin = idealPos
 
-	//Sort our test points relative to our ideal point so that we test points below the ideal z axis first, then points above the ideal z axis.
+	// Sort our test points relative to our ideal point so that we test points below the ideal z axis first, then points above the ideal z axis.
 	testPoints = Bombardment_SortTestPoints( idealPos, testPoints )
 	foreach ( vector testPoint in testPoints )
 	{
-
 		float finalWeight = Bombardment_RatePoint( idealPos, testPoint, xyWeight, zUpWeight, zDownWeight, hullMins, hullMaxes )
-		//printt( "BEST WEIGHT: " + bestData.weight )
-		//printt( "FINAL WEIGHT: " + finalWeight )
+		// printt( "BEST WEIGHT: " + bestData.weight )
+		// printt( "FINAL WEIGHT: " + finalWeight )
 
-		//Only trace the hull of this point if it looks like it could be better than out best point
+		// Only trace the hull of this point if it looks like it could be better than out best point
 		if ( finalWeight < bestData.weight || bestData.weight == -1.0 )
 		{
-			//printt( "FOUND BETTER WEIGHT, TESTING HULL" )
-			vector tracePoint   = testPoint + <0, 0, testZOffset>
-			TraceResults result = TraceHull( tracePoint + <0, 0, highestZPoint>, tracePoint, hullMins, hullMaxes, ignoreEnts, solidMask, collisionGroup )
-			//PrintTraceResults( result )
+			// printt( "FOUND BETTER WEIGHT, TESTING HULL" )
+			vector tracePoint = testPoint + < 0, 0, testZOffset >
+			TraceResults result = TraceHull( tracePoint + < 0, 0, highestZPoint >, tracePoint, hullMins, hullMaxes, ignoreEnts, solidMask, collisionGroup )
+			// PrintTraceResults( result )
 
 			/*
 			float zDif = fabs( tracePoint.z - result.endPos.z )
@@ -819,7 +819,7 @@ GroundPosData function Bombardment_TestWeightedPoints( vector idealPos, array<ve
 			float zFrac = (zFull - zDif) / zFull
 			printt( "Z FRAC: " + zFrac )
 			printt( "T FRAC: " + result.fraction )
-			*/
+*/
 
 			if ( BOMBARDMENT_DEBUG )
 				DebugDrawLine( tracePoint, result.endPos, COLOR_CYAN, true, 60.0 )
@@ -828,10 +828,10 @@ GroundPosData function Bombardment_TestWeightedPoints( vector idealPos, array<ve
 			{
 				bestData.weight = finalWeight
 				bestData.origin = testPoint
-				//printt( "FOUND NEW BEST POINT" )
+				// printt( "FOUND NEW BEST POINT" )
 				if ( BOMBARDMENT_DEBUG )
 				{
-					DebugDrawLine( tracePoint + <0, 0, highestZPoint>, result.endPos, COLOR_GREEN, true, 60.0 )
+					DebugDrawLine( tracePoint + < 0, 0, highestZPoint >, result.endPos, COLOR_GREEN, true, 60.0 )
 					DebugDrawBox( result.endPos, hullMins, hullMaxes, COLOR_GREEN, 1, 60.0 )
 				}
 			}
@@ -839,7 +839,7 @@ GroundPosData function Bombardment_TestWeightedPoints( vector idealPos, array<ve
 			{
 				if ( BOMBARDMENT_DEBUG )
 				{
-					DebugDrawLine( tracePoint + <0, 0, highestZPoint>, result.endPos, COLOR_YELLOW, true, 60.0 )
+					DebugDrawLine( tracePoint + < 0, 0, highestZPoint >, result.endPos, COLOR_YELLOW, true, 60.0 )
 					DebugDrawBox( result.endPos, hullMins, hullMaxes, COLOR_YELLOW, 1, 60.0 )
 				}
 			}
@@ -847,36 +847,34 @@ GroundPosData function Bombardment_TestWeightedPoints( vector idealPos, array<ve
 		else
 		{
 			if ( BOMBARDMENT_DEBUG )
-				DebugDrawLine( testPoint + <0, 0, highestZPoint>, testPoint, COLOR_RED, true, 60.0 )
+				DebugDrawLine( testPoint + < 0, 0, highestZPoint >, testPoint, COLOR_RED, true, 60.0 )
 		}
 	}
 
-	//If we found a real point, return that point. Otherwise this will just return our ideal point.
+	// If we found a real point, return that point. Otherwise this will just return our ideal point.
 	return bestData
 }
 
-
 float function Bombardment_RatePoint( vector idealPos, vector testPoint, float xyWeight, float zUpWeight, float zDownWeight, vector hullMins, vector hullMaxes )
 {
-	//evaluate the xy weight
+	// evaluate the xy weight
 	float xyDistSqr = Distance2DSqr( idealPos, testPoint ) * xyWeight
 
-	//evaluate the z weight and determine if we should use the zUp or zDown weight.
-	//This allows us to weight points above and below the ideal position seperately.
-	float zDist    = fabs( testPoint.z - idealPos.z )
-	float zWeight  = testPoint.z - idealPos.z > 0 ? zUpWeight : zDownWeight
-	float zDistSqr = (zDist * zDist) * zWeight
-	float finalWeight = (xyDistSqr + zDistSqr) / 100
+	// evaluate the z weight and determine if we should use the zUp or zDown weight.
+	// This allows us to weight points above and below the ideal position seperately.
+	float zDist = fabs( testPoint.z - idealPos.z )
+	float zWeight = testPoint.z - idealPos.z > 0 ? zUpWeight : zDownWeight
+	float zDistSqr = ( zDist * zDist ) * zWeight
+	float finalWeight = ( xyDistSqr + zDistSqr ) / 100
 
 	return finalWeight
 }
-
 
 GroundPosData function Bombardment_GetBestWeightedPoint( array<GroundPosData> dataArray )
 {
 	GroundPosData bestData
 	bestData.weight = -1.0
-	bestData.origin = <0, 0, 0>
+	bestData.origin = < 0, 0, 0 >
 	foreach ( GroundPosData data in dataArray )
 	{
 		if ( data.weight < bestData.weight || bestData.weight == -1.0 )
@@ -889,10 +887,9 @@ GroundPosData function Bombardment_GetBestWeightedPoint( array<GroundPosData> da
 	return bestData
 }
 
-
 float function Bombardment_GetHighestZPos( array<vector> points )
 {
-	Assert ( points.len() > 0, "No points to test." )
+	Assert( points.len() > 0, "No points to test." )
 	float highestZPoint = points[ 0 ].z
 	foreach ( vector point in points )
 	{
@@ -900,10 +897,9 @@ float function Bombardment_GetHighestZPos( array<vector> points )
 			highestZPoint = point.z
 	}
 
-	//printt ( "HIGHEST Z POINT: " + highestZPoint )
+	// printt ( "HIGHEST Z POINT: " + highestZPoint )
 	return highestZPoint
 }
-
 
 array<vector> function Bombardment_SortTestPoints( vector idealPos, array<vector> testPoints )
 {
@@ -946,12 +942,12 @@ array<vector> function Bombardment_SortTestPoints( vector idealPos, array<vector
 	{
 		printt( point.z )
 	}
-	*/
+*/
 
 	return sortedPoints
 }
 
-//Sort from low to high Z axis.
+// Sort from low to high Z axis.
 int function SortHighPoints( vector a, vector b )
 {
 	if ( a.z > b.z )
@@ -963,7 +959,7 @@ int function SortHighPoints( vector a, vector b )
 	return 0
 }
 
-//Sort from high to low Z axis.
+// Sort from high to low Z axis.
 int function SortLowPoints( vector a, vector b )
 {
 	if ( a.z < b.z )
@@ -975,10 +971,9 @@ int function SortLowPoints( vector a, vector b )
 	return 0
 }
 
-
 void function CleanupEntsAfterTime( array<entity> ents, float delay )
 {
-	wait(delay)
+	wait ( delay )
 
 	foreach ( ent in ents )
 	{
@@ -989,7 +984,7 @@ void function CleanupEntsAfterTime( array<entity> ents, float delay )
 
 bool function PlayBombardmentImpactSoundIfNeeded( entity bombardmentOwner )
 {
-	if ( !(bombardmentOwner in file.playerLastBombardmentInfo ) )
+	if ( !( bombardmentOwner in file.playerLastBombardmentInfo ) )
 		return false
 
 	bombardmentInfo info = file.playerLastBombardmentInfo[ bombardmentOwner ]
@@ -1001,10 +996,10 @@ bool function PlayBombardmentImpactSoundIfNeeded( entity bombardmentOwner )
 			info.impactDebounceEndTime = Time() + BOMBARDMENT_IMPACT_DEBOUNCE_TIME
 			EmitSoundAtPosition( TEAM_ANY, info.pos, "explo_defensivebombardment_impact_sustained_3p_vs_3p", bombardmentOwner )
 		}
-		else if( info.type == eBombardmentType.CREEPING )
+		else if ( info.type == eBombardmentType.CREEPING )
 		{
 			info.impactDebounceEndTime = Time() + BOMBARDMENT_IMPACT_DEBOUNCE_TIME
-			//EmitSoundAtPosition( TEAM_ANY, info.pos, "put_sustained_banglore_impact_here", bombardmentOwner )
+			// EmitSoundAtPosition( TEAM_ANY, info.pos, "put_sustained_banglore_impact_here", bombardmentOwner )
 		}
 		return true
 	}
@@ -1014,17 +1009,17 @@ bool function PlayBombardmentImpactSoundIfNeeded( entity bombardmentOwner )
 
 bool function PlayBombardmentExposionSoundIfNeeded( entity bombardmentOwner )
 {
-	if ( !(bombardmentOwner in file.playerLastBombardmentInfo ) )
+	if ( !( bombardmentOwner in file.playerLastBombardmentInfo ) )
 		return false
 
 	bombardmentInfo info = file.playerLastBombardmentInfo[ bombardmentOwner ]
 
 	if ( Time() > info.explosionDebounceEndTime )
 	{
-		if( info.type == eBombardmentType.CREEPING )
+		if ( info.type == eBombardmentType.CREEPING )
 		{
 			info.explosionDebounceEndTime = Time() + BOMBARDMENT_EXPLOSION_DEBOUNCE_TIME
-			//EmitSoundAtPosition( TEAM_ANY, info.pos, "put_sustained_banglore_explosion_here" )
+			// EmitSoundAtPosition( TEAM_ANY, info.pos, "put_sustained_banglore_explosion_here" )
 		}
 		return true
 	}

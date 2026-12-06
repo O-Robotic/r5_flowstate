@@ -17,7 +17,7 @@ global const bool HAS_BOSS_AI = false
 global const bool HAS_TITAN_EARNING = true
 global const bool HAS_TITAN_TELEMETRY = false
 
-//global const asset EARN_METER_DATATABLE = $"datatable/earn_meter_mp.rpak"
+// global const asset EARN_METER_DATATABLE = $"datatable/earn_meter_mp.rpak"
 global const bool ANTI_RODEO_MINIGAME_ENABLED = false
 global const bool HAS_RODEO_HOLD_OPTION = false
 
@@ -32,9 +32,8 @@ global const bool HAS_HIT_INDICATOR = false
 
 global const bool HAS_CAPITAL_SHIP_SKYSHOW = false
 
-global const bool HAS_PANEL_HIGHLIGHT = false //TODO: Make conditional for Pathfinder
+global const bool HAS_PANEL_HIGHLIGHT = false // TODO: Make conditional for Pathfinder
 global const bool GRUNT_CHATTER_MP_ENABLED = false
-
 
 global enum ePlayerStatType
 {
@@ -50,40 +49,38 @@ global struct PlayerStatData
 }
 
 global struct ShGlobalsMP
-{
-}
+{}
 
 global ShGlobalsMP shGlobalMP
 
 global const bool THIRD_PERSON_KILL_REPLAY_ALWAYS = false
 global const bool THIRD_PERSON_KILL_REPLAY_PROJECTILES = true
 
-//------------------------------------------------------
+// ------------------------------------------------------
 // CTF
-//------------------------------------------------------
+// ------------------------------------------------------
 
 global const CTF_FLAG_MODEL = $"mdl/signs/flag_base_pole_ctf.rmdl"
 global const CTF_FLAG_MODEL_RED = $"mdl/signs/flag_base_pole_ctf_red.rmdl"
 global const CTF_FLAG_BASE_MODEL = $"mdl/communication/flag_base.rmdl"
 
-//------------------------------------------------------
+// ------------------------------------------------------
 // Survivor
-//------------------------------------------------------
+// ------------------------------------------------------
 global const asset FFA_MODE_ICON = $"vgui/burncards/burncard_group_icon_weapons"
 
-//------------------------------------------------------
+// ------------------------------------------------------
 // Bomb
-//------------------------------------------------------
-//global const asset BOMB_MODEL = $"mdl/weapons/bullets/temp_triple_threat_projectile_large.rmdl"
+// ------------------------------------------------------
+// global const asset BOMB_MODEL = $"mdl/weapons/bullets/temp_triple_threat_projectile_large.rmdl"
 
-//------------------------------------------------------
+// ------------------------------------------------------
 // AT COOP
-//------------------------------------------------------
-//Weapon lockers
-//global const ATCOOP_WEAPON_LOCKER = $"mdl/containers/pelican_case_large_IMC.rmdl"
-//global const ATCOOP_WEAPON_LOCKER_OPEN = $"mdl/containers/pelican_case_IMC_open.rmdl"
-//global const ATCOOP_GRENADE_LOCKER = $"mdl/containers/pelican_case_large.rmdl"
-//global const ATCOOP_GRENADE_LOCKER_OPEN = $"mdl/containers/pelican_case_large_open.rmdl"
-
+// ------------------------------------------------------
+// Weapon lockers
+// global const ATCOOP_WEAPON_LOCKER = $"mdl/containers/pelican_case_large_IMC.rmdl"
+// global const ATCOOP_WEAPON_LOCKER_OPEN = $"mdl/containers/pelican_case_IMC_open.rmdl"
+// global const ATCOOP_GRENADE_LOCKER = $"mdl/containers/pelican_case_large.rmdl"
+// global const ATCOOP_GRENADE_LOCKER_OPEN = $"mdl/containers/pelican_case_large_open.rmdl"
 
 global const DEFAULT_PILOT_SETTINGS = $"settings/player/mp/pilot_survival_gunner.rpak"

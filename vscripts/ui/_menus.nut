@@ -147,8 +147,8 @@ global function DialogFlow
 global function TryDialogFlowPersistenceQuery
 
 #if DURANGO_PROG
-global function OpenXboxPartyApp
-global function OpenXboxHelp
+	global function OpenXboxPartyApp
+	global function OpenXboxHelp
 #endif //DURANGO_PROG
 
 global function OpenDevMenu
@@ -161,15 +161,15 @@ global function CloseAllMenusExcept
 
 struct
 {
-	array<void functionref()>                   partyUpdatedCallbacks
-	array<void functionref()>                   partymemberAddedCallbacks
-	array<void functionref()>                   partymemberRemovedCallbacks
+	array<void functionref()> partyUpdatedCallbacks
+	array<void functionref()> partymemberAddedCallbacks
+	array<void functionref()> partymemberRemovedCallbacks
 	table<var, array<void functionref( var )> > topLevelCustomizeContextChangedCallbacks
-	array<void functionref()>                   levelLoadingFinishedCallbacks
-	array<void functionref()>                   levelShutdownCallbacks
+	array<void functionref()> levelLoadingFinishedCallbacks
+	array<void functionref()> levelShutdownCallbacks
 
-	array<void functionref( string, string )>   userInfoChangedCallbacks //
-	array<void functionref()>                   remoteMatchInfoChangedCallbacks //
+	array<void functionref( string, string )> userInfoChangedCallbacks //
+	array<void functionref()> remoteMatchInfoChangedCallbacks //
 
 	int numDialogFlowDialogsDisplayed = 0
 
@@ -178,15 +178,12 @@ struct
 	bool TEMP_circularReferenceCleanupEnabled = true
 
 	table<string, int> t_persistenceAttempts
-	
 } file
-
 
 void function UICodeCallback_InboxUpdated()
 {
 	//
 }
-
 
 void function UICodeCallback_CloseAllMenus()
 {
@@ -222,15 +219,14 @@ void function UICodeCallback_ActivateMenus()
 	#endif // DURANGO_PROG
 }
 
-
 void function UICodeCallback_ToggleInGameMenu()
 {
 	if ( !IsFullyConnected() )
 		return
 
 	var activeMenu = GetActiveMenu()
-	bool isLobby   = IsLobby()
-	string playlistName = GetCurrentPlaylistName() //??????????????
+	bool isLobby = IsLobby()
+	string playlistName = GetCurrentPlaylistName() // ??????????????
 
 	if ( isLobby )
 	{
@@ -261,7 +257,7 @@ void function UICodeCallback_ToggleInGameMenu()
 		{
 			uiGlobal.menuData[ uiGlobal.activeMenu ].navBackFunc()
 		}
-		else if ( DeathScreenIsOpen() )    //
+		else if ( DeathScreenIsOpen() ) //
 		{
 			thread OpenOptionsOnHold()
 		}
@@ -279,12 +275,11 @@ void function UICodeCallback_ToggleInGameMenu()
 	}
 }
 
-
 void function ToggleInventoryOrOpenOptions()
 {
 	float startTime = Time()
-	float duration  = 0.3
-	float endTIme   = startTime + duration
+	float duration = 0.3
+	float endTIme = startTime + duration
 
 	while ( InputIsButtonDown( BUTTON_START ) && Time() < endTIme )
 	{
@@ -303,7 +298,7 @@ void function ToggleInventoryOrOpenOptions()
 		return
 	}
 
-	if ( (Time() >= endTIme && InputIsButtonDown( BUTTON_START )) || (InputIsButtonDown( KEY_ESCAPE ) && !SURVIVAL_IsAnInventoryMenuOpened()) )
+	if ( ( Time() >= endTIme && InputIsButtonDown( BUTTON_START ) ) || ( InputIsButtonDown( KEY_ESCAPE ) && !SURVIVAL_IsAnInventoryMenuOpened() ) )
 	{
 		if ( IsShowingMap() && InputIsButtonDown( KEY_ESCAPE ) )
 		{
@@ -339,14 +334,13 @@ void function ToggleInventoryOrOpenOptions()
 	}
 }
 
-
 void function OpenOptionsOnHold()
 {
 	//
 
 	float startTime = Time()
-	float duration  = 0.3
-	float endTIme   = startTime + duration
+	float duration = 0.3
+	float endTIme = startTime + duration
 
 	while ( InputIsButtonDown( BUTTON_START ) && Time() < endTIme )
 	{
@@ -384,7 +378,7 @@ void function UICodeCallback_ToggleInventoryMenu()
 		return
 
 	var activeMenu = GetActiveMenu()
-	bool isLobby   = IsLobby()
+	bool isLobby = IsLobby()
 
 	if ( isLobby || IsDialog( activeMenu ) )
 		return
@@ -394,7 +388,6 @@ void function UICodeCallback_ToggleInventoryMenu()
 	else
 		CloseAllMenus()
 }
-
 
 void function UICodeCallback_ToggleMap()
 {
@@ -406,7 +399,6 @@ void function UICodeCallback_ToggleMap()
 
 	RunClientScript( "ClientToUI_ToggleScoreboard" )
 }
-
 
 void function OpenInGameMenu( var button )
 {
@@ -448,7 +440,7 @@ bool function UICodeCallback_LevelLoadingStarted( string levelname )
 // Return true to show load screen, false to not show load screen.
 bool function UICodeCallback_UpdateLoadingLevelName( string levelname )
 {
-	//printt( "UICodeCallback_UpdateLoadingLevelName: " + levelname )
+	// printt( "UICodeCallback_UpdateLoadingLevelName: " + levelname )
 
 	#if CONSOLE_PROG
 		if ( !Console_IsSignedIn() )
@@ -458,10 +450,9 @@ bool function UICodeCallback_UpdateLoadingLevelName( string levelname )
 	return true
 }
 
-
 void function UICodeCallback_LevelLoadingFinished( bool error )
 {
-	//printt( "UICodeCallback_LevelLoadingFinished: " + uiGlobal.loadingLevel + " (" + error + ")" )
+	// printt( "UICodeCallback_LevelLoadingFinished: " + uiGlobal.loadingLevel + " (" + error + ")" )
 
 	UIMusicUpdate()
 
@@ -479,15 +470,13 @@ void function UICodeCallback_LevelLoadingFinished( bool error )
 	TEMP_CircularReferenceCleanup()
 }
 
-
 void function UICodeCallback_LevelInit( string levelname )
-{	
+{
 	if ( GetCurrentPlaylistVarBool( "random_loadscreen", false ) )
-	{	
-		//SetCustomLoadScreen( $"loadscreens/custom/loadscreen_r5r_community_01" )
+	{
+		// SetCustomLoadScreen( $"loadscreens/custom/loadscreen_r5r_community_01" )
 	}
 }
-
 
 void function UICodeCallback_FullyConnected( string levelname )
 {
@@ -499,21 +488,21 @@ void function UICodeCallback_FullyConnected( string levelname )
 
 	printt( "UICodeCallback_FullyConnected: " + uiGlobal.loadedLevel + ", IsFullyConnected(): ", IsFullyConnected() )
 
-	//if ( !uiGlobal.loadoutsInitialized )
-	//{
-	//	string gameModeString = GetConVarString( "mp_gamemode" )
-	//	if ( gameModeString != "solo" )
-	//	{
-	//		InitStatsTables()
-	//	}
-	//}
-	
+	// if ( !uiGlobal.loadoutsInitialized )
+	// {
+	// 	string gameModeString = GetConVarString( "mp_gamemode" )
+	// 	if ( gameModeString != "solo" )
+	// 	{
+	// 		InitStatsTables()
+	// 	}
+	// }
+
 	PlayLists_Mapnames_Gamemodes_Init()
 	InitXPData()
 
-	//#if DEVELOPER // For convenience
-		ShDevUtility_Init()
-	//#endif
+	// #if DEVELOPER // For convenience
+	ShDevUtility_Init()
+	// #endif
 
 	ShDevWeapons_Init()
 	ShEHI_LevelInit_Begin()
@@ -533,7 +522,7 @@ void function UICodeCallback_FullyConnected( string levelname )
 	CollectionEvents_Init()
 	ThemedShopEvents_Init()
 	ShSkydiveTrails_LevelInit()
-	//Sh_Ranked_Init()
+	// Sh_Ranked_Init()
 	ShWeapons_LevelInit()
 	ShWeaponCosmetics_LevelInit()
 	ShGladiatorCards_LevelInit()
@@ -559,16 +548,15 @@ void function UICodeCallback_FullyConnected( string levelname )
 	ShPassPanel_LevelInit()
 	ShEHI_LevelInit_End()
 
-	//InitItems()
+	// InitItems()
 
 	SURVIVAL_Loot_All_InitShared()
-	//ShWeaponXP_Init()
-	//ShFactionXP_Init()
+	// ShWeaponXP_Init()
+	// ShFactionXP_Init()
 
 	#if DEVELOPER
 		UpdatePrecachedSPWeapons()
 	#endif
-
 
 	if ( !uiGlobal.loadoutsInitialized )
 	{
@@ -576,21 +564,21 @@ void function UICodeCallback_FullyConnected( string levelname )
 		if ( gameModeString != "solo" )
 		{
 			DeathHints_Init()
-			//CreateChallenges()
+			// CreateChallenges()
 			uiGlobal.loadoutsInitialized = true
 		}
 	}
 
-	//thread UpdateCachedLoadouts()
-	//thread UpdateCachedNewItems()
-	//thread InitUISpawnLoadoutIndexes()
+	// thread UpdateCachedLoadouts()
+	// thread UpdateCachedNewItems()
+	// thread InitUISpawnLoadoutIndexes()
 
 	if ( !uiGlobal.eventHandlersAdded )
 	{
 		uiGlobal.eventHandlersAdded = true
 	}
 
-	//UI_GetAllChallengesProgress()
+	// UI_GetAllChallengesProgress()
 
 	bool isLobby = IsLobbyMapName( levelname )
 
@@ -601,10 +589,10 @@ void function UICodeCallback_FullyConnected( string levelname )
 	Assert( gameModeString == GetConVarString( "mp_gamemode" ) )
 	Assert( gameModeString != "" )
 
-	int gameModeId        = GameMode_GetGameModeId( gameModeString )
-	int mapId             = -1
+	int gameModeId = GameMode_GetGameModeId( gameModeString )
+	int mapId = -1
 	int difficultyLevelId = 0
-	int roundId           = 0
+	int roundId = 0
 	if ( isLobby )
 	{
 		file.t_persistenceAttempts.clear()
@@ -630,7 +618,6 @@ void function UICodeCallback_FullyConnected( string levelname )
 
 	file.TEMP_circularReferenceCleanupEnabled = GetCurrentPlaylistVarBool( "circular_reference_cleanup_enabled", true )
 }
-
 
 void function UICodeCallback_LevelShutdown()
 {
@@ -663,7 +650,6 @@ void function UICodeCallback_LevelShutdown()
 	TEMP_CircularReferenceCleanup()
 }
 
-
 void function UICodeCallback_NavigateBack()
 {
 	var activeMenu = GetActiveMenu()
@@ -672,9 +658,7 @@ void function UICodeCallback_NavigateBack()
 
 	if ( IsDialog( activeMenu ) )
 	{
-		if ( uiGlobal.menuData[ activeMenu ].dialogData.noChoice ||
-				uiGlobal.menuData[ activeMenu ].dialogData.forceChoice ||
-						Time() < uiGlobal.dialogInputEnableTime )
+		if ( uiGlobal.menuData[ activeMenu ].dialogData.noChoice || uiGlobal.menuData[ activeMenu ].dialogData.forceChoice || Time() < uiGlobal.dialogInputEnableTime )
 			return
 	}
 
@@ -694,7 +678,7 @@ void function UICodeCallback_NavigateBack()
 // Called when IsConnected() will start returning true.
 void function UICodeCallback_OnConnected()
 {
-	//InitXPEvents()
+	// InitXPEvents()
 }
 
 void function UICodeCallback_OnFocusChanged( var oldFocus, var newFocus )
@@ -722,54 +706,49 @@ bool function UICodeCallback_TryCloseDialog()
 	return true
 }
 
-
 void function UICodeCallback_ConsoleKeyboardClosed()
 {
 	switch ( GetActiveMenu() )
 	{
-		//case GetMenu( "EditPilotLoadoutMenu" ):
-		//	string oldName = GetPilotLoadoutName( GetCachedPilotLoadout( uiGlobal.editingLoadoutIndex ) )
-		//	string newName = GetPilotLoadoutRenameText()
+		// case GetMenu( "EditPilotLoadoutMenu" ):
+		// 	string oldName = GetPilotLoadoutName( GetCachedPilotLoadout( uiGlobal.editingLoadoutIndex ) )
+		// 	string newName = GetPilotLoadoutRenameText()
 		//
-		//	// strip doesn't work on UTF-8 strings
-		//	// newName = strip( newName ) // Remove leading/trailing whitespace
-		//	if ( newName == "" ) // If all whitespace entered reset to previous name
-		//		newName = oldName
+		// 	// strip doesn't work on UTF-8 strings
+		// 	// newName = strip( newName ) // Remove leading/trailing whitespace
+		// 	if ( newName == "" ) // If all whitespace entered reset to previous name
+		// 		newName = oldName
 		//
-		//	SetPilotLoadoutName( newName )
-		//	SelectPilotLoadoutRenameText()
-		//	if ( newName != oldName )
-		//		EmitUISound( "Menu.Accept" ) // No callback when cancelled so for now assume name was changed
-		//	break
+		// 	SetPilotLoadoutName( newName )
+		// 	SelectPilotLoadoutRenameText()
+		// 	if ( newName != oldName )
+		// 		EmitUISound( "Menu.Accept" ) // No callback when cancelled so for now assume name was changed
+		// 	break
 
 		default:
 			break
 	}
 }
 
-
 void function UICodeCallback_OnDetenteDisplayed()
 {
 	//
-	//void function PlayDetentSound()
-	//{
-	//	WaitFrame() // otherwise gets killed off by code pause
-	//	WaitFrame() // otherwise gets killed off by code pause
-	//	EmitUISound( "Pilot_Killed_Indicator" )
+	// void function PlayDetentSound()
+	// {
+	// 	WaitFrame() // otherwise gets killed off by code pause
+	// 	WaitFrame() // otherwise gets killed off by code pause
+	// 	EmitUISound( "Pilot_Killed_Indicator" )
 }
-
 
 void function UICodeCallback_OnSpLogDisplayed()
 {
 }
-
 
 void function UICodeCallback_ErrorDialog( string errorDetails )
 {
 	printt( "UICodeCallback_ErrorDialog: " + errorDetails )
 	thread OpenErrorDialogThread( errorDetails )
 }
-
 
 void function UICodeCallback_AcceptInviteThread( string accesstoken, string from )
 {
@@ -786,7 +765,7 @@ void function UICodeCallback_AcceptInviteThread( string accesstoken, string from
 				return
 		}
 
-/*
+		/*
 		if ( Ps4_CheckPlus_Schedule() )
 		{
 			while ( Ps4_CheckPlus_Running() )
@@ -820,21 +799,19 @@ void function UICodeCallback_AcceptInviteThread( string accesstoken, string from
 	SubscribeToChatroomPartyChannel( accesstoken, from )
 }
 
-
 void function UICodeCallback_AcceptInvite( string accesstoken, string fromxid )
 {
 	printt( "UICodeCallback_AcceptInvite '" + accesstoken + "' from '" + fromxid + "'" )
-	thread    UICodeCallback_AcceptInviteThread( accesstoken, fromxid )
+	thread UICodeCallback_AcceptInviteThread( accesstoken, fromxid )
 }
-
 
 void function AdvanceMenu( var newMenu )
 {
-	//foreach ( index, menu in uiGlobal.menuStack )
-	//{
-	//	if ( menu != null )
-	//		printt( "menu index " + index + " is named " + menu.GetDisplayName() )
-	//}
+	// foreach ( index, menu in uiGlobal.menuStack )
+	// {
+	// 	if ( menu != null )
+	// 		printt( "menu index " + index + " is named " + menu.GetDisplayName() )
+	// }
 
 	var currentMenu = GetActiveMenu()
 
@@ -846,7 +823,10 @@ void function AdvanceMenu( var newMenu )
 
 		// Opening a normal menu while a dialog is open
 		// TODO: temporary exception until we get rid of all the old dialog menus
-		Assert( !IsDialog( currentMenu ) || IsPopup( newMenu ), "Tried opening menu: " + Hud_GetHudName( newMenu ) + " when activeMenu was: " + Hud_GetHudName( currentMenu ) )
+		Assert(
+			!IsDialog( currentMenu ) || IsPopup( newMenu ),
+			"Tried opening menu: " + Hud_GetHudName( newMenu ) + " when activeMenu was: " + Hud_GetHudName( currentMenu )
+		)
 	}
 
 	if ( currentMenu && !IsDialog( newMenu ) ) // Dialogs show on top so don't close existing menu when opening them
@@ -862,7 +842,7 @@ void function AdvanceMenu( var newMenu )
 
 		foreach ( var panel in GetAllMenuPanels( currentMenu ) )
 		{
-			PanelDef panelData = uiGlobal.panelData[panel]
+			PanelDef panelData = uiGlobal.panelData[ panel ]
 			if ( panelData.isActive )
 			{
 				Assert( panelData.isCurrentlyShown )
@@ -895,7 +875,6 @@ void function AdvanceMenu( var newMenu )
 	Signal( uiGlobal.signalDummy, "ActiveMenuChanged" )
 }
 
-
 void function UpdateMenuBlur( var menu )
 {
 	if ( !Hud_HasChild( menu, "ScreenBlur" ) || menu != GetActiveMenu() )
@@ -917,12 +896,10 @@ void function UpdateMenuBlur( var menu )
 	Hud_SetAboveBlur( menu, enableBlur )
 }
 
-
 void function ClearMenuBlur( var menu )
 {
 	Hud_SetAboveBlur( menu, false )
 }
-
 
 bool function IsCharacterSelectMenu( var menu )
 {
@@ -930,7 +907,6 @@ bool function IsCharacterSelectMenu( var menu )
 		return true
 	return false
 }
-
 
 void function SetFooterPanelVisibility( var menu, bool visible )
 {
@@ -941,12 +917,10 @@ void function SetFooterPanelVisibility( var menu, bool visible )
 	Hud_SetVisible( panel, visible )
 }
 
-
 void function CloseActiveMenuNoParms()
 {
 	CloseActiveMenu()
 }
-
 
 void function CloseActiveMenu( bool cancelled = false, bool openStackMenu = true )
 {
@@ -1015,20 +989,17 @@ void function CloseActiveMenu( bool cancelled = false, bool openStackMenu = true
 	Signal( uiGlobal.signalDummy, "ActiveMenuChanged" )
 }
 
-
 void function CloseAllMenus()
 {
 	while ( GetActiveMenu() )
 		CloseActiveMenu( true, false )
 }
 
-
 void function CloseAllDialogs()
 {
 	while ( IsDialog( GetActiveMenu() ) || IsPopup( GetActiveMenu() ) )
 		CloseActiveMenu( true )
 }
-
 
 void function CloseAllToTargetMenu( var targetMenu )
 {
@@ -1040,32 +1011,32 @@ void function CloseAllMenusExcept( array<var> targetMenus )
 {
 	int breakPoint = targetMenus.len()
 	var currentMenu
-	
-	if( uiGlobal.menuStack.len() == 0 )
+
+	if ( uiGlobal.menuStack.len() == 0 )
 		return
-			
-	for( ; ; )
-	{		
+
+	for ( ; ; )
+	{
 		currentMenu = GetActiveMenu()
-			
-		if( !targetMenus.contains( currentMenu ) )
+
+		if ( !targetMenus.contains( currentMenu ) )
 			CloseActiveMenu( true, false )
-		
-		if( uiGlobal.menuStack.len() <= breakPoint )
+
+		if ( uiGlobal.menuStack.len() <= breakPoint )
 			break
 	}
 }
 
 // void function CloseAllMenusExcept( array<var> targetMenus )
 // {
-	// foreach( MenuDef menuDef in uiGlobal.menuStack )
-	// {
-		// if ( menuDef.menu )
-		// {
-			// if( !targetMenus.contains( menuDef.menu ) )	
-				// CloseMenu( menuDef.menu ) //CloseMenuWrapper( menuDef.menu )
-		// }
-	// }
+// foreach( MenuDef menuDef in uiGlobal.menuStack )
+// {
+// if ( menuDef.menu )
+// {
+// if( !targetMenus.contains( menuDef.menu ) )
+// CloseMenu( menuDef.menu ) //CloseMenuWrapper( menuDef.menu )
+// }
+// }
 // }
 
 void function PrintMenuStack()
@@ -1111,11 +1082,10 @@ void function UpdateMenusOnConnectThread( string levelname )
 			{
 				thread Loadscreen_SetEquppedLoadscreenAsActive()
 			}
-
-			//if ( GetPersistentVar( "eliteTutorialState" ) == eEliteTutorialState.SHOW_INTRO )
-			//{
-			//	OpenEliteIntroMenu()
-			//}
+			// if ( GetPersistentVar( "eliteTutorialState" ) == eEliteTutorialState.SHOW_INTRO )
+			// {
+			// 	OpenEliteIntroMenu()
+			// }
 		}
 
 		if ( GetPersistentVar( "showGameSummary" ) && IsPostGameMenuValid( true ) )
@@ -1139,7 +1109,6 @@ void function UpdateMenusOnConnectThread( string levelname )
 	}
 }
 
-
 void function OpenEliteForgivenessDialog()
 {
 	ConfirmDialogData dialogData
@@ -1158,7 +1127,7 @@ void function OpenLossForgivenessDialog( int reason )
 	reasons[ eLossForgivenessReason.TEAMMATE_ABANDON ] <- "#APEX_ELITE_FORGIVENESS_TEAMMATE_ABANDON"
 	reasons[ eLossForgivenessReason.NOT_FULL_TEAM ] <- "#APEX_ELITE_FORGIVENESS_NOT_FULL_TEAM"
 
-	if ( !(reason in reasons) )
+	if ( !( reason in reasons ) )
 	{
 		return
 	}
@@ -1184,26 +1153,24 @@ void function SetLossForgivenessRead( int result )
 	ClientCommand( "MarkLossForgivenessAsSeen" )
 }
 
-
 bool function TryDialogFlowPersistenceQuery( string persistenceVar )
 {
-	//if ( !(persistenceVar in file.t_persistenceAttempts) )
-	//	file.t_persistenceAttempts[persistenceVar] <- 0
+	// if ( !(persistenceVar in file.t_persistenceAttempts) )
+	// 	file.t_persistenceAttempts[persistenceVar] <- 0
 
-	//bool result = GetPersistentVarAsInt( persistenceVar ) > 0
+	// bool result = GetPersistentVarAsInt( persistenceVar ) > 0
 	//
-	//if ( result || file.t_persistenceAttempts[persistenceVar] > 0 )
-	//	return true
+	// if ( result || file.t_persistenceAttempts[persistenceVar] > 0 )
+	// 	return true
 
-	//file.t_persistenceAttempts[persistenceVar]++
+	// file.t_persistenceAttempts[persistenceVar]++
 	return false
 }
 
-
 void function DialogFlow()
 {
-	bool persistenceAvailable   = IsPersistenceAvailable()
-	string earliestRankedPeriod = ""//Ranked_EarliestRankedPeriodWithRewardsNotAcknowledged()
+	bool persistenceAvailable = IsPersistenceAvailable()
+	string earliestRankedPeriod = "" // Ranked_EarliestRankedPeriodWithRewardsNotAcknowledged()
 
 	if ( DisplayQueuedRewardsGiven() )
 	{
@@ -1259,11 +1226,15 @@ void function DialogFlow()
 		PromoDialog_OpenHijacked( "<p|" + promotCategory + "|" + Localize( "#ORIGIN_ACCESS_TWITCH" ) + "|" + Localize( "#TWITCH_WATTSON1_ENTITLEMENT_OWNED" ) + ">" )
 		file.numDialogFlowDialogsDisplayed++
 	}
-	else if ( DoesUserHaveTwitchPrimeReward( "twitch_bangalore_skin1" ) && persistenceAvailable && !TryDialogFlowPersistenceQuery( "twitchBangalore01Acknowledged" ) )
+	else if (
+		DoesUserHaveTwitchPrimeReward( "twitch_bangalore_skin1" ) && persistenceAvailable && !TryDialogFlowPersistenceQuery( "twitchBangalore01Acknowledged" )
+	)
 	{
 		ClientCommand( "twitchBangalore01Acknowledged" )
 		string promotCategory = GetCurrentPlaylistVarString( "motd_category_twitch_bangalore_skin1", "twitch_promo_03" )
-		PromoDialog_OpenHijacked( "<p|" + promotCategory + "|" + Localize( "#ORIGIN_ACCESS_TWITCH" ) + "|" + Localize( "#TWITCH_BANGALORE1_ENTITLEMENT_OWNED" ) + ">" )
+		PromoDialog_OpenHijacked(
+			"<p|" + promotCategory + "|" + Localize( "#ORIGIN_ACCESS_TWITCH" ) + "|" + Localize( "#TWITCH_BANGALORE1_ENTITLEMENT_OWNED" ) + ">"
+		)
 		file.numDialogFlowDialogsDisplayed++
 	}
 	else if ( DoesUserHaveTwitchPrimeReward( "twitch_octane_skin1" ) && persistenceAvailable && !TryDialogFlowPersistenceQuery( "twitchOctane01Acknowledged" ) )
@@ -1287,38 +1258,38 @@ void function DialogFlow()
 		PromoDialog_OpenHijacked( "<p|" + promotCategory + "|" + Localize( "#ORIGIN_ACCESS_TWITCH" ) + "|" + Localize( "#TWITCH_CAUSTIC1_ENTITLEMENT_OWNED" ) + ">" )
 		file.numDialogFlowDialogsDisplayed++
 	}
-#if PS4_PROG
-	else if ( LocalPlayerHasEntitlement( PSPLUS_PACK_02 ) && persistenceAvailable && !TryDialogFlowPersistenceQuery( "plus02Acknowledged" ) )
-	{
-		ClientCommand( "plus02Acknowledged" )
-		ClientCommand( "lastSeenPremiumCurrency" )
-		PromoDialog_OpenHijacked( "<p|apex_title_blue|" + Localize( "#PROMO_REWARDS_UNLOCKED" ) + "|" + Localize( "#PROMO_PS4_PLUS02_OWNED" ) + ">" )
-		file.numDialogFlowDialogsDisplayed++
-	}
-	else if ( LocalPlayerHasEntitlement( PSPLUS_PACK_03 ) && persistenceAvailable && !TryDialogFlowPersistenceQuery( "plus03Acknowledged" ) )
-	{
-		ClientCommand( "plus03Acknowledged" )
-		ClientCommand( "lastSeenPremiumCurrency" )
-		PromoDialog_OpenHijacked( "<p|playstation_plus_pack3|" + Localize( "#PROMO_REWARDS_UNLOCKED" ) + "|" + Localize( "#PROMO_PS4_PLUS03_OWNED" ) + ">" )
-		file.numDialogFlowDialogsDisplayed++
-	}
-	else if ( LocalPlayerHasEntitlement( PSPLUS_PACK_04 ) && persistenceAvailable && !TryDialogFlowPersistenceQuery( "plus04Acknowledged" ) )
-	{
-		ClientCommand( "plus04Acknowledged" )
-		ClientCommand( "lastSeenPremiumCurrency" )
-		PromoDialog_OpenHijacked( "<p|playstation_plus_pack4|" + Localize( "#PROMO_REWARDS_UNLOCKED" ) + "|" + Localize( "#PROMO_PS4_PLUS04_OWNED" ) + ">" )
-		file.numDialogFlowDialogsDisplayed++
-	}
-#endif
+	#if PS4_PROG
+		else if ( LocalPlayerHasEntitlement( PSPLUS_PACK_02 ) && persistenceAvailable && !TryDialogFlowPersistenceQuery( "plus02Acknowledged" ) )
+		{
+			ClientCommand( "plus02Acknowledged" )
+			ClientCommand( "lastSeenPremiumCurrency" )
+			PromoDialog_OpenHijacked( "<p|apex_title_blue|" + Localize( "#PROMO_REWARDS_UNLOCKED" ) + "|" + Localize( "#PROMO_PS4_PLUS02_OWNED" ) + ">" )
+			file.numDialogFlowDialogsDisplayed++
+		}
+		else if ( LocalPlayerHasEntitlement( PSPLUS_PACK_03 ) && persistenceAvailable && !TryDialogFlowPersistenceQuery( "plus03Acknowledged" ) )
+		{
+			ClientCommand( "plus03Acknowledged" )
+			ClientCommand( "lastSeenPremiumCurrency" )
+			PromoDialog_OpenHijacked( "<p|playstation_plus_pack3|" + Localize( "#PROMO_REWARDS_UNLOCKED" ) + "|" + Localize( "#PROMO_PS4_PLUS03_OWNED" ) + ">" )
+			file.numDialogFlowDialogsDisplayed++
+		}
+		else if ( LocalPlayerHasEntitlement( PSPLUS_PACK_04 ) && persistenceAvailable && !TryDialogFlowPersistenceQuery( "plus04Acknowledged" ) )
+		{
+			ClientCommand( "plus04Acknowledged" )
+			ClientCommand( "lastSeenPremiumCurrency" )
+			PromoDialog_OpenHijacked( "<p|playstation_plus_pack4|" + Localize( "#PROMO_REWARDS_UNLOCKED" ) + "|" + Localize( "#PROMO_PS4_PLUS04_OWNED" ) + ">" )
+			file.numDialogFlowDialogsDisplayed++
+		}
+	#endif
 	else if ( earliestRankedPeriod != "" )
 	{
 		ClientCommand( "rankedPeriodRewardAcknowledged " + earliestRankedPeriod )
-		ItemFlavor rankedPeriodToAcknowledgeReward                = GetItemFlavorByGUID( ConvertItemFlavorGUIDStringToGUID( earliestRankedPeriod ) )
-		ItemFlavor followingRankedPeriod                          = expect ItemFlavor( GetFollowingRankedPeriod( rankedPeriodToAcknowledgeReward ) )
+		ItemFlavor rankedPeriodToAcknowledgeReward = GetItemFlavorByGUID( ConvertItemFlavorGUIDStringToGUID( earliestRankedPeriod ) )
+		ItemFlavor followingRankedPeriod = expect ItemFlavor( GetFollowingRankedPeriod( rankedPeriodToAcknowledgeReward ) )
 		// RankedDivisionData rankedDivisionForFollowingRankedPeriod = Ranked_GetNewDivisionForPlayerRankReset( GetUIPlayer(), followingRankedPeriod   )
-		// string unlockMessage                                      = Localize( "#RANKED_REWARDS_GIVEN_DIALOG_MESSAGE", Localize( ItemFlavor_GetShortName( rankedPeriodToAcknowledgeReward ) ),
+		// string unlockMessage                                      = Localize( "#RANKED_REWARDS_GIVEN_DIALOG_MESSAGE", Localize( ItemFlavor_GetShortName(
+		// rankedPeriodToAcknowledgeReward ) ),
 		// 	Localize( rankedDivisionForFollowingRankedPeriod.divisionName ), Localize( ItemFlavor_GetShortName( followingRankedPeriod ) ) )
-
 		// Ranked_PlayRankedLobbyCharacterDialogue( "glad_rankNewSeries", 2.0 ) //
 		// PromoDialog_OpenHijacked( "<p|rankedperiod_01_rewards|" + Localize( "#RANKED_REWARDS_GIVEN_DIALOG_HEADER" ) + "|" + unlockMessage + ">" )
 		// file.numDialogFlowDialogsDisplayed++
@@ -1353,13 +1324,11 @@ void function DialogFlow()
 	}
 }
 
-
 void function TryRunDialogFlowThread()
 {
 	WaitEndFrame()
 	DialogFlow()
 }
-
 
 bool function ShouldShowPremiumCurrencyDialog()
 {
@@ -1372,39 +1341,39 @@ bool function ShouldShowPremiumCurrencyDialog()
 	if ( GetActiveMenu() == GetMenu( "LootBoxOpen" ) )
 		return false
 
-	int premiumBalance  = GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[GRX_CURRENCY_PREMIUM] )
-	int lastSeenBalance = 0//GetPersistentVarAsInt( "lastSeenPremiumCurrency" )
+	int premiumBalance = GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[ GRX_CURRENCY_PREMIUM ] )
+	int lastSeenBalance = 0 // GetPersistentVarAsInt( "lastSeenPremiumCurrency" )
 	if ( premiumBalance == lastSeenBalance )
 		return false
 
 	return premiumBalance > lastSeenBalance
 }
 
-
 void function ShowPremiumCurrencyDialog( bool dialogFlow )
 {
-	int premiumBalance  = GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[GRX_CURRENCY_PREMIUM] )
-	int lastSeenBalance = 0//GetPersistentVarAsInt( "lastSeenPremiumCurrency" )
+	int premiumBalance = GRXCurrency_GetPlayerBalance( GetUIPlayer(), GRX_CURRENCIES[ GRX_CURRENCY_PREMIUM ] )
+	int lastSeenBalance = 0 // GetPersistentVarAsInt( "lastSeenPremiumCurrency" )
 	Assert( premiumBalance > lastSeenBalance )
 	Assert( GRX_IsInventoryReady() )
 
-	ItemFlavor currency = GRX_CURRENCIES[GRX_CURRENCY_PREMIUM]
+	ItemFlavor currency = GRX_CURRENCIES[ GRX_CURRENCY_PREMIUM ]
 	ConfirmDialogData dialogData
 	dialogData.headerText = "#RECEIVED_PREMIUM_CURRENCY"
-	dialogData.messageText = Localize( "#RECEIVED_PREMIUM_CURRENCY_DESC", ShortenNumber( string( premiumBalance - lastSeenBalance ) ), "%$" + ItemFlavor_GetIcon( currency ) + "%" )
+	dialogData.messageText =
+		Localize( "#RECEIVED_PREMIUM_CURRENCY_DESC", ShortenNumber( string( premiumBalance - lastSeenBalance ) ), "%$" + ItemFlavor_GetIcon( currency ) + "%" )
 	if ( dialogFlow )
 	{
-		dialogData.resultCallback = void function ( int result )
-		{
-			DialogFlow()
-		}
+		dialogData.resultCallback =
+			void function( int result )
+			{
+				DialogFlow()
+			}
 	}
 
 	ClientCommand( "lastSeenPremiumCurrency" )
 	OpenOKDialogFromData( dialogData )
 	EmitUISound( "UI_Menu_Purchase_Coins" )
 }
-
 
 bool function IsMenuInMenuStack( var searchMenu )
 {
@@ -1421,16 +1390,14 @@ bool function IsMenuInMenuStack( var searchMenu )
 	return false
 }
 
-
 void function RemoveFromMenuStack( var searchMenu )
 {
 	for ( int i = uiGlobal.menuStack.len() - 1; i >= 0; i-- )
 	{
-		if ( searchMenu == uiGlobal.menuStack[i].menu )
+		if ( searchMenu == uiGlobal.menuStack[ i ].menu )
 			uiGlobal.menuStack.remove( i )
 	}
 }
-
 
 var function GetTopNonDialogMenu()
 {
@@ -1448,51 +1415,43 @@ var function GetTopNonDialogMenu()
 	return null
 }
 
-
 var function GetActiveMenu()
 {
 	return uiGlobal.activeMenu
 }
-
 
 bool function IsMenuVisible( var menu )
 {
 	return Hud_IsVisible( menu )
 }
 
-
-//var function GetActivePanel()
-//{
-//	if ( uiGlobal.activePanels.len() )
-//		return uiGlobal.activePanels.top() // TODO: stack
-//	else
-//		return null
-//}
-
+// var function GetActivePanel()
+// {
+// 	if ( uiGlobal.activePanels.len() )
+// 		return uiGlobal.activePanels.top() // TODO: stack
+// 	else
+// 		return null
+// }
 
 bool function IsPanelActive( var panel )
 {
 	return uiGlobal.activePanels.contains( panel )
 }
 
-
 string function GetActiveMenuName()
 {
 	return expect string( GetActiveMenu()._name )
 }
-
 
 var function GetMenu( string menuName )
 {
 	return uiGlobal.menus[ menuName ]
 }
 
-
 var function GetPanel( string panelName )
 {
 	return uiGlobal.panels[ panelName ]
 }
-
 
 array<var> function GetAllMenuPanels( var menu )
 {
@@ -1507,7 +1466,6 @@ array<var> function GetAllMenuPanels( var menu )
 	return menuPanels
 }
 
-
 array<var> function GetMenuTabBodyPanels( var menu )
 {
 	array<var> panels
@@ -1520,7 +1478,6 @@ array<var> function GetMenuTabBodyPanels( var menu )
 
 	return panels
 }
-
 
 void function InitGamepadConfigs()
 {
@@ -1550,41 +1507,41 @@ void function InitGamepadConfigs()
 void function UILevelLoadCallback()
 {
 	var weaponselector = GetMenu( "FRChallengesSettingsWpnSelector" )
-	UIPos wepSelectorBasePos = REPLACEHud_GetBasePos( weaponselector )	
+	UIPos wepSelectorBasePos = REPLACEHud_GetBasePos( weaponselector )
 	var wepmenu = Hud_GetChild( weaponselector, "Title" )
 	UIPos wepmenuBasePos = REPLACEHud_GetBasePos( wepmenu )
 	var titletext = Hud_GetChild( weaponselector, "TitleWeaponSelector" )
-	
-	if( Gamemode() == eGamemodes.fs_aimtrainer)
-	{		
-		Hud_SetPos( weaponselector, wepSelectorBasePos.x, wepSelectorBasePos.y )	
-		Hud_SetColor( wepmenu, 191, 13, 13, 255 )	
-		Hud_SetPos( wepmenu, wepmenuBasePos.x, wepmenuBasePos.y )	
-		Hud_SetText( wepmenu, "FLOWSTATE AIM TRAINER" )	
+
+	if ( Gamemode() == eGamemodes.fs_aimtrainer )
+	{
+		Hud_SetPos( weaponselector, wepSelectorBasePos.x, wepSelectorBasePos.y )
+		Hud_SetColor( wepmenu, 191, 13, 13, 255 )
+		Hud_SetPos( wepmenu, wepmenuBasePos.x, wepmenuBasePos.y )
+		Hud_SetText( wepmenu, "FLOWSTATE AIM TRAINER" )
 		Hud_SetColor( titletext, 252, 198, 3, 255 )
 	}
-	else if( g_bIs1v1GameType() )
-	{		
+	else if ( g_bIs1v1GameType() )
+	{
 		Hud_SetPos( weaponselector, wepSelectorBasePos.x, wepSelectorBasePos.y + 100 )
-		Hud_SetColor( wepmenu, 171, 132, 14, 220 )	
-		Hud_SetPos( wepmenu, wepmenuBasePos.x - 30, wepmenuBasePos.y - 40 )	
+		Hud_SetColor( wepmenu, 171, 132, 14, 220 )
+		Hud_SetPos( wepmenu, wepmenuBasePos.x - 30, wepmenuBasePos.y - 40 )
 		Hud_SetText( wepmenu, "Flowstate 1v1" )
 		Hud_SetColor( titletext, 180, 114, 41, 255 )
 	}
-	else if( Playlist() == ePlaylists.fs_movementrecorder )
-	{	
-		Hud_SetPos( weaponselector, wepSelectorBasePos.x, wepSelectorBasePos.y + 100 )	
-		Hud_SetColor( wepmenu, 171, 132, 14, 220 )		
-		Hud_SetPos( wepmenu, wepmenuBasePos.x - 30, wepmenuBasePos.y - 40 )	
-		Hud_SetText( wepmenu, "FS Movement Recorder" )	
+	else if ( Playlist() == ePlaylists.fs_movementrecorder )
+	{
+		Hud_SetPos( weaponselector, wepSelectorBasePos.x, wepSelectorBasePos.y + 100 )
+		Hud_SetColor( wepmenu, 171, 132, 14, 220 )
+		Hud_SetPos( wepmenu, wepmenuBasePos.x - 30, wepmenuBasePos.y - 40 )
+		Hud_SetText( wepmenu, "FS Movement Recorder" )
 		Hud_SetColor( titletext, 180, 114, 41, 255 )
 	}
-	else if( Playlist() == ePlaylists.fs_realistic_ttv )
+	else if ( Playlist() == ePlaylists.fs_realistic_ttv )
 	{
-		Hud_SetPos( weaponselector, wepSelectorBasePos.x, wepSelectorBasePos.y + 100 )	
-		Hud_SetColor( wepmenu, 171, 132, 14, 220 )		
-		Hud_SetPos( wepmenu, wepmenuBasePos.x - 30, wepmenuBasePos.y - 40 )	
-		Hud_SetText( wepmenu, "Realistic TTV Building" )	
+		Hud_SetPos( weaponselector, wepSelectorBasePos.x, wepSelectorBasePos.y + 100 )
+		Hud_SetColor( wepmenu, 171, 132, 14, 220 )
+		Hud_SetPos( wepmenu, wepmenuBasePos.x - 30, wepmenuBasePos.y - 40 )
+		Hud_SetText( wepmenu, "Realistic TTV Building" )
 		Hud_SetColor( titletext, 180, 114, 41, 255 )
 	}
 }
@@ -1604,69 +1561,72 @@ void function InitMenus()
 	var gamemodeselectv4 = AddMenu( "GamemodeSelectV4Dialog", $"scripts/resource/ui/menus/dialogs/gamemode_select_v4.res", InitGamemodeSelectDialogV4 )
 	AddPanel( gamemodeselectv4, "MapSelectPanel", InitFreeRoamMapPanel )
 
-	//Settings
+	// Settings
 	AddMenu( "FRLGDuelsSettings", $"scripts/resource/ui/menus/FRChallenges/flowstate_lgduels_settings.menu", InitLGDuelsSettings )
 	// AddMenu( "ValkSimulatorSettings", $"scripts/resource/ui/menus/FRChallenges/flowstate_valksimulator_settings.menu", InitValkSimulatorSettings )
 
-	//CTF UI
+	// CTF UI
 	var controlmenu = AddMenu( "CTFRespawnMenu", $"scripts/resource/ui/menus/CTF/ctfrespawnmenu.menu", InitCTFRespawnMenu )
 	var ctfvotemenu = AddMenu( "CTFVoteMenu", $"scripts/resource/ui/menus/CTF/ctfvotemenu.menu", InitCTFVoteMenu )
 
-	//Flowstate Aim Trainer
-	//Main Menu
+	// Flowstate Aim Trainer
+	// Main Menu
 	AddMenu( "FRChallengesMainMenu", $"scripts/resource/ui/menus/FRChallenges/mainmenu_main.menu", InitFRChallengesMainMenu )
-	
-	//Settings
+
+	// Settings
 	AddMenu( "FRChallengesSettings", $"scripts/resource/ui/menus/FRChallenges/mainmenu_settings.menu", InitFRChallengesSettings )
-	
-	//History
+
+	// History
 	AddMenu( "FRChallengesHistory", $"scripts/resource/ui/menus/FRChallenges/mainmenu_history.menu", InitChallengesHistory )
-	
-	//Weapon Selector
-	var weaponselector = AddMenu( "FRChallengesSettingsWpnSelector", $"scripts/resource/ui/menus/FRChallenges/mainmenu_settings_weaponselector.menu", InitFRChallengesSettingsWpnSelector )
+
+	// Weapon Selector
+	var weaponselector = AddMenu(
+		"FRChallengesSettingsWpnSelector",
+		$"scripts/resource/ui/menus/FRChallenges/mainmenu_settings_weaponselector.menu",
+		InitFRChallengesSettingsWpnSelector
+	)
 	AddPanel( weaponselector, "BuyMenu1", InitArenasBuyPanel1 )
 	AddPanel( weaponselector, "BuyMenu2", InitArenasBuyPanel2 )
 	AddPanel( weaponselector, "BuyMenu3", InitArenasBuyPanel3 )
 	AddPanel( weaponselector, "BuyMenu4", InitArenasBuyPanel4 )
 	AddPanel( weaponselector, "BuyMenu5", InitArenasBuyPanel5 )
-	
-	//results
-	AddMenu( "FRChallengesMenu", $"scripts/resource/ui/menus/FRChallenges/challenges_results.menu", InitFRChallengesResultsMenu ) //results
-	
-	//Custom KillReplayHud
+
+	// results
+	AddMenu( "FRChallengesMenu", $"scripts/resource/ui/menus/FRChallenges/challenges_results.menu", InitFRChallengesResultsMenu ) // results
+
+	// Custom KillReplayHud
 	var killreplayhud = AddMenu( "KillReplayHud", $"scripts/resource/ui/menus/KillReplay/replayhud.menu", InitKillReplayHud )
 
-	//Custom msgs to chat box
+	// Custom msgs to chat box
 	AddMenu( "FS_ServerMsgs_To_ChatBox", $"scripts/resource/ui/menus/FlowstateDM/flowstate_msgs_to_chatbox.menu", InitServerMSGSToChatBox )
 
-	//FLOWSTATE DM
-	//Statistics
+	// FLOWSTATE DM
+	// Statistics
 	AddMenu( "StatisticsUI", $"scripts/resource/ui/menus/FlowstateDM/flowstate_statistics.menu", InitStatisticsUI )
 	AddMenu( "FSDMVoteMenu", $"scripts/resource/ui/menus/FlowstateDM/flowstate_menu_vote.menu", Init_FSDM_VoteMenu )
-	
-	AddMenu( "FSVoteTeamMenu", $"scripts/resource/ui/menus/FlowstateDM/flowstate_menu_voteteam.menu", Init_FS_VoteTeamMenu )//Halo mod and others probably
+
+	AddMenu( "FSVoteTeamMenu", $"scripts/resource/ui/menus/FlowstateDM/flowstate_menu_voteteam.menu", Init_FS_VoteTeamMenu ) // Halo mod and others probably
 
 	AddMenu( "FSProphuntScoreboardMenu", $"scripts/resource/ui/menus/FlowstateDM/flowstate_prophunt_scoreboard.menu", Init_FSDM_ProphuntScoreboardMenu )
 
-	//Custom Weapon Mods Menu
+	// Custom Weapon Mods Menu
 	var weaponmodsmenu = AddMenu( "WeaponMods", $"scripts/resource/ui/menus/weaponmods.menu", InitWeaponModsMenu )
 
-	
-	//FLOWSTATE MOVEMENT GYM
-	//Settings
+	// FLOWSTATE MOVEMENT GYM
+	// Settings
 	AddMenu( "MGSettingsMenu", $"scripts/resource/ui/menus/MovementGym/movementgym_settings.menu", InitMGSettings )
 
-	//FLOWSTATE SND
-	//Buy Menu
+	// FLOWSTATE SND
+	// Buy Menu
 	AddMenu( "FSSND_BuyMenu", $"scripts/resource/ui/menus/FlowstateSND/flowstate_snd_buy_menu.menu", Init_FSSND_BuyMenu )
-	
-	//FLOWSTATE SPIES LEGENDS
-	//Gadgets Selector
+
+	// FLOWSTATE SPIES LEGENDS
+	// Gadgets Selector
 	// var gadgetsselector = AddMenu( "Spies_GadgetsSelector", $"scripts/resource/ui/menus/SpiesLegends/gadgetsselector.menu", Init_GadgetsSelector )
-	
-	//FLOWSTATE 1v1
+
+	// FLOWSTATE 1v1
 	var fs1v1_SettingsMenu = AddMenu( "1v1_SetttingsMenu", $"scripts/resource/ui/menus/fs_1v1/settings.menu", Init_1v1_SettingsMenu )
-	
+
 	var lobbyMenu = AddMenu( "LobbyMenu", $"scripts/resource/ui/menus/lobby.menu", InitLobbyMenu )
 	AddPanel( lobbyMenu, "PlayPanel", InitPlayPanel )
 	AddPanel( lobbyMenu, "CharactersPanel", InitCharactersPanel )
@@ -1682,20 +1642,20 @@ void function InitMenus()
 
 	AddPanel( lobbyMenu, "CreditsPanel", InitCreditPanel )
 
-	//AddPanel( lobbyMenu, "PassPanelV2", InitPassPanel )
+	// AddPanel( lobbyMenu, "PassPanelV2", InitPassPanel )
 
-	//var storePanel = AddPanel( lobbyMenu, "StorePanel", InitStorePanel )
-	//AddPanel( storePanel, "LootPanel", InitLootPanel )
-	//AddPanel( storePanel, "CollectionEventPanel", CollectionEventPanel_Init )
-	//AddPanel( storePanel, "ThemedShopPanel", ThemedShopPanel_Init )
-	//AddPanel( storePanel, "ECPanel", InitOffersPanel )
-	//AddPanel( storePanel, "CharacterPanel", InitStoreCharactersPanel )
-	//AddPanel( storePanel, "VCPanel", InitStoreVCPanel )
+	// var storePanel = AddPanel( lobbyMenu, "StorePanel", InitStorePanel )
+	// AddPanel( storePanel, "LootPanel", InitLootPanel )
+	// AddPanel( storePanel, "CollectionEventPanel", CollectionEventPanel_Init )
+	// AddPanel( storePanel, "ThemedShopPanel", ThemedShopPanel_Init )
+	// AddPanel( storePanel, "ECPanel", InitOffersPanel )
+	// AddPanel( storePanel, "CharacterPanel", InitStoreCharactersPanel )
+	// AddPanel( storePanel, "VCPanel", InitStoreVCPanel )
 
 	var systemMenu = AddMenu( "SystemMenu", $"scripts/resource/ui/menus/system.menu", InitSystemMenu )
 	AddPanel( systemMenu, "SystemPanel", InitSystemPanelMain )
 
-	var miscMenu      = AddMenu( "MiscMenu", $"scripts/resource/ui/menus/misc.menu", InitMiscMenu )
+	var miscMenu = AddMenu( "MiscMenu", $"scripts/resource/ui/menus/misc.menu", InitMiscMenu )
 	var settingsPanel = AddPanel( miscMenu, "SettingsPanel", InitSettingsPanel )
 
 	#if PC_PROG
@@ -1726,7 +1686,7 @@ void function InitMenus()
 
 	AddPanel( customizeCharacterMenu, "CharacterExecutionsPanel", InitCharacterExecutionsPanel )
 
-	//shared with 1v1 weapon select
+	// shared with 1v1 weapon select
 	var customizeWeaponMenu = AddMenu( "CustomizeWeaponMenu", $"scripts/resource/ui/menus/customize_weapon.menu", InitCustomizeWeaponMenu )
 	AddPanel( customizeWeaponMenu, "WeaponSkinsPanel0", InitWeaponSkinsPanel )
 	AddPanel( customizeWeaponMenu, "WeaponSkinsPanel1", InitWeaponSkinsPanel )
@@ -1804,19 +1764,39 @@ void function InitMenus()
 	AddMenu( "BattlePassAboutPage1", $"scripts/resource/ui/menus/dialogs/battle_pass_about_1.menu", InitAboutBattlePass1Dialog )
 	AddMenu( "CollectionEventAboutPage", $"scripts/resource/ui/menus/dialogs/collection_event_about.menu", CollectionEventAboutPage_Init )
 
-	var controlsAdvancedLookMenu = AddMenu( "ControlsAdvancedLookMenu", $"scripts/resource/ui/menus/controls_advanced_look.menu", InitControlsAdvancedLookMenu, "#CONTROLS_ADVANCED_LOOK" )
+	var controlsAdvancedLookMenu = AddMenu(
+		"ControlsAdvancedLookMenu",
+		$"scripts/resource/ui/menus/controls_advanced_look.menu",
+		InitControlsAdvancedLookMenu,
+		"#CONTROLS_ADVANCED_LOOK"
+	)
 	AddPanel( controlsAdvancedLookMenu, "AdvancedLookControlsPanel", InitAdvancedLookControlsPanel )
 	AddMenu( "GamepadLayoutMenu", $"scripts/resource/ui/menus/gamepadlayout.menu", InitGamepadLayoutMenu )
 
 	#if PC_PROG
-		var controlsADSPC = AddMenu( "ControlsAdvancedLookMenuPC", $"scripts/resource/ui/menus/controls_ads_pc.menu", InitADSControlsMenuPC, "#CONTROLS_ADVANCED_LOOK" )
+		var controlsADSPC = AddMenu(
+			"ControlsAdvancedLookMenuPC",
+			$"scripts/resource/ui/menus/controls_ads_pc.menu",
+			InitADSControlsMenuPC,
+			"#CONTROLS_ADVANCED_LOOK"
+		)
 		AddPanel( controlsADSPC, "ADSControlsPanel", InitADSControlsPanelPC )
 	#endif
 
-	var controlsADSConsole = AddMenu( "ControlsAdvancedLookMenuConsole", $"scripts/resource/ui/menus/controls_ads_console.menu", InitADSControlsMenuConsole, "#CONTROLS_ADVANCED_LOOK" )
+	var controlsADSConsole = AddMenu(
+		"ControlsAdvancedLookMenuConsole",
+		$"scripts/resource/ui/menus/controls_ads_console.menu",
+		InitADSControlsMenuConsole,
+		"#CONTROLS_ADVANCED_LOOK"
+	)
 	AddPanel( controlsADSConsole, "ADSControlsPanel", InitADSControlsPanelConsole )
 
-	var controlsADSAdvancedConsole = AddMenu( "ControlsAdsAdvancedLookMenuConsole", $"scripts/resource/ui/menus/controls_ads_advanced_console.menu", InitADSAdvancedControlsMenuConsole, "#CONTROLS_ADVANCED_LOOK" )
+	var controlsADSAdvancedConsole = AddMenu(
+		"ControlsAdsAdvancedLookMenuConsole",
+		$"scripts/resource/ui/menus/controls_ads_advanced_console.menu",
+		InitADSAdvancedControlsMenuConsole,
+		"#CONTROLS_ADVANCED_LOOK"
+	)
 	AddPanel( controlsADSAdvancedConsole, "ADSAdvancedControlsPanel", InitADSAdvancedControlsPanelConsole )
 
 	AddMenu( "LootBoxOpen", $"scripts/resource/ui/menus/loot_box.menu", InitLootBoxMenu )
@@ -1831,12 +1811,12 @@ void function InitMenus()
 	AddMenu( "StatsSeasonSelectPopUp", $"scripts/resource/ui/menus/dialog_player_stats_season_select.menu", InitSeasonSelectPopUp )
 
 	AddMenu( "DevMenu", $"scripts/resource/ui/menus/dev.menu", InitDevMenu, "Dev" )
-	
+
 	AddMenu( "SERVER_MOTD", $"scripts/resource/ui/menus/dialogs/server_motd.menu", Init_Server_MOTD, "Server MOTD" )
 
 	AddMenu( "ScenariosStandingsMenu", $"scripts/resource/ui/menus/FlowstateScenarios/fs_scenarios.menu", InitScenariosMenu, "Match Standings" )
-	
-	//Coaching menu
+
+	// Coaching menu
 	var coachingMenu = AddMenu( "1v1CoachingModeMenu", $"scripts/resource/ui/menus/FS_1v1_Coaching/fs_1v1_coaching.menu", InitCoachingMenu, "1v1 Coaching" )
 	AddPanel( coachingMenu, "CoachingRecordingsList", Init_CoachingRecordingsList )
 
@@ -1876,28 +1856,28 @@ void function InitMenus()
 		{
 			var panel = Hud_GetParent( button )
 
-			//Assert( elems.len() == 1, "More than 1 panel element set as DefaultFocus!" )
+			// Assert( elems.len() == 1, "More than 1 panel element set as DefaultFocus!" )
 			Assert( panel != null, "no parent panel found for button " + Hud_GetHudName( button ) )
-			Assert( panel in uiGlobal.panelData, "panel " + Hud_GetHudName( panel ) + " isn't in uiGlobal.panelData, but button " + Hud_GetHudName( button ) + " has defaultFocus set!" )
+			Assert(
+				panel in uiGlobal.panelData,
+				"panel " + Hud_GetHudName( panel ) + " isn't in uiGlobal.panelData, but button " + Hud_GetHudName( button ) + " has defaultFocus set!"
+			)
 			uiGlobal.panelData[ panel ].defaultFocus = button
-			//printt( "Found DefaultFocus, button was:", Hud_GetHudName( button ), "panel was:", Hud_GetHudName( panel ) )
+			// printt( "Found DefaultFocus, button was:", Hud_GetHudName( button ), "panel was:", Hud_GetHudName( panel ) )
 		}
 	}
 
 	InitFooterOptions()
-	//InitMatchmakingOverlay()
+	// InitMatchmakingOverlay()
 	InitPromoData()
 
 	RegisterTabNavigationInput()
 	thread UpdateGamepadCursorEnabledThread()
 }
 
-
 void function InitDummyMenu( var newMenuArg )
 {
-
 }
-
 
 void functionref( var ) function AdvanceMenuEventHandler( var menu )
 {
@@ -1910,58 +1890,50 @@ void functionref( var ) function AdvanceMenuEventHandler( var menu )
 	}
 }
 
-
 void function PCBackButton_Activate( var button )
 {
 	UICodeCallback_NavigateBack()
 }
-
 
 void function PCSwitchTeamsButton_Activate( var button )
 {
 	ClientCommand( "PrivateMatchSwitchTeams" )
 }
 
-
 void function PCToggleSpectateButton_Activate( var button )
 {
 	ClientCommand( "PrivateMatchToggleSpectate" )
 }
 
-
 void function AddMenuElementsByClassname( var menu, string classname )
 {
 	array<var> elements = GetElementsByClassname( menu, classname )
 
-	if ( !(classname in menu.classElements) )
-		menu.classElements[classname] <- []
+	if ( !( classname in menu.classElements ) )
+		menu.classElements[ classname ] <- []
 
-	menu.classElements[classname].extend( elements )
+	menu.classElements[ classname ].extend( elements )
 }
-
 
 void function SetPanelDefaultFocus( var panel, var button )
 {
 	uiGlobal.panelData[ panel ].defaultFocus = button
 }
 
-
 void function PanelFocusDefault( var panel )
 {
-	//printt( "PanelFocusDefault called" )
+	// printt( "PanelFocusDefault called" )
 	if ( uiGlobal.panelData[ panel ].defaultFocus )
 	{
 		Hud_SetFocused( uiGlobal.panelData[ panel ].defaultFocus )
-		//printt( "PanelFocusDefault if passed,", Hud_GetHudName( uiGlobal.panelData[ panel ].defaultFocus ), "focused" )
+		// printt( "PanelFocusDefault if passed,", Hud_GetHudName( uiGlobal.panelData[ panel ].defaultFocus ), "focused" )
 	}
 }
-
 
 void function AddMenuThinkFunc( var menu, void functionref( var ) func )
 {
 	uiGlobal.menuData[ menu ].thinkFuncs.append( func )
 }
-
 
 void function AddMenuEventHandler( var menu, int event, void functionref() func )
 {
@@ -2000,18 +1972,17 @@ void function AddMenuEventHandler( var menu, int event, void functionref() func 
 		Assert( uiGlobal.menuData[ menu ].navBackFunc == null )
 		uiGlobal.menuData[ menu ].navBackFunc = func
 	}
-	//else if ( event == eUIEvent.MENU_TAB_CHANGED )
-	//{
-	//	Assert( uiGlobal.menuData[ menu ].tabChangedFunc == null )
-	//	uiGlobal.menuData[ menu ].tabChangedFunc = func
-	//}
+	// else if ( event == eUIEvent.MENU_TAB_CHANGED )
+	// {
+	// 	Assert( uiGlobal.menuData[ menu ].tabChangedFunc == null )
+	// 	uiGlobal.menuData[ menu ].tabChangedFunc = func
+	// }
 	else if ( event == eUIEvent.MENU_INPUT_MODE_CHANGED )
 	{
 		Assert( uiGlobal.menuData[ menu ].inputModeChangedFunc == null )
 		uiGlobal.menuData[ menu ].inputModeChangedFunc = func
 	}
 }
-
 
 void function AddPanelEventHandler( var panel, int event, void functionref( var panel ) func )
 {
@@ -2027,19 +1998,16 @@ void function AddPanelEventHandler( var panel, int event, void functionref( var 
 		uiGlobal.panelData[ panel ].navBackFunc = func
 }
 
-
 void function AddPanelEventHandler_FocusChanged( var panel, void functionref( var panel, var oldFocus, var newFocus ) func )
 {
 	uiGlobal.panelData[ panel ].focusChangedFuncs.append( func )
 }
 
-
 void function SetPanelInputHandler( var panel, int inputID, void functionref( var panel ) func )
 {
-	Assert( !(inputID in uiGlobal.panelData[ panel ].panelInputs), "Panels may only register a single handler for button input" )
+	Assert( !( inputID in uiGlobal.panelData[ panel ].panelInputs ), "Panels may only register a single handler for button input" )
 	uiGlobal.panelData[ panel ].panelInputs[ inputID ] <- func
 }
-
 
 // TODO: Get a real on open event from code?
 void function OpenMenuWrapper( var menu, bool isFirstOpen )
@@ -2054,7 +2022,7 @@ void function OpenMenuWrapper( var menu, bool isFirstOpen )
 		if ( uiGlobal.menuData[ menu ].openFunc != null )
 		{
 			uiGlobal.menuData[ menu ].openFunc()
-			//printt( "Called openFunc for:", menu.GetHudName() )
+			// printt( "Called openFunc for:", menu.GetHudName() )
 		}
 		FocusDefaultMenuItem( menu )
 	}
@@ -2069,19 +2037,16 @@ void function OpenMenuWrapper( var menu, bool isFirstOpen )
 
 	foreach ( var panel in GetAllMenuPanels( menu ) )
 	{
-		PanelDef panelData = uiGlobal.panelData[panel]
+		PanelDef panelData = uiGlobal.panelData[ panel ]
 		if ( panelData.isActive && !panelData.isCurrentlyShown )
 			ShowPanelInternal( panel )
 	}
 
-
 	ToolTips_MenuOpened( menu )
-
 
 	UpdateFooterOptions()
 	UpdateMenuTabs()
 }
-
 
 void function CloseMenuWrapper( var menu )
 {
@@ -2090,9 +2055,7 @@ void function CloseMenuWrapper( var menu )
 	ClearMenuBlur( menu )
 	// printt( Hud_GetHudName( menu ), "menu closed" )
 
-
 	ToolTips_MenuClosed( menu )
-
 
 	if ( wasVisible )
 	{
@@ -2104,7 +2067,7 @@ void function CloseMenuWrapper( var menu )
 
 		foreach ( var panel in GetAllMenuPanels( menu ) )
 		{
-			PanelDef panelData = uiGlobal.panelData[panel]
+			PanelDef panelData = uiGlobal.panelData[ panel ]
 			if ( panelData.isActive )
 			{
 				Assert( panelData.isCurrentlyShown )
@@ -2117,10 +2080,9 @@ void function CloseMenuWrapper( var menu )
 	if ( uiGlobal.menuData[ menu ].closeFunc != null )
 	{
 		uiGlobal.menuData[ menu ].closeFunc()
-		//printt( "Called closeFunc for:", Hud_GetHudName( menu ) )
+		// printt( "Called closeFunc for:", Hud_GetHudName( menu ) )
 	}
 }
-
 
 void function AddButtonEventHandler( var button, int event, void functionref( var ) func )
 {
@@ -2138,18 +2100,16 @@ void function AddEventHandlerToButton( var menu, string buttonName, int event, v
 	Hud_AddEventHandler( button, event, func )
 }
 
-
 void function AddEventHandlerToButtonClass( var menu, string classname, int event, void functionref( var ) func )
 {
 	array<var> buttons = GetElementsByClassname( menu, classname )
 
 	foreach ( button in buttons )
 	{
-		//printt( "button name:", Hud_GetHudName( button ) )
+		// printt( "button name:", Hud_GetHudName( button ) )
 		Hud_AddEventHandler( button, event, func )
 	}
 }
-
 
 void function RemoveEventHandlerFromButtonClass( var menu, string classname, int event, void functionref( var ) func )
 {
@@ -2157,38 +2117,52 @@ void function RemoveEventHandlerFromButtonClass( var menu, string classname, int
 
 	foreach ( button in buttons )
 	{
-		//printt( "button name:", Hud_GetHudName( button ) )
+		// printt( "button name:", Hud_GetHudName( button ) )
 		Hud_RemoveEventHandler( button, event, func )
 	}
 }
 
-
 const array<string> WORKAROUND_UI_MUSIC_SOUND_LIST = [
 	"Music_FrontEnd",
-	"mainmenu_music_Bangalore", "Music_Lobby_Bangalore",
-	"mainmenu_music_Bloodhound", "Music_Lobby_Bloodhound",
-	"mainmenu_music_Caustic", "Music_Lobby_Caustic",
-	"mainmenu_music", "Music_Lobby",
-	"mainmenu_music_Gibraltar", "Music_Lobby_Gibraltar",
-	"mainmenu_music_Lifeline", "Music_Lobby_Lifeline",
-	"mainmenu_music_Mirage", "Music_Lobby_Mirage",
-	"mainmenu_music_Octane", "Music_Lobby_Octane",
-	"mainmenu_music_Pathfinder", "Music_Lobby_Pathfinder",
-	"mainmenu_music_Event1", "Music_Lobby_Event1",
-	"mainmenu_music_Event2", "Music_Lobby_Event2",
-	"mainmenu_music_Wattson", "Music_Lobby_Wattson",
-	"mainmenu_music_Wraith", "Music_Lobby_Wraith",
-	"mainmenu_music_Event3", "Music_Lobby_Event3",
-	"mainmenu_music_Crypto", "Music_Lobby_Crypto",
+	"mainmenu_music_Bangalore",
+	"Music_Lobby_Bangalore",
+	"mainmenu_music_Bloodhound",
+	"Music_Lobby_Bloodhound",
+	"mainmenu_music_Caustic",
+	"Music_Lobby_Caustic",
+	"mainmenu_music",
+	"Music_Lobby",
+	"mainmenu_music_Gibraltar",
+	"Music_Lobby_Gibraltar",
+	"mainmenu_music_Lifeline",
+	"Music_Lobby_Lifeline",
+	"mainmenu_music_Mirage",
+	"Music_Lobby_Mirage",
+	"mainmenu_music_Octane",
+	"Music_Lobby_Octane",
+	"mainmenu_music_Pathfinder",
+	"Music_Lobby_Pathfinder",
+	"mainmenu_music_Event1",
+	"Music_Lobby_Event1",
+	"mainmenu_music_Event2",
+	"Music_Lobby_Event2",
+	"mainmenu_music_Wattson",
+	"Music_Lobby_Wattson",
+	"mainmenu_music_Wraith",
+	"Music_Lobby_Wraith",
+	"mainmenu_music_Event3",
+	"Music_Lobby_Event3",
+	"mainmenu_music_Crypto",
+	"Music_Lobby_Crypto",
 	LOOT_CEREMONY_MUSIC_P1,
 	LOOT_CEREMONY_MUSIC_P2
 ]
 
 void function UIMusicUpdate( bool wasManualMusicPackChange = false )
 {
-	int currentMusicContext  = uiGlobal.activeMusicContext
+	int currentMusicContext = uiGlobal.activeMusicContext
 	string currentMusicTrack = uiGlobal.activeMusicTrack
-	int desiredMusicContext  = eMenuMusicContext.NONE
+	int desiredMusicContext = eMenuMusicContext.NONE
 	string desiredMusicTrack = ""
 
 	if ( uiGlobal.playingVideo )
@@ -2207,7 +2181,7 @@ void function UIMusicUpdate( bool wasManualMusicPackChange = false )
 		if ( uiGlobal.desiredCustomMusicOrNull != null )
 		{
 			desiredMusicContext = eMenuMusicContext.CUSTOM
-			desiredMusicTrack = expect string(uiGlobal.desiredCustomMusicOrNull)
+			desiredMusicTrack = expect string( uiGlobal.desiredCustomMusicOrNull )
 		}
 		else
 		{
@@ -2260,7 +2234,9 @@ void function UIMusicUpdate( bool wasManualMusicPackChange = false )
 
 		uiGlobal.activeMusicContext = desiredMusicContext
 
-		// printf( "Menu music update: %s (%s) -> %s (%s) (%s)", currentMusicTrack, DEV_GetEnumStringSafe( "eMenuMusicContext", currentMusicContext ), desiredMusicTrack, DEV_GetEnumStringSafe( "eMenuMusicContext", desiredMusicContext ), changeIfDesiredMusicTrackIsDifferentEvenIfContextIsUnchanged ? "T" : "F" )
+		// printf( "Menu music update: %s (%s) -> %s (%s) (%s)", currentMusicTrack, DEV_GetEnumStringSafe(
+		// "eMenuMusicContext", currentMusicContext ), desiredMusicTrack, DEV_GetEnumStringSafe( "eMenuMusicContext",
+		// desiredMusicContext ), changeIfDesiredMusicTrackIsDifferentEvenIfContextIsUnchanged ? "T" : "F" )
 
 		if ( desiredMusicTrack != currentMusicTrack )
 		{
@@ -2269,7 +2245,10 @@ void function UIMusicUpdate( bool wasManualMusicPackChange = false )
 
 			if ( desiredMusicTrack != "" )
 			{
-				Assert( WORKAROUND_UI_MUSIC_SOUND_LIST.contains( desiredMusicTrack ), format( "Tried to play '%s' for UI music but its not in WORKAROUND_UI_MUSIC_SOUND_LIST", desiredMusicTrack ) )
+				Assert(
+					WORKAROUND_UI_MUSIC_SOUND_LIST.contains( desiredMusicTrack ),
+					format( "Tried to play '%s' for UI music but its not in WORKAROUND_UI_MUSIC_SOUND_LIST", desiredMusicTrack )
+				)
 				EmitUISound( desiredMusicTrack )
 			}
 
@@ -2277,7 +2256,6 @@ void function UIMusicUpdate( bool wasManualMusicPackChange = false )
 		}
 	}
 }
-
 
 void function UpdateUIMusicOnMusicPackLoadoutSlotReadyThread()
 {
@@ -2290,7 +2268,6 @@ void function UpdateUIMusicOnMusicPackLoadoutSlotReadyThread()
 	UIMusicUpdate()
 }
 
-
 void function PlayCustomUIMusic( string music )
 {
 	Assert( IsConnected() && IsLobby() )
@@ -2299,43 +2276,38 @@ void function PlayCustomUIMusic( string music )
 	UIMusicUpdate()
 }
 
-
 void function CancelCustomUIMusic()
 {
 	uiGlobal.desiredCustomMusicOrNull = null
 	UIMusicUpdate()
 }
 
-
 void function RegisterMenuVarInt( string varName, int value )
 {
 	table<string, int> intVars = uiGlobal.intVars
 
-	Assert( !(varName in intVars) )
+	Assert( !( varName in intVars ) )
 
-	intVars[varName] <- value
+	intVars[ varName ] <- value
 }
-
 
 void function RegisterMenuVarBool( string varName, bool value )
 {
 	table<string, bool> boolVars = uiGlobal.boolVars
 
-	Assert( !(varName in boolVars) )
+	Assert( !( varName in boolVars ) )
 
-	boolVars[varName] <- value
+	boolVars[ varName ] <- value
 }
-
 
 void function RegisterMenuVarVar( string varName, var value )
 {
 	table<string, var> varVars = uiGlobal.varVars
 
-	Assert( !(varName in varVars) )
+	Assert( !( varName in varVars ) )
 
-	varVars[varName] <- value
+	varVars[ varName ] <- value
 }
-
 
 int function GetMenuVarInt( string varName )
 {
@@ -2343,9 +2315,8 @@ int function GetMenuVarInt( string varName )
 
 	Assert( varName in intVars )
 
-	return intVars[varName]
+	return intVars[ varName ]
 }
-
 
 bool function GetMenuVarBool( string varName )
 {
@@ -2353,9 +2324,8 @@ bool function GetMenuVarBool( string varName )
 
 	Assert( varName in boolVars )
 
-	return boolVars[varName]
+	return boolVars[ varName ]
 }
-
 
 var function GetMenuVarVar( string varName )
 {
@@ -2363,9 +2333,8 @@ var function GetMenuVarVar( string varName )
 
 	Assert( varName in varVars )
 
-	return varVars[varName]
+	return varVars[ varName ]
 }
-
 
 void function SetMenuVarInt( string varName, int value )
 {
@@ -2373,23 +2342,22 @@ void function SetMenuVarInt( string varName, int value )
 
 	Assert( varName in intVars )
 
-	if ( intVars[varName] == value )
+	if ( intVars[ varName ] == value )
 		return
 
-	intVars[varName] = value
+	intVars[ varName ] = value
 
 	table<string, array<void functionref()> > varChangeFuncs = uiGlobal.varChangeFuncs
 
 	if ( varName in varChangeFuncs )
 	{
-		foreach ( func in varChangeFuncs[varName] )
+		foreach ( func in varChangeFuncs[ varName ] )
 		{
-			//printt( varName, "changed, calling changeFunc:", string( func ) )
+			// printt( varName, "changed, calling changeFunc:", string( func ) )
 			func()
 		}
 	}
 }
-
 
 void function SetMenuVarBool( string varName, bool value )
 {
@@ -2397,23 +2365,22 @@ void function SetMenuVarBool( string varName, bool value )
 
 	Assert( varName in boolVars )
 
-	if ( boolVars[varName] == value )
+	if ( boolVars[ varName ] == value )
 		return
 
-	boolVars[varName] = value
+	boolVars[ varName ] = value
 
 	table<string, array<void functionref()> > varChangeFuncs = uiGlobal.varChangeFuncs
 
 	if ( varName in varChangeFuncs )
 	{
-		foreach ( func in varChangeFuncs[varName] )
+		foreach ( func in varChangeFuncs[ varName ] )
 		{
-			//printt( varName, "changed, calling changeFunc:", string( func ) )
+			// printt( varName, "changed, calling changeFunc:", string( func ) )
 			func()
 		}
 	}
 }
-
 
 void function SetMenuVarVar( string varName, var value )
 {
@@ -2421,33 +2388,32 @@ void function SetMenuVarVar( string varName, var value )
 
 	Assert( varName in varVars )
 
-	if ( varVars[varName] == value )
+	if ( varVars[ varName ] == value )
 		return
 
-	varVars[varName] = value
+	varVars[ varName ] = value
 
 	table<string, array<void functionref()> > varChangeFuncs = uiGlobal.varChangeFuncs
 
 	if ( varName in varChangeFuncs )
 	{
-		foreach ( func in varChangeFuncs[varName] )
+		foreach ( func in varChangeFuncs[ varName ] )
 		{
-			//printt( varName, "changed, calling changeFunc:", string( func ) )
+			// printt( varName, "changed, calling changeFunc:", string( func ) )
 			func()
 		}
 	}
 }
 
-
 void function AddMenuVarChangeHandler( string varName, void functionref() func )
 {
 	table<string, array<void functionref()> > varChangeFuncs = uiGlobal.varChangeFuncs
 
-	if ( !(varName in varChangeFuncs) )
-		varChangeFuncs[varName] <- []
+	if ( !( varName in varChangeFuncs ) )
+		varChangeFuncs[ varName ] <- []
 
 	// TODO: Verify we're not duplicating an existing func
-	varChangeFuncs[varName].append( func )
+	varChangeFuncs[ varName ].append( func )
 }
 
 // These are common menu statuses that trigger menu logic any time they change
@@ -2494,12 +2460,10 @@ void function InitGlobalMenuVars()
 	#endif
 }
 
-
 bool function _IsMenuThinkActive()
 {
 	return file.menuThinkThreadActive
 }
-
 
 void function UpdateActiveMenuThink()
 {
@@ -2526,7 +2490,6 @@ void function UpdateActiveMenuThink()
 	}
 }
 
-
 void function UpdateIsFullyConnected()
 {
 	while ( true )
@@ -2535,7 +2498,6 @@ void function UpdateIsFullyConnected()
 		WaitFrame()
 	}
 }
-
 
 void function UpdateAmIPartyLeader()
 {
@@ -2546,88 +2508,84 @@ void function UpdateAmIPartyLeader()
 	}
 }
 
-
 void function UpdateIsMatchmaking()
 {
 	while ( true )
 	{
-		SetMenuVarBool( "isMatchmaking", (IsConnected() && AreWeMatchmaking()) )
+		SetMenuVarBool( "isMatchmaking", ( IsConnected() && AreWeMatchmaking() ) )
 		WaitFrame()
 	}
 }
 
 #if CONSOLE_PROG
-void function UpdateConsole_IsSignedIn()
-{
-	while ( true )
+	void function UpdateConsole_IsSignedIn()
 	{
-		SetMenuVarBool( "CONSOLE_isSignedIn", Console_IsSignedIn() )
-		WaitFrame()
+		while ( true )
+		{
+			SetMenuVarBool( "CONSOLE_isSignedIn", Console_IsSignedIn() )
+			WaitFrame()
+		}
 	}
-}
 #endif // CONSOLE_PROG
 
-
 #if PS4_PROG
-void function UpdatePS4_CanInviteFriends()
-{
-	while ( true )
+	void function UpdatePS4_CanInviteFriends()
 	{
-		SetMenuVarBool( "PS4_canInviteFriends", PS4_canInviteFriends() )
-		WaitFrame()
+		while ( true )
+		{
+			SetMenuVarBool( "PS4_canInviteFriends", PS4_canInviteFriends() )
+			WaitFrame()
+		}
 	}
-}
 #endif // PS4_PROG
 
-
-
 #if DURANGO_PROG
-void function UpdateDurango_CanInviteFriends()
-{
-	while ( true )
+	void function UpdateDurango_CanInviteFriends()
 	{
-		SetMenuVarBool( "DURANGO_canInviteFriends", Durango_CanInviteFriends() )
-		WaitFrame()
+		while ( true )
+		{
+			SetMenuVarBool( "DURANGO_canInviteFriends", Durango_CanInviteFriends() )
+			WaitFrame()
+		}
 	}
-}
 
-void function UpdateDurango_IsJoinable()
-{
-	while ( true )
+	void function UpdateDurango_IsJoinable()
 	{
-		SetMenuVarBool( "DURANGO_isJoinable", Durango_IsJoinable() )
-		WaitFrame()
+		while ( true )
+		{
+			SetMenuVarBool( "DURANGO_isJoinable", Durango_IsJoinable() )
+			WaitFrame()
+		}
 	}
-}
 #endif // DURANGO_PROG
 
 #if PC_PROG
-void function UpdateOrigin_IsEnabled()
-{
-	while ( true )
+	void function UpdateOrigin_IsEnabled()
 	{
-		SetMenuVarBool( "ORIGIN_isEnabled", Origin_IsEnabled() )
-		WaitFrame()
+		while ( true )
+		{
+			SetMenuVarBool( "ORIGIN_isEnabled", Origin_IsEnabled() )
+			WaitFrame()
+		}
 	}
-}
 
-void function UpdateOrigin_IsJoinable()
-{
-	while ( true )
+	void function UpdateOrigin_IsJoinable()
 	{
-		SetMenuVarBool( "ORIGIN_isJoinable", Origin_IsJoinable() )
-		WaitFrame()
+		while ( true )
+		{
+			SetMenuVarBool( "ORIGIN_isJoinable", Origin_IsJoinable() )
+			WaitFrame()
+		}
 	}
-}
 
-void function UpdateIsGamepadActive()
-{
-	while ( true )
+	void function UpdateIsGamepadActive()
 	{
-		SetMenuVarBool( "isGamepadActive", IsControllerModeActive() )
-		WaitFrame()
+		while ( true )
+		{
+			SetMenuVarBool( "isGamepadActive", IsControllerModeActive() )
+			WaitFrame()
+		}
 	}
-}
 #endif // PC_PROG
 
 void function InviteFriends()
@@ -2649,15 +2607,15 @@ void function InviteFriends()
 }
 
 #if DURANGO_PROG
-void function OpenXboxPartyApp( var button )
-{
-	Durango_OpenPartyApp()
-}
+	void function OpenXboxPartyApp( var button )
+	{
+		Durango_OpenPartyApp()
+	}
 
-void function OpenXboxHelp( var button )
-{
-	Durango_ShowHelpWindow()
-}
+	void function OpenXboxHelp( var button )
+	{
+		Durango_ShowHelpWindow()
+	}
 #endif // DURANGO_PROG
 
 void function OpenDevMenu( var button )
@@ -2665,10 +2623,10 @@ void function OpenDevMenu( var button )
 	AdvanceMenu( GetMenu( "DevMenu" ) )
 }
 
-void function OpenModelMenu (string equipped) {
-	
-	SetTopLevelCustomizeContext(GetAllWeaponCategories()[0])
-	CustomizeModelMenus_Equip(equipped)
+void function OpenModelMenu( string equipped )
+{
+	SetTopLevelCustomizeContext( GetAllWeaponCategories()[ 0 ] )
+	CustomizeModelMenus_Equip( equipped )
 	AdvanceMenu( GetMenu( "CustomizeModelMenu" ) )
 }
 
@@ -2677,7 +2635,6 @@ void function SetDialog( var menu, bool val )
 	uiGlobal.menuData[ menu ].isDialog = val
 }
 
-
 void function SetPopup( var menu, bool val )
 {
 	uiGlobal.menuData[ menu ].isDialog = val
@@ -2685,18 +2642,15 @@ void function SetPopup( var menu, bool val )
 	uiGlobal.menuData[ menu ].clearBlur = false
 }
 
-
 void function SetClearBlur( var menu, bool val )
 {
 	uiGlobal.menuData[ menu ].clearBlur = val
 }
 
-
 void function SetPanelClearBlur( var panel, bool val )
 {
 	uiGlobal.panelData[ panel ].panelClearBlur = val
 }
-
 
 bool function IsDialog( var menu )
 {
@@ -2706,7 +2660,6 @@ bool function IsDialog( var menu )
 	return uiGlobal.menuData[ menu ].isDialog
 }
 
-
 bool function IsPopup( var menu )
 {
 	if ( menu == null )
@@ -2714,7 +2667,6 @@ bool function IsPopup( var menu )
 
 	return uiGlobal.menuData[ menu ].isPopup
 }
-
 
 bool function ShouldClearBlur( var menu )
 {
@@ -2724,12 +2676,10 @@ bool function ShouldClearBlur( var menu )
 	return uiGlobal.menuData[ menu ].clearBlur
 }
 
-
 void function SetGamepadCursorEnabled( var menu, bool val )
 {
 	uiGlobal.menuData[ menu ].gamepadCursorEnabled = val
 }
-
 
 bool function IsGamepadCursorEnabled( var menu )
 {
@@ -2738,7 +2688,6 @@ bool function IsGamepadCursorEnabled( var menu )
 
 	return uiGlobal.menuData[ menu ].gamepadCursorEnabled
 }
-
 
 void function UpdateGamepadCursorEnabledThread()
 {
@@ -2753,7 +2702,6 @@ void function UpdateGamepadCursorEnabledThread()
 	}
 }
 
-
 bool function IsDialogOnlyActiveMenu()
 {
 	if ( !IsDialog( GetActiveMenu() ) )
@@ -2763,18 +2711,17 @@ bool function IsDialogOnlyActiveMenu()
 	if ( stackLen < 1 )
 		return false
 
-	if ( uiGlobal.menuStack[stackLen - 1].menu != GetActiveMenu() )
+	if ( uiGlobal.menuStack[ stackLen - 1 ].menu != GetActiveMenu() )
 		return false
 
 	if ( stackLen == 1 )
 		return true
 
-	if ( uiGlobal.menuStack[stackLen - 2].menu == null )
+	if ( uiGlobal.menuStack[ stackLen - 2 ].menu == null )
 		return true
 
 	return false
 }
-
 
 void function AddCallback_OnPartyUpdated( void functionref() callbackFunc )
 {
@@ -2782,13 +2729,11 @@ void function AddCallback_OnPartyUpdated( void functionref() callbackFunc )
 	file.partyUpdatedCallbacks.append( callbackFunc )
 }
 
-
 void function RemoveCallback_OnPartyUpdated( void functionref() callbackFunc )
 {
 	Assert( file.partyUpdatedCallbacks.contains( callbackFunc ), "Callback " + string( callbackFunc ) + " doesn't exist" )
 	file.partyUpdatedCallbacks.fastremovebyvalue( callbackFunc )
 }
-
 
 void function UICodeCallback_PartyUpdated()
 {
@@ -2805,13 +2750,11 @@ void function UICodeCallback_PartyUpdated()
 	}
 }
 
-
 void function AddCallback_OnPartyMemberRemoved( void functionref() callbackFunc )
 {
 	Assert( !file.partymemberRemovedCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddCallback_OnPartyMemberRemoved" )
 	file.partymemberRemovedCallbacks.append( callbackFunc )
 }
-
 
 void function RemoveCallback_OnPartyMemberRemoved( void functionref() callbackFunc )
 {
@@ -2819,13 +2762,11 @@ void function RemoveCallback_OnPartyMemberRemoved( void functionref() callbackFu
 	file.partymemberRemovedCallbacks.fastremovebyvalue( callbackFunc )
 }
 
-
 void function AddCallback_OnPartyMemberAdded( void functionref() callbackFunc )
 {
 	Assert( !file.partymemberAddedCallbacks.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddCallback_OnPartyMemberAdded" )
 	file.partymemberAddedCallbacks.append( callbackFunc )
 }
-
 
 void function RemoveCallback_OnPartyMemberAdded( void functionref() callbackFunc )
 {
@@ -2833,40 +2774,35 @@ void function RemoveCallback_OnPartyMemberAdded( void functionref() callbackFunc
 	file.partymemberAddedCallbacks.fastremovebyvalue( callbackFunc )
 }
 
-
 void function UICodeCallback_PartyMemberAdded()
 {
-	//printt( "UICodeCallback_PartyMemberAdded" )
+	// printt( "UICodeCallback_PartyMemberAdded" )
 	foreach ( callbackFunc in file.partymemberAddedCallbacks )
 		callbackFunc()
 }
 
-
 void function UICodeCallback_PartyMemberRemoved()
 {
-	//printt( "UICodeCallback_PartyMemberRemoved" )
+	// printt( "UICodeCallback_PartyMemberRemoved" )
 	foreach ( callbackFunc in file.partymemberRemovedCallbacks )
 		callbackFunc()
 }
 
-
 void function UICodeCallback_UserInfoUpdated( string hardware, string uid )
 {
-	//printt( "UICodeCallback_UserInfoUpdated( " + hardware + ", " + uid + ")" )
+	// printt( "UICodeCallback_UserInfoUpdated( " + hardware + ", " + uid + ")" )
 	foreach ( callbackFunc in file.userInfoChangedCallbacks )
 	{
 		callbackFunc( hardware, uid )
 	}
 }
 
-
 void function UICodeCallback_UIScriptResetComplete()
 {
 	printf( "UICodeCallback_UIScriptResetComplete()" )
 	ShGRX_UIScriptResetComplete()
-	//RefreshChallenges()
+	// RefreshChallenges()
 }
-
 
 void function AddCallbackAndCallNow_UserInfoUpdated( void functionref( string, string ) callbackFunc )
 {
@@ -2876,15 +2812,14 @@ void function AddCallbackAndCallNow_UserInfoUpdated( void functionref( string, s
 	callbackFunc( "", "" )
 }
 
-
 void function RemoveCallback_UserInfoUpdated( void functionref( string, string ) callbackFunc )
 {
 	Assert( file.userInfoChangedCallbacks.contains( callbackFunc ) )
 	file.userInfoChangedCallbacks.fastremovebyvalue( callbackFunc )
 }
 
-
-// STOP USING THIS! If focus wont set, it's most likely because your menu elements have tabPosition set somewhere in them which tells code what the focus should be
+// STOP USING THIS! If focus wont set, it's most likely because your menu elements
+// have tabPosition set somewhere in them which tells code what the focus should be
 void function HACK_DelayedSetFocus_BecauseWhy( var item )
 {
 	wait 0.1
@@ -2892,13 +2827,11 @@ void function HACK_DelayedSetFocus_BecauseWhy( var item )
 		Hud_SetFocused( item )
 }
 
-
 void function UICodeCallback_KeyBindOverwritten( string key, string oldBinding, string newBinding )
 {
 	AddKeyBindEvent( key, newBinding, oldBinding )
-	//SetKeyBindMessage( Localize( "#KEY_UNBOUND", Localize( oldbinding ) ) )
+	// SetKeyBindMessage( Localize( "#KEY_UNBOUND", Localize( oldbinding ) ) )
 }
-
 
 void function UICodeCallback_KeyBindSet( string key, string newBinding )
 {
@@ -2910,42 +2843,43 @@ void function UICodeCallback_KeyBindSet( string key, string newBinding )
 	AddKeyBindEvent( key, newBinding )
 }
 
-
 void function AddUICallback_OnResolutionChanged( void functionref() callbackFunc )
 {
 	Assert( !uiGlobal.resolutionChangedCallbacks.contains( callbackFunc ) )
 	uiGlobal.resolutionChangedCallbacks.append( callbackFunc )
 }
 
-
 void function AddCallback_OnTopLevelCustomizeContextChanged( var panel, void functionref( var ) callbackFunc )
 {
-	if ( !(panel in file.topLevelCustomizeContextChangedCallbacks) )
+	if ( !( panel in file.topLevelCustomizeContextChangedCallbacks ) )
 	{
 		file.topLevelCustomizeContextChangedCallbacks[ panel ] <- [ callbackFunc ]
 		return
 	}
 	else
 	{
-		Assert( !file.topLevelCustomizeContextChangedCallbacks[ panel ].contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with AddCallback_OnCustomizeContextChanged for panel " + Hud_GetHudName( panel ) )
+		Assert(
+			!file.topLevelCustomizeContextChangedCallbacks[ panel ].contains( callbackFunc ),
+			"Already added " + string( callbackFunc ) + " with AddCallback_OnCustomizeContextChanged for panel " + Hud_GetHudName( panel )
+		)
 		file.topLevelCustomizeContextChangedCallbacks[ panel ].append( callbackFunc )
 	}
 }
 
-
 void function RemoveCallback_OnTopLevelCustomizeContextChanged( var panel, void functionref( var ) callbackFunc )
 {
 	Assert( panel in file.topLevelCustomizeContextChangedCallbacks )
-	Assert( file.topLevelCustomizeContextChangedCallbacks[ panel ].contains( callbackFunc ), "Callback " + string( callbackFunc ) + " for panel " + Hud_GetHudName( panel ) + " doesn't exist" )
+	Assert(
+		file.topLevelCustomizeContextChangedCallbacks[ panel ].contains( callbackFunc ),
+		"Callback " + string( callbackFunc ) + " for panel " + Hud_GetHudName( panel ) + " doesn't exist"
+	)
 	file.topLevelCustomizeContextChangedCallbacks[ panel ].fastremovebyvalue( callbackFunc )
 }
 
-
 bool function IsTopLevelCustomizeContextValid()
 {
-	return (uiGlobal.topLevelCustomizeContext != null)
+	return ( uiGlobal.topLevelCustomizeContext != null )
 }
-
 
 ItemFlavor function GetTopLevelCustomizeContext()
 {
@@ -2954,27 +2888,25 @@ ItemFlavor function GetTopLevelCustomizeContext()
 	return expect ItemFlavor( uiGlobal.topLevelCustomizeContext )
 }
 
-
 void function SetTopLevelCustomizeContext( ItemFlavor ornull item )
 {
 	uiGlobal.topLevelCustomizeContext = item
 
 	array<var> panels = []
-	var activeMenu    = GetActiveMenu()
+	var activeMenu = GetActiveMenu()
 	if ( activeMenu != null )
 		panels.append( activeMenu )
 	panels.extend( uiGlobal.activePanels )
 
 	foreach ( panel in panels )
 	{
-		if ( !(panel in file.topLevelCustomizeContextChangedCallbacks) )
+		if ( !( panel in file.topLevelCustomizeContextChangedCallbacks ) )
 			continue
 
 		foreach ( callbackFunc in file.topLevelCustomizeContextChangedCallbacks[ panel ] )
 			callbackFunc( panel )
 	}
 }
-
 
 void function AddUICallback_LevelLoadingFinished( void functionref() callback )
 {
@@ -2983,16 +2915,14 @@ void function AddUICallback_LevelLoadingFinished( void functionref() callback )
 
 void function RemoveUICallback_LevelLoadingFinished( void functionref() callback )
 {
-	if( file.levelLoadingFinishedCallbacks.contains( callback ) )
+	if ( file.levelLoadingFinishedCallbacks.contains( callback ) )
 		file.levelLoadingFinishedCallbacks.removebyvalue( callback )
 }
-
 
 void function AddUICallback_LevelShutdown( void functionref() callback )
 {
 	file.levelShutdownCallbacks.append( callback )
 }
-
 
 void function ButtonClass_AddMenu( var menu )
 {
@@ -3003,27 +2933,23 @@ void function ButtonClass_AddMenu( var menu )
 	}
 }
 
-
 void function InitButtonRCP( var button )
 {
 	UIScaleFactor scaleFactor = GetContentScaleFactor( GetMenu( "MainMenu" ) )
-	int width                 = int( float( Hud_GetWidth( button ) ) / scaleFactor.x )
-	int height                = int( float( Hud_GetHeight( button ) ) / scaleFactor.y )
-	RuiSetFloat2( Hud_GetRui( button ), "actualRes", <width, height, 0> )
+	int width = int( float( Hud_GetWidth( button ) ) / scaleFactor.x )
+	int height = int( float( Hud_GetHeight( button ) ) / scaleFactor.y )
+	RuiSetFloat2( Hud_GetRui( button ), "actualRes", < width, height, 0 > )
 }
-
 
 void function ClientToUI_SetCommsMenuOpen( bool state )
 {
 	uiGlobal.commsMenuOpen = state
 }
 
-
 bool function IsCommsMenuOpen()
 {
 	return uiGlobal.commsMenuOpen
 }
-
 
 void function AddCallbackAndCallNow_RemoteMatchInfoUpdated( void functionref() callbackFunc )
 {
@@ -3033,13 +2959,11 @@ void function AddCallbackAndCallNow_RemoteMatchInfoUpdated( void functionref() c
 	callbackFunc()
 }
 
-
 void function RemoveCallback_RemoteMatchInfoUpdated( void functionref() callbackFunc )
 {
 	Assert( file.remoteMatchInfoChangedCallbacks.contains( callbackFunc ) )
 	file.remoteMatchInfoChangedCallbacks.fastremovebyvalue( callbackFunc )
 }
-
 
 void function UICodeCallback_RemoteMatchInfoUpdated()
 {
@@ -3049,12 +2973,10 @@ void function UICodeCallback_RemoteMatchInfoUpdated()
 	}
 }
 
-
 void function UpdateMatchPINData( string pinKey, string pinValue )
 {
-	uiGlobal.matchPinData[pinKey] <- pinValue
+	uiGlobal.matchPinData[ pinKey ] <- pinValue
 }
-
 
 void function EnterLobbySurveyReset()
 {

@@ -2,11 +2,10 @@ global function InitCardTrackersPanel
 
 struct
 {
-	var                    panel
-	var                    listPanel
-	array<ItemFlavor>      cardTrackerList
+	var panel
+	var listPanel
+	array<ItemFlavor> cardTrackerList
 } file
-
 
 void function InitCardTrackersPanel( var panel )
 {
@@ -19,26 +18,34 @@ void function InitCardTrackersPanel( var panel )
 
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 	AddPanelFooterOption( panel, LEFT, BUTTON_A, false, "#A_BUTTON_SELECT", "", null, CustomizeMenus_IsFocusedItem )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK_LEGEND", "#X_BUTTON_UNLOCK_LEGEND", null, CustomizeMenus_IsFocusedItemParentItemLocked )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK_LEGEND",
+	// "#X_BUTTON_UNLOCK_LEGEND", null, CustomizeMenus_IsFocusedItemParentItemLocked )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, CustomizeMenus_IsFocusedItemEquippable )
-	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_CLEAR", "#X_BUTTON_CLEAR", null, bool function () : ()
-	{
-		return ( CustomizeMenus_IsFocusedItemUnlocked() && !CustomizeMenus_IsFocusedItemEquippable() )
-	} )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
+	AddPanelFooterOption(
+		panel,
+		LEFT,
+		BUTTON_X,
+		false,
+		"#X_BUTTON_CLEAR",
+		"#X_BUTTON_CLEAR",
+		null,
+		bool function() : ()
+		{
+			return ( CustomizeMenus_IsFocusedItemUnlocked() && !CustomizeMenus_IsFocusedItemEquippable() )
+		}
+	)
+	// AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
 	//
 	//
 	//
 	//
 }
-
 
 void function CardTrackersPanel_OnShow( var panel )
 {
 	AddCallback_OnTopLevelCustomizeContextChanged( panel, CardTrackersPanel_Update )
 	CardTrackersPanel_Update( panel )
 }
-
 
 void function CardTrackersPanel_OnHide( var panel )
 {
@@ -48,7 +55,6 @@ void function CardTrackersPanel_OnHide( var panel )
 	if ( file.cardTrackerList.len() > 0 )
 		Hud_SetSelected( Hud_GetChild( scrollPanel, "GridButton0" ), true )
 }
-
 
 void function CardTrackersPanel_Update( var panel )
 {
@@ -72,9 +78,9 @@ void function CardTrackersPanel_Update( var panel )
 
 		array<LoadoutEntry> entries
 		LoadoutEntry entry
-		for ( int i=0; i<GLADIATOR_CARDS_NUM_BADGES; i++ )
+		for ( int i = 0; i < GLADIATOR_CARDS_NUM_BADGES; i++ )
 		{
-			entry   = Loadout_GladiatorCardStatTracker( character, i )
+			entry = Loadout_GladiatorCardStatTracker( character, i )
 			entries.append( entry )
 		}
 
@@ -93,7 +99,6 @@ void function CardTrackersPanel_Update( var panel )
 	}
 }
 
-
 void function CardTrackersPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
 	if ( !IsValid( panel ) ) //
@@ -103,7 +108,6 @@ void function CardTrackersPanel_OnFocusChanged( var panel, var oldFocus, var new
 
 	UpdateFooterOptions()
 }
-
 
 void function PreviewCardTracker( ItemFlavor flav )
 {
@@ -119,25 +123,28 @@ void function SortTrackersAndFilter( ItemFlavor character, array<ItemFlavor> tra
 		if ( LoadoutSlot_IsReady( LocalClientEHI(), trackerSlot ) )
 		{
 			ItemFlavor tracker = LoadoutSlot_GetItemFlavor( LocalClientEHI(), trackerSlot )
-			equippedTrackerSet[tracker] <- iterTrackerIndex
+			equippedTrackerSet[ tracker ] <- iterTrackerIndex
 		}
 	}
 	for ( int i = trackerList.len() - 1; i >= 0; i-- )
 	{
-		if ( !ShouldDisplayTracker( trackerList[i], equippedTrackerSet, character ) )
+		if ( !ShouldDisplayTracker( trackerList[ i ], equippedTrackerSet, character ) )
 			trackerList.remove( i )
 	}
 
-	trackerList.sort( int function( ItemFlavor a, ItemFlavor b ) : ( equippedTrackerSet ) {
-		bool a_isEquipped = (a in equippedTrackerSet)
-		bool b_isEquipped = (b in equippedTrackerSet)
-		if ( a_isEquipped != b_isEquipped )
-			return (a_isEquipped ? -1 : 1)
+	trackerList.sort(
+		int function( ItemFlavor a, ItemFlavor b ) : ( equippedTrackerSet )
+		{
+			bool a_isEquipped = ( a in equippedTrackerSet )
+			bool b_isEquipped = ( b in equippedTrackerSet )
+			if ( a_isEquipped != b_isEquipped )
+				return ( a_isEquipped ? -1 : 1 )
 
-		int aso = GladiatorCardStatTracker_GetSortOrdinal( a )
-		int bso = GladiatorCardStatTracker_GetSortOrdinal( b )
-		return aso - bso
-	} )
+			int aso = GladiatorCardStatTracker_GetSortOrdinal( a )
+			int bso = GladiatorCardStatTracker_GetSortOrdinal( b )
+			return aso - bso
+		}
+	)
 }
 
 bool function ShouldDisplayTracker( ItemFlavor tracker, table<ItemFlavor, int> equippedTrackerSet, ItemFlavor character )

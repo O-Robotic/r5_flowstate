@@ -34,19 +34,19 @@ void function InitFooterOptions()
 
 InputDef function AddMenuFooterOption( var menu, int alignment, int input, bool clickable, string gamepadLabel, string mouseLabel = "", void functionref( var ) activateFunc = null, bool functionref() conditionCheckFunc = null, void functionref( InputDef ) updateFunc = null )
 {
-	//if ( input == BUTTON_A )
-	//	Assert( activateFunc == null || mouseLabel != "", "Footer input BUTTON_A has a non-null activateFunc! It should always be null to avoid conflicting with code button event handlers." )
+	// if ( input == BUTTON_A )
+	// 	Assert( activateFunc == null || mouseLabel != "", "Footer input BUTTON_A has a non-null
+	// activateFunc! It should always be null to avoid conflicting with code button event handlers." )
 
 	if ( input == BUTTON_B )
 	{
 		if ( activateFunc == null )
 		{
-			//printt( "----------activateFunc is null----------" )
+			// printt( "----------activateFunc is null----------" )
 			activateFunc = PCBackButton_Activate
-			//printt( "----------activateFunc is now----------", string(activateFunc) )
+			// printt( "----------activateFunc is now----------", string(activateFunc) )
 		}
-
-		//Assert( activateFunc == PCBackButton_Activate, "Footer input BUTTON_B can only use PCBackButton_Activate() for activateFunc!" )
+		// Assert( activateFunc == PCBackButton_Activate, "Footer input BUTTON_B can only use PCBackButton_Activate() for activateFunc!" )
 	}
 
 	array<InputDef> footerData = uiGlobal.menuData[ menu ].footerData
@@ -75,7 +75,6 @@ InputDef function AddMenuFooterOption( var menu, int alignment, int input, bool 
 	return data
 }
 
-
 void function ClearMenuFooterOptions( var menu )
 {
 	uiGlobal.menuData[ menu ].footerData.clear()
@@ -83,16 +82,17 @@ void function ClearMenuFooterOptions( var menu )
 
 InputDef function AddPanelFooterOption( var panel, int alignment, int input, bool clickable, string gamepadLabel, string mouseLabel = "", void functionref( var ) activateFunc = null, bool functionref() conditionCheckFunc = null, void functionref( InputDef ) updateFunc = null )
 {
-	//if ( input == BUTTON_A )
-	//	Assert( activateFunc == null || mouseLabel != "", "Footer input BUTTON_A has a non-null activateFunc! It should always be null to avoid conflicting with code button event handlers." )
+	// if ( input == BUTTON_A )
+	// 	Assert( activateFunc == null || mouseLabel != "", "Footer input BUTTON_A has a non-null
+	// activateFunc! It should always be null to avoid conflicting with code button event handlers." )
 
 	if ( input == BUTTON_B )
 	{
 		if ( activateFunc == null )
 		{
-			//printt( "----------activateFunc is null----------" )
+			// printt( "----------activateFunc is null----------" )
 			activateFunc = PCBackButton_Activate
-			//printt( "----------activateFunc is now----------", string(activateFunc) )
+			// printt( "----------activateFunc is now----------", string(activateFunc) )
 		}
 
 		Assert( activateFunc == PCBackButton_Activate, "Footer input BUTTON_B can only use PCBackButton_Activate() for activateFunc!" )
@@ -135,7 +135,7 @@ void function ClearRegisteredInputs()
 		{
 			if ( input != BUTTON_B && input != -1 ) // Handled by code
 			{
-				//printt( "----------Deregistering input:", input, "func:", string( func ) )
+				// printt( "----------Deregistering input:", input, "func:", string( func ) )
 				DeregisterButtonPressedCallback( input, func )
 			}
 
@@ -155,7 +155,7 @@ void function ClearRegisteredInputs()
 		{
 			if ( input != BUTTON_B && input != -1 ) // Handled by code
 			{
-				//printt( "----------Deregistering input:", input, "func:", string( func ) )
+				// printt( "----------Deregistering input:", input, "func:", string( func ) )
 				DeregisterButtonPressedCallback( input, func )
 			}
 
@@ -197,7 +197,7 @@ void function UpdateFooter_Internal( bool shouldUpdateInputCallbacks )
 	if ( panel != null )
 	{
 		footerData = uiGlobal.panelData[ panel ].footerData
-		//printt( Hud_GetHudName( panel ), footerData.len() )
+		// printt( Hud_GetHudName( panel ), footerData.len() )
 		registeredInput = uiGlobal.panelData[ panel ].registeredInput
 	}
 	else
@@ -214,15 +214,15 @@ void function UpdateFooter_Internal( bool shouldUpdateInputCallbacks )
 
 	for ( int i = 0; i < footerData.len(); i++ )
 	{
-		int input = footerData[i].input
+		int input = footerData[ i ].input
 		if ( input == lastValidInput )
 			continue
 
 		bool isValid = true
-		if ( footerData[i].conditionCheckFunc != null )
-			isValid = footerData[i].conditionCheckFunc()
+		if ( footerData[ i ].conditionCheckFunc != null )
+			isValid = footerData[ i ].conditionCheckFunc()
 
-		footerData[i].lastConditionCheckResult = isValid
+		footerData[ i ].lastConditionCheckResult = isValid
 
 		if ( isValid )
 		{
@@ -233,54 +233,66 @@ void function UpdateFooter_Internal( bool shouldUpdateInputCallbacks )
 					if ( input != BUTTON_B && input != -1 ) // Handled by code
 					{
 						DeregisterButtonPressedCallback( input, registeredInput[ input ] )
-						//printt( "----------DeregisterButtonPressedCallback(", input, ",", string( registeredInput[ input ] ), ")" )
+						// printt( "----------DeregisterButtonPressedCallback(", input, ",", string( registeredInput[ input ] ), ")" )
 					}
 
 					delete registeredInput[ input ]
 				}
 
-				void functionref( var ) activateFunc = footerData[i].activateFunc
+				void functionref( var ) activateFunc = footerData[ i ].activateFunc
 				if ( activateFunc != null )
 				{
 					if ( input != BUTTON_B && input != -1 ) // Handled by code
 					{
 						RegisterButtonPressedCallback( input, activateFunc )
-						//printt( "----------RegisterButtonPressedCallback(", input, ",", string( activateFunc ), ")" )
+						// printt( "----------RegisterButtonPressedCallback(", input, ",", string( activateFunc ), ")" )
 					}
 
 					registeredInput[ input ] <- activateFunc
 				}
 			}
 
-			//printt( "Setting up menu", menu.GetHudName(), footerData[i].gamepadLabel, footerData[i].mouseLabel )
+			// printt( "Setting up menu", menu.GetHudName(), footerData[i].gamepadLabel, footerData[i].mouseLabel )
 
-			Assert( footerData[i].alignment == LEFT || footerData[i].alignment == RIGHT )
+			Assert( footerData[ i ].alignment == LEFT || footerData[ i ].alignment == RIGHT )
 
-			if ( footerData[i].gamepadLabel != "" ) // Allow mouse only display. Ex: On PC we sometimes need to show instructions which do not have a gamepad equivalent.
+			if ( footerData[ i ].gamepadLabel != "" ) // Allow mouse only display. Ex: On PC we sometimes need to show instructions which do not have a gamepad equivalent.
 			{
-				if ( footerData[i].alignment == LEFT )
+				if ( footerData[ i ].alignment == LEFT )
 				{
 					leftGamepadInfo.append( i )
-					Assert( leftGamepadInfo.len() <= MAX_LEFT_FOOTERS, "More than MAX_LEFT_FOOTERS (" + MAX_LEFT_FOOTERS + ") gamepad options added to menu: " + Hud_GetHudName( menu ) )
+					Assert(
+						leftGamepadInfo.len() <= MAX_LEFT_FOOTERS,
+						"More than MAX_LEFT_FOOTERS (" + MAX_LEFT_FOOTERS + ") gamepad options added to menu: " + Hud_GetHudName( menu )
+					)
 				}
 				else
 				{
 					rightGamepadInfo.append( i )
-					Assert( rightGamepadInfo.len() <= MAX_RIGHT_FOOTERS, "More than MAX_RIGHT_FOOTERS (" + MAX_RIGHT_FOOTERS + ") gamepad options added to menu: " + Hud_GetHudName( menu ) )
+					Assert(
+						rightGamepadInfo.len() <= MAX_RIGHT_FOOTERS,
+						"More than MAX_RIGHT_FOOTERS (" + MAX_RIGHT_FOOTERS + ") gamepad options added to menu: " + Hud_GetHudName( menu )
+					)
 				}
 			}
 
-			if ( footerData[i].mouseLabel != "" ) // Allow gamepad only display. Ex: Don't want to show "(Mouse 1) Select" on all menus as the equivalent of "(A) Select"
+			if ( footerData[ i ].mouseLabel != "" ) // Allow gamepad only display. Ex: Don't want to show "(Mouse 1) Select" on all menus as the equivalent of "(A) Select"
 			{
-				if ( footerData[i].alignment == LEFT )
+				if ( footerData[ i ].alignment == LEFT )
 				{
 					leftMouseInfo.append( i )
-					Assert( leftMouseInfo.len() <= MAX_LEFT_FOOTERS, "More than MAX_LEFT_FOOTERS (" + MAX_LEFT_FOOTERS + ") mouse options added to menu: " + Hud_GetHudName( menu ) )
+					Assert(
+						leftMouseInfo.len() <= MAX_LEFT_FOOTERS,
+						"More than MAX_LEFT_FOOTERS (" + MAX_LEFT_FOOTERS + ") mouse options added to menu: " + Hud_GetHudName( menu )
+					)
 				}
 				else
 				{
 					rightMouseInfo.append( i )
-					Assert( rightMouseInfo.len() <= MAX_RIGHT_FOOTERS, "More than MAX_RIGHT_FOOTERS (" + MAX_RIGHT_FOOTERS + ") mouse options added to menu: " + Hud_GetHudName( menu ) )
+					Assert(
+						rightMouseInfo.len() <= MAX_RIGHT_FOOTERS,
+						"More than MAX_RIGHT_FOOTERS (" + MAX_RIGHT_FOOTERS + ") mouse options added to menu: " + Hud_GetHudName( menu )
+					)
 				}
 			}
 
@@ -360,7 +372,6 @@ void function UpdateFooterElems( var menu, array<var> elems, array<InputDef> foo
 	}
 }
 
-
 void function SetFooterText( var menu, int alignment, int index, string text )
 {
 	Assert( alignment == LEFT || alignment == RIGHT )
@@ -371,7 +382,7 @@ void function SetFooterText( var menu, int alignment, int index, string text )
 	{
 		array<var> sizerElems = GetElementsByClassname( menu, "LeftFooterSizerClass" ) // TODO: Remove when old dialogs are gone
 		if ( index < sizerElems.len() )
-			Hud_SetText( sizerElems[index], text )
+			Hud_SetText( sizerElems[ index ], text )
 
 		vguiElems = GetElementsByClassname( menu, "LeftRuiFooterButtonClass" )
 	}
@@ -380,7 +391,7 @@ void function SetFooterText( var menu, int alignment, int index, string text )
 		vguiElems = GetElementsByClassname( menu, "RightRuiFooterButtonClass" )
 	}
 
-	var vguiButton = vguiElems[index]
+	var vguiButton = vguiElems[ index ]
 	Hud_SetText( vguiButton, text )
 	Hud_Show( vguiButton )
 }
@@ -441,10 +452,9 @@ void function OnFooterOption_Activate( var button )
 
 		if ( activateFunc != null )
 		{
-			//printt( "activateFunc: " + string( activateFunc ) )
+			// printt( "activateFunc: " + string( activateFunc ) )
 			activateFunc( button )
 		}
 	}
 }
-
 

@@ -10,7 +10,7 @@ global function Survival_PlayerRespawnedTeammate
 global function UpdateDeathBoxHighlight
 global function HandleSquadElimination
 // these probably doesn't belong here
-//----------------------------------
+// ----------------------------------
 global function Survival_GetMapFloorZ
 global function SURVIVAL_GetClosestValidCircleEndLocation
 global function SURVIVAL_CalculateAirdropPositions
@@ -61,14 +61,14 @@ global function Survival_AddCallback_OnPlayerKillDamage
 global function Survival_AddCallback_OnAttackerSquadWipe
 global function Survival_AddCallback_OnAttackerSoloRatEliminated
 
-//updated. Cafe
+// updated. Cafe
 global const float REALBIG_CIRCLE_GRID_RADIUS = 52500
 const float PLANE_HEIGHT_REALBIG = 17000.0
 const float CLAMP_TO_RING_BUFFER = 400
 const float SURVIVAL_PLANE_DROP_RADIUS_MIN = 22000
 const string KNOCKED_SOUND = "flesh_bulletimpact_downedshot_3p_vs_3p"
 
-//fix debug draws calls
+// fix debug draws calls
 const bool DEBUG_PLANE_PATH = false
 const bool DEBUG_PLANE_PATH_LIGHTWEIGHT = false
 const bool DEBUG_PLANE_PATH_JUMP = false
@@ -98,46 +98,46 @@ global struct Survival_Plane
 
 global struct SurvivalPlayerData
 {
-	int    savedHealth = 100
-	int    savedMaxHealth = 100
-	int    savedArmor = 0
-	bool   hasJumpedOutOfPlane = false
-	int    savedTacticalAmmo = 0
-	bool   linkSoundPlaying = false
-	asset  savedUltimate
+	int savedHealth = 100
+	int savedMaxHealth = 100
+	int savedArmor = 0
+	bool hasJumpedOutOfPlane = false
+	int savedTacticalAmmo = 0
+	bool linkSoundPlaying = false
+	asset savedUltimate
 	entity swapOnUseItem
-	int    squadRank
-	bool   xpAwarded = false
-	int    pickedUpLootCount = 0
-	vector landingOrigin = <0, 0, 0>
-	float  landingTime = 0
+	int squadRank
+	bool xpAwarded = false
+	int pickedUpLootCount = 0
+	vector landingOrigin = < 0, 0, 0 >
+	float landingTime = 0
 }
 
 struct
 {
-    void functionref( entity, float, float ) leviathanConsiderLookAtEntCallback = null
+	void functionref( entity, float, float ) leviathanConsiderLookAtEntCallback = null
 
-	//updated
-	vector mapCenter = <0, 0, 0>
+	// updated
+	vector mapCenter = < 0, 0, 0 >
 	float planeHeight = 0.0
 	Survival_Plane plane
 	bool shouldFreezeControlsOnPrematch = true
-	table<EncodedEHandle, SurvivalPlayerData>        playerData
-	table< entity, float >         playerLastDamageSlowTime
-	
-	//Callbacks new
-	array<void functionref(entity, var, int) >    Callbacks_OnPlayerKillDamage
-	array<void functionref(entity, entity) >    Callbacks_OnAttackerSquadWipe
-	array<void functionref(entity, entity) >    Callbacks_OnAttackerSoloRatEliminated
+	table<EncodedEHandle, SurvivalPlayerData> playerData
+	table<entity, float> playerLastDamageSlowTime
+
+	// Callbacks new
+	array<void functionref( entity, var, int )> Callbacks_OnPlayerKillDamage
+	array<void functionref( entity, entity )> Callbacks_OnAttackerSquadWipe
+	array<void functionref( entity, entity )> Callbacks_OnAttackerSoloRatEliminated
 } file
 
 void function GamemodeSurvival_Init()
 {
-	if(GetCurrentPlaylistVarBool("enable_global_chat", true))
-		SetConVarBool("sv_forceChatToTeamOnly", false) //thanks rexx
+	if ( GetCurrentPlaylistVarBool( "enable_global_chat", true ) )
+		SetConVarBool( "sv_forceChatToTeamOnly", false ) // thanks rexx
 	else
-		SetConVarBool("sv_forceChatToTeamOnly", true)
-	
+		SetConVarBool( "sv_forceChatToTeamOnly", true )
+
 	SurvivalFreefall_Init()
 	Sh_ArenaDeathField_Init()
 	SurvivalShip_Init()
@@ -149,10 +149,10 @@ void function GamemodeSurvival_Init()
 	FlagInit( "PlaneDrop_Respawn_SetUseCallback", false )
 
 	AddCallback_OnPlayerKilled( OnPlayerKilled )
-	
+
 	if ( Gamemode() == eGamemodes.SURVIVAL )
 		AddCallback_OnPlayerKilled( OnPlayerKilled_DropLoot )
-		
+
 	AddCallback_OnClientConnected( OnClientConnected )
 	AddCallback_OnPreClientDisconnected( Survival_OnClientDisconnected )
 
@@ -160,26 +160,26 @@ void function GamemodeSurvival_Init()
 	AddCallback_OnPlayerRespawned( Survival_OnPlayerRespawned )
 	AddDamageCallbackSourceID( eDamageSourceId.deathField, RingDamagePunch )
 
-	AddClientCommandCallback("Flowstate_AssignCustomCharacterFromMenu", ClientCommand_Flowstate_AssignCustomCharacterFromMenu)
-	
+	AddClientCommandCallback( "Flowstate_AssignCustomCharacterFromMenu", ClientCommand_Flowstate_AssignCustomCharacterFromMenu )
+
 	#if DEVELOPER //uncommented dev defines
-		AddClientCommandCallback("SpawnDeathboxAtCrosshair", ClientCommand_deathbox)
-		AddClientCommandCallback("forceBleedout", ClientCommand_bleedout)
-		AddClientCommandCallback("lsm_restart", ClientCommand_restartServer)
-		AddClientCommandCallback("playerRequestsSword", ClientCommand_GiveSword)
+		AddClientCommandCallback( "SpawnDeathboxAtCrosshair", ClientCommand_deathbox )
+		AddClientCommandCallback( "forceBleedout", ClientCommand_bleedout )
+		AddClientCommandCallback( "lsm_restart", ClientCommand_restartServer )
+		AddClientCommandCallback( "playerRequestsSword", ClientCommand_GiveSword )
 
 		// AddClientCommandCallback("forceChampionScreen", ClientCommand_ForceChampionScreen)
-		AddClientCommandCallback("forceGameOverScreen", ClientCommand_ForceGameOverScreen)
-		AddClientCommandCallback("forceRingMovement", ClientCommand_ForceRingMovement )
-		
-		AddClientCommandCallback("destroyEndScreen", ClientCommand_DestroyEndScreen)
-		AddClientCommandCallback("setLegendary", ClientCommand_SetLegendaryWeapon)
-		AddClientCommandCallback("giveGoodLoot", ClientCommand_GiveGoodLootToPlayers)
-		AddClientCommandCallback("enableGodMode", ClientCommand_EnableDemigod)
-		AddClientCommandCallback("disableGodMode", ClientCommand_EnableDemigod)
-		AddClientCommandCallback("becomeFade", ClientCommand_BecomeFade)
-		AddClientCommandCallback("becomeRhapsody", ClientCommand_BecomeRhapsody)
-		AddClientCommandCallback("spawnGreenWallIdk", ClientCommand_GreenWall) //requires custom material
+		AddClientCommandCallback( "forceGameOverScreen", ClientCommand_ForceGameOverScreen )
+		AddClientCommandCallback( "forceRingMovement", ClientCommand_ForceRingMovement )
+
+		AddClientCommandCallback( "destroyEndScreen", ClientCommand_DestroyEndScreen )
+		AddClientCommandCallback( "setLegendary", ClientCommand_SetLegendaryWeapon )
+		AddClientCommandCallback( "giveGoodLoot", ClientCommand_GiveGoodLootToPlayers )
+		AddClientCommandCallback( "enableGodMode", ClientCommand_EnableDemigod )
+		AddClientCommandCallback( "disableGodMode", ClientCommand_EnableDemigod )
+		AddClientCommandCallback( "becomeFade", ClientCommand_BecomeFade )
+		AddClientCommandCallback( "becomeRhapsody", ClientCommand_BecomeRhapsody )
+		AddClientCommandCallback( "spawnGreenWallIdk", ClientCommand_GreenWall ) // requires custom material
 	#endif
 
 	FillSkyWithClouds()
@@ -191,238 +191,240 @@ void function GamemodeSurvival_Init()
 			thread Sequence_Playing()
 		}
 	)
-	
-	if( GetCurrentPlaylistVarBool( "deathfield_starts_in_prematch", false ) )
+
+	if ( GetCurrentPlaylistVarBool( "deathfield_starts_in_prematch", false ) )
 		thread SURVIVAL_RunArenaDeathField()
-	
-	if( Playlist() == ePlaylists.fs_haloMod_survival )
+
+	if ( Playlist() == ePlaylists.fs_haloMod_survival )
 	{
-		WorldAssets_SetAllGroupsFunc
-		(
+		WorldAssets_SetAllGroupsFunc(
 			void function()
 			{
-				WorldAssets_RegisterAudioGroup
-				(
+				WorldAssets_RegisterAudioGroup(
 					"halo_audio",
-					false //(audio interruptable, false = queued for audio from this group. )
+					false // (audio interruptable, false = queued for audio from this group. )
 				)
 			}
 		)
-		
-		WorldAssets_SetAllAssetsFunc
-		(
+
+		WorldAssets_SetAllAssetsFunc(
 			void function()
 			{
 				array<string> haloAudio = WorldDrawAsset_GetAssetArrayByCategory( "halo" )
 
-				foreach( assetRef in haloAudio )
+				foreach ( assetRef in haloAudio )
 					WorldAssets_GroupAppendAsset( "halo_audio", assetRef )
 			}
 		)
-		
+
 		WorldAssets_Init()
-		
-		//Move faster while adsing
+
+		// Move faster while adsing
 		AddCallback_OnPlayerZoomIn( FS_HaloMod_OnPlayerZoomIn )
 		AddCallback_OnPlayerZoomOut( FS_HaloMod_OnPlayerZoomOut )
-		
-		//Precache Charm
+
+		// Precache Charm
 		PrecacheModel( $"mdl/flowstate_custom/charm_hiswattson.rmdl" )
 	}
 }
 
 #if DEVELOPER
-bool function ClientCommand_GreenWall(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
-
-	entity shieldWallFX = CreatePropDynamic( $"mdl/fx/pilot_shield_wall_01.rmdl", player.GetOrigin() + <0,0,230> - player.GetForwardVector() * 2800, ClampAngles( <0,player.GetAngles().y,90> + <0,180,0> ) )
-	// shieldWallFX.SetModelScale( 50 )
-	shieldWallFX.kv.renderamt = 0
-	shieldWallFX.kv.rendercolor = "0, 255, 0"
-	shieldWallFX.kv.modelscale = 35
-	return true
-}
-
-bool function ClientCommand_BecomeRhapsody(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
-
-	player.SetBodyModelOverride( $"mdl/Humans/pilots/w_rhapsody.rmdl" )
-	player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_rhapsody.rmdl" )
-	player.TakeOffhandWeapon(OFFHAND_TACTICAL)
-	player.TakeOffhandWeapon(OFFHAND_ULTIMATE)
-	TakeAllPassives( player )
-
-	player.GiveOffhandWeapon( "mp_weapon_rhapsody_ultimate", OFFHAND_ULTIMATE)
-	player.GiveOffhandWeapon( "mp_ability_rhapsody_tactical", OFFHAND_TACTICAL)
-	// GivePassive(player, ePassives.PAS_SLIPSTREAM)
-	return true
-}
-
-bool function ClientCommand_BecomeFade(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
-
-	player.SetBodyModelOverride( $"mdl/Humans/pilots/w_phantom.rmdl" )
-	player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_phantom.rmdl" )
-	player.TakeOffhandWeapon(OFFHAND_TACTICAL)
-	player.TakeOffhandWeapon(OFFHAND_ULTIMATE)
-	TakeAllPassives( player )
-
-	player.GiveOffhandWeapon( "mp_ability_phase_chamber", OFFHAND_ULTIMATE)
-	player.GiveOffhandWeapon( "mp_ability_phase_rewind", OFFHAND_TACTICAL)
-	GivePassive(player, ePassives.PAS_SLIPSTREAM)
-	return true
-}
-
-bool function ClientCommand_EnableDemigod(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
-
-	EnableDemigod( player )
-	return true
-}
-
-bool function ClientCommand_GiveGoodLootToPlayers(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
-
-	foreach( int k, entity bot in GetPlayerArray() )
+	bool function ClientCommand_GreenWall( entity player, array<string> args )
 	{
-		array<string> lootRefs = CreateLootForFlyerDeathBox( null, true )
-		ResetPlayerInventory( bot )
-		lootRefs.fastremovebyvalue( "blank" )
-		foreach( ref in lootRefs )
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
+
+		entity shieldWallFX = CreatePropDynamic(
+			$"mdl/fx/pilot_shield_wall_01.rmdl",
+			player.GetOrigin() + < 0, 0, 230 > - player.GetForwardVector() * 2800,
+			ClampAngles( < 0, player.GetAngles().y, 90 > + < 0, 180, 0 > )
+		)
+		// shieldWallFX.SetModelScale( 50 )
+		shieldWallFX.kv.renderamt = 0
+		shieldWallFX.kv.rendercolor = "0, 255, 0"
+		shieldWallFX.kv.modelscale = 35
+		return true
+	}
+
+	bool function ClientCommand_BecomeRhapsody( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
+
+		player.SetBodyModelOverride( $"mdl/Humans/pilots/w_rhapsody.rmdl" )
+		player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_rhapsody.rmdl" )
+		player.TakeOffhandWeapon( OFFHAND_TACTICAL )
+		player.TakeOffhandWeapon( OFFHAND_ULTIMATE )
+		TakeAllPassives( player )
+
+		player.GiveOffhandWeapon( "mp_weapon_rhapsody_ultimate", OFFHAND_ULTIMATE )
+		player.GiveOffhandWeapon( "mp_ability_rhapsody_tactical", OFFHAND_TACTICAL )
+		// GivePassive(player, ePassives.PAS_SLIPSTREAM)
+		return true
+	}
+
+	bool function ClientCommand_BecomeFade( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
+
+		player.SetBodyModelOverride( $"mdl/Humans/pilots/w_phantom.rmdl" )
+		player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_phantom.rmdl" )
+		player.TakeOffhandWeapon( OFFHAND_TACTICAL )
+		player.TakeOffhandWeapon( OFFHAND_ULTIMATE )
+		TakeAllPassives( player )
+
+		player.GiveOffhandWeapon( "mp_ability_phase_chamber", OFFHAND_ULTIMATE )
+		player.GiveOffhandWeapon( "mp_ability_phase_rewind", OFFHAND_TACTICAL )
+		GivePassive( player, ePassives.PAS_SLIPSTREAM )
+		return true
+	}
+
+	bool function ClientCommand_EnableDemigod( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
+
+		EnableDemigod( player )
+		return true
+	}
+
+	bool function ClientCommand_GiveGoodLootToPlayers( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
+
+		foreach ( int k, entity bot in GetPlayerArray() )
 		{
-			if ( ref == "" )
-				continue
-			
-			LootData data = SURVIVAL_Loot_GetLootDataByRef( ref )
-			if ( data.lootType == eLootType.MAINWEAPON )
+			array<string> lootRefs = CreateLootForFlyerDeathBox( null, true )
+			ResetPlayerInventory( bot )
+			lootRefs.fastremovebyvalue( "blank" )
+			foreach ( ref in lootRefs )
 			{
-				player.GiveWeapon( ref, WEAPON_INVENTORY_SLOT_ANY, [] ) 
-			} else
-			{
-				SURVIVAL_AddToPlayerInventory( bot, ref)
+				if ( ref == "" )
+					continue
+
+				LootData data = SURVIVAL_Loot_GetLootDataByRef( ref )
+				if ( data.lootType == eLootType.MAINWEAPON )
+				{
+					player.GiveWeapon( ref, WEAPON_INVENTORY_SLOT_ANY, [] )
+				}
+				else
+				{
+					SURVIVAL_AddToPlayerInventory( bot, ref )
+				}
 			}
 		}
+
+		return false
 	}
-	
-	return false
-}
 
-bool function ClientCommand_SetLegendaryWeapon(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 || args.len() != 2)
-		return false
-
-	int index2 = -1
-	
-	if( args.len() > 1 )
-		index2 = args[1].tointeger()
-
-	//FS_SetLegendarySkinIndex( player, args[0].tointeger(), index2 )
-
-	return true
-}
-
-bool function ClientCommand_GiveSword(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
-
-	GiveSword( player )
-	return true
-}
-
-bool function ClientCommand_bleedout(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
-
-	Bleedout_StartPlayerBleedout( player, player, null )
-	return true
-}
-
-bool function ClientCommand_restartServer(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
-
-	GameRules_ChangeMap( GetMapName(), GetCurrentPlaylistName() )
-	return true
-}
-
-bool function ClientCommand_ForceRingMovement(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
-	
-	thread function () : ( player )
+	bool function ClientCommand_SetLegendaryWeapon( entity player, array<string> args )
 	{
-		FlagSet( "DeathCircleActive" )
-		svGlobal.levelEnt.Signal( "DeathField_ShrinkNow" )
-		FlagClear( "DeathFieldPaused" )
-	}()
+		if ( GetConVarInt( "sv_cheats" ) != 1 || args.len() != 2 )
+			return false
 
-	return true
-}
+		int index2 = -1
 
-bool function ClientCommand_ForceChampionScreen(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
+		if ( args.len() > 1 )
+			index2 = args[ 1 ].tointeger()
 
-	Remote_CallFunction_NonReplay( player, "ServerCallback_MatchEndAnnouncement", true, gp()[0].GetTeam() )
-	ToggleHudForPlayer( player )
+		// FS_SetLegendarySkinIndex( player, args[0].tointeger(), index2 )
 
-	return true
-}
+		return true
+	}
 
-bool function ClientCommand_ForceGameOverScreen(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
+	bool function ClientCommand_GiveSword( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
 
-	Remote_CallFunction_NonReplay( player, "ServerCallback_MatchEndAnnouncement", true, gp()[0].GetTeam() + 1 )
-	ToggleHudForPlayer( player )
+		GiveSword( player )
+		return true
+	}
 
-	return true
-}
+	bool function ClientCommand_bleedout( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
 
-bool function ClientCommand_DestroyEndScreen(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
+		Bleedout_StartPlayerBleedout( player, player, null )
+		return true
+	}
 
-	//Remote_CallFunction_NonReplay( player, "ServerCallback_DestroyEndAnnouncement" )
-	Remote_CallFunction_ByRef( player, "ServerCallback_DestroyEndAnnouncement" )
-	ToggleHudForPlayer( player )
+	bool function ClientCommand_restartServer( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
 
-	return true
-}
+		GameRules_ChangeMap( GetMapName(), GetCurrentPlaylistName() )
+		return true
+	}
 
-bool function ClientCommand_deathbox(entity player, array<string> args)
-{
-	if ( GetConVarInt( "sv_cheats" ) != 1 )
-		return false
+	bool function ClientCommand_ForceRingMovement( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
 
-	vector origin = OriginToGround( GetPlayerCrosshairOrigin( player ) )
+		thread function() : ( player )
+		{
+			FlagSet( "DeathCircleActive" )
+			svGlobal.levelEnt.Signal( "DeathField_ShrinkNow" )
+			FlagClear( "DeathFieldPaused" )
+		}()
 
-	vector org2 = player.GetOrigin()
-	vector vec1 = org2 - origin
-	vector angles1 = VectorToAngles( vec1 )
-	angles1.x = 0
-	
-	CreateAimtrainerDeathbox( gp()[0], origin )
-	return true
-}
+		return true
+	}
+
+	bool function ClientCommand_ForceChampionScreen( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
+
+		Remote_CallFunction_NonReplay( player, "ServerCallback_MatchEndAnnouncement", true, gp()[ 0 ].GetTeam() )
+		ToggleHudForPlayer( player )
+
+		return true
+	}
+
+	bool function ClientCommand_ForceGameOverScreen( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
+
+		Remote_CallFunction_NonReplay( player, "ServerCallback_MatchEndAnnouncement", true, gp()[ 0 ].GetTeam() + 1 )
+		ToggleHudForPlayer( player )
+
+		return true
+	}
+
+	bool function ClientCommand_DestroyEndScreen( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
+
+		// Remote_CallFunction_NonReplay( player, "ServerCallback_DestroyEndAnnouncement" )
+		Remote_CallFunction_ByRef( player, "ServerCallback_DestroyEndAnnouncement" )
+		ToggleHudForPlayer( player )
+
+		return true
+	}
+
+	bool function ClientCommand_deathbox( entity player, array<string> args )
+	{
+		if ( GetConVarInt( "sv_cheats" ) != 1 )
+			return false
+
+		vector origin = OriginToGround( GetPlayerCrosshairOrigin( player ) )
+
+		vector org2 = player.GetOrigin()
+		vector vec1 = org2 - origin
+		vector angles1 = VectorToAngles( vec1 )
+		angles1.x = 0
+
+		CreateAimtrainerDeathbox( gp()[ 0 ], origin )
+		return true
+	}
 #endif
 
 void function EntitiesDidLoad_Survival()
@@ -430,8 +432,8 @@ void function EntitiesDidLoad_Survival()
 	if ( file.planeHeight == 0 )
 		file.planeHeight = PLANE_HEIGHT_REALBIG
 
-	//defaulting to false crashes survival game modes expecting a plane
-	if( GetCurrentPlaylistVarBool( "jump_from_plane_enabled", true ) || GetCurrentPlaylistVarBool( "force_plane_to_spawn_without_players", false ) )
+	// defaulting to false crashes survival game modes expecting a plane
+	if ( GetCurrentPlaylistVarBool( "jump_from_plane_enabled", true ) || GetCurrentPlaylistVarBool( "force_plane_to_spawn_without_players", false ) )
 		thread Survival_RunPlaneLogic_Thread( Survival_GenerateSingleRandomPlanePath, Survival_RunSinglePlanePath_Thread, false )
 	else
 	{
@@ -445,7 +447,7 @@ void function EntitiesDidLoad_Survival()
 	}
 }
 
-void function Survival_RunPlaneLogic_Thread( array< PlanePathData > functionref( bool, int = 0 ) generatePlanePathFunc, void functionref( array< PlanePathData >, int = 0 ) runPlanePathFunc, bool beQuick, int planeInt = 0 )
+void function Survival_RunPlaneLogic_Thread( array<PlanePathData> functionref( bool, int = 0 ) generatePlanePathFunc, void functionref( array<PlanePathData>, int = 0 ) runPlanePathFunc, bool beQuick, int planeInt = 0 )
 {
 	if ( IsTestMap() )
 		FlagSet( "DeathCircleActive" )
@@ -457,12 +459,11 @@ void function Survival_RunPlaneLogic_Thread( array< PlanePathData > functionref(
 	if ( IsValid( file.plane.mover ) )
 		file.plane.mover.Destroy()
 
-	array< PlanePathData > pathData = generatePlanePathFunc( beQuick, planeInt )
+	array<PlanePathData> pathData = generatePlanePathFunc( beQuick, planeInt )
 	thread runPlanePathFunc( pathData, planeInt )
 }
 
-
-array< PlanePathData > function Survival_GenerateSingleRandomPlanePath( bool beQuick, int unusedInt = 0 )
+array<PlanePathData> function Survival_GenerateSingleRandomPlanePath( bool beQuick, int unusedInt = 0 )
 {
 	printt( "Generating path for survival plane" )
 	PlanePathData result
@@ -486,9 +487,9 @@ array< PlanePathData > function Survival_GenerateSingleRandomPlanePath( bool beQ
 		float mapAngleRotation = GetCurrentPlaylistVarFloat( "survival_plane_angle_deviation", 0.0 )
 
 		// Get the basic angle of approach
-		int baseAngle            = RandomIntRange( 0, 4 ) //RandomIntRangeForPlanePath( 0, 4 ) // 0, 90, 180, 270
-		float tightnessFactor    =  GetCurrentPlaylistVarFloat( "survival_plane_start_angle_tightness", 1.5 )
-		float baseAngleDeviation = pow( RandomFloatRange( 0.0, 1.0 ), tightnessFactor ) //RandomFloatRangeForPlanePath( 0.0, 1.0 )
+		int baseAngle = RandomIntRange( 0, 4 ) // RandomIntRangeForPlanePath( 0, 4 ) // 0, 90, 180, 270
+		float tightnessFactor = GetCurrentPlaylistVarFloat( "survival_plane_start_angle_tightness", 1.5 )
+		float baseAngleDeviation = pow( RandomFloatRange( 0.0, 1.0 ), tightnessFactor ) // RandomFloatRangeForPlanePath( 0.0, 1.0 )
 		if ( CoinFlip() )
 			baseAngleDeviation = -1 * baseAngleDeviation
 
@@ -497,17 +498,17 @@ array< PlanePathData > function Survival_GenerateSingleRandomPlanePath( bool beQ
 		angles = AnglesCompose( < 0.0, f_baseAngle, 0.0 >, < 0.0, baseAngleDeviation * startAngleMax, 0.0 > )
 
 		// Generate the starting position
-		vector fwd         = AnglesToForward( angles )
+		vector fwd = AnglesToForward( angles )
 
 		// Figure out the "center" position - a position near the center of the map we want to go through
 		float maxDeviation = GetCurrentPlaylistVarFloat( "survival_plane_center_deviation_max", 12500 )
 		float centerTightnessScale = GetCurrentPlaylistVarFloat( "survival_plane_center_tightness", 0.4 )
-		float maxDeviationScale    = (1.0 - fabs( baseAngleDeviation ) * centerTightnessScale )
+		float maxDeviationScale = ( 1.0 - fabs( baseAngleDeviation ) * centerTightnessScale )
 		maxDeviationScale = clamp( maxDeviationScale, 0.0, 1.0 )
-		maxDeviation      = maxDeviation * maxDeviationScale
+		maxDeviation = maxDeviation * maxDeviationScale
 
-		float moveAmount = RandomFloatRange( 0.0, maxDeviation ) //RandomFloatRangeForPlanePath( 0.0, maxDeviation )
-		vector moveVec = VectorRotate( <moveAmount, 0, 0>, <0, RandomFloatRange( -180, 180 ), 0>)
+		float moveAmount = RandomFloatRange( 0.0, maxDeviation ) // RandomFloatRangeForPlanePath( 0.0, maxDeviation )
+		vector moveVec = VectorRotate( < moveAmount, 0, 0 >, < 0, RandomFloatRange( -180, 180 ), 0 > )
 		vector startCenter = file.mapCenter
 		float ringRadius = REALBIG_CIRCLE_GRID_RADIUS
 
@@ -517,24 +518,24 @@ array< PlanePathData > function Survival_GenerateSingleRandomPlanePath( bool beQ
 			ringRadius = SURVIVAL_GetDeathFieldData().currentRadius - CLAMP_TO_RING_BUFFER
 		}
 
-		centerPos = startCenter + <moveVec.x, moveVec.y, file.planeHeight>
+		centerPos = startCenter + < moveVec.x, moveVec.y, file.planeHeight >
 		result.centerPos = centerPos
 
-		startPos  = (fwd * -1 * ringRadius) + <centerPos.x, centerPos.y, file.planeHeight>
+		startPos = ( fwd * -1 * ringRadius ) + < centerPos.x, centerPos.y, file.planeHeight >
 
 		// Calculate the ending position, given we want to go from the starting spot
 		vector startToCenterPosNorm = Normalize( centerPos - startPos )
-		vector startToMapCenter = <startCenter.x, startCenter.y, file.planeHeight> - startPos
+		vector startToMapCenter = < startCenter.x, startCenter.y, file.planeHeight > - startPos
 		float dot = DotProduct( startToMapCenter, startToCenterPosNorm )
 		endPos = startPos + startToCenterPosNorm * 2.0 * dot
 		angles = VectorToAngles( startToCenterPosNorm )
 		result.angles = angles
 
-		vector maxs          = fakePlane.GetBoundingMaxs()
-		maxs = <maxs.x, maxs.x, maxs.z>
-		int traceMask = TRACE_MASK_SOLID & ~( CONTENTS_PHYSICSCLIP )	// Removing this clip because we were hitting skybox clouds on Olympus
+		vector maxs = fakePlane.GetBoundingMaxs()
+		maxs = < maxs.x, maxs.x, maxs.z >
+		int traceMask = TRACE_MASK_SOLID & ~( CONTENTS_PHYSICSCLIP ) // Removing this clip because we were hitting skybox clouds on Olympus
 		TraceResults results = TraceHull( startPos, endPos, -1 * maxs, maxs, fakePlane, traceMask, TRACE_COLLISION_GROUP_NONE )
-		e[ "trace_test" ] = (results.fraction >= 0.99)
+		e[ "trace_test" ] = ( results.fraction >= 0.99 )
 
 		numTries++
 		if ( numTries > MAX_PLANE_PATH_TRIES )
@@ -547,31 +548,31 @@ array< PlanePathData > function Survival_GenerateSingleRandomPlanePath( bool beQ
 
 	fakePlane.Destroy()
 
-	float SKYBOX_BUFFER        = 6000 // Todo: eventually we should just do a trace up and down the plane path and find the skybox instead of assuming it's 6000 units from max bounds
+	float SKYBOX_BUFFER = 6000 // Todo: eventually we should just do a trace up and down the plane path and find the skybox instead of assuming it's 6000 units from max bounds
 
 	vector jumpStart = Survival_GetPlaneJumpPointOverMap( startPos, endPos )
-	vector jumpEnd   = Survival_GetPlaneJumpPointOverMap( endPos, startPos )
+	vector jumpEnd = Survival_GetPlaneJumpPointOverMap( endPos, startPos )
 
 	// Clamp the jump boundaries to world bounds, like we do with the path below
 	LineSegment jumpBounds = ClampLineSegmentToWorldBounds2D( jumpStart, jumpEnd, SKYBOX_BUFFER )
 	jumpStart = jumpBounds.start
 	jumpEnd = jumpBounds.end
 
-	vector planeVec  = Normalize( jumpEnd - jumpStart )
+	vector planeVec = Normalize( jumpEnd - jumpStart )
 
 	result.startPos = jumpStart
 	result.endPos = jumpEnd
 
-	float flyOverMapDist  = Distance( jumpStart, jumpEnd )
+	float flyOverMapDist = Distance( jumpStart, jumpEnd )
 	float flyOverMapSpeed = GetCurrentPlaylistVarFloat( "survival_plane_move_speed", 2000.0 )
 	result.flyOverMapDuration = flyOverMapDist / flyOverMapSpeed
-	float jumpDelay              = (beQuick ? 3.0 : GetCurrentPlaylistVarFloat( "survival_plane_jump_delay", 9.0 ))
+	float jumpDelay = ( beQuick ? 3.0 : GetCurrentPlaylistVarFloat( "survival_plane_jump_delay", 9.0 ) )
 	float unitsBeforeJumpAllowed = flyOverMapSpeed * jumpDelay
-	float planeLeaveMapDuration  = jumpDelay * GetCurrentPlaylistVarFloat( "survival_plane_leave_map_duration_multiplier", 3.0 )
-	float unitsToLeaveMap        = flyOverMapSpeed * planeLeaveMapDuration
+	float planeLeaveMapDuration = jumpDelay * GetCurrentPlaylistVarFloat( "survival_plane_leave_map_duration_multiplier", 3.0 )
+	float unitsToLeaveMap = flyOverMapSpeed * planeLeaveMapDuration
 
-	vector planeStart = jumpStart + (planeVec * -unitsBeforeJumpAllowed)
-	vector planeEnd   = jumpEnd + (planeVec * unitsToLeaveMap)
+	vector planeStart = jumpStart + ( planeVec * -unitsBeforeJumpAllowed )
+	vector planeEnd = jumpEnd + ( planeVec * unitsToLeaveMap )
 
 	// Clamp the plane start and end path to max world coords
 	if ( PLANE_PATH_DEBUG )
@@ -582,9 +583,9 @@ array< PlanePathData > function Survival_GenerateSingleRandomPlanePath( bool beQ
 	#if DEBUG_PLANE_PATH
 		// DebugDrawLine( planeStart, planeEnd, COLOR_YELLOW, true, 10.0 )
 	#endif
-	LineSegment lineSegment    = ClampLineSegmentToWorldBounds2D( planeStart, planeEnd, SKYBOX_BUFFER )
-	vector clampedPlaneStart   = lineSegment.start
-	vector clampedPlaneEnd     = lineSegment.end
+	LineSegment lineSegment = ClampLineSegmentToWorldBounds2D( planeStart, planeEnd, SKYBOX_BUFFER )
+	vector clampedPlaneStart = lineSegment.start
+	vector clampedPlaneEnd = lineSegment.end
 
 	if ( PLANE_PATH_DEBUG )
 	{
@@ -593,17 +594,17 @@ array< PlanePathData > function Survival_GenerateSingleRandomPlanePath( bool beQ
 	}
 	#if DEBUG_PLANE_PATH || DEBUG_PLANE_PATH_LIGHTWEIGHT
 		// if ( !dev_numTriesFailed )
-			// DebugDrawLine( clampedPlaneStart - <0, 0, 10000>, clampedPlaneEnd - <0, 0, 10000>, COLOR_GREEN, true, 240.0 )
+		// DebugDrawLine( clampedPlaneStart - <0, 0, 10000>, clampedPlaneEnd - <0, 0, 10000>, COLOR_GREEN, true, 240.0 )
 	#endif
 
 	// We may need to shorten the waittimes due to line clamping making the line shorter before and after the playable space
 	float actualUnitsBeforeJumpAllowed = Distance( clampedPlaneStart, jumpStart )
-	float jumpDelayFrac                = actualUnitsBeforeJumpAllowed / unitsBeforeJumpAllowed
+	float jumpDelayFrac = actualUnitsBeforeJumpAllowed / unitsBeforeJumpAllowed
 	jumpDelay *= jumpDelayFrac
 	result.jumpDelay = jumpDelay
 
 	float actualUnitsToLeaveMap = Distance( jumpEnd, clampedPlaneEnd )
-	float leaveMapFrac          = actualUnitsToLeaveMap / unitsToLeaveMap
+	float leaveMapFrac = actualUnitsToLeaveMap / unitsToLeaveMap
 	planeLeaveMapDuration *= leaveMapFrac
 
 	result.clampedPlaneStart = clampedPlaneStart
@@ -638,15 +639,15 @@ const int FLIGHTPATH_HULL = HULL_TITAN
 
 vector function Survival_GetPlaneJumpPointOverMap( vector pathStart, vector pathEnd )
 {
-	float INCREMENT_DIST    = 2000.0
-	float SIDE_CHECK_DIST   = 4000.0
+	float INCREMENT_DIST = 2000.0
+	float SIDE_CHECK_DIST = 4000.0
 	vector pointOnPlanePath = pathStart
-	vector forwardVec       = Normalize( pathEnd - pathStart )
-	vector rightVec         = AnglesToRight( VectorToAngles( forwardVec ) )
+	vector forwardVec = Normalize( pathEnd - pathStart )
+	vector rightVec = AnglesToRight( VectorToAngles( forwardVec ) )
 
-	while( true )
+	while ( true )
 	{
-		for ( int i = 0 ; i < 3 ; i++ )
+		for ( int i = 0; i < 3; i++ )
 		{
 			vector traceStart = pointOnPlanePath
 			if ( i == 1 )
@@ -662,11 +663,11 @@ vector function Survival_GetPlaneJumpPointOverMap( vector pathStart, vector path
 				return pointOnPlanePath
 			}
 
-			vector traceEnd    = <traceStart.x, traceStart.y, -MAP_EXTENTS>
+			vector traceEnd = < traceStart.x, traceStart.y, -MAP_EXTENTS >
 			TraceResults trace = TraceLine( traceStart, traceEnd, [], TRACE_MASK_PLAYERSOLID, TRACE_COLLISION_GROUP_NONE )
 			if ( trace.fraction < 1.0 && !trace.hitSky && !trace.startSolid )
 			{
-				vector ornull closestTitanNavMesh = NavMesh_ClampPointForHullWithExtents( trace.endPos, FLIGHTPATH_HULL, <1024, 1024, 1024> )
+				vector ornull closestTitanNavMesh = NavMesh_ClampPointForHullWithExtents( trace.endPos, FLIGHTPATH_HULL, < 1024, 1024, 1024 > )
 
 				#if DEBUG_PLANE_PATH
 					DebugDrawLine( traceStart, trace.endPos, COLOR_BLUE, true, 10.0 )
@@ -676,7 +677,7 @@ vector function Survival_GetPlaneJumpPointOverMap( vector pathStart, vector path
 					}
 					else
 					{
-						expect vector(closestTitanNavMesh)
+						expect vector( closestTitanNavMesh )
 						// DebugDrawLine( trace.endPos, closestTitanNavMesh, COLOR_GREEN, true, 10.0 )
 						// DebugDrawSphere( closestTitanNavMesh, 256.0, COLOR_GREEN, true, 10.0 )
 					}
@@ -684,7 +685,7 @@ vector function Survival_GetPlaneJumpPointOverMap( vector pathStart, vector path
 
 				if ( closestTitanNavMesh != null )
 				{
-					expect vector(closestTitanNavMesh)
+					expect vector( closestTitanNavMesh )
 					return pointOnPlanePath
 				}
 			}
@@ -693,28 +694,30 @@ vector function Survival_GetPlaneJumpPointOverMap( vector pathStart, vector path
 		if ( Distance( pointOnPlanePath, pathEnd ) < INCREMENT_DIST )
 			break
 
-		pointOnPlanePath = pointOnPlanePath + (forwardVec * INCREMENT_DIST)
+		pointOnPlanePath = pointOnPlanePath + ( forwardVec * INCREMENT_DIST )
 	}
 
 	return pathStart
 }
 
-void function Survival_RunSinglePlanePath_Thread( array< PlanePathData > paths, int planeIndex = 0 )
+void function Survival_RunSinglePlanePath_Thread( array<PlanePathData> paths, int planeIndex = 0 )
 {
 	FlagClear( "PlaneStartMoving" )
 	FlagClear( "PlaneDoorOpen" )
 	FlagClear( "PlaneAtLaunchPoint" )
 
-	PlanePathData path = paths[0] // This function should only run one plane so just use index 0
+	PlanePathData path = paths[
+		0
+	] // This function should only run one plane so just use index 0
 
 	printt( "Survival_RunSinglePlanePath_Thread", path.startPos )
 
 	entity pathCenter = CreateEntity( "prop_script" )
 	pathCenter.SetValueForModelKey( $"mdl/dev/empty_model.rmdl" )
-	pathCenter.kv.fadedist    = -1
-	pathCenter.kv.renderamt   = 255
+	pathCenter.kv.fadedist = -1
+	pathCenter.kv.renderamt = 255
 	pathCenter.kv.rendercolor = "255 255 255"
-	pathCenter.kv.solid       = 6 // 0 = no collision, 2 = bounding box, 6 = use vPhysics, 8 = hitboxes only
+	pathCenter.kv.solid = 6 // 0 = no collision, 2 = bounding box, 6 = use vPhysics, 8 = hitboxes only
 	pathCenter.SetOrigin( path.centerPos )
 	pathCenter.SetAngles( path.angles )
 	pathCenter.NotSolid()
@@ -725,27 +728,27 @@ void function Survival_RunSinglePlanePath_Thread( array< PlanePathData > paths, 
 	pathCenter.Minimap_SetClampToEdge( true )
 	SetTargetName( pathCenter, "pathCenterEnt" )
 	DispatchSpawn( pathCenter )
-	file.plane.centerEnt       = pathCenter
+	file.plane.centerEnt = pathCenter
 
 	Sur_SetPlaneCenterEnt( pathCenter )
 
 	entity mover = CreateEntity( "script_mover" )
-	mover.e.moverPathPrecached   = true // HACK so it doesn't get deleted
-	mover.kv.solid               = 6
+	mover.e.moverPathPrecached = true // HACK so it doesn't get deleted
+	mover.kv.solid = 6
 	mover.SetValueForModelKey( $"mdl/dev/empty_model.rmdl" )
 	mover.kv.SpawnAsPhysicsMover = 0
 	mover.SetOrigin( path.clampedPlaneStart )
 	mover.SetAngles( path.angles )
 	mover.NotSolid()
 	DispatchSpawn( mover )
-	file.plane.mover              = mover
+	file.plane.mover = mover
 
 	entity plane = CreateEntity( "prop_script" )
 	plane.SetValueForModelKey( SURVIVAL_PLANE_MODEL )
-	plane.kv.fadedist    = -1
-	plane.kv.renderamt   = 255
+	plane.kv.fadedist = -1
+	plane.kv.renderamt = 255
 	plane.kv.rendercolor = "255 255 255"
-	plane.kv.solid       = 6 // 0 = no collision, 2 = bounding box, 6 = use vPhysics, 8 = hitboxes only
+	plane.kv.solid = 6 // 0 = no collision, 2 = bounding box, 6 = use vPhysics, 8 = hitboxes only
 	plane.SetOrigin( path.clampedPlaneStart )
 	plane.SetAngles( path.angles )
 	plane.NotSolid()
@@ -759,7 +762,7 @@ void function Survival_RunSinglePlanePath_Thread( array< PlanePathData > paths, 
 	plane.SetParent( mover )
 	plane.Show()
 
-	if( Playlist() == ePlaylists.fs_haloMod_survival )
+	if ( Playlist() == ePlaylists.fs_haloMod_survival )
 	{
 		entity pelican = CreateEntity( "prop_script" )
 		pelican.kv.solid = 0
@@ -771,11 +774,11 @@ void function Survival_RunSinglePlanePath_Thread( array< PlanePathData > paths, 
 		DispatchSpawn( pelican )
 		pelican.SetParent( plane )
 		pelican.SetModelScale( 13.0 )
-		pelican.SetAbsOrigin( path.clampedPlaneStart + <0,0,-100> )
+		pelican.SetAbsOrigin( path.clampedPlaneStart + < 0, 0, -100 > )
 		plane.Hide()
 	}
-	
-	file.plane.baseEnt           = plane
+
+	file.plane.baseEnt = plane
 
 	plane.EndSignal( "OnDestroy" )
 
@@ -801,8 +804,8 @@ void function Survival_RunSinglePlanePath_Thread( array< PlanePathData > paths, 
 
 	Sur_SetPlaneEnt( plane )
 
-	//if ( IsTestMap() )
-		// FlagSet( "PlaneStartMoving" )
+	// if ( IsTestMap() )
+	// FlagSet( "PlaneStartMoving" )
 
 	file.plane.baseEnt.MakeInvisible()
 	FlagWait( "PlaneStartMoving" )
@@ -871,67 +874,62 @@ void function OpenAndClosePlaneDoor( entity plane, float openDelay, float openDu
 	KickEveryoneOutOfPlane( plane )
 }
 // #if DEVELOPER
-bool function ClientCommand_Flowstate_AssignCustomCharacterFromMenu(entity player, array<string> args)
+bool function ClientCommand_Flowstate_AssignCustomCharacterFromMenu( entity player, array<string> args )
 {
-	if( !IsValid(player) || !IsAlive( player) || args.len() != 1 )
+	if ( !IsValid( player ) || !IsAlive( player ) || args.len() != 1 )
 		return false
 
 	if ( GetConVarInt( "sv_cheats" ) != 1 )
 		return false
 
-	CharacterSelect_AssignCharacter( ToEHI( player ), GetAllCharacters()[5] )
+	CharacterSelect_AssignCharacter( ToEHI( player ), GetAllCharacters()[ 5 ] )
 
 	ItemFlavor playerCharacter = LoadoutSlot_GetItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
 	asset characterSetFile = CharacterClass_GetSetFile( playerCharacter )
 	player.SetPlayerSettingsWithMods( characterSetFile, [] )
 
-	player.TakeOffhandWeapon(OFFHAND_TACTICAL)
-	player.TakeOffhandWeapon(OFFHAND_ULTIMATE)
-	TakeAllPassives(player)
+	player.TakeOffhandWeapon( OFFHAND_TACTICAL )
+	player.TakeOffhandWeapon( OFFHAND_ULTIMATE )
+	TakeAllPassives( player )
 
-	switch( args[0] )
+	switch ( args[ 0 ] )
 	{
 		case "0":
-		player.SetBodyModelOverride( $"mdl/Humans/pilots/w_master_chief.rmdl" )
-		player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_master_chief.rmdl" )
-		break
-		
-		/*case "1":
+			player.SetBodyModelOverride( $"mdl/Humans/pilots/w_master_chief.rmdl" )
+			player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_master_chief.rmdl" )
+			break
+			/*case "1":
 		player.SetBodyModelOverride( $"mdl/Humans/pilots/w_blisk.rmdl" )
 		player.SetArmsModelOverride( $"mdl/Humans/pilots/pov_blisk.rmdl" )
 		break*/
-		
-		case "2":
-		player.SetBodyModelOverride( $"mdl/Humans/pilots/w_phantom.rmdl" )
-		player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_phantom.rmdl" )
-		break
-		
-		case "3":
-		player.SetBodyModelOverride( $"mdl/Humans/pilots/w_amogino.rmdl" )
-		player.SetArmsModelOverride( $"mdl/dev/empty_model.rmdl" )
-		break
 
-		// case "4":
-		// player.SetBodyModelOverride( $"mdl/Humans/pilots/w_petergriffing.rmdl" )
-		// player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_petergriffing.rmdl" )
-		// break
-		
+		case "2":
+			player.SetBodyModelOverride( $"mdl/Humans/pilots/w_phantom.rmdl" )
+			player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_phantom.rmdl" )
+			break
+
+		case "3":
+			player.SetBodyModelOverride( $"mdl/Humans/pilots/w_amogino.rmdl" )
+			player.SetArmsModelOverride( $"mdl/dev/empty_model.rmdl" )
+			break
+			// case "4":
+			// player.SetBodyModelOverride( $"mdl/Humans/pilots/w_petergriffing.rmdl" )
+			// player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_petergriffing.rmdl" )
+			// break
+
 		case "5":
-		player.SetBodyModelOverride( $"mdl/Humans/pilots/w_rhapsody.rmdl" )
-		player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_rhapsody.rmdl" )
-		break
-		
-		/*case "6":
+			player.SetBodyModelOverride( $"mdl/Humans/pilots/w_rhapsody.rmdl" )
+			player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_rhapsody.rmdl" )
+			break
+			/*case "6":
 		player.SetBodyModelOverride( $"mdl/Humans/pilots/w_ash_legacy.rmdl" )
 		player.SetArmsModelOverride( $"mdl/Humans/pilots/pov_ash_legacy.rmdl" )
 		break*/
-		
-		// case "7":
-		// player.SetBodyModelOverride( $"mdl/Humans/pilots/w_cj.rmdl" )
-		// player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_amogino.rmdl" )
-		// break
-		
-		/*case "8":
+			// case "7":
+			// player.SetBodyModelOverride( $"mdl/Humans/pilots/w_cj.rmdl" )
+			// player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_amogino.rmdl" )
+			// break
+			/*case "8":
 		player.SetBodyModelOverride( $"mdl/Humans/pilots/w_jackcooper.rmdl" )
 		player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_jackcooper.rmdl" )
 		break
@@ -940,41 +938,36 @@ bool function ClientCommand_Flowstate_AssignCustomCharacterFromMenu(entity playe
 		player.SetBodyModelOverride( $"mdl/Humans/pilots/pilot_medium_loba.rmdl" )
 		player.SetArmsModelOverride( $"mdl/Humans/pilots/pov_pilot_medium_loba.rmdl" )
 		break*/
-		
-		// case "10":
-		// player.SetBodyModelOverride( $"mdl/Humans/pilots/pilot_heavy_revenant.rmdl" )
-		// player.SetArmsModelOverride( $"mdl/Humans/pilots/pov_pilot_heavy_revenant.rmdl" )
-		// break
+			// case "10":
+			// player.SetBodyModelOverride( $"mdl/Humans/pilots/pilot_heavy_revenant.rmdl" )
+			// player.SetArmsModelOverride( $"mdl/Humans/pilots/pov_pilot_heavy_revenant.rmdl" )
+			// break
+			// case "11": //loba ss
+			// player.SetBodyModelOverride( $"mdl/Humans/pilots/pilot_medium_loba_swimsuit.rmdl" )
+			// player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_loba_swimsuit.rmdl" )
+			// break
 
-		// case "11": //loba ss
-		// player.SetBodyModelOverride( $"mdl/Humans/pilots/pilot_medium_loba_swimsuit.rmdl" )
-		// player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_loba_swimsuit.rmdl" )
-		// break
-		
 		case "12": // ballistic
-		player.SetBodyModelOverride( $"mdl/Humans/pilots/ballistic_base_w.rmdl" )
-		player.SetArmsModelOverride( $"mdl/Humans/pilots/ballistic_base_v.rmdl" )
-		break
-		
-		/*case "13": // mrvn
+			player.SetBodyModelOverride( $"mdl/Humans/pilots/ballistic_base_w.rmdl" )
+			player.SetArmsModelOverride( $"mdl/Humans/pilots/ballistic_base_v.rmdl" )
+			break
+			/*case "13": // mrvn
 		player.SetBodyModelOverride( $"mdl/flowstate_custom/w_marvin.rmdl" )
 		player.SetArmsModelOverride( $"mdl/Humans/pilots/ptpov_amogino.rmdl" )
 		break*/
-
-		// case "14": // gojo
-		// player.SetBodyModelOverride( $"mdl/flowstate_custom/w_gojo.rmdl" )
-		// player.SetArmsModelOverride( $"mdl/flowstate_custom/ptpov_gojo.rmdl" )
-		// break
-
-		// case "15": // naruto
-		// player.SetBodyModelOverride( $"mdl/flowstate_custom/w_naruto.rmdl" )
-		// player.SetArmsModelOverride( $"mdl/flowstate_custom/ptpov_naruto.rmdl" )
-		// break
+			// case "14": // gojo
+			// player.SetBodyModelOverride( $"mdl/flowstate_custom/w_gojo.rmdl" )
+			// player.SetArmsModelOverride( $"mdl/flowstate_custom/ptpov_gojo.rmdl" )
+			// break
+			// case "15": // naruto
+			// player.SetBodyModelOverride( $"mdl/flowstate_custom/w_naruto.rmdl" )
+			// player.SetArmsModelOverride( $"mdl/flowstate_custom/ptpov_naruto.rmdl" )
+			// break
 
 		case "16": // pete
-		player.SetBodyModelOverride( $"mdl/flowstate_custom/w_pete_mri.rmdl" )
-		player.SetArmsModelOverride( $"mdl/flowstate_custom/ptpov_pete_mri.rmdl" )
-		break
+			player.SetBodyModelOverride( $"mdl/flowstate_custom/w_pete_mri.rmdl" )
+			player.SetArmsModelOverride( $"mdl/flowstate_custom/ptpov_pete_mri.rmdl" )
+			break
 	}
 
 	// player.TakeOffhandWeapon(OFFHAND_MELEE)
@@ -1009,44 +1002,47 @@ void function Sequence_Playing()
 
 	FlagSet( "GamePlaying" )
 
-	if( !GetCurrentPlaylistVarBool( "deathfield_starts_in_prematch", false ) )
+	if ( !GetCurrentPlaylistVarBool( "deathfield_starts_in_prematch", false ) )
 		thread SURVIVAL_RunArenaDeathField()
 
 	// if( Survival_AirdroppedCarePackagesEnabled() )
-		// thread AirdropLogic()
+	// thread AirdropLogic()
 
 	foreach ( entity player in GetPlayerArray() )
 	{
 		player.StopObserverMode()
 		Survival_ClearPrematchSettings( player )
-		
-		if( !IsAlive( player ) )
+
+		if ( !IsAlive( player ) )
 			DecideRespawnPlayer_Retail( player )
 	}
 
 	// Set settings for the drop-in
 	bool shouldSetDropSettings = true
-	if ( Gamemode() == eGamemodes.WINTEREXPRESS || Playlist() == ePlaylists.survival_dev || Playlist() == ePlaylists.dev_default || GetCurrentPlaylistVarBool( "is_practice_map", false ) || Playlist() == ePlaylists.fs_movementrecorder )
+	if (
+		Gamemode() == eGamemodes.WINTEREXPRESS || Playlist() == ePlaylists.survival_dev || Playlist() == ePlaylists.dev_default ||
+		GetCurrentPlaylistVarBool( "is_practice_map", false ) || Playlist() == ePlaylists.fs_movementrecorder
+	)
 		shouldSetDropSettings = false
-	
+
 	if ( shouldSetDropSettings )
 	{
 		foreach ( entity player in GetPlayerArray() )
 			SetPlayerIntroDropSettings( player )
 	}
-	
+
 	FlagClear( "PlaneStartMoving" )
 	FlagClear( "PlaneDoorOpen" )
 	FlagClear( "PlaneAtLaunchPoint" )
 
-	foreach( entity player in GetPlayerArray() )
+	foreach ( entity player in GetPlayerArray() )
 	{
 		player.ClearParent()
 		ClearPlayerPlaneViewMode( player )
 		player.p.survivalLandedOnGround = false
 	}
 
-	if( GetCurrentPlaylistVarBool( "jump_from_plane_enabled", true ) )
+	if ( GetCurrentPlaylistVarBool( "jump_from_plane_enabled", true ) )
 	{
 		waitthread Survival_PutPlayersInPlane()
 	}
@@ -1056,28 +1052,28 @@ void function Sequence_Playing()
 
 	thread CircleRemainingTimeChatter_Think()
 
-	if( GetCurrentPlaylistVarBool( "lsm_mod11", false ) )
+	if ( GetCurrentPlaylistVarBool( "lsm_mod11", false ) )
 	{
-		while( GetPlayerArray().len() < 2 )
+		while ( GetPlayerArray().len() < 2 )
 		{
 			WaitFrame()
 		}
-	} 
+	}
 	else if ( !GetCurrentPlaylistVarBool( "match_ending_enabled", true ) || GetConVarInt( "mp_enablematchending" ) < 1 )
 	{
 		WaitForever() // match never ending
 	}
-	
+
 	while ( GetGameState() == eGameState.Playing )
 	{
 		if ( GetNumTeamsRemaining() <= 1 )
 		{
 			int winnerTeam
-			if( GetTeamsForPlayers( GetPlayerArray_AliveConnected() ).len() > 0 )
-				winnerTeam = GetTeamsForPlayers( GetPlayerArray_AliveConnected() )[0]
+			if ( GetTeamsForPlayers( GetPlayerArray_AliveConnected() ).len() > 0 )
+				winnerTeam = GetTeamsForPlayers( GetPlayerArray_AliveConnected() )[ 0 ]
 			else
 				winnerTeam = -1
-			
+
 			level.nv.winningTeam = winnerTeam
 
 			SetGameState( eGameState.WinnerDetermined )
@@ -1091,19 +1087,19 @@ void function Sequence_Playing()
 
 void function CircleRemainingTimeChatter_Think()
 {
-	while( true )
+	while ( true )
 	{
 		wait 1.0
 
 		int remainingTime = int( GetGlobalNetTime( "nextCircleStartTime" ) - Time() )
 
-		if( remainingTime < 0 )
+		if ( remainingTime < 0 )
 			continue
-		
-		string line = ""
-		array< int > alreadySaidTeam = []
 
-		switch( remainingTime )
+		string line = ""
+		array<int> alreadySaidTeam = []
+
+		switch ( remainingTime )
 		{
 			case 60:
 				line = "bc_circleMovesNag1Min"
@@ -1122,25 +1118,25 @@ void function CircleRemainingTimeChatter_Think()
 				break
 		}
 
-		if( line == "" )
+		if ( line == "" )
 			continue
 
-		foreach( player in GetPlayerArray_Alive() )
+		foreach ( player in GetPlayerArray_Alive() )
 		{
-			if( !IsValid( player ) )
+			if ( !IsValid( player ) )
 				continue
 
-			if( alreadySaidTeam.contains( player.GetTeam() ) )
+			if ( alreadySaidTeam.contains( player.GetTeam() ) )
 				continue
 
 			alreadySaidTeam.append( player.GetTeam() )
 			string distance = ""
 			entity speaker = GetPlayerArrayOfTeam_Alive( player.GetTeam() ).getrandom()
 
-			if( SURVIVAL_PosInSafeZone( speaker.GetOrigin() ) )
+			if ( SURVIVAL_PosInSafeZone( speaker.GetOrigin() ) )
 				continue
 
-			if( Distance( SURVIVAL_GetSafeZoneCenter(), speaker.GetOrigin() ) >= FAR_FROM_CIRCLE_DISTANCE * 17500 )
+			if ( Distance( SURVIVAL_GetSafeZoneCenter(), speaker.GetOrigin() ) >= FAR_FROM_CIRCLE_DISTANCE * 17500 )
 				distance = "_far"
 			else
 				distance = "_close"
@@ -1157,16 +1153,15 @@ void function Sequence_WinnerDetermined()
 	foreach ( player in GetPlayerArray() )
 	{
 		MakeInvincible( player )
-		//Remote_CallFunction_NonReplay( player, "ServerCallback_PlayMatchEndMusic" )
+		// Remote_CallFunction_NonReplay( player, "ServerCallback_PlayMatchEndMusic" )
 		Remote_CallFunction_ByRef( player, "ServerCallback_PlayMatchEndMusic" )
 		Remote_CallFunction_NonReplay( player, "ServerCallback_MatchEndAnnouncement", player.GetTeam() == GetWinningTeam(), GetWinningTeam() )
 
-		if( Bleedout_IsBleedingOut( player ) )
+		if ( Bleedout_IsBleedingOut( player ) )
 		{
 			player.Signal( "BleedOut_OnRevive" )
 			player.Signal( "OnContinousUseStopped" )
 		}
-			
 	}
 
 	thread SurvivalCommentary_HostAnnounce( eSurvivalCommentaryBucket.WINNER, 3.0 )
@@ -1208,11 +1203,11 @@ void function Sequence_Epilogue()
 
 		Remote_CallFunction_ByRef( player, "ServerCallback_ShowWinningSquadSequence" )
 	}
-	
-	if( GetCurrentPlaylistVarBool( "survival_server_restart_after_end", false ) )
+
+	if ( GetCurrentPlaylistVarBool( "survival_server_restart_after_end", false ) )
 	{
 		wait GetCurrentPlaylistVarFloat( "survival_server_restart_after_end_time", 30 )
-		
+
 		GameRules_ChangeMap( GetMapName(), GameRules_GetGameMode() )
 	}
 }
@@ -1231,7 +1226,7 @@ void function UpdateMatchSummaryPersistentVars( int team )
 			if ( i >= maxTrackedSquadMembers )
 				continue
 
-			entity statMember = squadMembers[i]
+			entity statMember = squadMembers[ i ]
 			GameSummarySquadData statSummaryData = GameSummary_GetPlayerData( statMember )
 
 			teamMember.SetPersistentVar( "lastGameSquadStats[" + i + "].eHandle", statMember.GetEncodedEHandle() )
@@ -1254,17 +1249,15 @@ void function HandleSquadElimination( int team )
 	foreach ( player in GetPlayerArray() )
 		Remote_CallFunction_NonReplay( player, "ServerCallback_SquadEliminated", team )
 
-	array< table< int, var > > squadData
-	array< entity > squadList = GetPlayerArrayOfTeam( team )
+	array<table<int, var> > squadData
+	array<entity> squadList = GetPlayerArrayOfTeam( team )
 
 	foreach ( squadPlayer in squadList )
 	{
 		squadData.append( LiveAPI_GetPlayerIdentityTable( squadPlayer ) )
 	}
 
-	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.squadEliminated,
-		[ squadData ], [ 3/*players*/ ]
-	)
+	LiveAPI_WriteLogUsingDefinedFields( eLiveAPI_EventTypes.squadEliminated, [ squadData ], [ 3 /* players */ ] )
 }
 
 // Fully doomed, no chance to respawn, game over
@@ -1280,11 +1273,11 @@ void function OnPlayerDamaged( entity victim, var damageInfo )
 {
 	if ( !IsValid( victim ) || !victim.IsPlayer() || Bleedout_IsBleedingOut( victim ) )
 		return
-	
+
 	entity attacker = InflictorOwner( DamageInfo_GetAttacker( damageInfo ) )
-	
+
 	int sourceId = DamageInfo_GetDamageSourceIdentifier( damageInfo )
-	
+
 	// #if DEVELOPER
 	// Warning( "OnPlayerDamaged " + victim )
 	// #endif
@@ -1296,7 +1289,7 @@ void function OnPlayerDamaged( entity victim, var damageInfo )
 	int currentHealth = victim.GetHealth()
 	if ( !( DamageInfo_GetCustomDamageType( damageInfo ) & DF_BYPASS_SHIELD ) )
 		currentHealth += victim.GetShieldHealth()
-	
+
 	vector damagePosition = DamageInfo_GetDamagePosition( damageInfo )
 	int damageType = DamageInfo_GetCustomDamageType( damageInfo )
 	entity weapon = DamageInfo_GetWeapon( damageInfo )
@@ -1304,7 +1297,7 @@ void function OnPlayerDamaged( entity victim, var damageInfo )
 	TakingFireDialogue( attacker, victim, weapon )
 }
 
-//Centralized start bleedout
+// Centralized start bleedout
 int function CodeCallback_KillDamagePlayerOrNPC( entity ent, var damageInfo, int actualTotalDamage )
 {
 	entity damagedEnt = ent
@@ -1312,34 +1305,32 @@ int function CodeCallback_KillDamagePlayerOrNPC( entity ent, var damageInfo, int
 	if ( !damagedEnt.IsPlayer() )
 		return 0
 
-	int damageType   = DamageInfo_GetCustomDamageType( damageInfo )
-	entity attacker  = GetAttackerOrLastAttacker( ent, damageInfo )
+	int damageType = DamageInfo_GetCustomDamageType( damageInfo )
+	entity attacker = GetAttackerOrLastAttacker( ent, damageInfo )
 	bool isForceKill = DamageInfo_GetForceKill( damageInfo )
 	// damagedEnt.p.PIN_VictimWeapon = damagedEnt.GetActiveWeapon( eActiveInventorySlot.mainHand )
 
-	if ( !Bleedout_IsBleedingOut( damagedEnt )
-			&& DamageInfo_GetDamageSourceIdentifier( damageInfo ) != eDamageSourceId.fall
-			&& !( damageType & DF_SKIPS_DOOMED_STATE )
-			&& !isForceKill )
+	if (
+		!Bleedout_IsBleedingOut( damagedEnt ) && DamageInfo_GetDamageSourceIdentifier( damageInfo ) != eDamageSourceId.fall && !( damageType & DF_SKIPS_DOOMED_STATE )
+		&& !isForceKill
+	)
 	{
 		// StatsHook_OnDoomingDamage( damagedEnt, attacker, damageInfo )
 		// WeaponStatsHook_OnDownEnemy( damagedEnt, attacker, damageInfo )
 
 		if ( attacker.IsPlayer() && attacker != damagedEnt )
 		{
-			if( Playlist() == ePlaylists.fs_haloMod_survival )
+			if ( Playlist() == ePlaylists.fs_haloMod_survival )
 				HisWattsons_HaloModFFA_KillStreakAnnounce( attacker )
-			
+
 			// AddGameSummaryKnockdown( attacker, ent, 1, damageInfo )
 
 			foreach ( entity assistCreditPlayer, float assistTime in ent.p.playerToTimeThatAssistCreditLastsTable )
 			{
 				if ( !IsValid( assistCreditPlayer ) )
 					continue
-
 				// if ( assistCreditPlayer.p.hasMatchParticipationEnded )
-					// continue
-
+				// continue
 				// AddGameSummaryKnockdownAssist ( assistCreditPlayer, ent, 1  )
 			}
 		}
@@ -1350,27 +1341,35 @@ int function CodeCallback_KillDamagePlayerOrNPC( entity ent, var damageInfo, int
 			{
 				foreach ( player in GetPlayerArray() )
 				{
-					Remote_CallFunction_Replay( player, "ServerCallback_OnEnemyDowned", attacker, damagedEnt, DamageInfo_GetCustomDamageType( damageInfo ), DamageInfo_GetDamageSourceIdentifier( damageInfo ) )	
+					Remote_CallFunction_Replay(
+						player,
+						"ServerCallback_OnEnemyDowned",
+						attacker,
+						damagedEnt,
+						DamageInfo_GetCustomDamageType( damageInfo ),
+						DamageInfo_GetDamageSourceIdentifier( damageInfo )
+					)
 				}
 
-				if( attacker.IsPlayer() && IsPlaylistAllowedForDefaultKillNotifications() )
+				if ( attacker.IsPlayer() && IsPlaylistAllowedForDefaultKillNotifications() )
 					AddPlayerScore( attacker, "Sur_DownedPilot", damagedEnt )
 
-				
-				if( attacker.IsPlayer() && Playlist() == ePlaylists.fs_scenarios )
+				if ( attacker.IsPlayer() && Playlist() == ePlaylists.fs_scenarios )
 					FS_Scenarios_UpdatePlayerScore( attacker, FS_ScoreType.DOWNED, damagedEnt )
 			}
 
 			damagedEnt.p.playerToTimeThatAssistCreditLastsTable = GetLatestAssistingPlayersFromSameTeam( damagedEnt, attacker )
 			DamageInfo_AddCustomDamageType( damageInfo, DF_KNOCKDOWN )
 
-			// add knockdown to the latest damage history entry, it wasn't added earlier because we no longer know that we are going to be knocked down where the histroy is stored.
+			// add knockdown to the latest damage history entry, it wasn't added earlier because
+			// we no longer know that we are going to be knocked down where the histroy is stored.
 			// Assert( ent.e.recentDamageHistory.len() > 0, "recentDamageHistory didn't have any history when it should" )
-			if( ent.e.recentDamageHistory.len() == 0 )
+			if ( ent.e.recentDamageHistory.len() == 0 )
 			{
-				Warning( "recentDamageHistory didn't have any history when it should. Len: " + ent.e.recentDamageHistory.len() ) //Cafe
-			} else
-				ent.e.recentDamageHistory[0].damageType = ent.e.recentDamageHistory[0].damageType | DF_KNOCKDOWN
+				Warning( "recentDamageHistory didn't have any history when it should. Len: " + ent.e.recentDamageHistory.len() ) // Cafe
+			}
+			else
+				ent.e.recentDamageHistory[ 0 ].damageType = ent.e.recentDamageHistory[ 0 ].damageType | DF_KNOCKDOWN
 
 			if ( attacker.IsPlayer() )
 				EmitSoundOnEntityExceptToPlayer( damagedEnt, attacker, KNOCKED_SOUND )
@@ -1380,14 +1379,14 @@ int function CodeCallback_KillDamagePlayerOrNPC( entity ent, var damageInfo, int
 			Bleedout_StartPlayerBleedout( damagedEnt, attacker, damageInfo )
 			damagedEnt.SetNPCPriorityOverride( 1 )
 
-			//TODO - the follow can cause Callbacks_OnPlayerKillDamage below to be skipped
+			// TODO - the follow can cause Callbacks_OnPlayerKillDamage below to be skipped
 			return damagedEnt.GetMaxHealth()
 		}
 
-		//After this is full team bleedout. Cafe
-		thread Delayed_TryEliminateTeammates( damagedEnt, attacker ) //Now we ensure it will be triggered only one time. Cafe
+		// After this is full team bleedout. Cafe
+		thread Delayed_TryEliminateTeammates( damagedEnt, attacker ) // Now we ensure it will be triggered only one time. Cafe
 
-		if( attacker.IsPlayer() )
+		if ( attacker.IsPlayer() )
 		{
 			damagedEnt.p.playerToTimeThatAssistCreditLastsTable = GetLatestAssistingPlayersFromSameTeam( damagedEnt, attacker )
 		}
@@ -1399,17 +1398,16 @@ int function CodeCallback_KillDamagePlayerOrNPC( entity ent, var damageInfo, int
 	return 0
 }
 
-
 bool function ShouldDoBleedout( entity damagedEnt )
 {
 	#if DEVELOPER
-	Warning( "ShouldDoBleedout " + damagedEnt )
+		Warning( "ShouldDoBleedout " + damagedEnt )
 	#endif
 
-	if ( !GetCurrentPlaylistVarBool( "bleedout_enabled", false ) ) //Bleedout system will remain disabled by default. Cafe
+	if ( !GetCurrentPlaylistVarBool( "bleedout_enabled", false ) ) // Bleedout system will remain disabled by default. Cafe
 		return false
 
-	if( GetCurrentPlaylistVarBool( "is_practice_map", false ) ) //Don't enable bleedout logic in practice maps made by the community. Cafe
+	if ( GetCurrentPlaylistVarBool( "is_practice_map", false ) ) // Don't enable bleedout logic in practice maps made by the community. Cafe
 		return false
 
 	if ( !IsValid( damagedEnt ) )
@@ -1430,9 +1428,7 @@ bool function ShouldDoBleedout( entity damagedEnt )
 		return true
 
 	return false
-
 }
-
 
 void function Delayed_TryEliminateTeammates( entity victim, entity attacker = null )
 {
@@ -1440,53 +1436,49 @@ void function Delayed_TryEliminateTeammates( entity victim, entity attacker = nu
 	foreach ( player in GetPlayerArrayOfTeam( victim.GetTeam() ) )
 	{
 		wait 0.1
-		if( !IsValid( player ) ) //
+		if ( !IsValid( player ) ) //
 			continue
-			
-		if ( GetGameState() <= eGameState.Playing &&
-				IsAlive( player ) &&
-				player != victim &&
-				Bleedout_IsBleedingOut( player ) &&
-						!Bleedout_AnyOtherSquadmatesAliveAndNotBleedingOut( player ) && Playlist() != ePlaylists.fs_duckhunt &&
-				!Bleedout_GetSelfResEnabled( player ) &&
-				!Bleedout_CanTeammatesSelfRevive( player )
-				)
+
+		if (
+			GetGameState() <= eGameState.Playing && IsAlive( player ) && player != victim && Bleedout_IsBleedingOut( player ) &&
+			!Bleedout_AnyOtherSquadmatesAliveAndNotBleedingOut( player ) && Playlist() != ePlaylists.fs_duckhunt && !Bleedout_GetSelfResEnabled( player ) &&
+			!Bleedout_CanTeammatesSelfRevive( player )
+		)
 		{
 			Bleedout_PlayerDiesFromBleedout( player )
 			bleedingMatesKilled++
 		}
 	}
-	
-	if( !IsValid( attacker ) )
+
+	if ( !IsValid( attacker ) )
 		return
 
 	EndSignal( attacker, "OnDestroy" )
 	wait 0.1
-	
-	
-	if( !IsValid( attacker ) || !IsValid( victim ) ) //check again since waited frames...
+
+	if ( !IsValid( attacker ) || !IsValid( victim ) ) // check again since waited frames...
 		return
 
-	if( attacker.IsPlayer() && bleedingMatesKilled != 0 ) //Squad wipe logic should only be triggered if there are not bleeding teammates
+	if ( attacker.IsPlayer() && bleedingMatesKilled != 0 ) // Squad wipe logic should only be triggered if there are not bleeding teammates
 	{
-		if( IsPlaylistAllowedForDefaultKillNotifications() )
+		if ( IsPlaylistAllowedForDefaultKillNotifications() )
 		{
 			array<entity> teammates = GetPlayerArrayOfTeam_Alive( attacker.GetTeam() )
-			foreach( entity teammate in teammates )
+			foreach ( entity teammate in teammates )
 			{
 				AddPlayerScore( teammate, "Sur_SquadWipe", victim, teammate == attacker ? "killer" : "" )
 			}
 		}
-		
+
 		foreach ( func in file.Callbacks_OnAttackerSquadWipe )
 			func( victim, attacker )
-	} 
-	else if( attacker.IsPlayer() && bleedingMatesKilled == 0 )
+	}
+	else if ( attacker.IsPlayer() && bleedingMatesKilled == 0 )
 	{
-		if( IsPlaylistAllowedForDefaultKillNotifications() && GetCurrentPlaylistVarBool( "flowstate_rat_wipe_notification", false ) )
+		if ( IsPlaylistAllowedForDefaultKillNotifications() && GetCurrentPlaylistVarBool( "flowstate_rat_wipe_notification", false ) )
 		{
 			array<entity> teammates = GetPlayerArrayOfTeam_Alive( attacker.GetTeam() )
-			foreach( entity teammate in teammates )
+			foreach ( entity teammate in teammates )
 			{
 				AddPlayerScore( teammate, "Sur_SquadWipeRat", victim, teammate == attacker ? "killer" : "" )
 			}
@@ -1503,45 +1495,43 @@ void function Delayed_TryClearTeam( int team )
 
 	foreach ( p in GetPlayerArrayOfTeam( team ) )
 	{
-		if ( IsAlive( p ) &&
-				Bleedout_IsBleedingOut( p ) &&
-						!Bleedout_AnyOtherSquadmatesAliveAndNotBleedingOut( p ) && Playlist() != ePlaylists.fs_duckhunt &&
-				!Bleedout_IsPlayerSelfReviving( p ) &&
-				!Bleedout_CanTeammatesSelfRevive( p ) )
+		if (
+			IsAlive( p ) && Bleedout_IsBleedingOut( p ) && !Bleedout_AnyOtherSquadmatesAliveAndNotBleedingOut( p ) && Playlist() != ePlaylists.fs_duckhunt &&
+			!Bleedout_IsPlayerSelfReviving( p ) && !Bleedout_CanTeammatesSelfRevive( p )
+		)
 		{
 			Bleedout_PlayerDiesFromBleedout( p )
 		}
 	}
-
 	// OnPlayerKilled_Winner()
 }
 
 void function EnemyDownedDialogue( entity attacker, entity victim )
 {
-	if( !attacker.IsPlayer() || attacker == victim )
+	if ( !attacker.IsPlayer() || attacker == victim )
 		return
-	
+
 	attacker.p.downedEnemy++
 
 	string dialogue = ""
 	float delay = 2
 	float anotherDelay = 10
-	if( Time() <= anotherDelay )
+	if ( Time() <= anotherDelay )
 		attacker.p.lastDownedEnemyTime -= anotherDelay // rare
-	
+
 	float time = Time() - attacker.p.lastDownedEnemyTime
 	int currentDownedEnemy = attacker.p.downedEnemy
 
-	if( attacker.p.downedEnemy > 1 )
+	if ( attacker.p.downedEnemy > 1 )
 		dialogue = "bc_iDownedMultiple"
-	else if( time <= anotherDelay )
+	else if ( time <= anotherDelay )
 		dialogue = "bc_iDownedAnotherEnemy"
 	else
 		dialogue = "bc_iDownedAnEnemy"
 
 	wait delay
 
-	if( attacker.p.downedEnemy == currentDownedEnemy )
+	if ( attacker.p.downedEnemy == currentDownedEnemy )
 	{
 		PlayBattleChatterLineToSpeakerAndTeam( attacker, dialogue )
 		attacker.p.downedEnemy = 0
@@ -1551,7 +1541,7 @@ void function EnemyDownedDialogue( entity attacker, entity victim )
 
 void function TakingFireDialogue( entity attacker, entity victim, entity weapon )
 {
-	if( !attacker.IsPlayer() || !victim.IsPlayer() || attacker == victim )
+	if ( !attacker.IsPlayer() || !victim.IsPlayer() || attacker == victim )
 		return
 
 	float returnTime = 30
@@ -1559,47 +1549,46 @@ void function TakingFireDialogue( entity attacker, entity victim, entity weapon 
 	int attackerTeam = attacker.GetTeam()
 
 	bool inTime = false
-	foreach( player in GetPlayerArrayOfTeam( victim.GetTeam() ) )
+	foreach ( player in GetPlayerArrayOfTeam( victim.GetTeam() ) )
 	{
-		if( !IsValid(player) )
+		if ( !IsValid( player ) )
 			continue
-		
-		if( !(attackerTeam in player.p.attackedTeam) )
+
+		if ( !( attackerTeam in player.p.attackedTeam ) )
 			player.p.attackedTeam[ attackerTeam ] <- -returnTime
-		
-		if( attackerTeam in player.p.attackedTeam && Time() - player.p.attackedTeam[ attackerTeam ] <= returnTime )
+
+		if ( attackerTeam in player.p.attackedTeam && Time() - player.p.attackedTeam[ attackerTeam ] <= returnTime )
 			inTime = true
 	}
 
-	if( IsValid(weapon) )
+	if ( IsValid( weapon ) )
 	{
-		if( Distance( attacker.GetOrigin(), victim.GetOrigin() ) >= 4000 && Time() - victim.p.attackedTeam[ attackerTeam ] >= farTime )
+		if ( Distance( attacker.GetOrigin(), victim.GetOrigin() ) >= 4000 && Time() - victim.p.attackedTeam[ attackerTeam ] >= farTime )
 			PlayBattleChatterLineToSpeakerAndTeam( attacker, "bc_damageEnemy" )
-		else if( !inTime )
+		else if ( !inTime )
 			PlayBattleChatterLineToSpeakerAndTeam( attacker, "bc_engagingEnemy" )
 	}
 
-	foreach( player in GetPlayerArrayOfTeam( victim.GetTeam() ) )
+	foreach ( player in GetPlayerArrayOfTeam( victim.GetTeam() ) )
 	{
-		if( attackerTeam in player.p.attackedTeam )
+		if ( attackerTeam in player.p.attackedTeam )
 			player.p.attackedTeam[ attackerTeam ] = Time()
 	}
 
-	if( inTime )
+	if ( inTime )
 		return
 
 	int attackerTotalTeam = 0
-	foreach( team, time in victim.p.attackedTeam )
-		if( Time() - time < returnTime )
+	foreach ( team, time in victim.p.attackedTeam )
+		if ( Time() - time < returnTime )
 			attackerTotalTeam++
-	
-	if( attackerTotalTeam > 1 )
+
+	if ( attackerTotalTeam > 1 )
 		PlayBattleChatterLineToSpeakerAndTeam( victim, "bc_anotherSquadAttackingUs" )
+	else if ( weapon == null )
+		PlayBattleChatterLineToSpeakerAndTeam( victim, "bc_takingDamage" )
 	else
-		if( weapon == null )
-			PlayBattleChatterLineToSpeakerAndTeam( victim, "bc_takingDamage" )
-		else
-			PlayBattleChatterLineToSpeakerAndTeam( victim, "bc_takingFire" )
+		PlayBattleChatterLineToSpeakerAndTeam( victim, "bc_takingFire" )
 }
 
 array<ConsumableInventoryItem> function GetAllDroppableItems( entity player )
@@ -1690,15 +1679,14 @@ void function OnPlayerKilled_DropLoot( entity player, entity attacker, var damag
 		thread SURVIVAL_Death_DropLoot( player, damageInfo )
 }
 
-
 void function Flowstate_TryUpgradeEvoOnKill( entity victim, entity attacker, var damageInfo )
 {
-	if( !GetCurrentPlaylistVarBool( "flowstate_evo_shields", false ) )
+	if ( !GetCurrentPlaylistVarBool( "flowstate_evo_shields", false ) )
 		return
 
-	if( !IsAlive( attacker ) )
+	if ( !IsAlive( attacker ) )
 		return
-	
+
 	EvoCurrentShieldToNextTier( damageInfo, attacker )
 }
 
@@ -1709,12 +1697,12 @@ void function OnPlayerKilled( entity victim, entity attacker, var damageInfo )
 
 	int attackerEHandle = -1
 	int victimEHandle = -1
-	
-	if( attacker.IsPlayer() && !IsFiringRangeGameMode() )
+
+	if ( attacker.IsPlayer() && !IsFiringRangeGameMode() )
 	{
 		attackerEHandle = attacker ? attacker.GetEncodedEHandle() : -1
 		victimEHandle = victim ? victim.GetEncodedEHandle() : -1
-		
+
 		Flowstate_TryUpgradeEvoOnKill( victim, attacker, damageInfo )
 	}
 
@@ -1725,22 +1713,22 @@ void function OnPlayerKilled( entity victim, entity attacker, var damageInfo )
 		thread function() : ( victim )
 		{
 			wait GetDeathCamLength()
-			
-			if( !IsValid(victim) )
+
+			if ( !IsValid( victim ) )
 				return
-			
-			//SetRandomStagingPositionForPlayer( victim )
+
+			// SetRandomStagingPositionForPlayer( victim )
 			DecideRespawnPlayer( victim )
 		}()
 
 		return
 	}
-	
+
 	int victimTeamNum = victim.GetTeam()
 	array<entity> victimTeam = GetPlayerArrayOfTeam_Alive( victimTeamNum )
 	bool teamEliminated = victimTeam.len() == 0
 	bool canPlayerBeRespawned = PlayerRespawnEnabled() && !teamEliminated
-	
+
 	// PlayerFullyDoomed MUST be called before HandleSquadElimination
 	// HandleSquadElimination accesses player.p.respawnChanceExpiryTime which is set by PlayerFullyDoomed
 	// if it isn't called in this order, the survivalTime will be 0
@@ -1748,23 +1736,23 @@ void function OnPlayerKilled( entity victim, entity attacker, var damageInfo )
 	{
 		PlayerFullyDoomed( victim )
 	}
-	
+
 	if ( teamEliminated )
 		HandleSquadElimination( victimTeamNum )
 
-	//Disable until I debug it, Idk what this is for rn. Cafe
+	// Disable until I debug it, Idk what this is for rn. Cafe
 	// // Restore weapons for deathbox
 	// if ( victim.p.storedWeapons.len() > 0 )
-		// RetrievePilotWeapons( victim )
-	
+	// RetrievePilotWeapons( victim )
+
 	thread EnemyKilledDialogue( attacker, victimTeamNum, victim )
 }
 
 void function EnemyKilledDialogue( entity attacker, int victimTeam, entity victim )
 {
-	if( !attacker.IsPlayer() || attacker == victim )
+	if ( !attacker.IsPlayer() || attacker == victim )
 		return
-	
+
 	attacker.p.killedEnemy++
 
 	string dialogue = ""
@@ -1773,13 +1761,13 @@ void function EnemyKilledDialogue( entity attacker, int victimTeam, entity victi
 	float delay = 2
 	int currentKilledEnemy = attacker.p.killedEnemy
 
-	if( GetPlayerArrayOfTeam_Alive( victimTeam ).len() == 0 )
+	if ( GetPlayerArrayOfTeam_Alive( victimTeam ).len() == 0 )
 	{
 		dialogue = "bc_squadTeamWipe"
 		responseName = "bc_congratsKill"
 		responsePlayer = TryFindSpeakingPlayerOnTeamDisallowSelf( attacker.GetTeam(), attacker )
 	}
-	else if( attacker.p.killedEnemy > 1 )
+	else if ( attacker.p.killedEnemy > 1 )
 		dialogue = "bc_megaKill"
 	else
 		dialogue = "bc_iKilledAnEnemy"
@@ -1789,12 +1777,12 @@ void function EnemyKilledDialogue( entity attacker, int victimTeam, entity victi
 
 	wait delay
 
-	if( attacker.p.killedEnemy == currentKilledEnemy )
+	if ( attacker.p.killedEnemy == currentKilledEnemy )
 	{
 		PlayBattleChatterLineToSpeakerAndTeam( attacker, dialogue )
-		if( responsePlayer != null )
+		if ( responsePlayer != null )
 			PlayBattleChatterLineToSpeakerAndTeam( responsePlayer, responseName )
-		
+
 		attacker.p.killedEnemy = 0
 	}
 }
@@ -1805,13 +1793,13 @@ void function OnClientConnected( entity player )
 
 	player.p.squadRank = 0
 
-	if( GetCurrentPlaylistVarBool( "lsm_mod4", false ) )
+	if ( GetCurrentPlaylistVarBool( "lsm_mod4", false ) )
 	{
 		AddPlayerMovementEventCallback( player, ePlayerMovementEvents.TOUCH_GROUND, LSM_OnPlayerTouchGround )
 		AddPlayerMovementEventCallback( player, ePlayerMovementEvents.LEAVE_GROUND, LSM_OnPlayerLeaveGround )
 	}
 
-	AddEntityCallback_OnPostDamaged( player, OnPlayerDamaged ) //(mk): changed to post damage
+	AddEntityCallback_OnPostDamaged( player, OnPlayerDamaged ) // (mk): changed to post damage
 
 	if ( IsFiringRangeGameMode() )
 	{
@@ -1819,11 +1807,11 @@ void function OnClientConnected( entity player )
 		DecideRespawnPlayer( player )
 		GiveBasicSurvivalItems( player )
 		return
-	} 
+	}
 	else if ( IsSurvivalTraining() )
 	{
 		return
-	} 
+	}
 
 	switch ( GetGameState() )
 	{
@@ -1831,19 +1819,25 @@ void function OnClientConnected( entity player )
 			Remote_CallFunction_ByRef( player, "ServerCallback_ShowWinningSquadSequence" )
 			break
 	}
-	
-	if( Playlist() == ePlaylists.fs_haloMod_survival ) //Assign random stance and frame for halo mod survival, which always uses bloodhound character. Cafe
+
+	if ( Playlist() == ePlaylists.fs_haloMod_survival ) // Assign random stance and frame for halo mod survival, which always uses bloodhound character. Cafe
 	{
-		LoadoutEntry entry = GetAllLoadoutSlots()[56] //character_bloodhound GCard Frame
-		ItemFlavor itemFlavor = ConvertLoadoutSlotContentsIndexToItemFlavor( entry, RandomIntRangeInclusive(2, 17) ) //1 does not exists, starts from 2
+		LoadoutEntry entry = GetAllLoadoutSlots()[
+			56
+		] // character_bloodhound GCard Frame
+		ItemFlavor itemFlavor = ConvertLoadoutSlotContentsIndexToItemFlavor( entry, RandomIntRangeInclusive( 2, 17 ) ) // 1 does not exists, starts from 2
 		SetItemFlavorLoadoutSlot( ToEHI( player ), entry, itemFlavor )
-		
-		LoadoutEntry entry2 = GetAllLoadoutSlots()[57] //character_bloodhound GCard Stance
-		ItemFlavor itemFlavor2 = ConvertLoadoutSlotContentsIndexToItemFlavor( entry2, RandomIntRangeInclusive(2, 17) ) //1 does not exists, starts from 2
+
+		LoadoutEntry entry2 = GetAllLoadoutSlots()[
+			57
+		] // character_bloodhound GCard Stance
+		ItemFlavor itemFlavor2 = ConvertLoadoutSlotContentsIndexToItemFlavor( entry2, RandomIntRangeInclusive( 2, 17 ) ) // 1 does not exists, starts from 2
 		SetItemFlavorLoadoutSlot( ToEHI( player ), entry2, itemFlavor2 )
 
-		LoadoutEntry entry3 = GetAllLoadoutSlots()[37] //character_bloodhound Execution
-		ItemFlavor itemFlavor3 = ConvertLoadoutSlotContentsIndexToItemFlavor( entry3, RandomIntRangeInclusive(2, 4) ) //1 does not exists, starts from 2
+		LoadoutEntry entry3 = GetAllLoadoutSlots()[
+			37
+		] // character_bloodhound Execution
+		ItemFlavor itemFlavor3 = ConvertLoadoutSlotContentsIndexToItemFlavor( entry3, RandomIntRangeInclusive( 2, 4 ) ) // 1 does not exists, starts from 2
 		SetItemFlavorLoadoutSlot( ToEHI( player ), entry3, itemFlavor3 )
 	}
 }
@@ -1851,31 +1845,31 @@ void function OnClientConnected( entity player )
 void function Survival_OnClientConnected( entity player )
 {
 	float DEFAULT_ZOOM_LEVEL = 4.0
-	
-	if( Playlist() == ePlaylists.fs_haloMod_survival )
+
+	if ( Playlist() == ePlaylists.fs_haloMod_survival )
 		DEFAULT_ZOOM_LEVEL = 1.5
-	
+
 	player.SetMinimapZoomScale( DEFAULT_ZOOM_LEVEL, 0.0 )
 
 	SurvivalPlayerData data
-	file.playerData[EHIToEncodedEHandle( player )] <- data
+	file.playerData[ EHIToEncodedEHandle( player ) ] <- data
 
 	player.SetPlayerCanToggleObserverMode( false )
 
 	AddButtonPressedPlayerInputCallback( player, IN_USE_LONG, OnPlayerPressedUseLong )
 
-	file.playerLastDamageSlowTime[player] <- 0.0
+	file.playerLastDamageSlowTime[ player ] <- 0.0
 }
 
 void function Survival_OnClientDisconnected( entity player )
 {
 	if ( IsAlive( player ) )
 	{
-		//quitting in combat counts as death
-		entity lastAttacker = GetLastAttacker( player ) //Attacker doesn't work, get last attacker
+		// quitting in combat counts as death
+		entity lastAttacker = GetLastAttacker( player ) // Attacker doesn't work, get last attacker
 		if ( !IsValid( lastAttacker ) )
 		{
-			//last attacker didn't work, get latestAssistingPlayerInfo
+			// last attacker didn't work, get latestAssistingPlayerInfo
 			AssistingPlayerStruct attackerInfo = GetLatestAssistingPlayerInfo( player )
 			if ( IsValid( attackerInfo.player ) )
 			{
@@ -1886,15 +1880,15 @@ void function Survival_OnClientDisconnected( entity player )
 		// bleedout + execution check
 		if ( Bleedout_IsBleedingOut( player ) )
 		{
-			entity attacker    = Bleedout_GetBleedoutAttacker( player )
+			entity attacker = Bleedout_GetBleedoutAttacker( player )
 			int damageSourceID = GetLastDamageSourceIDForAttacker( player, attacker )
 
 			bool playerWasBeingExecuted = false
 
 			if ( player.ContextAction_IsMeleeExecutionTarget() && IsValid( player.e.syncedMeleeAttacker ) )
 			{
-				attacker               = player.e.syncedMeleeAttacker
-				damageSourceID         = eDamageSourceId.human_execution
+				attacker = player.e.syncedMeleeAttacker
+				damageSourceID = eDamageSourceId.human_execution
 				playerWasBeingExecuted = true
 			}
 
@@ -1906,16 +1900,16 @@ void function Survival_OnClientDisconnected( entity player )
 					player.Die( attacker, attacker, { damageSourceId = damageSourceID } )
 			}
 		}
-		else if ( IsValid (lastAttacker ) ) //non-bleedout assist check
+		else if ( IsValid( lastAttacker ) ) // non-bleedout assist check
 		{
-			//quitting while in combat
-			int damageSourceID = GetLastDamageSourceIDForAttacker(player , lastAttacker )
+			// quitting while in combat
+			int damageSourceID = GetLastDamageSourceIDForAttacker( player, lastAttacker )
 			player.Die( lastAttacker, lastAttacker, { damageSourceId = damageSourceID } )
 		}
 		// else
 		// {
-			// if ( GetGameState() >= eGameState.Playing )
-				// thread SURVIVAL_Disconnect_DropLoot( player )
+		// if ( GetGameState() >= eGameState.Playing )
+		// thread SURVIVAL_Disconnect_DropLoot( player )
 		// }
 	}
 
@@ -1943,22 +1937,21 @@ void function TEMP_PlayerZiplineTryUse( entity player, int heldCommand, bool gro
 
 void function Survival_SetFriendlyOwnerHighlight( entity player, entity characterModel )
 {
-
 }
 
 void function SURVIVAL_AddSpawnPointGroup( string ref )
 {
-
 }
 
 void function RateSpawnpoints_Directional( int checkClass, array<entity> spawnpoints, int team, entity player )
 {
-
 }
 
 bool function SURVIVAL_IsCharacterClassLocked( entity player )
 {
-	int stepIndex = Playlist() == ePlaylists.fs_scenarios ? player.GetPlayerNetInt( "characterSelectLockstepIndex" ) : GetGlobalNetInt( "characterSelectLockstepIndex" )
+	int stepIndex = Playlist() == ePlaylists.fs_scenarios
+		? player.GetPlayerNetInt( "characterSelectLockstepIndex" )
+		: GetGlobalNetInt( "characterSelectLockstepIndex" )
 	return player.GetPlayerNetBool( "hasLockedInCharacter" ) || player.GetPlayerNetInt( "characterSelectLockstepPlayerIndex" ) != stepIndex
 }
 
@@ -1974,7 +1967,6 @@ int function _GetSquadRank( entity player )
 
 void function JetwashFX( entity dropship )
 {
-
 }
 
 void function Survival_PlayerRespawnedTeammate( entity playerWhoRespawned, entity respawnedPlayer )
@@ -1996,11 +1988,11 @@ void function UpdateDeathBoxHighlight( entity box, bool longerdist = false )
 		return
 
 	// if ( box.GetScriptName() == BLACK_MARKET_SCRIPTNAME )
-		// return
+	// return
 
 	// foreach ( func in file.onDeathboxLootUpdatedCallbacks )
 	// {
-		// func( box )
+	// func( box )
 	// }
 
 	array<entity> itemsInBox = box.GetLinkEntArray()
@@ -2024,7 +2016,7 @@ void function UpdateDeathBoxHighlight( entity box, bool longerdist = false )
 		{
 			vector o = box.GetOrigin()
 			vector a = box.GetAngles()
-			asset m  = box.GetModelName()
+			asset m = box.GetModelName()
 			entity p = box.GetParent()
 
 			bool inBound = PositionIsInMapBounds( box.GetOrigin() )
@@ -2042,7 +2034,7 @@ void function UpdateDeathBoxHighlight( entity box, bool longerdist = false )
 				{
 					newBox.ClearParent()
 				}
-				EmitSoundAtPosition( TEAM_UNASSIGNED, o, "Object_Dissolve", newBox)
+				EmitSoundAtPosition( TEAM_UNASSIGNED, o, "Object_Dissolve", newBox )
 				newBox.Dissolve( ENTITY_DISSOLVE_CORE, < 0, 0, 0 >, 1000 )
 			}
 
@@ -2067,61 +2059,61 @@ vector function SURVIVAL_GetClosestValidCircleEndLocation( vector origin )
 
 void function SURVIVAL_CalculateAirdropPositions()
 {
-    calculatedAirdropData.clear()
+	calculatedAirdropData.clear()
 
-    array<vector> previousAirdrops
+	array<vector> previousAirdrops
 
-    array<DeathFieldStageData> deathFieldData = SURVIVAL_GetDeathFieldStages()
+	array<DeathFieldStageData> deathFieldData = SURVIVAL_GetDeathFieldStages()
 
-    for ( int i = deathFieldData.len() - 1; i >= 0; i-- )
-    {
-        string airdropPlaylistData = GetCurrentPlaylistVarString( "airdrop_data_round_" + i, "" )
+	for ( int i = deathFieldData.len() - 1; i >= 0; i-- )
+	{
+		string airdropPlaylistData = GetCurrentPlaylistVarString( "airdrop_data_round_" + i, "" )
 
-        if (airdropPlaylistData.len() == 0) //if no airdrop data for this ring, continue to next
-            continue;
+		if ( airdropPlaylistData.len() == 0 ) // if no airdrop data for this ring, continue to next
+			continue
 
-        //Split the PlaylistVar that we can parse it
-        array<string> dataArr = split(airdropPlaylistData, ":" )
-        if(dataArr.len() < 5)
-            return;
+		// Split the PlaylistVar that we can parse it
+		array<string> dataArr = split( airdropPlaylistData, ":" )
+		if ( dataArr.len() < 5 )
+			return
 
-        //First part of the playlist string is the number of airdrops for this round.
-        int numAirdropsForThisRound = dataArr[0].tointeger()
+		// First part of the playlist string is the number of airdrops for this round.
+		int numAirdropsForThisRound = dataArr[ 0 ].tointeger()
 
-        //Create our AirdropData entry now.
-        AirdropData airdropData;
-        airdropData.dropCircle = i
-        airdropData.dropCount = numAirdropsForThisRound
-        airdropData.preWait = dataArr[1].tofloat()
+		// Create our AirdropData entry now.
+		AirdropData airdropData
+		airdropData.dropCircle = i
+		airdropData.dropCount = numAirdropsForThisRound
+		airdropData.preWait = dataArr[ 1 ].tofloat()
 
-        //Get the deathfield data.
-        DeathFieldStageData data = deathFieldData[i]
+		// Get the deathfield data.
+		DeathFieldStageData data = deathFieldData[ i ]
 
-        vector center = data.endPos
-        float radius = data.endRadius
-        for (int j = 0; j < numAirdropsForThisRound; j++)
-        {
-            Point airdropPoint = FindRandomAirdropDropPoint(AIRDROP_ANGLE_DEVIATION, center, radius, previousAirdrops)
+		vector center = data.endPos
+		float radius = data.endRadius
+		for ( int j = 0; j < numAirdropsForThisRound; j++ )
+		{
+			Point airdropPoint = FindRandomAirdropDropPoint( AIRDROP_ANGLE_DEVIATION, center, radius, previousAirdrops )
 
-            if(!VerifyAirdropPoint( airdropPoint.origin, airdropPoint.angles.y % 360 ))
-            {
-                //force this to loop again if we didn't verify our airdropPoint
-                j--;
-            }
-            else
-            {
-                previousAirdrops.push(airdropPoint.origin)
-                //printt("Added airdrop with origin ", airdropPoint.origin, " to the array")
-                airdropData.originArray.append(airdropPoint.origin)
-                airdropData.anglesArray.append( Vector(airdropPoint.angles.x % 360, airdropPoint.angles.y % 360, airdropPoint.angles.z % 360) )
+			if ( !VerifyAirdropPoint( airdropPoint.origin, airdropPoint.angles.y % 360 ) )
+			{
+				// force this to loop again if we didn't verify our airdropPoint
+				j--
+			}
+			else
+			{
+				previousAirdrops.push( airdropPoint.origin )
+				// printt("Added airdrop with origin ", airdropPoint.origin, " to the array")
+				airdropData.originArray.append( airdropPoint.origin )
+				airdropData.anglesArray.append( Vector( airdropPoint.angles.x % 360, airdropPoint.angles.y % 360, airdropPoint.angles.z % 360 ) )
 
-                //Should impl contents here.
-                airdropData.contents.append([dataArr[2], dataArr[3], dataArr[4]])
-            }
-        }
-        calculatedAirdropData.append(airdropData)
-    }
-    thread AirdropSpawnThink()
+				// Should impl contents here.
+				airdropData.contents.append( [ dataArr[ 2 ], dataArr[ 3 ], dataArr[ 4 ] ] )
+			}
+		}
+		calculatedAirdropData.append( airdropData )
+	}
+	thread AirdropSpawnThink()
 }
 
 void function SURVIVAL_AddLootBin( entity lootbin )
@@ -2131,76 +2123,71 @@ void function SURVIVAL_AddLootBin( entity lootbin )
 
 void function SURVIVAL_AddLootGroupRemapping( string hovertank, string supplyship )
 {
-
 }
 
 void function SURVIVAL_DebugLoot( string lootBinsLootInside, vector origin )
 {
-
 }
 
 void function Survival_AddCallback_OnAirdropLaunched( void functionref( entity dropPod, vector origin ) callbackFunc )
 {
-
 }
 
-void function Survival_AddCallback_OnPlayerKillDamage( void functionref(entity, var, int) callbackFunc )
+void function Survival_AddCallback_OnPlayerKillDamage( void functionref( entity, var, int ) callbackFunc )
 {
-	Assert( !(file.Callbacks_OnPlayerKillDamage.contains( callbackFunc )) )
+	Assert( !( file.Callbacks_OnPlayerKillDamage.contains( callbackFunc ) ) )
 	file.Callbacks_OnPlayerKillDamage.append( callbackFunc )
 }
 
-void function Survival_AddCallback_OnAttackerSquadWipe( void functionref(entity, entity) callbackFunc ) //Cafe
+void function Survival_AddCallback_OnAttackerSquadWipe( void functionref( entity, entity ) callbackFunc ) // Cafe
 {
-	Assert( !(file.Callbacks_OnAttackerSquadWipe.contains( callbackFunc )) )
+	Assert( !( file.Callbacks_OnAttackerSquadWipe.contains( callbackFunc ) ) )
 	file.Callbacks_OnAttackerSquadWipe.append( callbackFunc )
 }
 
-void function Survival_AddCallback_OnAttackerSoloRatEliminated( void functionref(entity, entity) callbackFunc ) //Cafe
+void function Survival_AddCallback_OnAttackerSoloRatEliminated( void functionref( entity, entity ) callbackFunc ) // Cafe
 {
-	Assert( !(file.Callbacks_OnAttackerSoloRatEliminated.contains( callbackFunc )) )
+	Assert( !( file.Callbacks_OnAttackerSoloRatEliminated.contains( callbackFunc ) ) )
 	file.Callbacks_OnAttackerSoloRatEliminated.append( callbackFunc )
 }
 
-
 void function Survival_CleanupPlayerPermanents( entity player )
 {
-
 }
 
 bool function IsValidLegendaryMagazine( string mod )
 {
-	switch( mod )
+	switch ( mod )
 	{
 		case "sniper_mag_l4":
 		case "highcal_mag_l4":
 		case "bullets_mag_l4":
 		case "shotgun_bolt_l4":
 		case "energy_mag_l4":
-		
-		return true
+
+			return true
 	}
-	
+
 	return false
 }
 
 void function Flowstate_CheckForLv4MagazinesAndRefillAmmo( entity player )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return
-	
+
 	entity oldActiveWeapon
 	entity activeWeapon
 
-	while( IsValid( player ) )
+	while ( IsValid( player ) )
 	{
 		wait 0.1
-		
-		if( !IsValid( player ) )
+
+		if ( !IsValid( player ) )
 			break
 
 		activeWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
-		if( oldActiveWeapon == activeWeapon )
+		if ( oldActiveWeapon == activeWeapon )
 			continue
 
 		oldActiveWeapon = activeWeapon
@@ -2209,10 +2196,10 @@ void function Flowstate_CheckForLv4MagazinesAndRefillAmmo( entity player )
 
 		foreach ( weapon in weapons )
 		{
-			if( !IsValid( weapon ) )
+			if ( !IsValid( weapon ) )
 				continue
-				
-			if( weapon == player.GetActiveWeapon( eActiveInventorySlot.mainHand ) )
+
+			if ( weapon == player.GetActiveWeapon( eActiveInventorySlot.mainHand ) )
 			{
 				Signal( weapon, "Flowstate_RestartLv4MagazinesThread" )
 				continue
@@ -2227,9 +2214,9 @@ void function Flowstate_CheckForLv4MagazinesAndRefillAmmo( entity player )
 				continue
 
 			array<string> mods = clone weapon.GetMods()
-			
-			foreach( mod in mods )
-				if( IsValidLegendaryMagazine( mod ) )
+
+			foreach ( mod in mods )
+				if ( IsValidLegendaryMagazine( mod ) )
 					thread Flowstate_Lv4MagazinesRefillAmmo_Thread( player, weapon )
 		}
 	}
@@ -2244,20 +2231,23 @@ void function Flowstate_Lv4MagazinesRefillAmmo_Thread( entity player, entity wea
 
 	wait 5
 
-	if( !IsValid( weapon ) || !IsValid( player ) || !IsAlive( player ) || weapon == player.GetActiveWeapon( eActiveInventorySlot.mainHand ) || !weapon.UsesClipsForAmmo() )
+	if (
+		!IsValid( weapon ) || !IsValid( player ) || !IsAlive( player ) || weapon == player.GetActiveWeapon( eActiveInventorySlot.mainHand ) ||
+		!weapon.UsesClipsForAmmo()
+	)
 		return
 
 	int ammoType = weapon.GetWeaponAmmoPoolType()
 	string ammoRef = AmmoType_GetRefFromIndex( ammoType )
 	int ammoInInventory = SURVIVAL_CountItemsInInventory( player, ammoRef )
 
-	if( ammoInInventory == 0 )
+	if ( ammoInInventory == 0 )
 		return
 
 	int currentAmmo = weapon.GetWeaponPrimaryClipCount()
 	int maxAmmo = weapon.GetWeaponSettingInt( eWeaponVar.ammo_clip_size )
-	
-	if( currentAmmo == maxAmmo )
+
+	if ( currentAmmo == maxAmmo )
 		return
 
 	int requiredAmmo = maxAmmo - currentAmmo
@@ -2265,7 +2255,10 @@ void function Flowstate_Lv4MagazinesRefillAmmo_Thread( entity player, entity wea
 
 	weapon.SetWeaponPrimaryClipCount( currentAmmo + ammoToRemove )
 	SURVIVAL_RemoveFromPlayerInventory( player, ammoRef, ammoToRemove )
-	weapon.SetWeaponPrimaryAmmoCount( AMMOSOURCE_POOL, min( SURVIVAL_CountItemsInInventory( player, ammoRef ), weapon.GetWeaponPrimaryAmmoCountMax( AMMOSOURCE_POOL ) ) )
+	weapon.SetWeaponPrimaryAmmoCount(
+		AMMOSOURCE_POOL,
+		min( SURVIVAL_CountItemsInInventory( player, ammoRef ), weapon.GetWeaponPrimaryAmmoCountMax( AMMOSOURCE_POOL ) )
+	)
 	EmitSoundOnEntityOnlyToPlayer( player, player, "HUD_Boost_Card_Earned_1P" )
 }
 
@@ -2273,7 +2266,7 @@ float MaxFallDistanceForDamage = 400.0
 
 void function LSM_OnPlayerTouchGround( entity player )
 {
-	if( !player.e.IsFalling )
+	if ( !player.e.IsFalling )
 		return
 
 	if ( player.IsNoclipping() )
@@ -2281,28 +2274,28 @@ void function LSM_OnPlayerTouchGround( entity player )
 
 	player.e.IsFalling = false
 
-	vector landingdist = <player.e.FallDamageJumpOrg.x, player.e.FallDamageJumpOrg.y, player.GetOrigin().z>
-	float fallDist = Distance(player.e.FallDamageJumpOrg, landingdist)
+	vector landingdist = < player.e.FallDamageJumpOrg.x, player.e.FallDamageJumpOrg.y, player.GetOrigin().z >
+	float fallDist = Distance( player.e.FallDamageJumpOrg, landingdist )
 
-	printf("Fall Distance: " + fallDist)
+	printf( "Fall Distance: " + fallDist )
 
-	if(fallDist < MaxFallDistanceForDamage)
+	if ( fallDist < MaxFallDistanceForDamage )
 		return
 
 	float Damagemultiplier = 0.035
 
-	if(fallDist > 1000)
+	if ( fallDist > 1000 )
 		Damagemultiplier = 0.05
-	
-	player.TakeDamage( Damagemultiplier * fallDist, null, null, { damageSourceId=damagedef_suicide } )
+
+	player.TakeDamage( Damagemultiplier * fallDist, null, null, { damageSourceId = damagedef_suicide } )
 }
 
 void function LSM_OnPlayerLeaveGround( entity player )
 {
-	if( player.e.IsFalling )
+	if ( player.e.IsFalling )
 		return
 
-	if( player.IsNoclipping() )
+	if ( player.IsNoclipping() )
 		return
 
 	player.e.IsFalling = true
@@ -2330,7 +2323,6 @@ float function SURVIVAL_GetPlaneHeight()
 	return file.planeHeight
 }
 
-
 void function SetPlayerIntroDropSettings( entity player )
 {
 	if ( player.p.hasDropSettings )
@@ -2340,19 +2332,18 @@ void function SetPlayerIntroDropSettings( entity player )
 	HolsterAndDisableWeapons( player )
 	player.ResetIdleTimer()
 
-	//if ( !player.p.survivalLandedOnGround && !player.IsInvulnerable() )
-	//	player.SetInvulnerable()
+	// if ( !player.p.survivalLandedOnGround && !player.IsInvulnerable() )
+	// 	player.SetInvulnerable()
 	player.ClearInvulnerable()
 	// DisableEntityOutOfBounds( player ) //FIXME. Cafe
-
-	// Clear death protection the player had in the staging area. We don't do this when leaving "WaitingForPlayers" state because we don't want players taking damage in PickLoadout state either, which can happen with DOT entities left laying around
+	// Clear death protection the player had in the staging area. We don't do this when leaving "WaitingForPlayers" state because
+	// we don't want players taking damage in PickLoadout state either, which can happen with DOT entities left laying around
 	// if ( player.p.hasStagingAreaDamageProtection )
 	// {
-		// RemoveEntityCallback_OnDamaged( player, StagingAreaPlayerTookDamageCallback )
-		// player.p.hasStagingAreaDamageProtection = false
+	// RemoveEntityCallback_OnDamaged( player, StagingAreaPlayerTookDamageCallback )
+	// player.p.hasStagingAreaDamageProtection = false
 	// }
 }
-
 
 void function ClearPlayerIntroDropSettings( entity player )
 {
@@ -2376,7 +2367,7 @@ void function ClearPlayerIntroDropSettings( entity player )
 
 	if ( player.GetPlayerNetBool( "isJumpmaster" ) )
 	{
-		player.p.wasJumpmaster = true //used for tracking stats at the end of the game
+		player.p.wasJumpmaster = true // used for tracking stats at the end of the game
 		player.p.wasLastJumpmaster = true
 	}
 	else
@@ -2392,19 +2383,20 @@ void function ClearPlayerIntroDropSettings( entity player )
 
 	// Undo stuff we did in SetPlayerIntroDropSettings
 	// R5DEV-363382: strange mismatch between these two. Server_IsOffhandWeaponsDisabled seems to not be set in cases where the player disconnects,
-	//   even though the entity is valid and we can still manipulate it. This may explain the behaviour needing investigation (read comment above DisableOffhandWeapons in _utility.gnut)
+	//   even though the entity is valid and we can still manipulate it. This may explain the
+	// behaviour needing investigation (read comment above DisableOffhandWeapons in _utility.gnut)
 	if ( player.Server_IsOffhandWeaponsDisabled() )
 		DeployAndEnableWeapons( player )
 	// EnableEntityOutOfBounds( player )
 
-	//Remote_CallFunction_NonReplay( player, "ServerCallback_PlayerBootsOnGround" )
+	// Remote_CallFunction_NonReplay( player, "ServerCallback_PlayerBootsOnGround" )
 	Remote_CallFunction_ByRef( player, "ServerCallback_PlayerBootsOnGround" )
 
 	// Only modify the player's ultimate and tactical the first time they land on the ground, not again when using balloon towers, etc.
 	if ( !player.p.survivalLandedOnGround )
 	{
 		entity tacticalWeapon = player.GetOffhandWeapon( OFFHAND_TACTICAL )
-		if ( IsValid( tacticalWeapon ) && GetCurrentPlaylistVarBool( "survival_give_tactical_on_first_land", true ))
+		if ( IsValid( tacticalWeapon ) && GetCurrentPlaylistVarBool( "survival_give_tactical_on_first_land", true ) )
 		{
 			// Give player their tactical when they land, or all but 1 of their charges if tac has multiple charges
 			tacticalWeapon.RemoveMod( "survival_ammo_regen_paused" )
@@ -2420,16 +2412,15 @@ void function ClearPlayerIntroDropSettings( entity player )
 			ultimateWeapon.RemoveMod( "survival_ammo_regen_paused" )
 			ultimateWeapon.SetWeaponPrimaryClipCountAbsolute( 0 )
 			// if ( PlayerHasPassive( player, ePassives.PAS_LOBA_EYE_FOR_QUALITY ) )
-				// ultimateWeapon.SetWeaponPrimaryClipCountAbsolute( int( ultimateWeapon.GetWeaponPrimaryClipCountMax() * 0.5 ) )
+			// ultimateWeapon.SetWeaponPrimaryClipCountAbsolute( int( ultimateWeapon.GetWeaponPrimaryClipCountMax() * 0.5 ) )
 
 			ultimateWeapon.RegenerateAmmoReset()
 		}
 
 		PIN_PlayerLandedOnGround( player )
 		// StatsHook_OnPlayerLandedSkydive( player )
-
 		// foreach ( callbackFunc in file.Callbacks_OnPlayerLandedFromDropshipFreefall )
-			// callbackFunc( player )
+		// callbackFunc( player )
 	}
 
 	// Allow player to emote
@@ -2440,18 +2431,18 @@ void function ClearPlayerIntroDropSettings( entity player )
 
 	Survival_SetInventoryEnabled( player, true )
 
-	if( !(EHIToEncodedEHandle( player ) in file.playerData) )
+	if ( !( EHIToEncodedEHandle( player ) in file.playerData ) )
 	{
 		SurvivalPlayerData data
-		file.playerData[EHIToEncodedEHandle( player )] <- data
+		file.playerData[ EHIToEncodedEHandle( player ) ] <- data
 	}
-	
+
 	file.playerData[ EHIToEncodedEHandle( player ) ].hasJumpedOutOfPlane = true
-	file.playerData[ EHIToEncodedEHandle( player ) ].landingOrigin       = player.GetOrigin()
-	file.playerData[ EHIToEncodedEHandle( player ) ].landingTime         = Time()
+	file.playerData[ EHIToEncodedEHandle( player ) ].landingOrigin = player.GetOrigin()
+	file.playerData[ EHIToEncodedEHandle( player ) ].landingTime = Time()
 
 	// #if DEVELOPER
-		// DEV_GiveSpawnWeapons( player )
+	// DEV_GiveSpawnWeapons( player )
 	// #endif
 
 	thread PlayerFallAssistanceDetection( player )
@@ -2491,7 +2482,7 @@ void function Survival_SetupWeaponMods( entity player )
 	if ( GetCurrentPlaylistVarBool( "survival_viewkick_patterns", false ) )
 		mods.append( "vkp" )
 
-	string extraModsStr     = GetCurrentPlaylistVarString( "player_extra_weapon_mods", "" )
+	string extraModsStr = GetCurrentPlaylistVarString( "player_extra_weapon_mods", "" )
 	array<string> extraMods = GetTrimmedSplitString( extraModsStr, " " )
 	mods.extend( extraMods )
 
@@ -2518,117 +2509,99 @@ void function Survival_PlayerCharacterSetup( entity player, ItemFlavor character
 	ClearExtraWeaponMods( player )
 	Survival_SetupWeaponMods( player )
 
-	if( Playlist() == ePlaylists.fs_haloMod_survival )
+	if ( Playlist() == ePlaylists.fs_haloMod_survival )
 	{
-		asset setFile = CharacterClass_GetSetFile( GetItemFlavorByGUID( ConvertItemFlavorGUIDStringToGUID( "SAID00898565421" ) ) ) //Give bloodhound always in halo mod survival
+		asset setFile = CharacterClass_GetSetFile( GetItemFlavorByGUID( ConvertItemFlavorGUIDStringToGUID( "SAID00898565421" ) ) ) // Give bloodhound always in halo mod survival
 		player.SetPlayerSettingsWithMods( setFile, [] )
-	} else
+	}
+	else
 	{
 		asset setFile = CharacterClass_GetSetFile( character )
 		player.SetPlayerSettingsWithMods( setFile, [] )
 	}
-
 	// GiveLoadoutRelatedWeapons( player )
-
 	// camo and skin are set elsewhere
-
 	// Setup shields ( if player isn't bleeding out ):
 	// if( !Bleedout_IsBleedingOut( player ) )
 	// {
-		// string itemRef = EquipmentSlot_GetLootRefForSlot( player, "armor" )
-		// if ( SURVIVAL_Loot_IsRefValid( itemRef ) )
-		// {
-			// LootData data = SURVIVAL_Loot_GetLootDataByRef( itemRef )
-			// player.SetShieldHealthMax( SURVIVAL_GetCharacterShieldHealthMaxForArmor( player, data ) )
-		// }
-		// else
-		// {
-			// player.SetShieldHealthMax( GetPlayerSettingBaseShield( player ) )
-		// }
-		// player.SetShieldHealth( player.GetShieldHealthMax() )
+	// string itemRef = EquipmentSlot_GetLootRefForSlot( player, "armor" )
+	// if ( SURVIVAL_Loot_IsRefValid( itemRef ) )
+	// {
+	// LootData data = SURVIVAL_Loot_GetLootDataByRef( itemRef )
+	// player.SetShieldHealthMax( SURVIVAL_GetCharacterShieldHealthMaxForArmor( player, data ) )
 	// }
-
+	// else
+	// {
+	// player.SetShieldHealthMax( GetPlayerSettingBaseShield( player ) )
+	// }
+	// player.SetShieldHealth( player.GetShieldHealthMax() )
+	// }
 	// passives
 	// {
-		// foreach ( ItemFlavor passiveAbility in CharacterClass_GetPassiveAbilities( character ) )
-		// {
-			// GivePassive( player, CharacterAbility_GetPassiveIndex( passiveAbility ) )
-
-			// // Attach passive specific weapon mods to a player
-
-			// string passiveWeaponMod = CharacterAbility_GetPassiveWeaponMod( passiveAbility )
-			// if ( passiveWeaponMod != "" )
-				// GiveExtraWeaponMod( player, passiveWeaponMod )
-		// }
-
-		// float damageScale = CharacterClass_GetDamageScale( character )
-		// if ( damageScale < 1.0 ) // TODO: it's a bit backwards the the playlist var drives the passive, that that's how it is for now
-			// GivePassive( player, ePassives.PAS_FORTIFIED )
-		// else if ( damageScale > 1.0 )
-			// GivePassive( player, ePassives.PAS_LOWPROFILE )
+	// foreach ( ItemFlavor passiveAbility in CharacterClass_GetPassiveAbilities( character ) )
+	// {
+	// GivePassive( player, CharacterAbility_GetPassiveIndex( passiveAbility ) )
+	// // Attach passive specific weapon mods to a player
+	// string passiveWeaponMod = CharacterAbility_GetPassiveWeaponMod( passiveAbility )
+	// if ( passiveWeaponMod != "" )
+	// GiveExtraWeaponMod( player, passiveWeaponMod )
 	// }
-
+	// float damageScale = CharacterClass_GetDamageScale( character )
+	// if ( damageScale < 1.0 ) // TODO: it's a bit backwards the the playlist var drives the passive, that that's how it is for now
+	// GivePassive( player, ePassives.PAS_FORTIFIED )
+	// else if ( damageScale > 1.0 )
+	// GivePassive( player, ePassives.PAS_LOWPROFILE )
+	// }
 	// // tactical
 	// {
-		// ItemFlavor tacticalAbility = CharacterClass_GetTacticalAbility( character )
-		// player.GiveOffhandWeapon( CharacterAbility_GetWeaponClassname( tacticalAbility ), OFFHAND_TACTICAL, [] )
-		// entity tacticalWeapon = player.GetOffhandWeapon( OFFHAND_TACTICAL )
-		// tacticalWeapon.SetWeaponPrimaryClipCount( tacticalWeapon.GetWeaponPrimaryClipCountMax() ) // give tactical straight away
-		// if ( GetCurrentPlaylistVarBool( "survival_give_tactical_on_first_land", true ) )
-		// {
-			// if ( !player.p.survivalLandedOnGround )
-				// tacticalWeapon.AddMod( "survival_ammo_regen_paused" )
-		// }
-
-		// Remote_CallFunction_Replay( player, "ServerCallback_UpdateHudWeaponData", tacticalWeapon )
+	// ItemFlavor tacticalAbility = CharacterClass_GetTacticalAbility( character )
+	// player.GiveOffhandWeapon( CharacterAbility_GetWeaponClassname( tacticalAbility ), OFFHAND_TACTICAL, [] )
+	// entity tacticalWeapon = player.GetOffhandWeapon( OFFHAND_TACTICAL )
+	// tacticalWeapon.SetWeaponPrimaryClipCount( tacticalWeapon.GetWeaponPrimaryClipCountMax() ) // give tactical straight away
+	// if ( GetCurrentPlaylistVarBool( "survival_give_tactical_on_first_land", true ) )
+	// {
+	// if ( !player.p.survivalLandedOnGround )
+	// tacticalWeapon.AddMod( "survival_ammo_regen_paused" )
 	// }
-
+	// Remote_CallFunction_Replay( player, "ServerCallback_UpdateHudWeaponData", tacticalWeapon )
+	// }
 	// // ultimate
 	// {
-		// ItemFlavor ultimateAbility = CharacterClass_GetUltimateAbility( character )
-		// player.GiveOffhandWeapon( CharacterAbility_GetWeaponClassname( ultimateAbility ), OFFHAND_ULTIMATE, [] )
-
-		// entity ultimateWeapon = player.GetOffhandWeapon( OFFHAND_ULTIMATE )
-
-		// float fireDuration = ultimateWeapon.GetWeaponSettingFloat( eWeaponVar.fire_duration )
-		// player.p.lastPilotOffhandUseTime[ OFFHAND_INVENTORY ] = Time() - fireDuration // track ultimate usage
-		// player.p.lastPilotClipFrac[ OFFHAND_INVENTORY ]       = 0.0
-
-		// // If we haven't landed and begun the game yet, let the ultimate charge faster (staging)
-		// if ( GetGameState() <= eGameState.WaitingForPlayers )
-		// {
-			// ultimateWeapon.AddMod( "survival_ammo_regen_paused" )
-		// }
-
-		// if ( !player.p.survivalLandedOnGround )
-			// ultimateWeapon.AddMod( "survival_ammo_regen_paused" )
+	// ItemFlavor ultimateAbility = CharacterClass_GetUltimateAbility( character )
+	// player.GiveOffhandWeapon( CharacterAbility_GetWeaponClassname( ultimateAbility ), OFFHAND_ULTIMATE, [] )
+	// entity ultimateWeapon = player.GetOffhandWeapon( OFFHAND_ULTIMATE )
+	// float fireDuration = ultimateWeapon.GetWeaponSettingFloat( eWeaponVar.fire_duration )
+	// player.p.lastPilotOffhandUseTime[ OFFHAND_INVENTORY ] = Time() - fireDuration // track ultimate usage
+	// player.p.lastPilotClipFrac[ OFFHAND_INVENTORY ]       = 0.0
+	// // If we haven't landed and begun the game yet, let the ultimate charge faster (staging)
+	// if ( GetGameState() <= eGameState.WaitingForPlayers )
+	// {
+	// ultimateWeapon.AddMod( "survival_ammo_regen_paused" )
 	// }
-
+	// if ( !player.p.survivalLandedOnGround )
+	// ultimateWeapon.AddMod( "survival_ammo_regen_paused" )
+	// }
 	// // Put the player in a safe spot if they aren't parented to anything
 	// // This is needed because they may be switching to a larget character that now is stuck in geo
 	// entity parentEnt = player.GetParent()
 	// if ( !IsValid( parentEnt ) && !player.Anim_IsActive() )
 	// {
-		// array< vector > navmeshPositions = NavMesh_GetClosestPoints( player.GetOrigin(), 32 )
-
-		// foreach ( vector navmeshPosition in navmeshPositions )
-		// {
-			// if ( PlayerCanTeleportHere( player, navmeshPosition ) )
-			// {
-				// PutPlayerInSafeSpot( player, null, null, navmeshPosition, navmeshPosition )
-				// break
-			// }
-		// }
+	// array< vector > navmeshPositions = NavMesh_GetClosestPoints( player.GetOrigin(), 32 )
+	// foreach ( vector navmeshPosition in navmeshPositions )
+	// {
+	// if ( PlayerCanTeleportHere( player, navmeshPosition ) )
+	// {
+	// PutPlayerInSafeSpot( player, null, null, navmeshPosition, navmeshPosition )
+	// break
 	// }
-
+	// }
+	// }
 	// if( giveDefaultMelee )
-		// SURVIVAL_TryGivePlayerDefaultMeleeWeapons( player )
-
+	// SURVIVAL_TryGivePlayerDefaultMeleeWeapons( player )
 	// Inventory_RefreshAllPlayerEquipment( player )
-
 	// foreach ( func in file.Callbacks_OnPlayerSetupComplete )
 	// {
-		// func( player )
+	// func( player )
 	// }
 }
 
@@ -2637,17 +2610,16 @@ void function Survival_OnPlayerRespawned( entity player )
 	SurvivalPlayerRespawnedInit( player )
 }
 
-
 void function SurvivalPlayerRespawnedInit( entity player )
 {
-	if( Gamemode() != eGamemodes.SURVIVAL && Gamemode() != eGamemodes.WINTEREXPRESS )
-		return //keep this away from flowstate gamemodes for now. Cafe
+	if ( Gamemode() != eGamemodes.SURVIVAL && Gamemode() != eGamemodes.WINTEREXPRESS )
+		return // keep this away from flowstate gamemodes for now. Cafe
 
 	// #if DEVELOPER
 	// DumpStack()
 	// #endif
 
-	bool resetPlayerInventoryOnRespawn = true //Survival_ShouldResetInventoryOnRespawn( player )
+	bool resetPlayerInventoryOnRespawn = true // Survival_ShouldResetInventoryOnRespawn( player )
 
 	UpdatePlayerCounts()
 
@@ -2678,18 +2650,18 @@ void function SurvivalPlayerRespawnedInit( entity player )
 
 	// if ( GetGameState() == eGameState.WaitingForPlayers )
 	// {
-		// if( EHIToEncodedEHandle( player ) in file.playerChangeClassData )
-		// {
-			// EncodedEHandle handle = EHIToEncodedEHandle( player )
-			// player.SetOrigin( file.playerChangeClassData[handle].respawnPos )
-			// player.SetAngles( file.playerChangeClassData[handle].respawnAngles )
-			// if ( file.playerChangeClassData[handle].respawnIn3P )
-				// player.SetThirdPersonShoulderModeOn()
-			// else
-				// player.SetThirdPersonShoulderModeOff()
-		// }
+	// if( EHIToEncodedEHandle( player ) in file.playerChangeClassData )
+	// {
+	// EncodedEHandle handle = EHIToEncodedEHandle( player )
+	// player.SetOrigin( file.playerChangeClassData[handle].respawnPos )
+	// player.SetAngles( file.playerChangeClassData[handle].respawnAngles )
+	// if ( file.playerChangeClassData[handle].respawnIn3P )
+	// player.SetThirdPersonShoulderModeOn()
+	// else
+	// player.SetThirdPersonShoulderModeOff()
+	// }
 
-		// // thread Survival_SetStagingAreaSettings( player )
+	// // thread Survival_SetStagingAreaSettings( player )
 	// }
 	// else
 	if ( GetGameState() < eGameState.Playing )
@@ -2698,7 +2670,8 @@ void function SurvivalPlayerRespawnedInit( entity player )
 	}
 	else if ( !player.p.respawnPodLanded )
 	{
-		// respawnPodLanded will be set during a respawn from a respawn beacon, so we don't want to do anything special there. This only runs if it's not a respawn beacon
+		// respawnPodLanded will be set during a respawn from a respawn beacon, so we don't
+		// want to do anything special there. This only runs if it's not a respawn beacon
 		// This shouldn't be allowed, but it's happening, either in DEV through manual connect or slow loading and server wait for player timeout
 
 		SetPlayerIntroDropSettings( player )
@@ -2707,7 +2680,7 @@ void function SurvivalPlayerRespawnedInit( entity player )
 
 		// If we have no teammates and the plane exists we put the player in the plane
 		// Or, if we have teammates in the plane we also put them in the plane with their team
-		bool putInPlane                  = teammates.len() == 1 && IsValid( Sur_GetPlaneEnt() ) && !Flag( "PlaneAtLaunchPoint" )
+		bool putInPlane = teammates.len() == 1 && IsValid( Sur_GetPlaneEnt() ) && !Flag( "PlaneAtLaunchPoint" )
 		entity skydiveFollowPlayer
 		bool skydiveFollowPlayerIsLeader = false
 		entity groundPlayer
@@ -2740,18 +2713,18 @@ void function SurvivalPlayerRespawnedInit( entity player )
 		else if ( IsValid( skydiveFollowPlayer ) )
 		{
 			// no teammates are still in the plane, follow someone who's skydiving
-			thread PlayerSkyDive( player, <0, 0, 0>, teammates, skydiveFollowPlayer )
+			thread PlayerSkyDive( player, < 0, 0, 0 >, teammates, skydiveFollowPlayer )
 		}
 		else
 		{
-			// The following should be allowed only in dev modes, but those are handled in a different way in r5r, which allows us to completely disable this. 
-			// The fixed behavior for this part has been moved to OnClientConnected callback in sh_onboarding, where we do the pertinent checks before respawning the player.
-			
+			// The following should be allowed only in dev modes, but those are handled in a different way in r5r, which allows us to completely disable this.
+			// The fixed behavior for this part has been moved to OnClientConnected callback in
+			// sh_onboarding, where we do the pertinent checks before respawning the player.
 			// Bad
 			// if a player is on the ground already, just spawn them near that player
 			// ClearPlayerIntroDropSettings( player )
 			// if ( IsValid( groundPlayer ) )
-				// player.SetOrigin( groundPlayer.GetOrigin() )
+			// player.SetOrigin( groundPlayer.GetOrigin() )
 		}
 	}
 
@@ -2766,7 +2739,6 @@ void function Survival_SetPrematchSettings( entity player )
 	if ( file.shouldFreezeControlsOnPrematch )
 		player.FreezeControlsOnServer()
 }
-
 
 void function Survival_ClearPrematchSettings( entity player )
 {
@@ -2789,32 +2761,30 @@ void function Survival_ResetPlayerHighlights()
 {
 	foreach ( player in GetPlayerArray() )
 	{
-		//Remove ALL player highlights
+		// Remove ALL player highlights
 		Highlight_SetFriendlyHighlight( player, "sp_friendly_hero" )
 
-		//array<entity> teamMemberList = GetPlayerArrayOfTeam_Alive( player.GetTeam() )
-		//teamMemberList.sort( SortByEntIndex )
-		//int playerTeamSlot = teamMemberList.find( player ) % 3
-		//switch ( playerTeamSlot ) {
-		//	case 0:
-		//		Highlight_SetFriendlyHighlight( player, "survival_friendly_0" )
-		//		break
-		//	case 1:
-		//		Highlight_SetFriendlyHighlight( player, "survival_friendly_1" )
-		//		break
-		//	case 2:
-		//		Highlight_SetFriendlyHighlight( player, "survival_friendly_2" )
-		//		break
-		//}
+		// array<entity> teamMemberList = GetPlayerArrayOfTeam_Alive( player.GetTeam() )
+		// teamMemberList.sort( SortByEntIndex )
+		// int playerTeamSlot = teamMemberList.find( player ) % 3
+		// switch ( playerTeamSlot ) {
+		// 	case 0:
+		// 		Highlight_SetFriendlyHighlight( player, "survival_friendly_0" )
+		// 		break
+		// 	case 1:
+		// 		Highlight_SetFriendlyHighlight( player, "survival_friendly_1" )
+		// 		break
+		// 	case 2:
+		// 		Highlight_SetFriendlyHighlight( player, "survival_friendly_2" )
+		// 		break
+		// }
 
 		player.e.hasDefaultEnemyHighlight = false
 		Highlight_ClearEnemyHighlight( player )
 
 		Highlight_SetOwnedHighlight( player, "survival" )
 		Highlight_SetNeutralHighlight( player, "survival" )
-
 		// ClientCommand( player, "force_id_lights_off 1" )
-
 		// Highlight_SetEnemyHighlight( player, "" )
 	}
 }
@@ -2824,7 +2794,6 @@ void function EndThreadOn_PlayerChangedClass( entity player )
 	EndSignal( player, "PlayerChangedClass" )
 }
 
-
 void function SignalThatPlayerChangedClass( entity player )
 {
 	player.Signal( "PlayerChangedClass" )
@@ -2832,16 +2801,16 @@ void function SignalThatPlayerChangedClass( entity player )
 
 void function FS_HaloMod_OnPlayerZoomIn( entity player )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return
-	
+
 	GiveExtraWeaponMod( player, "unsc_super_soldier" )
 }
 
 void function FS_HaloMod_OnPlayerZoomOut( entity player )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return
-	
+
 	TakeExtraWeaponMod( player, "unsc_super_soldier" )
 }

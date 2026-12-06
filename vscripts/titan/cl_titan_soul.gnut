@@ -7,7 +7,7 @@ global function ModelHasFXGroup
 
 struct
 {
-	table<asset,bool> modelHasFXGroup
+	table<asset, bool> modelHasFXGroup
 } file
 
 void function ClTitanSoul_Init()
@@ -28,7 +28,6 @@ bool function ModelHasFXGroup( asset model )
 		return false
 	return file.modelHasFXGroup[ model ]
 }
-
 
 void function ClientCodeCallback_TitanVarChanged( entity soul )
 {
@@ -62,7 +61,8 @@ void function ClientCodeCallback_TitanVarChanged( entity soul )
 }
 
 void function ClientCodeCallback_DoomedStateChanged( entity soul )
-{/*
+{
+/*
 	//Defensive fix temporarily. Code probably shouldn't just pass us null. Remove when bug 36591 is resolved. Should also get this function renamed to CodeClientCallback_ClientCallback_DoomedStateChanged for consistency
 	if ( !IsValid( soul ) )
 		return
@@ -105,7 +105,6 @@ void function ClientCodeCallback_DoomedStateChanged( entity soul )
 			}
 		}
 	}*/
-
 	/*if ( ContextAction_IsInVehicle( localPlayer, titan ) )
 	{
 		localPlayer.Signal( "UpdateRodeoAlert" )
@@ -115,7 +114,6 @@ void function ClientCodeCallback_DoomedStateChanged( entity soul )
 void function ClientCodeCallback_TitanSoulChanged( entity ent )
 {
 }
-
 
 void function FirstPersonSpectateStarted_UpdateTitanHealthFX( entity spectatingPlayer, entity spectatorTarget )
 {
@@ -150,8 +148,8 @@ void function FirstPersonEnded_UpdateTitanHealthFX( entity spectatingPlayer, ent
 		return
 
 	#if DEVELOPER
-	if ( !ModelHasFXGroup( spectatorTarget.GetModelName() ) )
-		return
+		if ( !ModelHasFXGroup( spectatorTarget.GetModelName() ) )
+			return
 	#endif
 
 	if ( titanSoul.IsDoomed() )

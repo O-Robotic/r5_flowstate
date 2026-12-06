@@ -2,40 +2,40 @@ global function OnWeaponPrimaryAttack_weapon_softball
 global function OnProjectileCollision_weapon_softball
 
 #if SERVER
-global function OnWeaponNpcPrimaryAttack_weapon_softball
+	global function OnWeaponNpcPrimaryAttack_weapon_softball
 #endif // #if SERVER
 
-const FUSE_TIME = 1.75 //Applies once the grenade has stuck to a surface.
+const FUSE_TIME = 1.75 // Applies once the grenade has stuck to a surface.
 
 var function OnWeaponPrimaryAttack_weapon_softball( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
 	weapon.EmitWeaponNpcSound( LOUD_WEAPON_AI_SOUND_RADIUS_MP, 0.2 )
-	//vector bulletVec = ApplyVectorSpread( attackParams.dir, weapon.GetAttackSpreadAngle() * 2.0 )
-	//attackParams.dir = bulletVec
+	// vector bulletVec = ApplyVectorSpread( attackParams.dir, weapon.GetAttackSpreadAngle() * 2.0 )
+	// attackParams.dir = bulletVec
 
 	if ( IsServer() || weapon.ShouldPredictProjectiles() )
 	{
-		vector offset = <30,6,-4>
+		vector offset = < 30, 6, -4 >
 		if ( weapon.IsWeaponInAds() )
-			offset = <30,0,-3>
+			offset = < 30, 0, -3 >
 
 		entity player = weapon.GetWeaponOwner()
-		vector attackPos = player.OffsetPositionFromView( attackParams[ "pos" ], offset )	// forward, right, up
+		vector attackPos = player.OffsetPositionFromView( attackParams[ "pos" ], offset ) // forward, right, up
 		FireGrenade( weapon, attackParams )
 	}
 }
 
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_weapon_softball( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	weapon.EmitWeaponNpcSound( LOUD_WEAPON_AI_SOUND_RADIUS_MP, 0.2 )
-	FireGrenade( weapon, attackParams, true )
-}
+	var function OnWeaponNpcPrimaryAttack_weapon_softball( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		weapon.EmitWeaponNpcSound( LOUD_WEAPON_AI_SOUND_RADIUS_MP, 0.2 )
+		FireGrenade( weapon, attackParams, true )
+	}
 #endif // #if SERVER
 
 void function FireGrenade( entity weapon, WeaponPrimaryAttackParams attackParams, bool isNPCFiring = false )
 {
-	vector angularVelocity = <RandomFloatRange( -1200, 1200 ), 100, 0>
+	vector angularVelocity = < RandomFloatRange( -1200, 1200 ), 100, 0 >
 
 	int damageType = DF_RAGDOLL | DF_EXPLOSION
 
@@ -84,11 +84,11 @@ void function OnProjectileCollision_weapon_softball( entity projectile, vector p
 }
 
 #if SERVER
-// need this so grenade can use the normal to explode
-void function DetonateStickyAfterTime( entity projectile, float delay, vector normal )
-{
-	wait delay
-	if ( IsValid( projectile ) )
-		projectile.GrenadeExplode( normal )
-}
+	// need this so grenade can use the normal to explode
+	void function DetonateStickyAfterTime( entity projectile, float delay, vector normal )
+	{
+		wait delay
+		if ( IsValid( projectile ) )
+			projectile.GrenadeExplode( normal )
+	}
 #endif

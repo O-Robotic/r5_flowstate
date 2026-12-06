@@ -8,7 +8,7 @@ global function OnAnimEvent_weapon_sheila
 global function OnWeaponZoomFOVToggle_weapon_sheila
 
 #if SERVER
-global function SheilaFixAnims
+	global function SheilaFixAnims
 #endif
 
 const string TURRET_BUTTON_PRESS_SOUND_1P = "weapon_sheilaturret_triggerpull"
@@ -42,16 +42,8 @@ void function OnWeaponDeactivate_weapon_sheila( entity weapon )
 	StopSoundOnEntity( weapon, TURRET_WINDDOWN_1P )
 	StopSoundOnEntity( weapon, TURRET_RELOAD_3P )
 	StopSoundOnEntity( weapon, TURRET_RELOAD_RAMPART_3P )
-
 	#if SERVER
-											
-														 
-									 
-		 
-																									   
-		 
-	#endif          
-
+	#endif
 }
 
 void function OnWeaponStartZoomIn_weapon_sheila( entity weapon )
@@ -64,16 +56,16 @@ void function OnWeaponStartZoomIn_weapon_sheila( entity weapon )
 	float zoomFrac = weaponOwner.GetZoomFrac()
 	float zoomTimeIn = weapon.GetWeaponSettingFloat( eWeaponVar.zoom_time_in )
 
-		// #if SERVER
-		// thread function() : (weapon)
-		// {
-			// if(IsValid(weapon))
-				// weapon.StartCustomActivity("ACT_VM_ADS_IN", 0)
-			// WaitFrame()
-			// if(!IsValid(weapon)) return
-			// weapon.StopCustomActivity()
-		// }()
-		// #endif
+	// #if SERVER
+	// thread function() : (weapon)
+	// {
+	// if(IsValid(weapon))
+	// weapon.StartCustomActivity("ACT_VM_ADS_IN", 0)
+	// WaitFrame()
+	// if(!IsValid(weapon)) return
+	// weapon.StopCustomActivity()
+	// }()
+	// #endif
 	#if CLIENT
 		if ( weaponOwner == GetLocalViewPlayer() )
 		{
@@ -102,21 +94,20 @@ void function OnWeaponStartZoomOut_weapon_sheila( entity weapon )
 	if ( IsValid( weapon ) )
 	{
 		#if SERVER
-		thread function() : (weapon)
-		{
-			if(IsValid(weapon))
-				weapon.StartCustomActivity("ACT_VM_ADS_OUT", 0)
-			// WaitFrame()
-			// if(!IsValid(weapon)) return
-			weapon.StopCustomActivity()
-		}()
+			thread function() : ( weapon )
+			{
+				if ( IsValid( weapon ) )
+					weapon.StartCustomActivity( "ACT_VM_ADS_OUT", 0 )
+				// WaitFrame()
+				// if(!IsValid(weapon)) return
+				weapon.StopCustomActivity()
+			}()
 		#endif
 		#if CLIENT
 			if ( weaponOwner == GetLocalViewPlayer() )
-				EmitSoundOnEntityWithSeek( weapon, TURRET_WINDDOWN_1P, (1 - zoomFrac) * zoomOutTime )
+				EmitSoundOnEntityWithSeek( weapon, TURRET_WINDDOWN_1P, ( 1 - zoomFrac ) * zoomOutTime )
 		#endif
 	}
-
 }
 
 var function OnWeaponPrimaryAttack_weapon_sheila( entity weapon, WeaponPrimaryAttackParams attackParams )
@@ -125,78 +116,61 @@ var function OnWeaponPrimaryAttack_weapon_sheila( entity weapon, WeaponPrimaryAt
 
 	if ( !IsValid( weaponOwner ) )
 		return 0
-	
+
 	// #if SERVER
 	// thread SheilaFixAnims(weapon)
-	// #endif 
-	
+	// #endif
+
 	// if ( weapon.IsWeaponInAds() && weaponOwner.GetZoomFrac() >= 1.0 )
 	// {
-		           
-         
 
-		        
-		if ( weapon.GetWeaponPrimaryClipCount() == 1 )
-		{
-			#if SERVER
-				                                                                                 
-			#elseif CLIENT
-				if ( weaponOwner == GetLocalViewPlayer() )
-					EmitSoundOnEntity( weapon, TURRET_FIRED_LAST_SHOT_1P )
-			#endif
-		}
-
-		         
-		if ( weapon.GetWeaponPrimaryClipCount() == weapon.GetWeaponPrimaryClipCountMax() )
-		{
-			#if SERVER
-				                                                                                    
-				                                   
-			#elseif CLIENT
-				// entity turretEnt = GetPlaceableTurretEntForPlayer( weaponOwner )
-				// if ( IsValid( turretEnt ) )
-					// MountedTurretPlaceable_SetEligibleForRefund( GetPlaceableTurretEntForPlayer( weaponOwner ), false )
-			#endif
-		}
-
-		  	                      
+	if ( weapon.GetWeaponPrimaryClipCount() == 1 )
+	{
 		#if SERVER
-			                                                   
-			                                    
-			 
-				                                                    
-				                              
-				 
-					                                            
-					                             
-					 
-						                                                      
-					 
-				 
-			 
-		#endif
 
-		return OnWeaponPrimaryAttack_weapon_basic_bolt( weapon, attackParams )
+		#elseif CLIENT
+			if ( weaponOwner == GetLocalViewPlayer() )
+				EmitSoundOnEntity( weapon, TURRET_FIRED_LAST_SHOT_1P )
+		#endif
+	}
+
+	if ( weapon.GetWeaponPrimaryClipCount() == weapon.GetWeaponPrimaryClipCountMax() )
+	{
+		#if SERVER
+		#elseif CLIENT
+			// entity turretEnt = GetPlaceableTurretEntForPlayer( weaponOwner )
+			// if ( IsValid( turretEnt ) )
+			// MountedTurretPlaceable_SetEligibleForRefund( GetPlaceableTurretEntForPlayer( weaponOwner ), false )
+		#endif
+	}
+
+	#if SERVER
+
+	#endif
+
+	return OnWeaponPrimaryAttack_weapon_basic_bolt( weapon, attackParams )
 	// }
 	// else
 	// {
-		// return 0
+	// return 0
 	// }
 }
 
 #if SERVER
-void function SheilaFixAnims(entity weapon)
-{
-	Signal(weapon, "EndFixAnimThread")
-	EndSignal(weapon, "EndFixAnimThread")
-	wait 0.3
-	if(!IsValid(weapon)) return
+	void function SheilaFixAnims( entity weapon )
+	{
+		Signal( weapon, "EndFixAnimThread" )
+		EndSignal( weapon, "EndFixAnimThread" )
+		wait 0.3
+		if ( !IsValid( weapon ) )
+			return
 
-	weapon.StartCustomActivity("ACT_VM_IDLE", 0)
-	WaitFrame()
-	if(!IsValid(weapon)) return
-	weapon.StopCustomActivity()
-}
+		weapon.StartCustomActivity( "ACT_VM_IDLE", 0 )
+		WaitFrame()
+		if ( !IsValid( weapon ) )
+			return
+		weapon.StopCustomActivity()
+	}
 #endif
 
 void function OnAnimEvent_weapon_sheila( entity weapon, string eventName )
@@ -206,9 +180,11 @@ void function OnAnimEvent_weapon_sheila( entity weapon, string eventName )
 		case "rampart_turret_button_press":
 			weapon.EmitWeaponSound_1p3p( TURRET_BUTTON_PRESS_SOUND_1P, TURRET_BUTTON_PRESS_SOUND_3P )
 			break
+
 		case "rampart_turret_spin_up":
 			weapon.EmitWeaponSound_1p3p( TURRET_BARREL_SPIN_LOOP_1P, TURRET_BARREL_SPIN_LOOP_3P )
 			break
+
 		default:
 			return
 	}
@@ -217,18 +193,18 @@ void function OnAnimEvent_weapon_sheila( entity weapon, string eventName )
 void function OnWeaponZoomFOVToggle_weapon_sheila( entity weapon, float targetFOV )
 {
 	#if CLIENT
-	if ( weapon.GetOwner() != GetLocalViewPlayer() )
-		return
+		if ( weapon.GetOwner() != GetLocalViewPlayer() )
+			return
 
-	if ( targetFOV == weapon.GetWeaponSettingFloat( eWeaponVar.zoom_fov ) )             
-	{
-		EmitSoundOnEntity( weapon, TURRET_SIGHT_FLIP_DOWN_1P )
-		StopSoundOnEntity( weapon, TURRET_SIGHT_FLIP_UP_1P )
-	}
-	else           
-	{
-		EmitSoundOnEntity( weapon, TURRET_SIGHT_FLIP_UP_1P )
-		StopSoundOnEntity( weapon, TURRET_SIGHT_FLIP_DOWN_1P )
-	}
+		if ( targetFOV == weapon.GetWeaponSettingFloat( eWeaponVar.zoom_fov ) )
+		{
+			EmitSoundOnEntity( weapon, TURRET_SIGHT_FLIP_DOWN_1P )
+			StopSoundOnEntity( weapon, TURRET_SIGHT_FLIP_UP_1P )
+		}
+		else
+		{
+			EmitSoundOnEntity( weapon, TURRET_SIGHT_FLIP_UP_1P )
+			StopSoundOnEntity( weapon, TURRET_SIGHT_FLIP_DOWN_1P )
+		}
 	#endif
 }

@@ -5,12 +5,12 @@ global function returnVisibleAttachmentsBox4
 struct
 {
 	var menu
-    var header
-    var text
+	var header
+	var text
 	bool tabsInitialized = false
 
 	array<var> weaponButtons
-	
+
 	array<var> visibleAttachmentsBoxElements
 } file
 
@@ -18,14 +18,14 @@ void function InitArenasBuyPanel4( var panel )
 {
 	var menu = panel
 
-    AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, OnR5RSB_Show )
+	AddPanelEventHandler( panel, eUIEvent.PANEL_SHOW, OnR5RSB_Show )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, OnR5RSB_Hide )
 
 	AddEventHandlerToButton( menu, "ClickWeaponButton", UIE_CLICK, BuyClickWeapon )
-	file.weaponButtons.append(Hud_GetChild( menu, "ClickWeaponButton" ))
+	file.weaponButtons.append( Hud_GetChild( menu, "ClickWeaponButton" ) )
 
 	AddEventHandlerToButton( menu, "HitscanAutoButton", UIE_CLICK, BuyClickWeaponAuto )
-	file.weaponButtons.append(Hud_GetChild( menu, "HitscanAutoButton" ))
+	file.weaponButtons.append( Hud_GetChild( menu, "HitscanAutoButton" ) )
 }
 
 array<var> function returnWeaponButtons4()
@@ -40,29 +40,29 @@ array<var> function returnVisibleAttachmentsBox4()
 
 // array<var> function ReturnVisibleAttachmentsBoxElements4()
 // {
-	// return file.visibleAttachmentsBoxElements
+// return file.visibleAttachmentsBoxElements
 // }
 
-void function OnR5RSB_Hide(var panel)
+void function OnR5RSB_Hide( var panel )
 {
 }
 
-void function OnR5RSB_Show(var panel)
+void function OnR5RSB_Show( var panel )
 {
 }
 
-void function BuyClickWeapon(var button)
+void function BuyClickWeapon( var button )
 {
-	CleanAllButtons()	
+	CleanAllButtons()
 	RuiSetInt( Hud_GetRui( button ), "status", eFriendStatus.ONLINE_INGAME )
 	RunClientScript( "UIToClient_MenuGiveWeapon", "mp_weapon_lightninggun" )
-	PlayerCurrentWeapon = GetWeaponNameForUI("mp_weapon_lightninggun")
+	PlayerCurrentWeapon = GetWeaponNameForUI( "mp_weapon_lightninggun" )
 }
 
-void function BuyClickWeaponAuto(var button)
+void function BuyClickWeaponAuto( var button )
 {
-	CleanAllButtons()	
+	CleanAllButtons()
 	RuiSetInt( Hud_GetRui( button ), "status", eFriendStatus.ONLINE_INGAME )
 	RunClientScript( "UIToClient_MenuGiveWeapon", "mp_weapon_lightninggun_auto" )
-	PlayerCurrentWeapon = GetWeaponNameForUI("mp_weapon_lightninggun_auto")
+	PlayerCurrentWeapon = GetWeaponNameForUI( "mp_weapon_lightninggun_auto" )
 }

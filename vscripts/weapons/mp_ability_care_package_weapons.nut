@@ -6,7 +6,6 @@ global function OnWeaponPrimaryAttack_care_package_weapons
 void function MpWeaponCarePackageWeapons_Init()
 {
 	#if SERVER
-
 	#endif // SERVER
 }
 
@@ -22,15 +21,6 @@ var function OnWeaponPrimaryAttack_care_package_weapons( entity weapon, WeaponPr
 
 	#if SERVER
 
-
-
-
-
-
-
-
-
-
 	#else
 		SetCarePackageDeployed( true )
 		ownerPlayer.Signal( "DeployableCarePackagePlacement" )
@@ -42,44 +32,7 @@ var function OnWeaponPrimaryAttack_care_package_weapons( entity weapon, WeaponPr
 
 #if SERVER
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-//
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	//
 
 #endif //
 

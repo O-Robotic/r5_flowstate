@@ -34,7 +34,7 @@ void function LaserMeshDisable( entity maxs, int statusEffect, bool actuallyChan
 
 void function LaserMeshClientThread( entity maxs, bool showStartupEffects )
 {
-	array< int > fxHandles
+	array<int> fxHandles
 
 	entity mins = maxs.GetLinkEnt()
 	entity maxConnect = mins.GetLinkEnt()
@@ -49,7 +49,7 @@ void function LaserMeshClientThread( entity maxs, bool showStartupEffects )
 	// DebugDrawSphere( btmCorner, 5, 0, 255, 0, true, 100.0 )
 	// DebugDrawSphere( connectCorner, 5, 0, 0, 255, true, 100.0 )
 
-	vector soundOrigin = (topCorner + btmCorner) * 0.5
+	vector soundOrigin = ( topCorner + btmCorner ) * 0.5
 
 	vector laserOffset = connectCorner - topCorner
 
@@ -61,7 +61,7 @@ void function LaserMeshClientThread( entity maxs, bool showStartupEffects )
 		if ( showStartupEffects )
 			WaitFrame()
 
-		topCorner = topCorner + dwn*increment
+		topCorner = topCorner + dwn * increment
 		connectCorner = topCorner + laserOffset
 		nextDwn = Normalize( btmCorner - connectCorner )
 
@@ -72,7 +72,7 @@ void function LaserMeshClientThread( entity maxs, bool showStartupEffects )
 
 		fxHandles.append( fxHandle )
 	}
-		//thread EmitSoundAtPositionHack( TEAM_UNASSIGNED, soundOrigin, SOUND_LASER_LOOP )
+	// thread EmitSoundAtPositionHack( TEAM_UNASSIGNED, soundOrigin, SOUND_LASER_LOOP )
 
 	OnThreadEnd(
 		void function() : ( maxs, fxHandles, soundOrigin )
@@ -81,8 +81,8 @@ void function LaserMeshClientThread( entity maxs, bool showStartupEffects )
 			{
 				EffectStop( fxHandle, true, true )
 			}
-			//StopSoundAtPosition( soundOrigin, SOUND_LASER_LOOP )
-			//EmitSoundAtPosition( TEAM_UNASSIGNED, soundOrigin, SOUND_LASER_DEACTIVATE )
+			// StopSoundAtPosition( soundOrigin, SOUND_LASER_LOOP )
+			// EmitSoundAtPosition( TEAM_UNASSIGNED, soundOrigin, SOUND_LASER_DEACTIVATE )
 		}
 	)
 

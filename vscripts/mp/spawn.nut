@@ -6,10 +6,9 @@ global function DeleteNoSpawnArea
 
 void function Spawn_Init()
 {
-    
 }
 
-string function CreateNoSpawnArea( int blockSpecificTeam, int blockEnemiesOfTeam, vector origin, float timeout, float length)
+string function CreateNoSpawnArea( int blockSpecificTeam, int blockEnemiesOfTeam, vector origin, float timeout, float length )
 {
 	return ""
 }

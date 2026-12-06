@@ -1,7 +1,8 @@
 global function IsLockedVDU
 global function VideoPanelVDUTest
 
-global enum eVideoPanelPinPositions {
+global enum eVideoPanelPinPositions
+{
 	TOP_LEFT,
 	TOP_RIGHT,
 	BOTTOM_LEFT,
@@ -15,10 +16,11 @@ global enum eVideoPanelPinPositions {
 	CENTER
 }
 
-global enum eVideoPanelContext {
+global enum eVideoPanelContext
+{
 	ALL,
-	CLIENT,	// in-game HUD videos
-	UI		// menus/fullscreen videos
+	CLIENT, // in-game HUD videos
+	UI // menus/fullscreen videos
 }
 
 void function VideoPanelVDUTest()

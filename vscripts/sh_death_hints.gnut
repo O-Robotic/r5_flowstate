@@ -1,30 +1,28 @@
-
 global function DeathHints_Init
 global function GetHintForTitanLoadout
 
 global function GetDeathHintCount
 
 #if SERVER
-global function GetBestDeathHintForNPCTitle
+	global function GetBestDeathHintForNPCTitle
 
-global function ShowDeathHintMP
+	global function ShowDeathHintMP
 #endif
 
 #if CLIENT
-global function ServerCallback_ShowDeathHint
-global function DeathHintDisplay
-global function GetHintFromId
+	global function ServerCallback_ShowDeathHint
+	global function DeathHintDisplay
+	global function GetHintFromId
 #endif
 
 const int NUM_CLASS_NAME_COLUMNS = 5
 
-const DEATH_HINT_COLOR = <0,0,0>
+const DEATH_HINT_COLOR = < 0, 0, 0 >
 const DEATH_HINT_BGALPHA = 0.5
-const DEATH_HINT_COLOR_FRIENDLY = <0.34,0.59,0.86>
-const DEATH_HINT_COLOR_ENEMY = <1,0.36,0.12>
+const DEATH_HINT_COLOR_FRIENDLY = < 0.34, 0.59, 0.86 >
+const DEATH_HINT_COLOR_ENEMY = < 1, 0.36, 0.12 >
 
 global const int MAX_DEATH_HINTS = 512
-
 
 // these are the usuable source names in the csv
 enum eHints
@@ -42,7 +40,6 @@ enum eHints
 	total
 }
 
-
 struct DeathHint
 {
 	int id
@@ -59,7 +56,7 @@ struct
 {
 	array<table<string, array<DeathHint> > > deathHints
 	array<string> indexToHintString
-	table<string,int> hintStringToIndex
+	table<string, int> hintStringToIndex
 	var deathHintRUI
 	int numForcedSelfHints
 } file
@@ -67,8 +64,8 @@ struct
 void function DeathHints_Init()
 {
 	#if SERVER
-	AddCallback_OnClientConnected( DeathHint_PlayerConnect )
-	FlagInit( "DeathHintsEnabled", true )
+		AddCallback_OnClientConnected( DeathHint_PlayerConnect )
+		FlagInit( "DeathHintsEnabled", true )
 	#endif
 
 	file.numForcedSelfHints = RandomIntRangeInclusive( 3, 4 )
@@ -77,7 +74,10 @@ void function DeathHints_Init()
 
 	int numRows = GetDatatableRowCount( dataTable )
 
-	Assert( numRows < MAX_DEATH_HINTS, "Death hints datatable has " + numRows + " entries which is more than max " + MAX_DEATH_HINTS + " entries. You need to increase MAX_DEATH_HINTS" )
+	Assert(
+		numRows < MAX_DEATH_HINTS,
+		"Death hints datatable has " + numRows + " entries which is more than max " + MAX_DEATH_HINTS + " entries. You need to increase MAX_DEATH_HINTS"
+	)
 	file.deathHints.resize( eHints.total )
 
 	int sourceColumn = GetDataTableColumnByName( dataTable, "source" )
@@ -93,11 +93,11 @@ void function DeathHints_Init()
 	string currMapName
 
 	#if SERVER || CLIENT
-	currMapName = GetMapName()
+		currMapName = GetMapName()
 	#endif
 
 	#if UI
-	currMapName = uiGlobal.loadedLevel
+		currMapName = uiGlobal.loadedLevel
 	#endif
 
 	for ( int i = 0; i < numRows; i++ )
@@ -108,11 +108,11 @@ void function DeathHints_Init()
 		string mapName = GetDataTableString( dataTable, i, mapNameColumn )
 
 		#if DEVELOPER
-		if ( !( sourceName in eHints ) )
-		{
-			Warning( "Unhandled death hint source " + sourceName )
-			continue
-		}
+			if ( !( sourceName in eHints ) )
+			{
+				Warning( "Unhandled death hint source " + sourceName )
+				continue
+			}
 		#endif
 
 		if ( mapName != "" && mapName != currMapName )
@@ -223,233 +223,231 @@ string function GetHintForTitanLoadout( TitanLoadoutDef loadout )
 }
 
 #if SERVER
-void function DeathHint_PlayerConnect( entity player )
-{
-	player.p.deathHintViews.resize( file.indexToHintString.len() )
-}
-
-int function GetBestDeathHintForNPCTitle( entity player, string title )
-{
-	array<DeathHintGroup> hintGroups = GetHintGroupsWithWeighting( eHints.npc_title, [title], [0.0] )
-	int hintId = GetHintIDFromHintGroups_WeightedByPreviousViews( player, hintGroups )
-	player.p.deathHintViews[ hintId ]++
-	return hintId
-}
-
-bool function ShowDeathHintMP( entity player, var damageInfo )
-{
-	Assert( IsValid( player ) )
-
-	if ( GetGameState() < eGameState.Playing )
-		return false
-
-	if ( IsPlayerEliminated( player ) )
-		return false
-
-	entity attacker = DamageInfo_GetAttacker( damageInfo )
-
-	// show hints on first death, two deaths later, then every third death repeated
-	int numDeaths = player.p.numberOfDeaths
-	if ( numDeaths == 2 || ( numDeaths > 3 && ( numDeaths % 3 ) > 0 ) )
-		return false
-
-	//bool shouldForceSelfHint = player.p.numberOfDeaths <= file.numForcedSelfHints
-	bool shouldForceSelfHint = true // only show hints for self
-
-	entity hintEnt
-	if ( shouldForceSelfHint || !IsValid( attacker ) )
-		hintEnt = player
-	else
-		hintEnt = attacker
-
-	if ( !hintEnt.IsPlayer() )
-		return false
-
-	array<DeathHintGroup> hintGroups = GetDeathHintGroups_FromPlayerLoadout( hintEnt, damageInfo )
-
-	if ( !hintGroups.len() )
-		return false
-
-	int hintId = GetHintIDFromHintGroups_WeightedByPreviousViews( player, hintGroups )
-	player.p.deathHintViews[ hintId ]++
-	Remote_CallFunction_NonReplay( player, "ServerCallback_ShowDeathHint", hintId )
-	return true
-}
-
-array<int> function GetHintIdsFromGroups( array<DeathHintGroup> hintGroups )
-{
-	array<int> hintIds
-	foreach ( hintGroup in hintGroups )
+	void function DeathHint_PlayerConnect( entity player )
 	{
-		foreach ( deathHint in hintGroup.hints )
+		player.p.deathHintViews.resize( file.indexToHintString.len() )
+	}
+
+	int function GetBestDeathHintForNPCTitle( entity player, string title )
+	{
+		array<DeathHintGroup> hintGroups = GetHintGroupsWithWeighting( eHints.npc_title, [ title ], [ 0.0 ] )
+		int hintId = GetHintIDFromHintGroups_WeightedByPreviousViews( player, hintGroups )
+		player.p.deathHintViews[ hintId ]++
+		return hintId
+	}
+
+	bool function ShowDeathHintMP( entity player, var damageInfo )
+	{
+		Assert( IsValid( player ) )
+
+		if ( GetGameState() < eGameState.Playing )
+			return false
+
+		if ( IsPlayerEliminated( player ) )
+			return false
+
+		entity attacker = DamageInfo_GetAttacker( damageInfo )
+
+		// show hints on first death, two deaths later, then every third death repeated
+		int numDeaths = player.p.numberOfDeaths
+		if ( numDeaths == 2 || ( numDeaths > 3 && ( numDeaths % 3 ) > 0 ) )
+			return false
+
+		// bool shouldForceSelfHint = player.p.numberOfDeaths <= file.numForcedSelfHints
+		bool shouldForceSelfHint = true // only show hints for self
+
+		entity hintEnt
+		if ( shouldForceSelfHint || !IsValid( attacker ) )
+			hintEnt = player
+		else
+			hintEnt = attacker
+
+		if ( !hintEnt.IsPlayer() )
+			return false
+
+		array<DeathHintGroup> hintGroups = GetDeathHintGroups_FromPlayerLoadout( hintEnt, damageInfo )
+
+		if ( !hintGroups.len() )
+			return false
+
+		int hintId = GetHintIDFromHintGroups_WeightedByPreviousViews( player, hintGroups )
+		player.p.deathHintViews[ hintId ]++
+		Remote_CallFunction_NonReplay( player, "ServerCallback_ShowDeathHint", hintId )
+		return true
+	}
+
+	array<int> function GetHintIdsFromGroups( array<DeathHintGroup> hintGroups )
+	{
+		array<int> hintIds
+		foreach ( hintGroup in hintGroups )
 		{
-			hintIds.append( deathHint.id )
-		}
-	}
-	return hintIds
-}
-
-array<DeathHintGroup> function GetHintGroupsForMyPilotLoadout( entity player )
-{
-	array<string> weapons
-	array<float> groupWeights
-
-	foreach ( weapon in player.GetAllActiveWeapons() )
-		weapons.append( weapon.GetWeaponClassName() )
-
-	entity weap = player.GetOffhandWeapon( OFFHAND_RIGHT )
-	if ( IsValid( weap ) )
-	{
-		weapons.append( weap.GetWeaponClassName() )
-	}
-
-	weap = player.GetOffhandWeapon( OFFHAND_LEFT )
-	if ( IsValid( weap ) )
-	{
-		weapons.append( weap.GetWeaponClassName() )
-	}
-
-	weap = player.GetOffhandWeapon( OFFHAND_ANTIRODEO )
-	if ( IsValid( weap ) )
-	{
-		weapons.append( weap.GetWeaponClassName() )
-	}
-
-	weap = player.GetOffhandWeapon( OFFHAND_EQUIPMENT )
-	if ( IsValid( weap ) )
-	{
-		weapons.append( weap.GetWeaponClassName() )
-	}
-
-	groupWeights.resize( weapons.len() )
-
-	return GetHintGroupsWithWeighting( eHints.weapon, weapons, groupWeights )
-}
-
-
-array<DeathHintGroup> function GetDeathHintGroupsFromUnusedOffhands( entity player, array<int> unusedOffhands )
-{
-	array<DeathHintGroup> deathHintGroups
-
-	array<entity> offhandWeapons = player.GetOffhandWeapons()
-	foreach ( offhandIndex in unusedOffhands )
-	{
-		entity weapon = player.GetOffhandWeapon( offhandIndex )
-		if ( !IsValid( weapon ) )
-			continue
-		DeathHintGroup ornull deathHintGroup = GetHintGroup_OrNull( eHints.weapon, weapon.GetWeaponClassName() )
-		if ( deathHintGroup == null )
-			continue
-
-		expect DeathHintGroup( deathHintGroup )
-		deathHintGroups.append( deathHintGroup )
-	}
-
-	return deathHintGroups
-}
-
-array<int> function GetUnusedTitanOffhands( entity player, float useTimeLimit )
-{
-	// haven't used offhands?
-	array<int> unusedOffhandTypes
-	foreach ( offhandType, lastUseTime in player.p.lastTitanOffhandUseTime )
-	{
-		if ( lastUseTime > useTimeLimit )
-			continue
-		unusedOffhandTypes.append( offhandType )
-	}
-	return unusedOffhandTypes
-}
-
-array<int> function GetUnusedPilotOffhands( entity player, float useTimeLimit )
-{
-	// haven't used offhands?
-	array<int> unusedOffhandTypes
-	foreach ( offhandType, lastUseTime in player.p.lastPilotOffhandUseTime )
-	{
-		if ( lastUseTime > useTimeLimit )
-			continue
-		unusedOffhandTypes.append( offhandType )
-	}
-	return unusedOffhandTypes
-}
-
-
-array<DeathHintGroup> function GetDeathHintGroups_FromPlayerLoadout( entity hintPlayer, var damageInfo )
-{
-	entity attacker = DamageInfo_GetAttacker( damageInfo )
-	bool hintPlayerIsTitan = hintPlayer.IsTitan()
-
-	float replayTime = hintPlayerIsTitan ? KILL_REPLAY_BEFORE_KILL_TIME_TITAN : KILL_REPLAY_BEFORE_KILL_TIME_PILOT
-	float preferredTime = replayTime + 2.0
-
-	array<string> weapons
-	array<float> groupWeights
-
-	foreach ( weapon in hintPlayer.GetAllActiveWeapons() )
-	{
-		weapons.append( weapon.GetWeaponClassName() )
-		groupWeights.append( 0.0 )
-	}
-
-	entity weap = hintPlayer.GetOffhandWeapon( OFFHAND_RIGHT )
-	if ( IsValid( weap ) )
-	{
-		weapons.append( weap.GetWeaponClassName() )
-		float lastOffhandUseTime = hintPlayerIsTitan ? hintPlayer.p.lastTitanOffhandUseTime[ OFFHAND_RIGHT ] : hintPlayer.p.lastPilotOffhandUseTime[ OFFHAND_RIGHT ]
-		groupWeights.append( Graph( Time() - lastOffhandUseTime, preferredTime, 0.0, 0.0, 1.0 ) )
-	}
-
-	weap = hintPlayer.GetOffhandWeapon( OFFHAND_LEFT )
-	if ( IsValid( weap ) )
-	{
-		weapons.append( weap.GetWeaponClassName() )
-		float lastOffhandUseTime = hintPlayerIsTitan ? hintPlayer.p.lastTitanOffhandUseTime[ OFFHAND_LEFT ] : hintPlayer.p.lastPilotOffhandUseTime[ OFFHAND_LEFT ]
-		groupWeights.append( Graph( Time() - lastOffhandUseTime, preferredTime, 0.0, 0.0, 1.0 ) )
-	}
-
-	weap = hintPlayer.GetOffhandWeapon( OFFHAND_ANTIRODEO )
-	if ( IsValid( weap ) )
-	{
-		weapons.append( weap.GetWeaponClassName() )
-		groupWeights.append( Graph( Time() - hintPlayer.p.lastTitanOffhandUseTime[ OFFHAND_ANTIRODEO ], preferredTime, 0.0, 0.0, 1.0 ) )
-	}
-
-	weap = hintPlayer.GetOffhandWeapon( OFFHAND_EQUIPMENT )
-	if ( IsValid( weap ) )
-	{
-		weapons.append( weap.GetWeaponClassName() )
-		groupWeights.append( Graph( Time() - hintPlayer.p.lastTitanOffhandUseTime[ OFFHAND_EQUIPMENT ], preferredTime, 0.0, 0.0, 1.0 ) )
-	}
-
-	if ( hintPlayer == attacker ) // Ensures the hint player is the actual attacker before getting the weapon from damageInfo
-	{
-		var damageWeap = DamageInfo_GetDamageWeaponName( damageInfo )
-		if ( IsValid( damageWeap ) )
-		{
-			expect string( damageWeap )
-			if ( !weapons.contains( damageWeap ) )
+			foreach ( deathHint in hintGroup.hints )
 			{
-				weapons.append( damageWeap )
-				groupWeights.append( 0.0 )
+				hintIds.append( deathHint.id )
 			}
 		}
+		return hintIds
 	}
 
-	return GetHintGroupsWithWeighting( eHints.weapon, weapons, groupWeights )
-}
+	array<DeathHintGroup> function GetHintGroupsForMyPilotLoadout( entity player )
+	{
+		array<string> weapons
+		array<float> groupWeights
 
-array<DeathHintGroup> function GetDeathHintGroups_FromNPC( entity hintNpc, var damageInfo )
-{
-	array<string> deathMethods
-	array<float> groupWeights
+		foreach ( weapon in player.GetAllActiveWeapons() )
+			weapons.append( weapon.GetWeaponClassName() )
 
-	// killed by this type of thing
-	string title = hintNpc.GetSettingTitle()
-	deathMethods.append( title )
-	groupWeights.append( 0.0 )
+		entity weap = player.GetOffhandWeapon( OFFHAND_RIGHT )
+		if ( IsValid( weap ) )
+		{
+			weapons.append( weap.GetWeaponClassName() )
+		}
 
-/*
+		weap = player.GetOffhandWeapon( OFFHAND_LEFT )
+		if ( IsValid( weap ) )
+		{
+			weapons.append( weap.GetWeaponClassName() )
+		}
+
+		weap = player.GetOffhandWeapon( OFFHAND_ANTIRODEO )
+		if ( IsValid( weap ) )
+		{
+			weapons.append( weap.GetWeaponClassName() )
+		}
+
+		weap = player.GetOffhandWeapon( OFFHAND_EQUIPMENT )
+		if ( IsValid( weap ) )
+		{
+			weapons.append( weap.GetWeaponClassName() )
+		}
+
+		groupWeights.resize( weapons.len() )
+
+		return GetHintGroupsWithWeighting( eHints.weapon, weapons, groupWeights )
+	}
+
+	array<DeathHintGroup> function GetDeathHintGroupsFromUnusedOffhands( entity player, array<int> unusedOffhands )
+	{
+		array<DeathHintGroup> deathHintGroups
+
+		array<entity> offhandWeapons = player.GetOffhandWeapons()
+		foreach ( offhandIndex in unusedOffhands )
+		{
+			entity weapon = player.GetOffhandWeapon( offhandIndex )
+			if ( !IsValid( weapon ) )
+				continue
+			DeathHintGroup ornull deathHintGroup = GetHintGroup_OrNull( eHints.weapon, weapon.GetWeaponClassName() )
+			if ( deathHintGroup == null )
+				continue
+
+			expect DeathHintGroup( deathHintGroup )
+			deathHintGroups.append( deathHintGroup )
+		}
+
+		return deathHintGroups
+	}
+
+	array<int> function GetUnusedTitanOffhands( entity player, float useTimeLimit )
+	{
+		// haven't used offhands?
+		array<int> unusedOffhandTypes
+		foreach ( offhandType, lastUseTime in player.p.lastTitanOffhandUseTime )
+		{
+			if ( lastUseTime > useTimeLimit )
+				continue
+			unusedOffhandTypes.append( offhandType )
+		}
+		return unusedOffhandTypes
+	}
+
+	array<int> function GetUnusedPilotOffhands( entity player, float useTimeLimit )
+	{
+		// haven't used offhands?
+		array<int> unusedOffhandTypes
+		foreach ( offhandType, lastUseTime in player.p.lastPilotOffhandUseTime )
+		{
+			if ( lastUseTime > useTimeLimit )
+				continue
+			unusedOffhandTypes.append( offhandType )
+		}
+		return unusedOffhandTypes
+	}
+
+	array<DeathHintGroup> function GetDeathHintGroups_FromPlayerLoadout( entity hintPlayer, var damageInfo )
+	{
+		entity attacker = DamageInfo_GetAttacker( damageInfo )
+		bool hintPlayerIsTitan = hintPlayer.IsTitan()
+
+		float replayTime = hintPlayerIsTitan ? KILL_REPLAY_BEFORE_KILL_TIME_TITAN : KILL_REPLAY_BEFORE_KILL_TIME_PILOT
+		float preferredTime = replayTime + 2.0
+
+		array<string> weapons
+		array<float> groupWeights
+
+		foreach ( weapon in hintPlayer.GetAllActiveWeapons() )
+		{
+			weapons.append( weapon.GetWeaponClassName() )
+			groupWeights.append( 0.0 )
+		}
+
+		entity weap = hintPlayer.GetOffhandWeapon( OFFHAND_RIGHT )
+		if ( IsValid( weap ) )
+		{
+			weapons.append( weap.GetWeaponClassName() )
+			float lastOffhandUseTime = hintPlayerIsTitan ? hintPlayer.p.lastTitanOffhandUseTime[ OFFHAND_RIGHT ] : hintPlayer.p.lastPilotOffhandUseTime[ OFFHAND_RIGHT ]
+			groupWeights.append( Graph( Time() - lastOffhandUseTime, preferredTime, 0.0, 0.0, 1.0 ) )
+		}
+
+		weap = hintPlayer.GetOffhandWeapon( OFFHAND_LEFT )
+		if ( IsValid( weap ) )
+		{
+			weapons.append( weap.GetWeaponClassName() )
+			float lastOffhandUseTime = hintPlayerIsTitan ? hintPlayer.p.lastTitanOffhandUseTime[ OFFHAND_LEFT ] : hintPlayer.p.lastPilotOffhandUseTime[ OFFHAND_LEFT ]
+			groupWeights.append( Graph( Time() - lastOffhandUseTime, preferredTime, 0.0, 0.0, 1.0 ) )
+		}
+
+		weap = hintPlayer.GetOffhandWeapon( OFFHAND_ANTIRODEO )
+		if ( IsValid( weap ) )
+		{
+			weapons.append( weap.GetWeaponClassName() )
+			groupWeights.append( Graph( Time() - hintPlayer.p.lastTitanOffhandUseTime[ OFFHAND_ANTIRODEO ], preferredTime, 0.0, 0.0, 1.0 ) )
+		}
+
+		weap = hintPlayer.GetOffhandWeapon( OFFHAND_EQUIPMENT )
+		if ( IsValid( weap ) )
+		{
+			weapons.append( weap.GetWeaponClassName() )
+			groupWeights.append( Graph( Time() - hintPlayer.p.lastTitanOffhandUseTime[ OFFHAND_EQUIPMENT ], preferredTime, 0.0, 0.0, 1.0 ) )
+		}
+
+		if ( hintPlayer == attacker ) // Ensures the hint player is the actual attacker before getting the weapon from damageInfo
+		{
+			var damageWeap = DamageInfo_GetDamageWeaponName( damageInfo )
+			if ( IsValid( damageWeap ) )
+			{
+				expect string( damageWeap )
+				if ( !weapons.contains( damageWeap ) )
+				{
+					weapons.append( damageWeap )
+					groupWeights.append( 0.0 )
+				}
+			}
+		}
+
+		return GetHintGroupsWithWeighting( eHints.weapon, weapons, groupWeights )
+	}
+
+	array<DeathHintGroup> function GetDeathHintGroups_FromNPC( entity hintNpc, var damageInfo )
+	{
+		array<string> deathMethods
+		array<float> groupWeights
+
+		// killed by this type of thing
+		string title = hintNpc.GetSettingTitle()
+		deathMethods.append( title )
+		groupWeights.append( 0.0 )
+
+		/*
 	entity weap = hintNpc.GetActiveWeapon( eActiveInventorySlot.mainHand )
 	if ( IsValid( weap ) )
 	{
@@ -479,115 +477,114 @@ array<DeathHintGroup> function GetDeathHintGroups_FromNPC( entity hintNpc, var d
 	}
 */
 
-	return GetHintGroupsWithWeighting( eHints.npc_title, deathMethods, groupWeights )
-}
-
-int function GetHintIDFromHintGroups_WeightedByPreviousViews( entity player, array<DeathHintGroup> hintGroups )
-{
-	// collect an array of group indexes with the least views (for any individual tip)
-	int minViews
-	array<int> hintGroupsWithLeastViews
-
-	foreach ( idx, group in hintGroups )
-	{
-		foreach ( i, hint in group.hints )
-		{
-			if ( ( idx == 0 && i == 0 ) || player.p.deathHintViews[ hint.id ] < minViews )
-			{
-				minViews = player.p.deathHintViews[ hint.id ]
-				hintGroupsWithLeastViews.clear()
-			}
-
-			if ( player.p.deathHintViews[ hint.id ] <= minViews )
-			{
-				if ( !( hintGroupsWithLeastViews.contains( idx ) ) )
-					hintGroupsWithLeastViews.append( idx )
-			}
-		}
+		return GetHintGroupsWithWeighting( eHints.npc_title, deathMethods, groupWeights )
 	}
 
-	// within the groups with least views, collect an array of group indexes with the highest weight
-	float maxWeight
-	array<int> hintGroupsWithHighestWeight
-
-	foreach ( i, idx in hintGroupsWithLeastViews )
+	int function GetHintIDFromHintGroups_WeightedByPreviousViews( entity player, array<DeathHintGroup> hintGroups )
 	{
-		if ( i == 0 || hintGroups[ idx ].weight > maxWeight )
+		// collect an array of group indexes with the least views (for any individual tip)
+		int minViews
+		array<int> hintGroupsWithLeastViews
+
+		foreach ( idx, group in hintGroups )
 		{
-			maxWeight = hintGroups[ idx ].weight
-			hintGroupsWithHighestWeight.clear()
+			foreach ( i, hint in group.hints )
+			{
+				if ( ( idx == 0 && i == 0 ) || player.p.deathHintViews[ hint.id ] < minViews )
+				{
+					minViews = player.p.deathHintViews[ hint.id ]
+					hintGroupsWithLeastViews.clear()
+				}
+
+				if ( player.p.deathHintViews[ hint.id ] <= minViews )
+				{
+					if ( !( hintGroupsWithLeastViews.contains( idx ) ) )
+						hintGroupsWithLeastViews.append( idx )
+				}
+			}
 		}
 
-		if ( hintGroups[ idx ].weight >= maxWeight )
-			hintGroupsWithHighestWeight.append( idx )
-	}
+		// within the groups with least views, collect an array of group indexes with the highest weight
+		float maxWeight
+		array<int> hintGroupsWithHighestWeight
 
-	// within the groups that have the highest weight, collect a group of potential hint ids
-	array<int> potentialIds
-
-	foreach ( idx in hintGroupsWithHighestWeight )
-	{
-		foreach ( hint in hintGroups[ idx ].hints )
+		foreach ( i, idx in hintGroupsWithLeastViews )
 		{
-			if ( player.p.deathHintViews[ hint.id ] < minViews )
+			if ( i == 0 || hintGroups[ idx ].weight > maxWeight )
 			{
-				minViews = player.p.deathHintViews[ hint.id ]
-				potentialIds.clear()
+				maxWeight = hintGroups[ idx ].weight
+				hintGroupsWithHighestWeight.clear()
 			}
 
-			if ( player.p.deathHintViews[ hint.id ] <= minViews )
-				potentialIds.append( hint.id )
+			if ( hintGroups[ idx ].weight >= maxWeight )
+				hintGroupsWithHighestWeight.append( idx )
 		}
+
+		// within the groups that have the highest weight, collect a group of potential hint ids
+		array<int> potentialIds
+
+		foreach ( idx in hintGroupsWithHighestWeight )
+		{
+			foreach ( hint in hintGroups[ idx ].hints )
+			{
+				if ( player.p.deathHintViews[ hint.id ] < minViews )
+				{
+					minViews = player.p.deathHintViews[ hint.id ]
+					potentialIds.clear()
+				}
+
+				if ( player.p.deathHintViews[ hint.id ] <= minViews )
+					potentialIds.append( hint.id )
+			}
+		}
+
+		return potentialIds.getrandom()
 	}
-
-	return potentialIds.getrandom()
-}
-
 
 #endif // SERVER
 
 #if CLIENT
-void function ServerCallback_ShowDeathHint( int hintId )
-{
-	thread ShowDeathHintThread( GetHintFromId( hintId ) )
-}
+	void function ServerCallback_ShowDeathHint( int hintId )
+	{
+		thread ShowDeathHintThread( GetHintFromId( hintId ) )
+	}
 
-string function GetHintFromId( int hintId )
-{
-	return file.indexToHintString[ hintId ]
-}
+	string function GetHintFromId( int hintId )
+	{
+		return file.indexToHintString[ hintId ]
+	}
 
-void function ShowDeathHintThread( string hint )
-{
-	//waitthread WaitSignalOrTimeout( clGlobal.levelEnt, delay, "LocalClientPlayerRespawned" )
-	WaitSignal( clGlobal.levelEnt, "LocalClientPlayerRespawned" )
+	void function ShowDeathHintThread( string hint )
+	{
+		// waitthread WaitSignalOrTimeout( clGlobal.levelEnt, delay, "LocalClientPlayerRespawned" )
+		WaitSignal( clGlobal.levelEnt, "LocalClientPlayerRespawned" )
 
-	wait 0.5
+		wait 0.5
 
-	DeathHintDisplay( hint )
-}
+		DeathHintDisplay( hint )
+	}
 
-void function DeathHintDisplay( string hint )
-{
-	if ( file.deathHintRUI != null )
-		RuiDestroyIfAlive( file.deathHintRUI )
+	void function DeathHintDisplay( string hint )
+	{
+		if ( file.deathHintRUI != null )
+			RuiDestroyIfAlive( file.deathHintRUI )
 
-	if ( IsWatchingReplay() ) // returns true if you're spectating or watching a replay
-		return
+		if ( IsWatchingReplay() ) // returns true if you're spectating or watching a replay
+			return
 
-	if ( !DeathHintsSettingIsEnabled() )
-		return
+		if ( !DeathHintsSettingIsEnabled() )
+			return
 
-	if ( GetConVarInt( "hud_setting_showTips" ) == 0 )
-		return
+		if ( GetConVarInt( "hud_setting_showTips" ) == 0 )
+			return
 
-	file.deathHintRUI = CreatePermanentCockpitRui( $"ui/death_hint_mp.rpak" )
+		file.deathHintRUI = CreatePermanentCockpitRui( $"ui/death_hint_mp.rpak" )
 
-	RuiSetResolutionToScreenSize( file.deathHintRUI )
-	RuiSetString( file.deathHintRUI, "hintText", hint )
-	RuiSetGameTime( file.deathHintRUI, "startTime", Time() )
-	RuiSetFloat3( file.deathHintRUI, "bgColor", DEATH_HINT_COLOR )
-	RuiSetFloat( file.deathHintRUI, "bgAlpha", DEATH_HINT_BGALPHA )
-}
+		RuiSetResolutionToScreenSize( file.deathHintRUI )
+		RuiSetString( file.deathHintRUI, "hintText", hint )
+		RuiSetGameTime( file.deathHintRUI, "startTime", Time() )
+		RuiSetFloat3( file.deathHintRUI, "bgColor", DEATH_HINT_COLOR )
+		RuiSetFloat( file.deathHintRUI, "bgAlpha", DEATH_HINT_BGALPHA )
+	}
 #endif
 

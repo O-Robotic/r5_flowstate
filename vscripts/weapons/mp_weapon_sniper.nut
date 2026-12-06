@@ -1,4 +1,3 @@
-
 global function MpWeaponSniper_Init
 
 global function OnWeaponActivate_weapon_sniper
@@ -6,11 +5,11 @@ global function OnWeaponPrimaryAttack_weapon_sniper
 global function OnProjectileCollision_weapon_sniper
 
 #if CLIENT
-global function OnClientAnimEvent_weapon_sniper
+	global function OnClientAnimEvent_weapon_sniper
 #endif // #if CLIENT
 
 #if SERVER
-global function OnWeaponNpcPrimaryAttack_weapon_sniper
+	global function OnWeaponNpcPrimaryAttack_weapon_sniper
 #endif // #if SERVER
 
 void function MpWeaponSniper_Init()
@@ -27,26 +26,25 @@ void function SniperPrecache()
 
 void function OnWeaponActivate_weapon_sniper( entity weapon )
 {
-#if CLIENT
-	UpdateViewmodelAmmo( false, weapon )
-#endif // #if CLIENT
+	#if CLIENT
+		UpdateViewmodelAmmo( false, weapon )
+	#endif // #if CLIENT
 }
 
 #if CLIENT
-void function OnClientAnimEvent_weapon_sniper( entity weapon, string name )
-{
-	GlobalClientEventHandler( weapon, name )
-
-	if ( name == "muzzle_flash" )
+	void function OnClientAnimEvent_weapon_sniper( entity weapon, string name )
 	{
+		GlobalClientEventHandler( weapon, name )
 
-		if ( IsOwnerViewPlayerFullyADSed( weapon ) )
-			return
+		if ( name == "muzzle_flash" )
+		{
+			if ( IsOwnerViewPlayerFullyADSed( weapon ) )
+				return
 
-		weapon.PlayWeaponEffect( $"wpn_mflash_snp_hmn_smoke_side_FP", $"wpn_mflash_snp_hmn_smoke_side", "muzzle_flash_L" )
-		weapon.PlayWeaponEffect( $"wpn_mflash_snp_hmn_smoke_side_FP", $"wpn_mflash_snp_hmn_smoke_side", "muzzle_flash_R" )
+			weapon.PlayWeaponEffect( $"wpn_mflash_snp_hmn_smoke_side_FP", $"wpn_mflash_snp_hmn_smoke_side", "muzzle_flash_L" )
+			weapon.PlayWeaponEffect( $"wpn_mflash_snp_hmn_smoke_side_FP", $"wpn_mflash_snp_hmn_smoke_side", "muzzle_flash_R" )
+		}
 	}
-}
 
 #endif // #if CLIENT
 
@@ -58,19 +56,19 @@ var function OnWeaponPrimaryAttack_weapon_sniper( entity weapon, WeaponPrimaryAt
 }
 
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_weapon_sniper( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	weapon.EmitWeaponNpcSound( LOUD_WEAPON_AI_SOUND_RADIUS_MP, 0.2 )
+	var function OnWeaponNpcPrimaryAttack_weapon_sniper( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		weapon.EmitWeaponNpcSound( LOUD_WEAPON_AI_SOUND_RADIUS_MP, 0.2 )
 
-	return FireWeaponPlayerAndNPC( weapon, attackParams, false )
-}
+		return FireWeaponPlayerAndNPC( weapon, attackParams, false )
+	}
 #endif // #if SERVER
 
 int function FireWeaponPlayerAndNPC( entity weapon, WeaponPrimaryAttackParams attackParams, bool playerFired )
 {
-	if (weapon.HasMod("4d_ult"))
-		return expect int(OnWeaponPrimaryAttack_Vinson( weapon, attackParams ))
-	
+	if ( weapon.HasMod( "4d_ult" ) )
+		return expect int( OnWeaponPrimaryAttack_Vinson( weapon, attackParams ) )
+
 	bool shouldCreateProjectile = false
 	if ( IsServer() || weapon.ShouldPredictProjectiles() )
 		shouldCreateProjectile = true

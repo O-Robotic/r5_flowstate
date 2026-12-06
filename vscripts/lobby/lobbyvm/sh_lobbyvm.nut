@@ -2,12 +2,12 @@ global function Sh_LobbyVM_Init
 
 void function Sh_LobbyVM_Init()
 {
-    //PreCacheLobby()
+	// PreCacheLobby()
 }
 
 void function PreCacheLobby()
 {
-    /*PrecacheParticleSystem( $"P_fire_med_FULL" )
+	/*PrecacheParticleSystem( $"P_fire_med_FULL" )
     PrecacheParticleSystem( $"P_loot_tick_beam_idle_flash")
     PrecacheParticleSystem( LOOT_DRONE_FX_TRAIL )
 

@@ -45,16 +45,16 @@ global function GetTabForTabButton
 global const int INVALID_TAB_INDEX = -1
 global struct TabData
 {
-	var             parentPanel
-	var             tabPanel
-	array<var>      tabButtons
-	array<var>      tabDividers
-	array<TabDef>   tabDefs
-	int             activeTabIdx = INVALID_TAB_INDEX
-	string          tabRightSound = "UI_Menu_ApexTab_Select"
-	string          tabLeftSound = "UI_Menu_ApexTab_Select"
-	bool            tabNavigationDisabled = false
-	bool            centerTabs = false
+	var parentPanel
+	var tabPanel
+	array<var> tabButtons
+	array<var> tabDividers
+	array<TabDef> tabDefs
+	int activeTabIdx = INVALID_TAB_INDEX
+	string tabRightSound = "UI_Menu_ApexTab_Select"
+	string tabLeftSound = "UI_Menu_ApexTab_Select"
+	bool tabNavigationDisabled = false
+	bool centerTabs = false
 
 	table<int, void functionref()> tabNavigationEndCallbacks
 
@@ -65,9 +65,9 @@ global struct TabData
 
 struct
 {
-	int                 tabWidth
+	int tabWidth
 	table<var, TabData> elementTabData
-	table<var, var>     tabButtonParents
+	table<var, var> tabButtonParents
 
 	table<var, TabDef> tabBodyDefMap
 } file
@@ -89,15 +89,15 @@ void function InitTabs()
 		foreach ( tabButtonPanel in tabButtonPanels )
 		{
 			var parentPanel = Hud_GetParent( tabButtonPanel )
-			Assert( !(parentPanel in file.elementTabData) )
+			Assert( !( parentPanel in file.elementTabData ) )
 			bool isMenu = parentPanel == GetParentMenu( parentPanel )
 			Assert( isMenu || parentPanel in uiGlobal.panelData, "Panel " + Hud_GetHudName( parentPanel ) + " not initialized with AddPanel()" )
 			TabData tabData
 			tabData.parentPanel = parentPanel
 			tabData.tabPanel = tabButtonPanel
-			tabData.tabNavigationEndCallbacks[eTabDirection.PREV] <- null
-			tabData.tabNavigationEndCallbacks[eTabDirection.NEXT] <- null
-			file.elementTabData[parentPanel] <- tabData
+			tabData.tabNavigationEndCallbacks[ eTabDirection.PREV ] <- null
+			tabData.tabNavigationEndCallbacks[ eTabDirection.NEXT ] <- null
+			file.elementTabData[ parentPanel ] <- tabData
 
 			array<var> tabButtons = GetElementsByClassname( menu, "TabButtonClass" )
 			foreach ( tabButton in tabButtons )
@@ -113,7 +113,7 @@ void function InitTabs()
 				Hud_AddEventHandler( tabButton, UIE_LOSE_FOCUS, OnTab_LoseFocus )
 				Hud_Hide( tabButton )
 
-				file.tabButtonParents[tabButton] <- parentPanel
+				file.tabButtonParents[ tabButton ] <- parentPanel
 			}
 
 			array<var> tabDividers = GetElementsByClassname( menu, "TabDividerClass" )
@@ -132,19 +132,16 @@ void function InitTabs()
 	AddMenuVarChangeHandler( "isGamepadActive", UpdateMenuTabs )
 }
 
-
 TabDef function GetTabForTabButton( var button )
 {
 	TabDef tabDef
 	return tabDef
 }
 
-
 TabDef function GetTabForTabBody( var body )
 {
-	return file.tabBodyDefMap[body]
+	return file.tabBodyDefMap[ body ]
 }
-
 
 array<TabDef> function GetPanelTabs( var panel )
 {
@@ -153,36 +150,33 @@ array<TabDef> function GetPanelTabs( var panel )
 	return tabData.tabDefs
 }
 
-
 TabDef function AddTab( var parentPanel, var panel, string tabTitle, bool wantDividerAfter = false, float tabBarLeftOffsetFracIfVisible = 0.0 )
 {
 	TabData tabData = GetTabDataForPanel( parentPanel )
 
 	TabDef data
-	data.button = tabData.tabButtons[tabData.tabDefs.len()]
+	data.button = tabData.tabButtons[ tabData.tabDefs.len() ]
 	data.panel = panel
 	data.title = tabTitle
 	data.parentPanel = parentPanel
 	data.wantDividerAfter = wantDividerAfter
 	data.tabBarLeftOffsetFracIfVisible = tabBarLeftOffsetFracIfVisible
 
-	file.tabBodyDefMap[data.panel] <- data
+	file.tabBodyDefMap[ data.panel ] <- data
 
 	Hud_Show( data.button )
 
-	file.elementTabData[parentPanel].tabDefs.append( data )
-	if ( file.elementTabData[parentPanel].tabDefs.len() == 1 )
-		file.elementTabData[parentPanel].activeTabIdx = 0
+	file.elementTabData[ parentPanel ].tabDefs.append( data )
+	if ( file.elementTabData[ parentPanel ].tabDefs.len() == 1 )
+		file.elementTabData[ parentPanel ].activeTabIdx = 0
 
 	return data
 }
 
-
 TabData function GetTabDataForPanel( var element )
 {
-	return file.elementTabData[element]
+	return file.elementTabData[ element ]
 }
-
 
 void function ClearTabs( var panel )
 {
@@ -194,7 +188,6 @@ void function ClearTabs( var panel )
 	tabData.tabDefs.clear()
 	tabData.activeTabIdx = INVALID_TAB_INDEX
 }
-
 
 int function Tab_GetTabIndexByBodyName( TabData tabData, string bodyName )
 {
@@ -208,7 +201,6 @@ int function Tab_GetTabIndexByBodyName( TabData tabData, string bodyName )
 
 	return -1
 }
-
 
 TabDef function Tab_GetTabDefByBodyName( TabData tabData, string bodyName )
 {
@@ -225,17 +217,15 @@ TabDef function Tab_GetTabDefByBodyName( TabData tabData, string bodyName )
 	unreachable
 }
 
-
 void function SetTabNavigationEndCallback( TabData tabData, int tabSide, void functionref() callbackFunc )
 {
-	tabData.tabNavigationEndCallbacks[tabSide] <- callbackFunc
+	tabData.tabNavigationEndCallbacks[ tabSide ] <- callbackFunc
 }
-
 
 bool function IsTabActive( TabData tabData )
 {
-	var panel = tabData.tabDefs[tabData.activeTabIdx].panel
-	return uiGlobal.panelData[panel].isActive
+	var panel = tabData.tabDefs[ tabData.activeTabIdx ].panel
+	return uiGlobal.panelData[ panel ].isActive
 }
 
 //
@@ -249,7 +239,7 @@ void function ActivateTab( TabData tabData, int tabIndex )
 	uiGlobal.lastMenuNavDirection = MENU_NAV_FORWARD
 
 	array<TabDef> tabDefs = tabData.tabDefs
-	int oldTabIndex       = tabData.activeTabIdx
+	int oldTabIndex = tabData.activeTabIdx
 	tabData.activeTabIdx = tabIndex
 
 	UpdateMenuTabs()
@@ -262,34 +252,29 @@ void function ActivateTab( TabData tabData, int tabIndex )
 	ShowPanel( panel )
 }
 
-
 void function HideVisibleTabBodies( TabData tabData )
 {
 	foreach ( tabDef in tabData.tabDefs )
 		HidePanel( tabDef.panel )
 }
 
-
 void function DeactivateTab( TabData tabData )
 {
 	if ( tabData.activeTabIdx == INVALID_TAB_INDEX )
 		return
 
-	HidePanel( tabData.tabDefs[tabData.activeTabIdx].panel )
+	HidePanel( tabData.tabDefs[ tabData.activeTabIdx ].panel )
 }
-
 
 int function GetMenuActiveTabIndex( var menu )
 {
 	return GetTabDataForPanel( menu ).activeTabIdx
 }
 
-
 int function GetMenuNumTabs( var menu )
 {
 	return GetTabDataForPanel( menu ).tabDefs.len()
 }
-
 
 void function ShowPanel( var panel )
 {
@@ -306,7 +291,6 @@ void function ShowPanel( var panel )
 	CloseAllAttachmentsBoxes()
 	ShowPanelInternal( panel )
 }
-
 
 void function ShowPanelInternal( var panel )
 {
@@ -328,7 +312,6 @@ void function ShowPanelInternal( var panel )
 		showFunc( panel )
 }
 
-
 void function HidePanel( var panel )
 {
 	if ( !uiGlobal.panelData[ panel ].isActive )
@@ -341,7 +324,6 @@ void function HidePanel( var panel )
 
 	HidePanelInternal( panel )
 }
-
 
 void function HidePanelInternal( var panel )
 {
@@ -358,7 +340,6 @@ void function HidePanelInternal( var panel )
 		hideFunc( panel )
 }
 
-
 void function ShutdownAllPanels()
 {
 	uiGlobal.activePanels.clear() //
@@ -366,7 +347,6 @@ void function ShutdownAllPanels()
 	foreach ( var panel, PanelDef panelDef in uiGlobal.panelData )
 		HidePanel( panel )
 }
-
 
 void function UpdateMenuTabs()
 {
@@ -382,27 +362,27 @@ void function UpdateMenuTabs()
 		var parentPanel = Hud_GetParent( tabButtonPanel )
 		TabData tabData = GetTabDataForPanel( parentPanel )
 
-		array<TabDef> tabDefs           = tabData.tabDefs
-		array<var> tabButtons           = tabData.tabButtons
+		array<TabDef> tabDefs = tabData.tabDefs
+		array<var> tabButtons = tabData.tabButtons
 		array<var> availableTabDividers = clone tabData.tabDividers
-		int numTabs                     = tabDefs.len()
+		int numTabs = tabDefs.len()
 
 		if ( tabData.initialFirstTabButtonWidth == -1 )
 		{
-			tabData.initialFirstTabButtonWidth = Hud_GetWidth( tabButtons[0] )
-			tabData.initialFirstTabButtonXPos = Hud_GetX( tabButtons[0] )
-			tabData.initialSecondTabButtonXPos = Hud_GetX( tabButtons[1] )
+			tabData.initialFirstTabButtonWidth = Hud_GetWidth( tabButtons[ 0 ] )
+			tabData.initialFirstTabButtonXPos = Hud_GetX( tabButtons[ 0 ] )
+			tabData.initialSecondTabButtonXPos = Hud_GetX( tabButtons[ 1 ] )
 		}
 
-		int leftMostVisibleTabIndex  = -1
+		int leftMostVisibleTabIndex = -1
 		int rightMostVisibleTabIndex = 0
-		int firstTabXOffset          = 0
-		int totalWidth               = 0
-		var previousPanelForPinning  = null
+		int firstTabXOffset = 0
+		int totalWidth = 0
+		var previousPanelForPinning = null
 		int offsetForNextPin
 		for ( int tabIndex = 0; tabIndex < MAX_TABS; tabIndex++ )
 		{
-			var tabButton    = tabButtons[ tabIndex ]
+			var tabButton = tabButtons[ tabIndex ]
 			var tabButtonRUI = Hud_GetRui( tabButton )
 
 			if ( previousPanelForPinning != null )
@@ -415,7 +395,7 @@ void function UpdateMenuTabs()
 
 			if ( tabIndex < numTabs )
 			{
-				TabDef tabDef = tabDefs[tabIndex]
+				TabDef tabDef = tabDefs[ tabIndex ]
 
 				int forceAccessSetting = 0
 				if ( IsConnected() )
@@ -432,7 +412,7 @@ void function UpdateMenuTabs()
 				}
 			}
 
-			if ( tabIndex >= numTabs || !tabDefs[tabIndex].visible )
+			if ( tabIndex >= numTabs || !tabDefs[ tabIndex ].visible )
 			{
 				RuiSetString( tabButtonRUI, "buttonText", "" )
 
@@ -447,7 +427,7 @@ void function UpdateMenuTabs()
 			if ( leftMostVisibleTabIndex == -1 )
 				leftMostVisibleTabIndex = tabIndex
 			rightMostVisibleTabIndex = tabIndex
-			TabDef tabDef = tabDefs[tabIndex]
+			TabDef tabDef = tabDefs[ tabIndex ]
 
 			if ( tabIndex == tabData.activeTabIdx )
 				Hud_SetSelected( tabButton, true )
@@ -485,7 +465,7 @@ void function UpdateMenuTabs()
 				offsetForNextPin = 0
 			}
 
-			firstTabXOffset -= int(tabDef.tabBarLeftOffsetFracIfVisible * float(Hud_GetWidth( tabButton )))
+			firstTabXOffset -= int( tabDef.tabBarLeftOffsetFracIfVisible * float( Hud_GetWidth( tabButton ) ) )
 			totalWidth += REPLACEHud_GetBasePos( tabButton ).x + Hud_GetWidth( tabButton )
 		}
 
@@ -494,11 +474,11 @@ void function UpdateMenuTabs()
 			Hud_Hide( remainingTabDivider )
 		}
 
-		var tabsPanel          = tabData.tabPanel
-		var leftMostTabButton  = tabButtons[ leftMostVisibleTabIndex != -1 ? leftMostVisibleTabIndex : 0 ]
+		var tabsPanel = tabData.tabPanel
+		var leftMostTabButton = tabButtons[ leftMostVisibleTabIndex != -1 ? leftMostVisibleTabIndex : 0 ]
 		var rightMostTabButton = tabButtons[ rightMostVisibleTabIndex ]
-		var leftShoulder       = Hud_GetChild( tabsPanel, "LeftNavButton" )
-		var rightShoulder      = Hud_GetChild( tabsPanel, "RightNavButton" )
+		var leftShoulder = Hud_GetChild( tabsPanel, "LeftNavButton" )
+		var rightShoulder = Hud_GetChild( tabsPanel, "RightNavButton" )
 		if ( GetMenuVarBool( "isGamepadActive" ) && numTabs > 1 )
 		{
 			string leftText
@@ -535,27 +515,24 @@ void function UpdateMenuTabs()
 
 		if ( tabData.centerTabs )
 			firstTabXOffset -= totalWidth / 2
-		Hud_SetX( tabButtons[0], tabData.initialFirstTabButtonXPos + firstTabXOffset )
+		Hud_SetX( tabButtons[ 0 ], tabData.initialFirstTabButtonXPos + firstTabXOffset )
 	}
 }
-
 
 bool function Tab_IsRootLevel( TabData tabData )
 {
 	return tabData.parentPanel == GetParentMenu( tabData.parentPanel )
 }
 
-
 TabData function GetParentTabData( var button )
 {
-	return file.elementTabData[file.tabButtonParents[button]]
+	return file.elementTabData[ file.tabButtonParents[ button ] ]
 }
-
 
 void function OnTab_GetFocus( var button )
 {
 	TabData tabData = GetParentTabData( button )
-	int tabIndex    = int( Hud_GetScriptID( button ) )
+	int tabIndex = int( Hud_GetScriptID( button ) )
 
 	if ( !IsTabIndexEnabled( tabData, tabIndex ) )
 		return
@@ -563,26 +540,23 @@ void function OnTab_GetFocus( var button )
 	UpdateMenuTabs()
 }
 
-
 void function OnTab_LoseFocus( var button )
 {
 }
 
-
 bool function CanNavigateFromActiveTab( TabData tabData, int desinationTabIndex )
 {
-	TabDef tabDef = tabData.tabDefs[tabData.activeTabIdx]
+	TabDef tabDef = tabData.tabDefs[ tabData.activeTabIdx ]
 	if ( tabDef.canNavigateFunc == null )
 		return true
 
 	return tabDef.canNavigateFunc( tabData.parentPanel, desinationTabIndex )
 }
 
-
 void function OnTab_Activate( var button )
 {
 	TabData tabData = GetParentTabData( button )
-	int tabIndex    = int( Hud_GetScriptID( button ) )
+	int tabIndex = int( Hud_GetScriptID( button ) )
 
 	if ( !IsTabIndexEnabled( tabData, tabIndex ) )
 		return
@@ -601,10 +575,8 @@ void function OnTab_Activate( var button )
 	//
 
 	ActivateTab( tabData, tabIndex )
-
 	//
 }
-
 
 void function OnMenuTab_NavLeft( var unusedNull )
 {
@@ -629,15 +601,14 @@ void function OnMenuTab_NavLeft( var unusedNull )
 	if ( tabData.tabNavigationDisabled )
 	{
 		//
-		if ( tabData.tabNavigationEndCallbacks[eTabDirection.PREV] != null )
-			tabData.tabNavigationEndCallbacks[eTabDirection.PREV]()
+		if ( tabData.tabNavigationEndCallbacks[ eTabDirection.PREV ] != null )
+			tabData.tabNavigationEndCallbacks[ eTabDirection.PREV ]()
 
 		return
 	}
 
 	ActivateTabPrev( tabData )
 }
-
 
 void function ActivateTabPrev( TabData tabData )
 {
@@ -654,12 +625,11 @@ void function ActivateTabPrev( TabData tabData )
 		return
 	}
 
-	if ( tabIndex == 0 && tabData.tabNavigationEndCallbacks[eTabDirection.PREV] != null )
-		tabData.tabNavigationEndCallbacks[eTabDirection.PREV]()
+	if ( tabIndex == 0 && tabData.tabNavigationEndCallbacks[ eTabDirection.PREV ] != null )
+		tabData.tabNavigationEndCallbacks[ eTabDirection.PREV ]()
 
 	UpdateMenuTabs()
 }
-
 
 void function ActivateTabNext( TabData tabData )
 {
@@ -676,12 +646,11 @@ void function ActivateTabNext( TabData tabData )
 		return
 	}
 
-	if ( tabData.tabNavigationEndCallbacks[eTabDirection.NEXT] != null )
-		tabData.tabNavigationEndCallbacks[eTabDirection.NEXT]()
+	if ( tabData.tabNavigationEndCallbacks[ eTabDirection.NEXT ] != null )
+		tabData.tabNavigationEndCallbacks[ eTabDirection.NEXT ]()
 
 	UpdateMenuTabs()
 }
-
 
 void function OnMenuTab_NavRight( var unusedNull )
 {
@@ -709,12 +678,10 @@ void function OnMenuTab_NavRight( var unusedNull )
 	ActivateTabNext( tabData )
 }
 
-
 void function SetTabNavigationEnabled( var menu, bool state )
 {
 	GetTabDataForPanel( menu ).tabNavigationDisabled = !state
 }
-
 
 TabData ornull function Tab_GetActiveNestedTabData( var menu )
 {
@@ -726,8 +693,8 @@ TabData ornull function Tab_GetActiveNestedTabData( var menu )
 
 		if ( Tab_IsRootLevel( tabData ) )
 			continue
-		
-		if( parentPanel in uiGlobal.panelData)
+
+		if ( parentPanel in uiGlobal.panelData )
 		{
 			if ( !uiGlobal.panelData[ parentPanel ].isActive )
 				continue
@@ -737,13 +704,11 @@ TabData ornull function Tab_GetActiveNestedTabData( var menu )
 			continue
 		}
 
-		
 		return tabData
 	}
 
 	return null
 }
-
 
 void function OnNestedTab_NavLeft( var unusedNull )
 {
@@ -774,7 +739,6 @@ void function OnNestedTab_NavLeft( var unusedNull )
 		break
 	}
 }
-
 
 void function OnNestedTab_NavRight( var unusedNull )
 {
@@ -807,19 +771,17 @@ void function OnNestedTab_NavRight( var unusedNull )
 	}
 }
 
-
 bool function _HasActiveTabPanel( var menu )
 {
 	if ( menu == null )
 		return false
 
-	if ( !(menu in file.elementTabData) )
+	if ( !( menu in file.elementTabData ) )
 		return false
 
 	TabData tabData = GetTabDataForPanel( menu )
 	return tabData.activeTabIdx != INVALID_TAB_INDEX
 }
-
 
 var function _GetActiveTabPanel( var menu )
 {
@@ -829,9 +791,8 @@ var function _GetActiveTabPanel( var menu )
 	TabData tabData = GetTabDataForPanel( menu )
 	if ( tabData.activeTabIdx == INVALID_TAB_INDEX )
 		return null
-	return tabData.tabDefs[tabData.activeTabIdx].panel
+	return tabData.tabDefs[ tabData.activeTabIdx ].panel
 }
-
 
 void function _OnTab_NavigateBack( var unusedNull )
 {
@@ -844,7 +805,6 @@ void function _OnTab_NavigateBack( var unusedNull )
 		uiGlobal.panelData[ activeTabPanel ].navBackFunc( activeTabPanel )
 }
 
-
 void function OnTab_DPadUp( var unusedNull )
 {
 	if ( !_HasActiveTabPanel( GetActiveMenu() ) )
@@ -855,7 +815,6 @@ void function OnTab_DPadUp( var unusedNull )
 	if ( uiGlobal.panelData[ activeTabPanel ].navUpFunc != null )
 		uiGlobal.panelData[ activeTabPanel ].navUpFunc( activeTabPanel )
 }
-
 
 void function OnTab_DPadDown( var unusedNull )
 {
@@ -868,7 +827,6 @@ void function OnTab_DPadDown( var unusedNull )
 		uiGlobal.panelData[ activeTabPanel ].navDownFunc( activeTabPanel )
 }
 
-
 void function OnTab_ButtonY( var unusedNull )
 {
 	if ( !_HasActiveTabPanel( GetActiveMenu() ) )
@@ -877,22 +835,19 @@ void function OnTab_ButtonY( var unusedNull )
 	OnTab_InputHandler( _GetActiveTabPanel( GetActiveMenu() ), BUTTON_Y )
 }
 
-
 void function OnTab_InputHandler( var panel, int inputID )
 {
-	if ( !(inputID in uiGlobal.panelData[ panel ].panelInputs) )
+	if ( !( inputID in uiGlobal.panelData[ panel ].panelInputs ) )
 		return
 
-	if ( uiGlobal.panelData[ panel ].panelInputs[inputID] != null )
-		uiGlobal.panelData[ panel ].panelInputs[inputID]( panel )
+	if ( uiGlobal.panelData[ panel ].panelInputs[ inputID ] != null )
+		uiGlobal.panelData[ panel ].panelInputs[ inputID ]( panel )
 }
-
 
 bool function IsPanelTabbed( var parentPanel )
 {
 	return parentPanel in file.elementTabData
 }
-
 
 void function SetPanelTabVisible( var panel, bool visible )
 {
@@ -905,7 +860,6 @@ void function SetPanelTabVisible( var panel, bool visible )
 	}
 }
 
-
 void function SetPanelTabEnabled( var panel, bool enabled )
 {
 	TabDef tab = GetTabForTabBody( panel )
@@ -916,7 +870,6 @@ void function SetPanelTabEnabled( var panel, bool enabled )
 		UpdateMenuTabs()
 	}
 }
-
 
 void function SetTabDefVisible( TabDef tabDef, bool state )
 {
@@ -956,13 +909,11 @@ void function SetTabDefVisible( TabDef tabDef, bool state )
 	UpdateMenuTabs()
 }
 
-
 void function SetTabDefEnabled( TabDef tabDef, bool state )
 {
 	tabDef.enabled = state
 	UpdateMenuTabs()
 }
-
 
 void function SetPanelTabNew( var panel, bool new )
 {
@@ -975,18 +926,15 @@ void function SetPanelTabNew( var panel, bool new )
 	}
 }
 
-
 bool function IsTabIndexVisible( TabData tabData, int tabIndex )
 {
-	return (tabIndex in tabData.tabDefs && tabData.tabDefs[ tabIndex ].visible)
+	return ( tabIndex in tabData.tabDefs && tabData.tabDefs[ tabIndex ].visible )
 }
-
 
 bool function IsTabIndexEnabled( TabData tabData, int tabIndex )
 {
-	return (tabIndex in tabData.tabDefs && tabData.tabDefs[ tabIndex ].enabled)
+	return ( tabIndex in tabData.tabDefs && tabData.tabDefs[ tabIndex ].enabled )
 }
-
 
 bool function IsTabPanelActive( var tabPanel )
 {
@@ -1001,7 +949,6 @@ bool function IsTabPanelActive( var tabPanel )
 
 	return _GetActiveTabPanel( GetActiveMenu() ) == tabPanel
 }
-
 
 void function RegisterTabNavigationInput()
 {
@@ -1020,7 +967,6 @@ void function RegisterTabNavigationInput()
 	}
 }
 
-
 void function DeregisterTabNavigationInput()
 {
 	if ( uiGlobal.tabButtonsRegistered )
@@ -1038,24 +984,20 @@ void function DeregisterTabNavigationInput()
 	}
 }
 
-
 void function SetTabRightSound( var panel, string sound )
 {
 	GetTabDataForPanel( panel ).tabRightSound = sound
 }
-
 
 void function SetTabLeftSound( var panel, string sound )
 {
 	GetTabDataForPanel( panel ).tabLeftSound = sound
 }
 
-
 bool function IsTabBody( var panel )
 {
 	return panel in file.tabBodyDefMap
 }
-
 
 TabData function GetTabBodyParent( var panel )
 {

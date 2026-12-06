@@ -2,13 +2,13 @@ global function InitSkydiveTrailPanel
 
 struct
 {
-	var                    panel
-	var                    headerRui
-	var                    listPanel
-	array<ItemFlavor>      skydiveTrailsList
+	var panel
+	var headerRui
+	var listPanel
+	array<ItemFlavor> skydiveTrailsList
 
-	var   videoRui
-	int   videoChannel = -1
+	var videoRui
+	int videoChannel = -1
 	asset currentVideo = $""
 } file
 
@@ -26,7 +26,6 @@ void function InitSkydiveTrailPanel( var panel )
 	AddPanelEventHandler( panel, eUIEvent.PANEL_HIDE, SkydiveTrailPanel_OnHide )
 	AddPanelEventHandler_FocusChanged( panel, SkydiveTrailPanel_OnFocusChanged )
 
-
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 	AddPanelFooterOption( panel, LEFT, BUTTON_A, false, "#A_BUTTON_SELECT", "", null, CustomizeMenus_IsFocusedItem )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, CustomizeMenus_IsFocusedItemEquippable )
@@ -36,22 +35,18 @@ void function InitSkydiveTrailPanel( var panel )
 	RuiSetInt( file.videoRui, "channel", file.videoChannel )
 }
 
-
 void function SkydiveTrailPanel_OnShow( var panel )
 {
 	AddCallback_OnTopLevelCustomizeContextChanged( panel, SkydiveTrailPanel_Update )
 	SkydiveTrailPanel_Update( panel )
-
 	//
 }
-
 
 void function SkydiveTrailPanel_OnHide( var panel )
 {
 	RemoveCallback_OnTopLevelCustomizeContextChanged( panel, SkydiveTrailPanel_Update )
 	SkydiveTrailPanel_Update( panel )
 }
-
 
 void function SkydiveTrailPanel_Update( var panel )
 {
@@ -71,20 +66,19 @@ void function SkydiveTrailPanel_Update( var panel )
 	//
 	if ( IsPanelActive( file.panel ) )
 	{
-		LoadoutEntry entry   = Loadout_SkydiveTrail()
+		LoadoutEntry entry = Loadout_SkydiveTrail()
 		file.skydiveTrailsList = GetLoadoutItemsSortedForMenu( entry, SkydiveTrail_GetSortOrdinal )
 
 		Hud_InitGridButtons( file.listPanel, file.skydiveTrailsList.len() )
 		foreach ( int flavIdx, ItemFlavor flav in file.skydiveTrailsList )
 		{
 			var button = Hud_GetChild( scrollPanel, "GridButton" + flavIdx )
-			CustomizeButton_UpdateAndMarkForUpdating( button, [entry], flav, PreviewSkydiveTrail, null )
+			CustomizeButton_UpdateAndMarkForUpdating( button, [ entry ], flav, PreviewSkydiveTrail, null )
 		}
 
 		RuiSetString( file.headerRui, "collected", CustomizeMenus_GetCollectedString( entry, file.skydiveTrailsList, false ) )
 	}
 }
-
 
 void function SkydiveTrailPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
@@ -96,7 +90,6 @@ void function SkydiveTrailPanel_OnFocusChanged( var panel, var oldFocus, var new
 	UpdateFooterOptions()
 }
 
-
 void function PreviewSkydiveTrail( ItemFlavor flav )
 {
 	asset desiredVideo = SkydiveTrail_GetVideo( flav )
@@ -107,5 +100,4 @@ void function PreviewSkydiveTrail( ItemFlavor flav )
 		StartVideoOnChannel( file.videoChannel, desiredVideo, true, 0.0 )
 	}
 }
-
 

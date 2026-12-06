@@ -6,8 +6,8 @@ global function Loadout_CharacterSkydiveEmote
 global function Loadout_CharacterIntroQuip
 global function Loadout_CharacterKillQuip
 #if SERVER || CLIENT
-global function PlayIntroQuipThread
-global function PlayKillQuipThread
+	global function PlayIntroQuipThread
+	global function PlayKillQuipThread
 #endif
 global function CharacterExecution_GetCharacterFlavor
 global function CharacterExecution_GetAttackerAnimSeq
@@ -46,42 +46,42 @@ global function CharacterIntroQuip_GetVoiceSoundEvent
 global function CharacterIntroQuip_GetStingSoundEvent
 global function CharacterIntroQuip_GetSortOrdinal
 #if SERVER || CLIENT
-global function CharacterSkin_Apply
-global function CharacterSkin_WaitForAndApplyFromLoadout
+	global function CharacterSkin_Apply
+	global function CharacterSkin_WaitForAndApplyFromLoadout
 #endif
 #if DEVELOPER && CLIENT
-global function DEV_TestCharacterSkinData
+	global function DEV_TestCharacterSkinData
 #endif
 
 #if DEVELOPER
-global function FS_TestCharacterSkinData
-global function FS_TestLegendarySkinData
+	global function FS_TestCharacterSkinData
+	global function FS_TestLegendarySkinData
 #endif
 
 global function FS_ReturnCharacterItemFlavorFromModel
 global function FS_ReturnAllLegendarySkinsForCharacter
 
-//////////////////////
-//////////////////////
-//// Global Types ////
-//////////////////////
-//////////////////////
+// ////////////////////
+// ////////////////////
+// // Global Types ////
+// ////////////////////
+// ////////////////////
 //
 
 global const int MAX_SKYDIVE_EMOTES = 8
 
-///////////////////////
-///////////////////////
-//// Private Types ////
-///////////////////////
-///////////////////////
+// /////////////////////
+// /////////////////////
+// // Private Types ////
+// /////////////////////
+// /////////////////////
 struct FileStruct_LifetimeLevel
 {
-	table<ItemFlavor, LoadoutEntry>             loadoutCharacterSkinSlotMap
-	table<ItemFlavor, LoadoutEntry>             loadoutCharacterExecutionSlotMap
-	table<ItemFlavor, LoadoutEntry>             loadoutCharacterIntroQuipSlotMap
-	table<ItemFlavor, LoadoutEntry>             loadoutCharacterKillQuipSlotMap
-	table<ItemFlavor, array<LoadoutEntry> >             loadoutCharacterSkydiveEmoteSlotMap
+	table<ItemFlavor, LoadoutEntry> loadoutCharacterSkinSlotMap
+	table<ItemFlavor, LoadoutEntry> loadoutCharacterExecutionSlotMap
+	table<ItemFlavor, LoadoutEntry> loadoutCharacterIntroQuipSlotMap
+	table<ItemFlavor, LoadoutEntry> loadoutCharacterKillQuipSlotMap
+	table<ItemFlavor, array<LoadoutEntry> > loadoutCharacterSkydiveEmoteSlotMap
 
 	table<ItemFlavor, ItemFlavor> skinCharacterMap
 	table<ItemFlavor, ItemFlavor> executionCharacterMap
@@ -93,12 +93,11 @@ struct FileStruct_LifetimeLevel
 }
 FileStruct_LifetimeLevel& fileLevel
 
-
-////////////////////////
-////////////////////////
-//// Initialization ////
-////////////////////////
-////////////////////////
+// //////////////////////
+// //////////////////////
+// // Initialization ////
+// //////////////////////
+// //////////////////////
 void function ShCharacterCosmetics_LevelInit()
 {
 	FileStruct_LifetimeLevel newFileLevel
@@ -112,9 +111,9 @@ void function OnItemFlavorRegistered_Character( ItemFlavor characterClass )
 	// skins
 	{
 		array<ItemFlavor> skinList = RegisterReferencedItemFlavorsFromArray( characterClass, "skins", "flavor", "featureFlag" )
-		foreach( ItemFlavor skin in skinList )
+		foreach ( ItemFlavor skin in skinList )
 		{
-			fileLevel.skinCharacterMap[skin] <- characterClass
+			fileLevel.skinCharacterMap[ skin ] <- characterClass
 			SetupCharacterSkin( skin )
 		}
 
@@ -125,45 +124,53 @@ void function OnItemFlavorRegistered_Character( ItemFlavor characterClass )
 		entry.DEV_category = "character_skins"
 		entry.DEV_name = ItemFlavor_GetHumanReadableRef( characterClass ) + " Skin"
 		entry.stryderCharDataArrayIndex = ePlayerStryderCharDataArraySlots.CHARACTER_SKIN
-		entry.defaultItemFlavor = skinList[0]
+		entry.defaultItemFlavor = skinList[ 0 ]
 		entry.validItemFlavorList = skinList
-		entry.isSlotLocked = bool function( EHI playerEHI ) {
-			return !IsLobby()
-		}
+		entry.isSlotLocked =
+			bool function( EHI playerEHI )
+			{
+				return !IsLobby()
+			}
 		entry.isActiveConditions = { [Loadout_CharacterClass()] = { [characterClass] = true, }, }
 		entry.networkTo = eLoadoutNetworking.PLAYER_GLOBAL
 		entry.networkVarName = "CharacterSkin"
 		#if CLIENT
 			if ( IsLobby() )
 			{
-				AddCallback_ItemFlavorLoadoutSlotDidChange_AnyPlayer( entry, void function( EHI playerEHI, ItemFlavor skin ) {
-					UpdateMenuCharacterModel( FromEHI( playerEHI ) )
-				} )
+				AddCallback_ItemFlavorLoadoutSlotDidChange_AnyPlayer(
+					entry,
+					void function( EHI playerEHI, ItemFlavor skin )
+					{
+						UpdateMenuCharacterModel( FromEHI( playerEHI ) )
+					}
+				)
 			}
 		#endif
 
-		fileLevel.loadoutCharacterSkinSlotMap[characterClass] <- entry
+		fileLevel.loadoutCharacterSkinSlotMap[ characterClass ] <- entry
 	}
 
 	// executions
 	{
 		array<ItemFlavor> executionsList = RegisterReferencedItemFlavorsFromArray( characterClass, "executions", "flavor", "featureFlag" )
-		foreach( ItemFlavor execution in executionsList )
-			fileLevel.executionCharacterMap[execution] <- characterClass
+		foreach ( ItemFlavor execution in executionsList )
+			fileLevel.executionCharacterMap[ execution ] <- characterClass
 		MakeItemFlavorSet( executionsList, fileLevel.cosmeticFlavorSortOrdinalMap )
 
 		LoadoutEntry entry = RegisterLoadoutSlot( eLoadoutEntryType.ITEM_FLAVOR, "execution", ItemFlavor_GetGUIDString( characterClass ) )
 		entry.pdefSectionKey = "character " + ItemFlavor_GetGUIDString( characterClass )
 		entry.DEV_category = "character_executions"
 		entry.DEV_name = ItemFlavor_GetHumanReadableRef( characterClass ) + " Execution"
-		entry.defaultItemFlavor = executionsList[0]
+		entry.defaultItemFlavor = executionsList[ 0 ]
 		entry.validItemFlavorList = executionsList
-		entry.isSlotLocked = bool function( EHI playerEHI ) {
-			return !IsLobby()
-		}
+		entry.isSlotLocked =
+			bool function( EHI playerEHI )
+			{
+				return !IsLobby()
+			}
 		entry.isActiveConditions = { [Loadout_CharacterClass()] = { [characterClass] = true, }, }
 		entry.networkTo = eLoadoutNetworking.PLAYER_EXCLUSIVE
-		fileLevel.loadoutCharacterExecutionSlotMap[characterClass] <- entry
+		fileLevel.loadoutCharacterExecutionSlotMap[ characterClass ] <- entry
 	}
 
 	array<ItemFlavor> allEmotes
@@ -171,24 +178,26 @@ void function OnItemFlavorRegistered_Character( ItemFlavor characterClass )
 	// intro quips
 	{
 		array<ItemFlavor> quipList = RegisterReferencedItemFlavorsFromArray( characterClass, "introQuips", "flavor", "featureFlag" )
-		foreach( ItemFlavor quip in quipList )
-			fileLevel.introQuipCharacterMap[quip] <- characterClass
+		foreach ( ItemFlavor quip in quipList )
+			fileLevel.introQuipCharacterMap[ quip ] <- characterClass
 		MakeItemFlavorSet( quipList, fileLevel.cosmeticFlavorSortOrdinalMap )
 
-		LoadoutEntry entry = RegisterLoadoutSlot( eLoadoutEntryType.ITEM_FLAVOR, "intro_quip",ItemFlavor_GetGUIDString( characterClass ) )
+		LoadoutEntry entry = RegisterLoadoutSlot( eLoadoutEntryType.ITEM_FLAVOR, "intro_quip", ItemFlavor_GetGUIDString( characterClass ) )
 		entry.pdefSectionKey = "character " + ItemFlavor_GetGUIDString( characterClass )
 		entry.DEV_category = "character_intro_quips"
 		entry.DEV_name = ItemFlavor_GetHumanReadableRef( characterClass ) + " Intro Quip"
 		entry.stryderCharDataArrayIndex = ePlayerStryderCharDataArraySlots.CHARACTER_INTRO_QUIP
-		entry.defaultItemFlavor = quipList[0]
+		entry.defaultItemFlavor = quipList[ 0 ]
 		entry.validItemFlavorList = quipList
-		entry.isSlotLocked = bool function( EHI playerEHI ) {
-			return !IsLobby()
-		}
+		entry.isSlotLocked =
+			bool function( EHI playerEHI )
+			{
+				return !IsLobby()
+			}
 		entry.isActiveConditions = { [Loadout_CharacterClass()] = { [characterClass] = true, }, }
 		entry.networkTo = eLoadoutNetworking.PLAYER_GLOBAL
 		entry.networkVarName = "IntroQuip"
-		fileLevel.loadoutCharacterIntroQuipSlotMap[characterClass] <- entry
+		fileLevel.loadoutCharacterIntroQuipSlotMap[ characterClass ] <- entry
 
 		allEmotes.extend( quipList )
 	}
@@ -196,23 +205,25 @@ void function OnItemFlavorRegistered_Character( ItemFlavor characterClass )
 	// kill quips
 	{
 		array<ItemFlavor> quipList = RegisterReferencedItemFlavorsFromArray( characterClass, "killQuips", "flavor", "featureFlag" )
-		foreach( ItemFlavor quip in quipList )
-			fileLevel.killQuipCharacterMap[quip] <- characterClass
+		foreach ( ItemFlavor quip in quipList )
+			fileLevel.killQuipCharacterMap[ quip ] <- characterClass
 		MakeItemFlavorSet( quipList, fileLevel.cosmeticFlavorSortOrdinalMap )
 
 		LoadoutEntry entry = RegisterLoadoutSlot( eLoadoutEntryType.ITEM_FLAVOR, "kill_quip", ItemFlavor_GetGUIDString( characterClass ) )
 		entry.pdefSectionKey = "character " + ItemFlavor_GetGUIDString( characterClass )
 		entry.DEV_category = "character_kill_quips"
 		entry.DEV_name = ItemFlavor_GetHumanReadableRef( characterClass ) + " Kill Quip"
-		entry.defaultItemFlavor = quipList[0]
+		entry.defaultItemFlavor = quipList[ 0 ]
 		entry.validItemFlavorList = quipList
-		entry.isSlotLocked = bool function( EHI playerEHI ) {
-			return !IsLobby()
-		}
+		entry.isSlotLocked =
+			bool function( EHI playerEHI )
+			{
+				return !IsLobby()
+			}
 		entry.isActiveConditions = { [Loadout_CharacterClass()] = { [characterClass] = true, }, }
 		entry.networkTo = eLoadoutNetworking.PLAYER_GLOBAL
 		entry.networkVarName = "KillQuip"
-		fileLevel.loadoutCharacterKillQuipSlotMap[characterClass] <- entry
+		fileLevel.loadoutCharacterKillQuipSlotMap[ characterClass ] <- entry
 
 		allEmotes.extend( quipList )
 	}
@@ -221,48 +232,34 @@ void function OnItemFlavorRegistered_Character( ItemFlavor characterClass )
 	RegisterEquippableQuipsForCharacter( characterClass, allEmotes )
 	{
 		array<ItemFlavor> skydiveEmotesList = RegisterReferencedItemFlavorsFromArray( characterClass, "skydiveEmotes", "flavor", "featureFlag" )
-		foreach( ItemFlavor skydiveEmote in skydiveEmotesList )
-			fileLevel.skydiveEmoteCharacterMap[skydiveEmote] <- characterClass
+		foreach ( ItemFlavor skydiveEmote in skydiveEmotesList )
+			fileLevel.skydiveEmoteCharacterMap[ skydiveEmote ] <- characterClass
 		MakeItemFlavorSet( skydiveEmotesList, fileLevel.cosmeticFlavorSortOrdinalMap )
 
-		fileLevel.loadoutCharacterSkydiveEmoteSlotMap[characterClass] <- []
+		fileLevel.loadoutCharacterSkydiveEmoteSlotMap[ characterClass ] <- []
 
-		for ( int i=0; i<MAX_SKYDIVE_EMOTES; i++ )
+		for ( int i = 0; i < MAX_SKYDIVE_EMOTES; i++ )
 		{
 			LoadoutEntry entry = RegisterLoadoutSlot( eLoadoutEntryType.ITEM_FLAVOR, "skydive_emote_" + i, ItemFlavor_GetGUIDString( characterClass ) )
 			entry.pdefSectionKey = "character " + ItemFlavor_GetGUIDString( characterClass )
 			entry.DEV_category = "character_skydive_emotes"
 			entry.DEV_name = ItemFlavor_GetHumanReadableRef( characterClass ) + " Skydive Emote " + i
-			entry.defaultItemFlavor = skydiveEmotesList[0]
+			entry.defaultItemFlavor = skydiveEmotesList[ 0 ]
 			entry.validItemFlavorList = skydiveEmotesList
-			entry.isSlotLocked = bool function( EHI playerEHI ) {
-				return !IsLobby()
-			}
+			entry.isSlotLocked =
+				bool function( EHI playerEHI )
+				{
+					return !IsLobby()
+				}
 			#if(false)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
+			#endif
 			entry.isActiveConditions = { [Loadout_CharacterClass()] = { [characterClass] = true, }, }
 			entry.networkTo = eLoadoutNetworking.PLAYER_EXCLUSIVE
-			fileLevel.loadoutCharacterSkydiveEmoteSlotMap[characterClass].append( entry )
+			fileLevel.loadoutCharacterSkydiveEmoteSlotMap[ characterClass ].append( entry )
 		}
 	}
 }
-
 
 void function SetupCharacterSkin( ItemFlavor skin )
 {
@@ -272,39 +269,34 @@ void function SetupCharacterSkin( ItemFlavor skin )
 	#endif
 }
 
-
-//////////////////////////
-//////////////////////////
-//// Global functions ////
-//////////////////////////
-//////////////////////////
+// ////////////////////////
+// ////////////////////////
+// // Global functions ////
+// ////////////////////////
+// ////////////////////////
 LoadoutEntry function Loadout_CharacterSkin( ItemFlavor characterClass )
 {
-	return fileLevel.loadoutCharacterSkinSlotMap[characterClass]
+	return fileLevel.loadoutCharacterSkinSlotMap[ characterClass ]
 }
-
 
 LoadoutEntry function Loadout_CharacterExecution( ItemFlavor characterClass )
 {
-	return fileLevel.loadoutCharacterExecutionSlotMap[characterClass]
+	return fileLevel.loadoutCharacterExecutionSlotMap[ characterClass ]
 }
-
 
 LoadoutEntry function Loadout_CharacterSkydiveEmote( ItemFlavor characterClass, int index )
 {
-	return fileLevel.loadoutCharacterSkydiveEmoteSlotMap[characterClass][ index ]
+	return fileLevel.loadoutCharacterSkydiveEmoteSlotMap[ characterClass ][ index ]
 }
-
 
 LoadoutEntry function Loadout_CharacterIntroQuip( ItemFlavor characterClass )
 {
-	return fileLevel.loadoutCharacterIntroQuipSlotMap[characterClass]
+	return fileLevel.loadoutCharacterIntroQuipSlotMap[ characterClass ]
 }
-
 
 LoadoutEntry function Loadout_CharacterKillQuip( ItemFlavor characterClass )
 {
-	return fileLevel.loadoutCharacterKillQuipSlotMap[characterClass]
+	return fileLevel.loadoutCharacterKillQuipSlotMap[ characterClass ]
 }
 
 bool function CharacterSkin_HasStoryBlurb( ItemFlavor flavor )
@@ -314,7 +306,6 @@ bool function CharacterSkin_HasStoryBlurb( ItemFlavor flavor )
 	return ( CharacterSkin_GetStoryBlurbBodyText( flavor ) != "" )
 }
 
-
 string function CharacterSkin_GetStoryBlurbBodyText( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_skin )
@@ -322,71 +313,67 @@ string function CharacterSkin_GetStoryBlurbBodyText( ItemFlavor flavor )
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "unlockFuncKey" )
 }
 
-
 #if SERVER || CLIENT
-void function PlayIntroQuipThread( entity emitter, EHI playerEHI, entity exceptionPlayer = null )
-{
-	EndSignal( emitter, "OnDestroy" )
-	#if CLIENT
-		Timeout timeout = BeginTimeout( 4.0 )
-		EndSignal( timeout, "Timeout" )
-	#endif
-	ItemFlavor character = LoadoutSlot_WaitForItemFlavor( playerEHI, Loadout_CharacterClass() )
-	ItemFlavor quip      = LoadoutSlot_WaitForItemFlavor( playerEHI, Loadout_CharacterIntroQuip( character ) )
-	#if CLIENT
-		CancelTimeoutIfAlive( timeout )
-	#endif
-
-	string quipAlias = CharacterIntroQuip_GetVoiceSoundEvent( quip )
-	PlayQuip( quipAlias, emitter, playerEHI, exceptionPlayer )
-}
-#endif
-
-
-#if SERVER || CLIENT
-void function PlayKillQuipThread( entity emitter, EHI playerEHI, entity exceptionPlayer = null, float delay = 0.0 )
-{
-	EndSignal( emitter, "OnDestroy" )
-	
-	wait delay
-	
-	#if CLIENT
-		Timeout timeout = BeginTimeout( 4.0 )
-		EndSignal( timeout, "Timeout" )
-	#endif
-	ItemFlavor character = LoadoutSlot_WaitForItemFlavor( playerEHI, Loadout_CharacterClass() )
-	ItemFlavor quip      = LoadoutSlot_WaitForItemFlavor( playerEHI, Loadout_CharacterKillQuip( character ) )
-	#if CLIENT
-		CancelTimeoutIfAlive( timeout )
-	#endif
-
-	string quipAlias = CharacterKillQuip_GetVictimVoiceSoundEvent( quip )
-	PlayQuip( quipAlias, emitter, playerEHI, exceptionPlayer )
-}
-#endif
-
-
-#if SERVER || CLIENT
-void function PlayQuip( string quipAlias, entity emitter, EHI playerEHI, entity exceptionPlayer )
-{
-	Assert( IsValid( emitter ) )
-	if ( !IsValid( emitter ) )
-		return
-
-	if ( quipAlias != "" )
+	void function PlayIntroQuipThread( entity emitter, EHI playerEHI, entity exceptionPlayer = null )
 	{
-		#if SERVER
-			if ( exceptionPlayer == null )
-				EmitSoundOnEntity( emitter, quipAlias )
-			else
-				EmitSoundOnEntityExceptToPlayer( emitter, exceptionPlayer, quipAlias )
-		#else
-		EmitSoundOnEntity( emitter, quipAlias )
+		EndSignal( emitter, "OnDestroy" )
+		#if CLIENT
+			Timeout timeout = BeginTimeout( 4.0 )
+			EndSignal( timeout, "Timeout" )
 		#endif
+		ItemFlavor character = LoadoutSlot_WaitForItemFlavor( playerEHI, Loadout_CharacterClass() )
+		ItemFlavor quip = LoadoutSlot_WaitForItemFlavor( playerEHI, Loadout_CharacterIntroQuip( character ) )
+		#if CLIENT
+			CancelTimeoutIfAlive( timeout )
+		#endif
+
+		string quipAlias = CharacterIntroQuip_GetVoiceSoundEvent( quip )
+		PlayQuip( quipAlias, emitter, playerEHI, exceptionPlayer )
 	}
-}
 #endif
 
+#if SERVER || CLIENT
+	void function PlayKillQuipThread( entity emitter, EHI playerEHI, entity exceptionPlayer = null, float delay = 0.0 )
+	{
+		EndSignal( emitter, "OnDestroy" )
+
+		wait delay
+
+		#if CLIENT
+			Timeout timeout = BeginTimeout( 4.0 )
+			EndSignal( timeout, "Timeout" )
+		#endif
+		ItemFlavor character = LoadoutSlot_WaitForItemFlavor( playerEHI, Loadout_CharacterClass() )
+		ItemFlavor quip = LoadoutSlot_WaitForItemFlavor( playerEHI, Loadout_CharacterKillQuip( character ) )
+		#if CLIENT
+			CancelTimeoutIfAlive( timeout )
+		#endif
+
+		string quipAlias = CharacterKillQuip_GetVictimVoiceSoundEvent( quip )
+		PlayQuip( quipAlias, emitter, playerEHI, exceptionPlayer )
+	}
+#endif
+
+#if SERVER || CLIENT
+	void function PlayQuip( string quipAlias, entity emitter, EHI playerEHI, entity exceptionPlayer )
+	{
+		Assert( IsValid( emitter ) )
+		if ( !IsValid( emitter ) )
+			return
+
+		if ( quipAlias != "" )
+		{
+			#if SERVER
+				if ( exceptionPlayer == null )
+					EmitSoundOnEntity( emitter, quipAlias )
+				else
+					EmitSoundOnEntityExceptToPlayer( emitter, exceptionPlayer, quipAlias )
+			#else
+				EmitSoundOnEntity( emitter, quipAlias )
+			#endif
+		}
+	}
+#endif
 
 asset function CharacterSkin_GetBodyModel( ItemFlavor flavor )
 {
@@ -395,14 +382,12 @@ asset function CharacterSkin_GetBodyModel( ItemFlavor flavor )
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "bodyModel" )
 }
 
-
 asset function CharacterSkin_GetArmsModel( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_skin )
 
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "armsModel" )
 }
-
 
 string function CharacterSkin_GetSkinName( ItemFlavor flavor )
 {
@@ -411,7 +396,6 @@ string function CharacterSkin_GetSkinName( ItemFlavor flavor )
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "skinName" )
 }
 
-
 int function CharacterSkin_GetCamoIndex( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_skin )
@@ -419,71 +403,67 @@ int function CharacterSkin_GetCamoIndex( ItemFlavor flavor )
 	return GetGlobalSettingsInt( ItemFlavor_GetAsset( flavor ), "camoIndex" )
 }
 
-
 #if SERVER || CLIENT
-void function CharacterSkin_Apply( entity ent, ItemFlavor skin )
-{
-	Assert( ItemFlavor_GetType( skin ) == eItemType.character_skin )
-
-	asset bodyModel = CharacterSkin_GetBodyModel( skin )
-	asset armsModel = CharacterSkin_GetArmsModel( skin )
-
-	ent.SetSkin( 0 ) // Lame that we need this, but this avoids invalid skin errors when the model changes and the currently shown skin index doesn't exist for the new model
-	ent.SetModel( bodyModel )
-
-	int skinIndex = ent.GetSkinIndexByName( CharacterSkin_GetSkinName( skin ) )
-	int camoIndex = CharacterSkin_GetCamoIndex( skin )
-
-	if ( skinIndex == -1 )
+	void function CharacterSkin_Apply( entity ent, ItemFlavor skin )
 	{
-		skinIndex = 0
-		camoIndex = 0
-	}
+		Assert( ItemFlavor_GetType( skin ) == eItemType.character_skin )
 
-	ent.SetSkin( skinIndex )
-	ent.SetCamo( camoIndex )
-	
-	#if SERVER
-		if ( ent.IsPlayer() )
+		asset bodyModel = CharacterSkin_GetBodyModel( skin )
+		asset armsModel = CharacterSkin_GetArmsModel( skin )
+
+		ent.SetSkin( 0 ) // Lame that we need this, but this avoids invalid skin errors when the model changes and the currently shown skin index doesn't exist for the new model
+		ent.SetModel( bodyModel )
+
+		int skinIndex = ent.GetSkinIndexByName( CharacterSkin_GetSkinName( skin ) )
+		int camoIndex = CharacterSkin_GetCamoIndex( skin )
+
+		if ( skinIndex == -1 )
 		{
-			ent.SetBodyModelOverride( bodyModel )
-			ent.SetArmsModelOverride( armsModel )
+			skinIndex = 0
+			camoIndex = 0
 		}
-	#endif // SERVER
-}
+
+		ent.SetSkin( skinIndex )
+		ent.SetCamo( camoIndex )
+
+		#if SERVER
+			if ( ent.IsPlayer() )
+			{
+				ent.SetBodyModelOverride( bodyModel )
+				ent.SetArmsModelOverride( armsModel )
+			}
+		#endif // SERVER
+	}
 #endif // SERVER || CLIENT
 
-
 #if SERVER || CLIENT
-void function CharacterSkin_WaitForAndApplyFromLoadout( entity player, entity targetEnt )
-{
-	ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
-	if ( !IsValid( player ) || !IsValid( targetEnt ) )
-		return
+	void function CharacterSkin_WaitForAndApplyFromLoadout( entity player, entity targetEnt )
+	{
+		ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
+		if ( !IsValid( player ) || !IsValid( targetEnt ) )
+			return
 
-	ItemFlavor characterSkin = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterSkin( character ) )
-	if ( !IsValid( player ) || !IsValid( targetEnt ) )
-		return
+		ItemFlavor characterSkin = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterSkin( character ) )
+		if ( !IsValid( player ) || !IsValid( targetEnt ) )
+			return
 
-	CharacterSkin_Apply( targetEnt, characterSkin )
-}
+		CharacterSkin_Apply( targetEnt, characterSkin )
+	}
 #endif
-
 
 int function CharacterSkin_GetSortOrdinal( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_skin )
 
-	return fileLevel.cosmeticFlavorSortOrdinalMap[flavor]
+	return fileLevel.cosmeticFlavorSortOrdinalMap[ flavor ]
 }
 
 ItemFlavor function CharacterSkin_GetCharacterFlavor( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_skin )
 
-	return fileLevel.skinCharacterMap[flavor]
+	return fileLevel.skinCharacterMap[ flavor ]
 }
-
 
 asset function CharacterSkin_GetCustomCharSelectIntroAnim( ItemFlavor flavor )
 {
@@ -492,14 +472,12 @@ asset function CharacterSkin_GetCustomCharSelectIntroAnim( ItemFlavor flavor )
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "customCharSelectIntroAnim" )
 }
 
-
 asset function CharacterSkin_GetCustomCharSelectIdleAnim( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_skin )
 
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "customCharSelectIdleAnim" )
 }
-
 
 asset function CharacterSkin_GetCustomCharSelectReadyIntroAnim( ItemFlavor flavor )
 {
@@ -508,14 +486,12 @@ asset function CharacterSkin_GetCustomCharSelectReadyIntroAnim( ItemFlavor flavo
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "customCharSelectReadyIntroAnim" )
 }
 
-
 asset function CharacterSkin_GetCustomCharSelectReadyIdleAnim( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_skin )
 
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "customCharSelectReadyIdleAnim" )
 }
-
 
 asset function CharacterExecution_GetAttackerAnimSeq( ItemFlavor flavor )
 {
@@ -524,7 +500,6 @@ asset function CharacterExecution_GetAttackerAnimSeq( ItemFlavor flavor )
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "attackerAnimSeq" )
 }
 
-
 asset function CharacterExecution_GetVictimAnimSeq( ItemFlavor flavor, string rigWeight )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_execution )
@@ -532,16 +507,21 @@ asset function CharacterExecution_GetVictimAnimSeq( ItemFlavor flavor, string ri
 	string key
 	switch ( rigWeight )
 	{
-		case "light": key = "victimLightAnimSeq"; break;
+		case "light":
+			key = "victimLightAnimSeq"
+			break
 
-		case "medium": key = "victimMediumAnimSeq"; break;
+		case "medium":
+			key = "victimMediumAnimSeq"
+			break
 
-		case "heavy": key = "victimHeavyAnimSeq"; break;
+		case "heavy":
+			key = "victimHeavyAnimSeq"
+			break
 	}
 
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), key )
 }
-
 
 asset function CharacterExecution_GetExecutionVideo( ItemFlavor flavor )
 {
@@ -550,14 +530,12 @@ asset function CharacterExecution_GetExecutionVideo( ItemFlavor flavor )
 	return GetGlobalSettingsStringAsAsset( ItemFlavor_GetAsset( flavor ), "video" )
 }
 
-
 asset function CharacterExecution_GetAttackerPreviewAnimSeq( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_execution )
 
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "attackerPreviewAnimSeq" )
 }
-
 
 asset function CharacterExecution_GetVictimPreviewAnimSeq( ItemFlavor flavor )
 {
@@ -566,22 +544,19 @@ asset function CharacterExecution_GetVictimPreviewAnimSeq( ItemFlavor flavor )
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "victimPreviewAnimSeq" )
 }
 
-
 int function CharacterExecution_GetSortOrdinal( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_execution )
 
-	return fileLevel.cosmeticFlavorSortOrdinalMap[flavor]
+	return fileLevel.cosmeticFlavorSortOrdinalMap[ flavor ]
 }
-
 
 ItemFlavor function CharacterExecution_GetCharacterFlavor( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.character_execution )
 
-	return fileLevel.executionCharacterMap[flavor]
+	return fileLevel.executionCharacterMap[ flavor ]
 }
-
 
 bool function CharacterKillQuip_IsTheEmpty( ItemFlavor flavor )
 {
@@ -590,14 +565,12 @@ bool function CharacterKillQuip_IsTheEmpty( ItemFlavor flavor )
 	return GetGlobalSettingsBool( ItemFlavor_GetAsset( flavor ), "isTheEmpty" )
 }
 
-
 string function CharacterKillQuip_GetAttackerConversationName( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.gladiator_card_kill_quip )
 
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "attackerConversationName" )
 }
-
 
 string function CharacterKillQuip_GetAttackerStingSoundEvent( ItemFlavor flavor )
 {
@@ -606,14 +579,12 @@ string function CharacterKillQuip_GetAttackerStingSoundEvent( ItemFlavor flavor 
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "attackerStingSoundEvent" )
 }
 
-
 string function CharacterKillQuip_GetVictimVoiceSoundEvent( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.gladiator_card_kill_quip )
 
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "victimVoiceSoundEvent" )
 }
-
 
 string function CharacterKillQuip_GetVictimStingSoundEvent( ItemFlavor flavor )
 {
@@ -622,7 +593,6 @@ string function CharacterKillQuip_GetVictimStingSoundEvent( ItemFlavor flavor )
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "victimStingSoundEvent" )
 }
 
-
 string function CharacterKillQuip_GetStingSound( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.gladiator_card_kill_quip )
@@ -630,22 +600,19 @@ string function CharacterKillQuip_GetStingSound( ItemFlavor flavor )
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "stingSound" )
 }
 
-
 int function CharacterKillQuip_GetSortOrdinal( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.gladiator_card_kill_quip )
 
-	return fileLevel.cosmeticFlavorSortOrdinalMap[flavor]
+	return fileLevel.cosmeticFlavorSortOrdinalMap[ flavor ]
 }
-
 
 ItemFlavor function CharacterKillQuip_GetCharacterFlavor( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.gladiator_card_kill_quip )
 
-	return fileLevel.killQuipCharacterMap[flavor]
+	return fileLevel.killQuipCharacterMap[ flavor ]
 }
-
 
 bool function CharacterIntroQuip_IsTheEmpty( ItemFlavor flavor )
 {
@@ -654,14 +621,12 @@ bool function CharacterIntroQuip_IsTheEmpty( ItemFlavor flavor )
 	return GetGlobalSettingsBool( ItemFlavor_GetAsset( flavor ), "isTheEmpty" )
 }
 
-
 string function CharacterIntroQuip_GetVoiceSoundEvent( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.gladiator_card_intro_quip )
 
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "voiceSound" )
 }
-
 
 string function CharacterIntroQuip_GetStingSoundEvent( ItemFlavor flavor )
 {
@@ -670,22 +635,19 @@ string function CharacterIntroQuip_GetStingSoundEvent( ItemFlavor flavor )
 	return GetGlobalSettingsString( ItemFlavor_GetAsset( flavor ), "stingSound" )
 }
 
-
 int function CharacterIntroQuip_GetSortOrdinal( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.gladiator_card_intro_quip )
 
-	return fileLevel.cosmeticFlavorSortOrdinalMap[flavor]
+	return fileLevel.cosmeticFlavorSortOrdinalMap[ flavor ]
 }
-
 
 ItemFlavor function CharacterIntroQuip_GetCharacterFlavor( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.gladiator_card_intro_quip )
 
-	return fileLevel.introQuipCharacterMap[flavor]
+	return fileLevel.introQuipCharacterMap[ flavor ]
 }
-
 
 table<int, ItemFlavor> function GetValidPlayerSkydiveEmotes( entity player )
 {
@@ -694,11 +656,10 @@ table<int, ItemFlavor> function GetValidPlayerSkydiveEmotes( entity player )
 	{
 		ItemFlavor flav = GetPlayerSkydiveEmote( player, i )
 		if ( !CharacterSkydiveEmote_IsTheEmpty( flav ) )
-			emotes[i] <- flav
+			emotes[ i ] <- flav
 	}
 	return emotes
 }
-
 
 ItemFlavor function GetPlayerSkydiveEmote( entity player, int index )
 {
@@ -713,7 +674,6 @@ ItemFlavor function GetPlayerSkydiveEmote( entity player, int index )
 	return GetItemFlavorByAsset( $"settings/itemflav/skydive_emote/_empty.rpak" )
 }
 
-
 bool function CharacterSkydiveEmote_IsTheEmpty( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.skydive_emote )
@@ -721,14 +681,12 @@ bool function CharacterSkydiveEmote_IsTheEmpty( ItemFlavor flavor )
 	return GetGlobalSettingsBool( ItemFlavor_GetAsset( flavor ), "isTheEmpty" )
 }
 
-
 ItemFlavor function CharacterSkydiveEmote_GetCharacterFlavor( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.skydive_emote )
 
-	return fileLevel.skydiveEmoteCharacterMap[flavor]
+	return fileLevel.skydiveEmoteCharacterMap[ flavor ]
 }
-
 
 asset function CharacterSkydiveEmote_GetAnimSeq( ItemFlavor flavor )
 {
@@ -737,7 +695,6 @@ asset function CharacterSkydiveEmote_GetAnimSeq( ItemFlavor flavor )
 	return GetGlobalSettingsAsset( ItemFlavor_GetAsset( flavor ), "animSequence" )
 }
 
-
 asset function CharacterSkydiveEmote_GetVideo( ItemFlavor flavor )
 {
 	Assert( ItemFlavor_GetType( flavor ) == eItemType.skydive_emote )
@@ -745,42 +702,41 @@ asset function CharacterSkydiveEmote_GetVideo( ItemFlavor flavor )
 	return GetGlobalSettingsStringAsAsset( ItemFlavor_GetAsset( flavor ), "video" )
 }
 
-
 #if DEVELOPER && CLIENT
-void function DEV_TestCharacterSkinData()
-{
-	entity model = CreateClientSidePropDynamic( <0, 0, 0>, <0, 0, 0>, $"mdl/dev/empty_model.rmdl" )
-
-	foreach ( character in GetAllCharacters() )
+	void function DEV_TestCharacterSkinData()
 	{
-		array<ItemFlavor> characterSkins = GetValidItemFlavorsForLoadoutSlot( LocalClientEHI(), Loadout_CharacterSkin( character ) )
+		entity model = CreateClientSidePropDynamic( < 0, 0, 0 >, < 0, 0, 0 >, $"mdl/dev/empty_model.rmdl" )
 
-		foreach ( skin in characterSkins )
+		foreach ( character in GetAllCharacters() )
 		{
-			printt( ItemFlavor_GetHumanReadableRef( skin ), "skinName:", CharacterSkin_GetSkinName( skin ) )
-			CharacterSkin_Apply( model, skin )
-		}
-	}
+			array<ItemFlavor> characterSkins = GetValidItemFlavorsForLoadoutSlot( LocalClientEHI(), Loadout_CharacterSkin( character ) )
 
-	model.Destroy()
-}
+			foreach ( skin in characterSkins )
+			{
+				printt( ItemFlavor_GetHumanReadableRef( skin ), "skinName:", CharacterSkin_GetSkinName( skin ) )
+				CharacterSkin_Apply( model, skin )
+			}
+		}
+
+		model.Destroy()
+	}
 #endif // DEVELOPER && CLIENT
 
-array< ItemFlavor > function FS_ReturnAllLegendarySkinsForCharacter( ItemFlavor character )
+array<ItemFlavor> function FS_ReturnAllLegendarySkinsForCharacter( ItemFlavor character )
 {
-	array< ItemFlavor > skins = clone GetValidItemFlavorsForLoadoutSlot( ToEHI( null ), Loadout_CharacterSkin( character ) )
-	
-	if( skins.len() == 0 )
+	array<ItemFlavor> skins = clone GetValidItemFlavorsForLoadoutSlot( ToEHI( null ), Loadout_CharacterSkin( character ) )
+
+	if ( skins.len() == 0 )
 		return []
-	
-	asset baseModel = GetGlobalSettingsAsset( ItemFlavor_GetAsset( skins[0] ), "bodyModel" ) // Legendary are always at the end, so we can safely say that the first skin is the base one
-	
+
+	asset baseModel = GetGlobalSettingsAsset( ItemFlavor_GetAsset( skins[ 0 ] ), "bodyModel" ) // Legendary are always at the end, so we can safely say that the first skin is the base one
+
 	for ( int i = skins.len() - 1; i >= 0; i-- )
 	{
-		if ( GetGlobalSettingsAsset( ItemFlavor_GetAsset( skins[i] ), "bodyModel" ) == baseModel )
+		if ( GetGlobalSettingsAsset( ItemFlavor_GetAsset( skins[ i ] ), "bodyModel" ) == baseModel )
 			skins.remove( i )
 	}
-	
+
 	return skins
 }
 
@@ -794,24 +750,20 @@ void function FS_TestCharacterSkinData()
 		{
 			printt( GetGlobalSettingsAsset( ItemFlavor_GetAsset( skin ), "armsModel" ), GetGlobalSettingsAsset( ItemFlavor_GetAsset( skin ), "bodyModel" ) )
 		}
-		
 	}
-	
 }
 
 void function FS_TestLegendarySkinData()
 {
 	foreach ( character in GetAllCharacters() )
 	{
-		array<ItemFlavor> characterSkins = FS_ReturnAllLegendarySkinsForCharacter( character ) 
+		array<ItemFlavor> characterSkins = FS_ReturnAllLegendarySkinsForCharacter( character )
 
 		foreach ( skin in characterSkins )
 		{
 			printt( GetGlobalSettingsAsset( ItemFlavor_GetAsset( skin ), "armsModel" ), GetGlobalSettingsAsset( ItemFlavor_GetAsset( skin ), "bodyModel" ) )
 		}
-		
 	}
-	
 }
 
 ItemFlavor ornull function FS_ReturnCharacterItemFlavorFromModel( asset model, bool isPovModel = false )
@@ -824,13 +776,14 @@ ItemFlavor ornull function FS_ReturnCharacterItemFlavorFromModel( asset model, b
 
 		foreach ( skin in characterSkins )
 		{
-			asset compareModel = isPovModel == true ? GetGlobalSettingsAsset( ItemFlavor_GetAsset( skin ), "armsModel" ) : GetGlobalSettingsAsset( ItemFlavor_GetAsset( skin ), "bodyModel" )
+			asset compareModel = isPovModel == true
+				? GetGlobalSettingsAsset( ItemFlavor_GetAsset( skin ), "armsModel" )
+				: GetGlobalSettingsAsset( ItemFlavor_GetAsset( skin ), "bodyModel" )
 
-			if( compareModel.tolower() == model )
+			if ( compareModel.tolower() == model )
 				return character
 		}
-		
 	}
-	
+
 	return null
 }

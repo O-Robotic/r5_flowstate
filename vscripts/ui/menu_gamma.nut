@@ -1,6 +1,7 @@
 global function InitGammaMenu
 
-struct {
+struct
+{
 	var menu
 
 	float sliderFrac = 0.5
@@ -31,28 +32,26 @@ float function GetGammaNormalizedValue()
 	return VideoOptions_GetGammaAdjustment()
 }
 
-
 void function SetGammaFromNormalizedValue( float normalizedGamma )
 {
 	VideoOptions_SetGammaAdjustment( normalizedGamma )
 }
 
-
 void function OnGammaMenu_Open()
 {
-	var gammaLeftRui   = Hud_GetRui( Hud_GetChild( file.menu, "GammaElementLeft" ) )
+	var gammaLeftRui = Hud_GetRui( Hud_GetChild( file.menu, "GammaElementLeft" ) )
 	var gammaCenterRui = Hud_GetRui( Hud_GetChild( file.menu, "GammaElementCenter" ) )
-	var gammaRightRui  = Hud_GetRui( Hud_GetChild( file.menu, "GammaElementRight" ) )
-	var sliderHintRui  = Hud_GetRui( Hud_GetChild( file.menu, "SliderHint" ) )
+	var gammaRightRui = Hud_GetRui( Hud_GetChild( file.menu, "GammaElementRight" ) )
+	var sliderHintRui = Hud_GetRui( Hud_GetChild( file.menu, "SliderHint" ) )
 
 	RuiSetImage( gammaLeftRui, "basicImage", $"rui/menu/common/gamma_image" )
-	RuiSetFloat3( gammaLeftRui, "basicImageColor", <0.0075, 0.0075, 0.0075> )
+	RuiSetFloat3( gammaLeftRui, "basicImageColor", < 0.0075, 0.0075, 0.0075 > )
 
 	RuiSetImage( gammaCenterRui, "basicImage", $"rui/menu/common/gamma_image" )
-	RuiSetFloat3( gammaCenterRui, "basicImageColor", <0.25, 0.25, 0.25> )
+	RuiSetFloat3( gammaCenterRui, "basicImageColor", < 0.25, 0.25, 0.25 > )
 
 	RuiSetImage( gammaRightRui, "basicImage", $"rui/menu/common/gamma_image" )
-	RuiSetFloat3( gammaRightRui, "basicImageColor", <0.995, 0.995, 0.995> )
+	RuiSetFloat3( gammaRightRui, "basicImageColor", < 0.995, 0.995, 0.995 > )
 
 	RuiSetString( sliderHintRui, "labelText", "#GAMMA_ADJUST_CONTROLS" )
 
@@ -72,19 +71,18 @@ void function OnGammaMenu_Open()
 	thread GammaMenuThink( gammaSliderRui )
 }
 
-
 void function GammaMenuThink( var gammaSliderRui )
 {
 	while ( GetTopNonDialogMenu() == file.menu )
 	{
 		if ( file.stickDeflection > 0.25 && Time() - file.lastStickMoveUpdateTime > 0.15 )
 		{
-			file.sliderFrac = min( 1.0, file.sliderFrac + (1 / NUM_GAMMA_STEPS) )
+			file.sliderFrac = min( 1.0, file.sliderFrac + ( 1 / NUM_GAMMA_STEPS ) )
 			file.lastStickMoveUpdateTime = Time()
 		}
 		else if ( file.stickDeflection < -0.25 && Time() - file.lastStickMoveUpdateTime > 0.15 )
 		{
-			file.sliderFrac = max( 0.0, file.sliderFrac - (1 / NUM_GAMMA_STEPS) )
+			file.sliderFrac = max( 0.0, file.sliderFrac - ( 1 / NUM_GAMMA_STEPS ) )
 			file.lastStickMoveUpdateTime = Time()
 		}
 
@@ -95,28 +93,24 @@ void function GammaMenuThink( var gammaSliderRui )
 	}
 }
 
-
 void function OnDpadLeft( ... )
 {
 	file.sliderFrac = max( 0, file.sliderFrac - 1 / NUM_GAMMA_STEPS )
 }
-
 
 void function OnDpadRight( ... )
 {
 	file.sliderFrac = min( 1.0, file.sliderFrac + 1 / NUM_GAMMA_STEPS )
 }
 
-
 void function OnStickMoved( ... )
 {
-	file.stickDeflection = expect float( vargv[1] )
+	file.stickDeflection = expect float( vargv[ 1 ] )
 }
 
-
 void function OverrideYScroll( ... )
-{}
-
+{
+}
 
 void function OnGammaMenu_Close()
 {
@@ -132,19 +126,16 @@ void function OnGammaMenu_Close()
 		SetConVarBool( "gamma_adjusted", true )
 }
 
-
 void function OnGammaMenu_NavigateBack()
 {
 	SetGammaFromNormalizedValue( file.resetFrac )
 	CloseActiveMenu()
 }
 
-
 void function AcceptGammaSetting( var button )
 {
 	CloseActiveMenu()
 }
-
 
 void function RegisterAcceptButtonPressAfterRelease()
 {
@@ -154,7 +145,6 @@ void function RegisterAcceptButtonPressAfterRelease()
 	RegisterAcceptButtonPress()
 }
 
-
 void function RegisterAcceptButtonPress()
 {
 	if ( !file.registeredAcceptButtonPress )
@@ -163,7 +153,6 @@ void function RegisterAcceptButtonPress()
 		file.registeredAcceptButtonPress = true
 	}
 }
-
 
 void function DeregisterAcceptButtonPress()
 {

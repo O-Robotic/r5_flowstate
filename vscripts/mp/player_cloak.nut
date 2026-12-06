@@ -11,10 +11,10 @@ global function EnableCloakForever
 global function DisableCloakForever
 global function GetLastCloakTime
 
-//=========================================================
-//	player_cloak
+// =========================================================
+// 	player_cloak
 //
-//=========================================================
+// =========================================================
 
 struct CloakInfo
 {
@@ -25,25 +25,22 @@ struct CloakInfo
 
 struct
 {
-	table<entity , CloakInfo > playerCloakInfo
+	table<entity, CloakInfo> playerCloakInfo
 } file
 
 void function PlayerCloak_Init()
 {
 	RegisterSignal( "OnStartCloak" )
-	RegisterSignal( "KillHandleCloakEnd" ) //Somewhat awkward, mainly to smooth out weird interactions with cloak ability and cloak execution
+	RegisterSignal( "KillHandleCloakEnd" ) // Somewhat awkward, mainly to smooth out weird interactions with cloak ability and cloak execution
 
 	AddCallback_OnPlayerKilled( AbilityCloak_OnDeath )
 	AddSpawnCallback( "npc_titan", SetCannotCloak )
 
 	PrecacheParticleSystem( CLOAK_EMITTER_FX )
-
-	                     
-		//if ( GetCurrentPlaylistVarBool( "mirage_rework_enabled", true ) )
-		//{
-		//	AddCallback_OnPlayerWeaponSwitched(DisableCloakOnWeaponSwap)
-		//}
-                            
+	// if ( GetCurrentPlaylistVarBool( "mirage_rework_enabled", true ) )
+	// {
+	// 	AddCallback_OnPlayerWeaponSwitched(DisableCloakOnWeaponSwap)
+	// }
 }
 
 void function SetCannotCloak( entity ent )
@@ -103,7 +100,7 @@ void function __EnableCloak( entity player, float duration, float fadeIn = CLOAK
 
 string function EnableCloakForever( entity player, float fadeIn = CLOAK_FADE_IN )
 {
-	if (!( player in file.playerCloakInfo ))
+	if ( !( player in file.playerCloakInfo ) )
 	{
 		CloakInfo info
 		file.playerCloakInfo[ player ] <- info
@@ -134,7 +131,7 @@ string function EnableCloakForever( entity player, float fadeIn = CLOAK_FADE_IN 
 				"FX_EMITTER_R_02",
 				"FX_EMITTER_R_03",
 				"FX_EMITTER_R_04",
-				"FX_EMITTER_R_05",
+				"FX_EMITTER_R_05"
 			]
 			int pIdx = GetParticleSystemIndex( CLOAK_EMITTER_FX )
 
@@ -155,12 +152,10 @@ string function EnableCloakForever( entity player, float fadeIn = CLOAK_FADE_IN 
 			}
 		}
 
-		                     
-			if ( GetCurrentPlaylistVarBool( "mirage_rework_enabled", true ) )
-			{
-				file.playerCloakInfo[player].prevWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
-			}
-        
+		if ( GetCurrentPlaylistVarBool( "mirage_rework_enabled", true ) )
+		{
+			file.playerCloakInfo[ player ].prevWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
+		}
 	}
 
 	return id
@@ -168,7 +163,7 @@ string function EnableCloakForever( entity player, float fadeIn = CLOAK_FADE_IN 
 
 void function DisableCloakForever( entity player, string id, float fadeOut = CLOAK_FADE_OUT )
 {
-	if (!( player in file.playerCloakInfo ))
+	if ( !( player in file.playerCloakInfo ) )
 		return
 
 	int idx = file.playerCloakInfo[ player ].ids.find( id )
@@ -185,7 +180,7 @@ void function DisableCloakForever( entity player, string id, float fadeOut = CLO
 
 void function DisableCloak( entity player, float fadeOut = CLOAK_FADE_OUT )
 {
-	if (!( player in file.playerCloakInfo ))
+	if ( !( player in file.playerCloakInfo ) )
 		return
 
 	if ( file.playerCloakInfo[ player ].ids.len() == 0 )
@@ -198,10 +193,10 @@ void function DisableCloak( entity player, float fadeOut = CLOAK_FADE_OUT )
 
 void function __DisableCloak( entity player, float fadeOut = CLOAK_FADE_OUT )
 {
-	player.Signal( "KillHandleCloakEnd")
+	player.Signal( "KillHandleCloakEnd" )
 
-	StopSoundOnEntity( player, "MirageCloak_Loop_1P" ) //Mirage Loop Sounds
-	StopSoundOnEntity( player, "MirageCloak_Loop_3P" ) //Mirage Loop Sounds
+	StopSoundOnEntity( player, "MirageCloak_Loop_1P" ) // Mirage Loop Sounds
+	StopSoundOnEntity( player, "MirageCloak_Loop_3P" ) // Mirage Loop Sounds
 	StopSoundOnEntity( player, "cloak_sustain_loop_1P" )
 	StopSoundOnEntity( player, "cloak_sustain_loop_3P" )
 
@@ -230,42 +225,36 @@ void function __DisableCloak( entity player, float fadeOut = CLOAK_FADE_OUT )
 	}
 	file.playerCloakInfo[ player ].fxs.clear()
 
-	                     
-		if ( GetCurrentPlaylistVarBool( "mirage_rework_enabled", true ) )
+	if ( GetCurrentPlaylistVarBool( "mirage_rework_enabled", true ) )
+	{
+		entity weapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
+		if ( IsValid( weapon ) )
 		{
-			entity weapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
-			if( IsValid( weapon ) )
+			if ( weapon.GetWeaponClassName() == "mp_weapon_melee_survival" )
 			{
-				if ( weapon.GetWeaponClassName() == "mp_weapon_melee_survival" )
+				int lastActiveSlot = WEAPON_INVENTORY_SLOT_PRIMARY_0
+				entity activeWeapon = file.playerCloakInfo[ player ].prevWeapon
+
+				if ( IsValid( activeWeapon ) )
 				{
-					int lastActiveSlot  = WEAPON_INVENTORY_SLOT_PRIMARY_0
-					entity activeWeapon = file.playerCloakInfo[player].prevWeapon
+					array<int> slots = [ WEAPON_INVENTORY_SLOT_PRIMARY_0, WEAPON_INVENTORY_SLOT_PRIMARY_1, WEAPON_INVENTORY_SLOT_PRIMARY_2, WEAPON_INVENTORY_SLOT_ANTI_TITAN ]
 
-					if ( IsValid( activeWeapon ) )
+					foreach ( slot in slots )
 					{
-						array<int> slots = [ WEAPON_INVENTORY_SLOT_PRIMARY_0,
-							WEAPON_INVENTORY_SLOT_PRIMARY_1,
-							WEAPON_INVENTORY_SLOT_PRIMARY_2,
-							WEAPON_INVENTORY_SLOT_ANTI_TITAN
-						]
+						entity baseWeapon = player.GetNormalWeapon( slot )
 
-						foreach ( slot in slots )
+						if ( baseWeapon == activeWeapon )
 						{
-							entity baseWeapon = player.GetNormalWeapon( slot )
-
-							if ( baseWeapon == activeWeapon )
-							{
-								lastActiveSlot = slot
-								break
-							}
+							lastActiveSlot = slot
+							break
 						}
 					}
-
-					player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, lastActiveSlot )
 				}
+
+				player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, lastActiveSlot )
 			}
 		}
-       
+	}
 
 	if ( player.IsPlayer() )
 		player.p.lastCloakTime = Time()
@@ -278,7 +267,7 @@ void function HandleCloakEnd( entity player, float duration )
 	player.EndSignal( "OnEMPPilotHit" )
 	player.Signal( "OnStartCloak" )
 	player.EndSignal( "OnStartCloak" )
-	player.EndSignal( "KillHandleCloakEnd")
+	player.EndSignal( "KillHandleCloakEnd" )
 
 	OnThreadEnd(
 		function() : ( player )
@@ -332,19 +321,18 @@ float function GetLastCloakTime( entity player )
 	return player.p.lastCloakTime
 }
 
-                     
-void function DisableCloakOnWeaponSwap(entity player, entity newWeapon, entity oldWeapon)
+void function DisableCloakOnWeaponSwap( entity player, entity newWeapon, entity oldWeapon )
 {
-	if( !IsValid( player ) || !player.IsPlayer() )
+	if ( !IsValid( player ) || !player.IsPlayer() )
 		return
 
-	if( !IsValid(oldWeapon) )
+	if ( !IsValid( oldWeapon ) )
 		return
 
 	// Only disable cloak if swapping away from unarmed
-	if ( ( oldWeapon.GetWeaponClassName() == "mp_weapon_melee_survival" ) || ( oldWeapon.GetWeaponType() == WPT_MELEE ))
+	if ( ( oldWeapon.GetWeaponClassName() == "mp_weapon_melee_survival" ) || ( oldWeapon.GetWeaponType() == WPT_MELEE ) )
 	{
 		DisableCloak( player )
 	}
 }
-                           
+

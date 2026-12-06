@@ -9,8 +9,7 @@ global function InitGamepadLayoutMenu
 global function GetGamepadButtonLayoutName
 global function RefreshButtonBinds
 
-//script_ui AdvanceMenu( GetMenu( "GamepadLayoutMenu" ) )
-
+// script_ui AdvanceMenu( GetMenu( "GamepadLayoutMenu" ) )
 
 struct ButtonVars
 {
@@ -69,7 +68,7 @@ string function GetGamepadButtonLayoutName()
 int function GetGamepadButtonLayoutIndex()
 {
 	int id = GetConVarInt( "gamepad_button_layout" )
-	if ( (id < 0) || (id >= uiGlobal.buttonConfigs.len()) )
+	if ( ( id < 0 ) || ( id >= uiGlobal.buttonConfigs.len() ) )
 		id = 0
 	return id
 }
@@ -77,7 +76,7 @@ int function GetGamepadButtonLayoutIndex()
 int function GetGamepadStickLayout()
 {
 	int id = GetConVarInt( "gamepad_stick_layout" )
-	if ( (id < 0) || (id >= uiGlobal.stickConfigs.len()) )
+	if ( ( id < 0 ) || ( id >= uiGlobal.stickConfigs.len() ) )
 		id = 0
 	return id
 }
@@ -96,41 +95,36 @@ void function ExecCurrentGamepadButtonConfig()
 	ExecConfig( uiGlobal.buttonConfigs[ GetGamepadButtonLayoutIndex() ][ GetButtonStance() ] )
 }
 
-
 void function ExecCurrentGamepadStickConfig()
 {
 	ExecConfig( uiGlobal.stickConfigs[ GetGamepadStickLayout() ] )
 }
 
-const array<string> PRESET_NAMES =
-[
+const array<string> PRESET_NAMES = [
 	"#GAMEPAD_BUTTON_PRESET_DEFAULT",
 	"#GAMEPAD_BUTTON_PRESET_BUMPER_JUMPER",
 	"#GAMEPAD_BUTTON_PRESET_BUTTON_PUNCHER",
 	"#GAMEPAD_BUTTON_PRESET_EVOLVED",
 	"#GAMEPAD_BUTTON_PRESET_GRENADIER",
-	"#GAMEPAD_BUTTON_PRESET_NINJA",
+	"#GAMEPAD_BUTTON_PRESET_NINJA"
 ]
 
-
-const array<string> PRESET_DESCRIPTIONS =
-[
+const array<string> PRESET_DESCRIPTIONS = [
 	"#GAMEPAD_BUTTON_PRESET_DEFAULT_DESC",
 	"#GAMEPAD_BUTTON_PRESET_BUMPER_JUMPER_DESC",
 	"#GAMEPAD_BUTTON_PRESET_BUTTON_PUNCHER_DESC",
 	"#GAMEPAD_BUTTON_PRESET_EVOLVED_DESC",
 	"#GAMEPAD_BUTTON_PRESET_GRENADIER_DESC",
-	"#GAMEPAD_BUTTON_PRESET_NINJA_DESC",
+	"#GAMEPAD_BUTTON_PRESET_NINJA_DESC"
 ]
 
 const int GAMEPAD_CUSTOM_LAYOUT_INDEX = 6
 
 int function GetButtonIndexForPreset( int buttonIndex, int presetIndex )
 {
-	array<int> arr = BuildCommandForButtonArrayFromString( PRESET_PILOT_BINDS[presetIndex] )
-	return arr[buttonIndex]
+	array<int> arr = BuildCommandForButtonArrayFromString( PRESET_PILOT_BINDS[ presetIndex ] )
+	return arr[ buttonIndex ]
 }
-
 
 void function InitGamepadLayoutMenu( var newMenuArg ) //
 {
@@ -143,31 +137,30 @@ void function InitGamepadLayoutMenu( var newMenuArg ) //
 	HudElem_SetRuiArg( Hud_GetChild( file.menu, "DialogFrame" ), "headerText", "#MENU_BUTTON_LAYOUT" )
 	InitButtonRCP( Hud_GetChild( file.menu, "DialogFrame" ) )
 
-
 	// Preset binds:
 	for ( int idx = 0; idx < PRESETS_COUNT; ++idx )
 	{
 		string btnName = "BtnPreset" + format( "%d", idx )
-		var button     = Hud_GetChild( menu, btnName )
-		int buttonID   = int( Hud_GetScriptID( button ) )
-		Assert( (idx == buttonID), ("Button '" + btnName + "' needs its 'scriptID' value set correctly.") )
+		var button = Hud_GetChild( menu, btnName )
+		int buttonID = int( Hud_GetScriptID( button ) )
+		Assert( ( idx == buttonID ), ( "Button '" + btnName + "' needs its 'scriptID' value set correctly." ) )
 
 		AddButtonEventHandler( button, UIE_CLICK, OnPresetButton_Clicked )
 		AddButtonEventHandler( button, UIE_GET_FOCUS, OnPresetButton_FocusedOn )
 		AddButtonEventHandler( button, UIE_LOSE_FOCUS, OnPresetButton_FocusedOff )
 
 		HudElem_SetRuiArg( button, "hideBlur", true )
-		SetButtonRuiText( button, PRESET_NAMES[idx] )
+		SetButtonRuiText( button, PRESET_NAMES[ idx ] )
 	}
 
-	////
+	// //
 	file.description = Hud_GetChild( menu, "lblControllerDescription" )
 
-	////
+	// //
 	var customBtn = Hud_GetChild( menu, "BtnCustomizeLayout" )
 	SetButtonRuiText( customBtn, "#GAMEPAD_CUSTOM" )
 	HudElem_SetRuiArg( customBtn, "hideBlur", true )
-	
+
 	AddButtonEventHandler( customBtn, UIE_CLICK, OnCustomButton_Clicked )
 	AddButtonEventHandler( customBtn, UIE_GET_FOCUS, OnPresetButton_FocusedOn )
 	AddButtonEventHandler( customBtn, UIE_LOSE_FOCUS, OnPresetButton_FocusedOff )
@@ -182,7 +175,7 @@ void function InitGamepadLayoutMenu( var newMenuArg ) //
 		var buttonRui = Hud_GetRui( bindButton )
 		RuiSetBool( buttonRui, "alignedRight", false )
 
-		ButtonVars bv = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[idx] )
+		ButtonVars bv = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[ idx ] )
 		RuiSetString( buttonRui, "commandLabelCommon", bv.common )
 		RuiSetString( buttonRui, "commandLabelSpecific", bv.pilot )
 
@@ -246,12 +239,10 @@ void function RegisterButtonData( int buttonEnum, string ruiArg, bool isLeft )
 	file.buttonData.append( buttonData )
 }
 
-
 ButtonData function GetButtonDataForIndex( int index )
 {
-	return file.buttonData[index]
+	return file.buttonData[ index ]
 }
-
 
 ButtonData function GetButtonDataForEnum( int buttonEnum )
 {
@@ -266,7 +257,6 @@ ButtonData function GetButtonDataForEnum( int buttonEnum )
 	unreachable
 }
 
-
 void function SetInfoText( string headerText, string descText )
 {
 	RuiSetString( Hud_GetRui( file.description ), "headerText", headerText )
@@ -275,15 +265,15 @@ void function SetInfoText( string headerText, string descText )
 
 void function OnInputModeChanged( bool controllerModeActive )
 {
-	if( controllerModeActive )
+	if ( controllerModeActive )
 		return
 
-	if( file.listeningForButtonBind && file.pilotBindFocusIndex >= 0 )
+	if ( file.listeningForButtonBind && file.pilotBindFocusIndex >= 0 )
 	{
 		file.listeningForButtonBind = false
 		SetMenuNavigationDisabled( false )
 
-		var buttonRui = Hud_GetRui( file.customBindButtonsPilot[file.pilotBindFocusIndex] )
+		var buttonRui = Hud_GetRui( file.customBindButtonsPilot[ file.pilotBindFocusIndex ] )
 		RuiSetBool( buttonRui, "isListeningForBind", false )
 		RefreshButtonBinds()
 	}
@@ -294,7 +284,7 @@ void function OnPresetButton_Clicked( var button )
 	SetCustomGamepadLayoutVisible( false )
 
 	int buttonID = int( Hud_GetScriptID( button ) )
-	SetConVarInt( "gamepad_button_layout", buttonID  )
+	SetConVarInt( "gamepad_button_layout", buttonID )
 	RefreshButtonBinds()
 
 	EmitUISound( "menu_email_sent" )
@@ -308,8 +298,8 @@ void function UpdatePresetButtons()
 	for ( int idx = 0; idx < PRESETS_COUNT; ++idx )
 	{
 		string btnName = "BtnPreset" + format( "%d", idx )
-		var button     = Hud_GetChild( file.menu, btnName )
-		int buttonID   = int( Hud_GetScriptID( button ) )
+		var button = Hud_GetChild( file.menu, btnName )
+		int buttonID = int( Hud_GetScriptID( button ) )
 		HudElem_SetRuiArg( button, "isEquipped", layoutIdx == buttonID )
 	}
 
@@ -317,21 +307,19 @@ void function UpdatePresetButtons()
 	HudElem_SetRuiArg( btnCustom, "isEquipped", layoutIdx == GAMEPAD_CUSTOM_LAYOUT_INDEX )
 }
 
-
 void function OnPresetButton_FocusedOn( var button )
 {
 	int buttonID = int( Hud_GetScriptID( button ) )
 
 	SetCustomGamepadLayoutVisible( buttonID == GAMEPAD_CUSTOM_LAYOUT_INDEX )
 
-	if( buttonID < PRESETS_COUNT )
+	if ( buttonID < PRESETS_COUNT )
 		RefreshButtonBinds( buttonID )
 	else
 		RefreshButtonBinds()
 
 	UpdateInfoText( buttonID )
 }
-
 
 void function OnPresetButton_FocusedOff( var button )
 {
@@ -345,7 +333,7 @@ void function OnCustomButton_Clicked( var button )
 	SetCustomGamepadLayoutVisible( true )
 
 	int buttonID = int( Hud_GetScriptID( button ) )
-	SetConVarInt( "gamepad_button_layout", buttonID  )
+	SetConVarInt( "gamepad_button_layout", buttonID )
 	RefreshButtonBinds()
 
 	EmitUISound( "menu_email_sent" )
@@ -354,36 +342,35 @@ void function OnCustomButton_Clicked( var button )
 
 void function UpdateInfoText( int layoutIdx )
 {
-	if( layoutIdx < PRESETS_COUNT )
+	if ( layoutIdx < PRESETS_COUNT )
 	{
-		string descText = PRESET_DESCRIPTIONS[layoutIdx]
-		SetInfoText( PRESET_NAMES[layoutIdx], descText );
+		string descText = PRESET_DESCRIPTIONS[ layoutIdx ]
+		SetInfoText( PRESET_NAMES[ layoutIdx ], descText )
 	}
 	else
 	{
-		SetInfoText( "#GAMEPAD_CUSTOM", "#GAMEPAD_CUSTOM_DESC" );
+		SetInfoText( "#GAMEPAD_CUSTOM", "#GAMEPAD_CUSTOM_DESC" )
 	}
 }
 
-//void function OnBackButton_FocusedOn( var button )
-//{
-//	SetInfoText( "" );
-//}
-//void function OnDefaultsButton_FocusedOn( var button )
-//{
-//	SetInfoText( "" );
-//}
+// void function OnBackButton_FocusedOn( var button )
+// {
+// 	SetInfoText( "" );
+// }
+// void function OnDefaultsButton_FocusedOn( var button )
+// {
+// 	SetInfoText( "" );
+// }
 
 bool function AnyBindButtonHasFocus()
 {
 	if ( file.pilotBindFocusIndex >= 0 )
 		return true
-	//if ( file.titanBindFocusIndex >= 0 )
-	//	return true
+	// if ( file.titanBindFocusIndex >= 0 )
+	// 	return true
 
 	return false
 }
-
 
 bool function ShouldShowBackButton()
 {
@@ -393,7 +380,6 @@ bool function ShouldShowBackButton()
 	return true
 }
 
-
 bool function ShouldShowRestoreDefaultsButton()
 {
 	if ( IsControllerModeActive() && AnyBindButtonHasFocus() )
@@ -402,19 +388,18 @@ bool function ShouldShowRestoreDefaultsButton()
 	return false
 }
 
-
 void function OnOpenGamepadLayoutMenu()
 {
 	file.listeningForButtonBind = false
 	file.pilotBindFocusIndex = -1
-	//file.titanBindFocusIndex = -1
+	// file.titanBindFocusIndex = -1
 	RegisterBindCallbacks()
 
 	// Update bind text. Some can change if toggle or hold settings change.
 	foreach ( idx, button in file.customBindButtonsPilot )
 	{
 		var buttonRui = Hud_GetRui( button )
-		ButtonVars bv = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[idx] )
+		ButtonVars bv = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[ idx ] )
 		RuiSetString( buttonRui, "commandLabelCommon", bv.common )
 		RuiSetString( buttonRui, "commandLabelSpecific", bv.pilot )
 	}
@@ -422,9 +407,8 @@ void function OnOpenGamepadLayoutMenu()
 	RefreshButtonBinds()
 	UpdatePresetButtons()
 
-	SetInfoText( "", "" );
+	SetInfoText( "", "" )
 }
-
 
 void function OnCloseGamepadLayoutMenu()
 {
@@ -436,10 +420,9 @@ void function OnCloseGamepadLayoutMenu()
 	SetMenuNavigationDisabled( false )
 }
 
-
 void function OnNavigateBackMenu()
 {
-	if( file.listeningForButtonBind )
+	if ( file.listeningForButtonBind )
 		return
 
 	if ( IsCustomGamepadLayoutSelected() && AnyBindButtonHasFocus() )
@@ -452,13 +435,11 @@ void function OnNavigateBackMenu()
 	CloseActiveMenu()
 }
 
-
 bool function IsCustomGamepadLayoutSelected()
 {
 	int layoutIdx = GetConVarInt( "gamepad_button_layout" )
 	return layoutIdx == GAMEPAD_CUSTOM_LAYOUT_INDEX
 }
-
 
 void function SetCustomGamepadLayoutVisible( bool isVisible )
 {
@@ -471,22 +452,20 @@ void function SetCustomGamepadLayoutVisible( bool isVisible )
 		Hud_SetVisible( button, isVisible )
 }
 
-
 void function SetBindPromptForPilot( var button )
 {
-	int buttonID       = int( Hud_GetScriptID( button ) )
-	ButtonVars bv      = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[buttonID] )
-	string displayName = (bv.pilot == "") ? bv.common : bv.pilot
-	//SetInfoText( Localize( "#GAMEPAD_BUTTON_ASSIGN_PROMPT_PILOT", Localize( displayName ) ) );
+	int buttonID = int( Hud_GetScriptID( button ) )
+	ButtonVars bv = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[ buttonID ] )
+	string displayName = ( bv.pilot == "" ) ? bv.common : bv.pilot
+	// SetInfoText( Localize( "#GAMEPAD_BUTTON_ASSIGN_PROMPT_PILOT", Localize( displayName ) ) );
 }
-
 
 void function SetUnbindablePromptForPilot( var button )
 {
-	int buttonID       = int( Hud_GetScriptID( button ) )
-	ButtonVars bv      = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[buttonID] )
-	string displayName = (bv.pilot == "") ? bv.common : bv.pilot
-	//SetInfoText( Localize( "#GAMEPAD_BUTTON_CANNOT_ASSIGN_PROMPT", Localize( displayName ) ) );
+	int buttonID = int( Hud_GetScriptID( button ) )
+	ButtonVars bv = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[ buttonID ] )
+	string displayName = ( bv.pilot == "" ) ? bv.common : bv.pilot
+	// SetInfoText( Localize( "#GAMEPAD_BUTTON_CANNOT_ASSIGN_PROMPT", Localize( displayName ) ) );
 }
 
 void function BindButtonPilot_Clicked( var button )
@@ -500,12 +479,10 @@ void function BindButtonPilot_FocusedOn( var button )
 	file.pilotBindFocusIndex = buttonID
 }
 
-
 void function BindButtonPilot_FocusedOff( var button )
 {
 	file.pilotBindFocusIndex = -1
 }
-
 
 void function UnbindableButtonPilot_FocusedOn( var button )
 {
@@ -514,18 +491,16 @@ void function UnbindableButtonPilot_FocusedOn( var button )
 	SetUnbindablePromptForPilot( button )
 }
 
-
 void function UnbindableButtonPilot_FocusedOff( var button )
 {
 	file.pilotBindFocusIndex = -1
 }
 
-
 ButtonVars function GetBindDisplayName( string bind )
 {
 	ButtonVars displayName
 
-	if ( bind[0] == "+" )
+	if ( bind[ 0 ] == "+" )
 		bind = bind.slice( 1, bind.len() )
 
 	switch ( bind.tolower() )
@@ -576,7 +551,7 @@ ButtonVars function GetBindDisplayName( string bind )
 
 		case "scriptcommand4":
 			displayName.common = ""
-			displayName.pilot = "#USE_HEALTH_KIT"        //"#ACTIVATE_BOOST"
+			displayName.pilot = "#USE_HEALTH_KIT" // "#ACTIVATE_BOOST"
 			displayName.titan = ""
 			break
 
@@ -677,8 +652,8 @@ ButtonVars function GetBindDisplayName( string bind )
 
 		case "offhand3":
 			displayName.common = ""
-			displayName.pilot = "Team Comms"        // "#TITANFALL_TITAN_AI_MODE"
-			displayName.titan = "Team Comms"        // "#TITAN_CORE_CONTROLS"
+			displayName.pilot = "Team Comms" // "#TITANFALL_TITAN_AI_MODE"
+			displayName.titan = "Team Comms" // "#TITAN_CORE_CONTROLS"
 			break
 
 		case "offhand4":
@@ -762,39 +737,39 @@ ButtonVars function GetBindDisplayName( string bind )
 		case "ability 12":
 		case "ability 13":
 		case "ability 14":
-		{
-			int abilityIndex = int( bind.slice( 9 ) )
-			int bindIndex    = (abilityIndex)
+			{
+				int abilityIndex = int( bind.slice( 9 ) )
+				int bindIndex = ( abilityIndex )
 
-			string pilotBind
-			{
-				string baseBind   = GetCustomBindCommandForButtonIndexPilot( bindIndex )
-				string bindString = GetBindString( baseBind )
-				ButtonVars bv     = GetBindDisplayName( bindString )
-				pilotBind = ((bv.pilot.len() > 0) ? bv.pilot : bv.common)
-			}
+				string pilotBind
+				{
+					string baseBind = GetCustomBindCommandForButtonIndexPilot( bindIndex )
+					string bindString = GetBindString( baseBind )
+					ButtonVars bv = GetBindDisplayName( bindString )
+					pilotBind = ( ( bv.pilot.len() > 0 ) ? bv.pilot : bv.common )
+				}
 
-			string titanBind
-			{
-				string baseBind   = GetCustomBindCommandForButtonIndexTitan( bindIndex )
-				string bindString = GetBindString( baseBind )
-				ButtonVars bv     = GetBindDisplayName( bindString )
-				titanBind = ((bv.titan.len() > 0) ? bv.titan : bv.common)
-			}
+				string titanBind
+				{
+					string baseBind = GetCustomBindCommandForButtonIndexTitan( bindIndex )
+					string bindString = GetBindString( baseBind )
+					ButtonVars bv = GetBindDisplayName( bindString )
+					titanBind = ( ( bv.titan.len() > 0 ) ? bv.titan : bv.common )
+				}
 
-			if ( pilotBind == titanBind )
-			{
-				displayName.common = pilotBind
-				displayName.pilot = ""
-				displayName.titan = ""
+				if ( pilotBind == titanBind )
+				{
+					displayName.common = pilotBind
+					displayName.pilot = ""
+					displayName.titan = ""
+				}
+				else
+				{
+					displayName.common = ""
+					displayName.pilot = pilotBind
+					displayName.titan = titanBind
+				}
 			}
-			else
-			{
-				displayName.common = ""
-				displayName.pilot = pilotBind
-				displayName.titan = titanBind
-			}
-		}
 			break
 
 		default:
@@ -807,35 +782,33 @@ ButtonVars function GetBindDisplayName( string bind )
 	return displayName
 }
 
-
 string function GetDisplayStringForBindCmd( string bindCmd )
 {
 	if ( bindCmd == "" )
 		return ""
 
 	ButtonVars tapBv = GetBindDisplayName( bindCmd )
-	return ((tapBv.pilot.len() > 0) ? tapBv.pilot : tapBv.common)
+	return ( ( tapBv.pilot.len() > 0 ) ? tapBv.pilot : tapBv.common )
 }
-
 
 void function RefreshButtonBinds( int presetIndex = -1 )
 {
-	bool isCustomLayout = IsCustomGamepadLayoutSelected();
+	bool isCustomLayout = IsCustomGamepadLayoutSelected()
 	for ( int idx = 0; idx < GAMEPAD_CUSTOM_BUTTONS_COUNT; ++idx )
 	{
-		var button    = file.customBindButtonsPilot[idx]
+		var button = file.customBindButtonsPilot[ idx ]
 		var buttonRui = Hud_GetRui( button )
 
-		int buttonIndex  = GetCustomButtonIndexForCommandIndexPilot( idx )
+		int buttonIndex = GetCustomButtonIndexForCommandIndexPilot( idx )
 		string buttonStr = GetGamepadButtonStringForIndex( buttonIndex )
-		bool isDefault   = (buttonIndex == idx)
+		bool isDefault = ( buttonIndex == idx )
 
 		RuiSetString( buttonRui, "iconText", buttonStr )
-		RuiSetBool( buttonRui, "isNonDefault", (!isDefault) )
+		RuiSetBool( buttonRui, "isNonDefault", ( !isDefault ) )
 		RuiSetBool( buttonRui, "isListeningForBind", false )
 
-		ButtonVars bv     = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[idx] )
-		string bindString = ((bv.pilot.len() > 0) ? bv.pilot : bv.common)
+		ButtonVars bv = GetBindDisplayName( CUSTOM_BIND_ALIASES_PILOT[ idx ] )
+		string bindString = ( ( bv.pilot.len() > 0 ) ? bv.pilot : bv.common )
 		RuiSetArg( file.gamepadLayoutRui, GetButtonDataForIndex( idx ).ruiArg, bindString )
 	}
 
@@ -843,9 +816,9 @@ void function RefreshButtonBinds( int presetIndex = -1 )
 	array<ABBind> bindArray
 	if ( isPreview || !isCustomLayout )
 	{
-		if( presetIndex < 0 )
+		if ( presetIndex < 0 )
 			presetIndex = GetConVarInt( "gamepad_button_layout" )
-		array<int> arr = BuildCommandForButtonArrayFromString( PRESET_PILOT_BINDS[presetIndex] )
+		array<int> arr = BuildCommandForButtonArrayFromString( PRESET_PILOT_BINDS[ presetIndex ] )
 		bindArray = BuildABBindSet( arr )
 	}
 
@@ -853,15 +826,15 @@ void function RefreshButtonBinds( int presetIndex = -1 )
 	SetStandardAbilityBindingsForPilot( null )
 	for ( int idx = 0; idx < GAMEPAD_CUSTOM_BUTTONS_COUNT; ++idx )
 	{
-		int buttonEnum  = GetButtonEnumForIndex( idx )
+		int buttonEnum = GetButtonEnumForIndex( idx )
 		int buttonIndex = isPreview || !isCustomLayout ? GetButtonIndexForPreset( idx, presetIndex ) : GetCustomButtonIndexForCommandIndexPilot( idx )
 
 		string buttonStr = GetGamepadButtonStringForIndex( idx )
-		bool isDefault   = (buttonIndex == idx)
+		bool isDefault = ( buttonIndex == idx )
 
-		ABBind abBind = isPreview || !isCustomLayout ? bindArray[idx] : GetAbilityABind( idx )
+		ABBind abBind = isPreview || !isCustomLayout ? bindArray[ idx ] : GetAbilityABind( idx )
 
-		string tapBindString  = GetDisplayStringForBindCmd( abBind.tapBind )
+		string tapBindString = GetDisplayStringForBindCmd( abBind.tapBind )
 		string holdBindString = GetDisplayStringForBindCmd( abBind.holdBind )
 
 		bool isLeft = GetButtonDataForIndex( idx ).isLeft
@@ -901,13 +874,13 @@ void function RefreshButtonBinds( int presetIndex = -1 )
 			bindString = ""
 		}
 
-		if( tapBindString == "#PING_AND_WHEEL" )
+		if ( tapBindString == "#PING_AND_WHEEL" )
 		{
-			pingBind = buttonStr;
+			pingBind = buttonStr
 		}
-		else if( tapBindString == "#TACTICAL_ABILITY" )
+		else if ( tapBindString == "#TACTICAL_ABILITY" )
 		{
-			tacticalBind = buttonStr;
+			tacticalBind = buttonStr
 		}
 
 		RuiSetArg( file.gamepadLayoutRui, GetButtonDataForIndex( idx ).ruiArg, bindString )
@@ -926,10 +899,9 @@ void function RefreshButtonBinds( int presetIndex = -1 )
 	RuiSetString( Hud_GetRui( file.ultimateBindButtonPilot ), "iconText", tacticalBind + "+" + pingBind )
 }
 
-
 void function RestoreDefaultsButton( var button )
 {
-	if( file.listeningForButtonBind )
+	if ( file.listeningForButtonBind )
 		return
 
 	SetConVarToDefault( "gamepad_custom_pilot" )
@@ -942,7 +914,6 @@ void function RestoreDefaultsButton( var button )
 
 	EmitUISound( "menu_advocategift_open" )
 }
-
 
 Assert( GAMEPAD_CUSTOM_BUTTONS_COUNT == 15 )
 void function RegisterBindCallbacks()
@@ -964,7 +935,6 @@ void function RegisterBindCallbacks()
 	RegisterButtonPressedCallback( BUTTON_BACK, BindCatch_BACK )
 }
 
-
 void function DeregisterBindCallbacks()
 {
 	DeregisterButtonPressedCallback( BUTTON_A, BindCatch_A )
@@ -984,7 +954,6 @@ void function DeregisterBindCallbacks()
 	DeregisterButtonPressedCallback( BUTTON_BACK, BindCatch_BACK )
 }
 
-
 void function BindCatchCommon( int buttonEnum )
 {
 	if ( file.listeningForButtonBind && file.pilotBindFocusIndex >= 0 )
@@ -992,11 +961,11 @@ void function BindCatchCommon( int buttonEnum )
 		file.listeningForButtonBind = false
 		SetMenuNavigationDisabled( false )
 
-		var bindButton = file.customBindButtonsPilot[file.pilotBindFocusIndex]
+		var bindButton = file.customBindButtonsPilot[ file.pilotBindFocusIndex ]
 		var buttonRui = Hud_GetRui( bindButton )
 		RuiSetBool( buttonRui, "isListeningForBind", false )
 
-		if( !IsBindingAllowed( buttonEnum ) )
+		if ( !IsBindingAllowed( buttonEnum ) )
 		{
 			EmitUISound( "menu_deny" )
 			return
@@ -1013,29 +982,27 @@ void function BindCatchCommon( int buttonEnum )
 
 		return
 	}
-
-	//if ( file.titanBindFocusIndex >= 0 )
-	//{
-	//	int buttonIndex = GetButtonIndexForButtonEnum( buttonEnum )
-	//	bool didAnything = ChangeCustomGamepadButtonIndexToCommandIndex_Titan( buttonIndex, file.titanBindFocusIndex )
-	//	if ( didAnything )
-	//	{
-	//		RefreshButtonBinds()
-	//		if ( buttonEnum != BUTTON_A )
-	//			EmitUISound( "menu_accept" )
-	//	}
+	// if ( file.titanBindFocusIndex >= 0 )
+	// {
+	// 	int buttonIndex = GetButtonIndexForButtonEnum( buttonEnum )
+	// 	bool didAnything = ChangeCustomGamepadButtonIndexToCommandIndex_Titan( buttonIndex, file.titanBindFocusIndex )
+	// 	if ( didAnything )
+	// 	{
+	// 		RefreshButtonBinds()
+	// 		if ( buttonEnum != BUTTON_A )
+	// 			EmitUISound( "menu_accept" )
+	// 	}
 	//
-	//	return
-	//}
+	// 	return
+	// }
 }
 
-const table<string, string> GAMEPAD_BIND_CONFLICTS =
-{
-	["offhand1"] 	= "ping",
-	["ping"]		= "offhand1",
-	["zoom"] 		= "attack,speed",
-	["attack"] 		= "zoom",
-	["speed"] 		= "zoom",
+const table<string, string> GAMEPAD_BIND_CONFLICTS = {
+	["offhand1"] = "ping",
+	["ping"] = "offhand1",
+	["zoom"] = "attack,speed",
+	["attack"] = "zoom",
+	["speed"] = "zoom",
 }
 
 enum eBindMessageType
@@ -1059,9 +1026,10 @@ bool function IsBindingAllowed( int buttonEnum )
 
 	if ( currentBindCommandFocused == "ping" )
 	{
-		if( buttonEnum == BUTTON_B )
+		if ( buttonEnum == BUTTON_B )
 		{
-			bindWarningMessage = Localize( "#SETTING_BIND_GAMEPAD_WARN_CANT_BIND", Localize( GetDisplayStringForBindCmd( currentBindCommandFocused ) ), Localize( "%B_BUTTON%" ) )
+			bindWarningMessage =
+				Localize( "#SETTING_BIND_GAMEPAD_WARN_CANT_BIND", Localize( GetDisplayStringForBindCmd( currentBindCommandFocused ) ), Localize( "%B_BUTTON%" ) )
 			SetWarnMessage( bindWarningMessage, eBindMessageType.WARNING )
 			return false
 		}
@@ -1072,12 +1040,12 @@ bool function IsBindingAllowed( int buttonEnum )
 		}
 	}
 
-	if( !IsButtonDpad( buttonEnum ) )
+	if ( !IsButtonDpad( buttonEnum ) )
 		return true
 
-	for( int dpadEnum = BUTTON_DPAD_UP; dpadEnum <= BUTTON_DPAD_LEFT; dpadEnum++  )
+	for ( int dpadEnum = BUTTON_DPAD_UP; dpadEnum <= BUTTON_DPAD_LEFT; dpadEnum++ )
 	{
-		if( dpadEnum == buttonEnum )
+		if ( dpadEnum == buttonEnum )
 		{
 			buttonIdx = GetCustomButtonIndexForCommandIndexPilot( file.pilotBindFocusIndex )
 			currentBindCommandFocused = GetCustomBindCommandForButtonIndexPilot( buttonIdx )
@@ -1085,20 +1053,25 @@ bool function IsBindingAllowed( int buttonEnum )
 		}
 		else
 		{
-			dpadBindCommands.append( GetCustomBindCommandForButtonIndexPilot( GAMEPAD_BUTTON_INDECES[dpadEnum] ) )
+			dpadBindCommands.append( GetCustomBindCommandForButtonIndexPilot( GAMEPAD_BUTTON_INDECES[ dpadEnum ] ) )
 		}
 	}
 
-	if( currentBindCommandFocused in GAMEPAD_BIND_CONFLICTS )
+	if ( currentBindCommandFocused in GAMEPAD_BIND_CONFLICTS )
 	{
-		string csvStr = GAMEPAD_BIND_CONFLICTS[currentBindCommandFocused]
+		string csvStr = GAMEPAD_BIND_CONFLICTS[ currentBindCommandFocused ]
 		array<string> conflictingBindCommands = split( csvStr, "," )
 
-		foreach( command in dpadBindCommands )
+		foreach ( command in dpadBindCommands )
 		{
-			if( conflictingBindCommands.find( command ) >= 0 )
+			if ( conflictingBindCommands.find( command ) >= 0 )
 			{
-				bindWarningMessage = Localize( "#SETTING_BIND_GAMEPAD_WARN_TWO_BINDS", Localize( GetDisplayStringForBindCmd( currentBindCommandFocused ) ), Localize( GetDisplayStringForBindCmd( command ) ) )
+				bindWarningMessage =
+					Localize(
+						"#SETTING_BIND_GAMEPAD_WARN_TWO_BINDS",
+						Localize( GetDisplayStringForBindCmd( currentBindCommandFocused ) ),
+						Localize( GetDisplayStringForBindCmd( command ) )
+					)
 				SetWarnMessage( bindWarningMessage, eBindMessageType.WARNING )
 				return false
 			}
@@ -1116,12 +1089,12 @@ void function SetWarnMessage( string bindWarningMessage, int messageType )
 
 void function BindCatch_A( var button )
 {
-	if( !file.listeningForButtonBind && file.pilotBindFocusIndex >= 0 )
+	if ( !file.listeningForButtonBind && file.pilotBindFocusIndex >= 0 )
 	{
 		file.listeningForButtonBind = true
 		SetMenuNavigationDisabled( true )
 
-		var buttonRui = Hud_GetRui( file.customBindButtonsPilot[file.pilotBindFocusIndex] )
+		var buttonRui = Hud_GetRui( file.customBindButtonsPilot[ file.pilotBindFocusIndex ] )
 		RuiSetBool( buttonRui, "isListeningForBind", true )
 		RuiSetInt( Hud_GetRui( file.warnMessage ), "bindIdx", -1 )
 	}
@@ -1129,93 +1102,77 @@ void function BindCatch_A( var button )
 	{
 		BindCatchCommon( BUTTON_A )
 	}
-
 }
-
 
 void function BindCatch_B( var button )
 {
 	BindCatchCommon( BUTTON_B )
 }
 
-
 void function BindCatch_X( var button )
 {
 	BindCatchCommon( BUTTON_X )
 }
-
 
 void function BindCatch_Y( var button )
 {
 	BindCatchCommon( BUTTON_Y )
 }
 
-
 void function BindCatch_LT( var button )
 {
 	BindCatchCommon( BUTTON_TRIGGER_LEFT )
 }
-
 
 void function BindCatch_RT( var button )
 {
 	BindCatchCommon( BUTTON_TRIGGER_RIGHT )
 }
 
-
 void function BindCatch_LS( var button )
 {
 	BindCatchCommon( BUTTON_SHOULDER_LEFT )
 }
-
 
 void function BindCatch_RS( var button )
 {
 	BindCatchCommon( BUTTON_SHOULDER_RIGHT )
 }
 
-
 void function BindCatch_LA( var button )
 {
 	BindCatchCommon( BUTTON_STICK_LEFT )
 }
-
 
 void function BindCatch_RA( var button )
 {
 	BindCatchCommon( BUTTON_STICK_RIGHT )
 }
 
-
 void function BindCatch_DPAD_UP( var button )
 {
 	BindCatchCommon( BUTTON_DPAD_UP )
 }
-
 
 void function BindCatch_DPAD_DOWN( var button )
 {
 	BindCatchCommon( BUTTON_DPAD_DOWN )
 }
 
-
 void function BindCatch_DPAD_LEFT( var button )
 {
 	BindCatchCommon( BUTTON_DPAD_LEFT )
 }
-
 
 void function BindCatch_DPAD_RIGHT( var button )
 {
 	BindCatchCommon( BUTTON_DPAD_RIGHT )
 }
 
-
 void function BindCatch_BACK( var button )
 {
 	BindCatchCommon( BUTTON_BACK )
 }
-
 
 string function GetBindString( string baseBind )
 {

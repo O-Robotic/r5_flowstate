@@ -9,26 +9,22 @@ struct
 	table<var, int> vis_button_table
 } file
 
-array<int> visibility = [
-	eServerVisibility.OFFLINE,
-	eServerVisibility.HIDDEN,
-	eServerVisibility.PUBLIC
-]
+array<int> visibility = [ eServerVisibility.OFFLINE, eServerVisibility.HIDDEN, eServerVisibility.PUBLIC ]
 
 void function InitR5RVisPanel( var panel )
 {
 	file.panel = panel
 	file.menu = GetPanel( "CreatePanel" )
 	file.listPanel = Hud_GetChild( panel, "VisList" )
-	
+
 	var scrollPanel = Hud_GetChild( file.listPanel, "ScrollPanel" )
 
 	Hud_InitGridButtons( file.listPanel, visibility.len() )
 	foreach ( int id, int vis in visibility )
 	{
 		var button = Hud_GetChild( scrollPanel, "GridButton" + id )
-        var rui = Hud_GetRui( button )
-	    RuiSetString( rui, "buttonText", GetUIVisibilityName(vis) )
+		var rui = Hud_GetRui( button )
+		RuiSetString( rui, "buttonText", GetUIVisibilityName( vis ) )
 
 		// If the button has not already had its event handlers registered, add them!
 		if ( !( button in file.vis_button_table ) )
@@ -40,24 +36,24 @@ void function InitR5RVisPanel( var panel )
 
 			// Store the visibility that corresponds with this button
 			// so that we can skip adding event handlers on future calls
-			file.vis_button_table[button] <- vis
+			file.vis_button_table[ button ] <- vis
 		}
 	}
 }
 
 void function SelectServerVis( var button )
 {
-	//Set selected server vis
+	// Set selected server vis
 	EmitUISound( "menu_accept" )
-	SetSelectedServerVis(file.vis_button_table[button])
+	SetSelectedServerVis( file.vis_button_table[ button ] )
 }
 
 void function OnVisHover( var button )
 {
-	Hud_SetText(Hud_GetChild( file.menu, "VisInfoEdit" ), GetUIVisibilityName(file.vis_button_table[button]))
+	Hud_SetText( Hud_GetChild( file.menu, "VisInfoEdit" ), GetUIVisibilityName( file.vis_button_table[ button ] ) )
 }
 
 void function OnVisUnHover( var button )
 {
-	Hud_SetText(Hud_GetChild( file.menu, "VisInfoEdit" ), GetUIVisibilityName(ServerSettings.svVisibility))
+	Hud_SetText( Hud_GetChild( file.menu, "VisInfoEdit" ), GetUIVisibilityName( ServerSettings.svVisibility ) )
 }

@@ -1,6 +1,6 @@
-//=========================================================
-//	cl_anim.gnut
-//=========================================================
+// =========================================================
+// 	cl_anim.gnut
+// =========================================================
 untyped
 
 global function PlayAnimTeleport
@@ -19,8 +19,6 @@ const bool SCRIPT_ANIM_DEBUG = false
 
 void function ClAnim_Init()
 {
-
-
 	AddGlobalAnimEventTokenize( "enable_fx_group", ClGlobalAnimEvent_EnableFxGroup )
 	AddGlobalAnimEventTokenize( "disable_fx_group", ClGlobalAnimEvent_DisableFxGroup )
 	AddGlobalAnimEventTokenize( "playImpactFXTable", ClGlobalAnimEvent_playImpactFXTable )
@@ -55,7 +53,6 @@ void function PlayAnim( entity guy, string animation_name, reference = null, opt
 	WaittillAnimDone( guy )
 }
 
-                     
 void function PlayAnimOnly( entity guy, string animation_name )
 {
 	guy.Anim_PlayOnly( animation_name )
@@ -122,7 +119,7 @@ void function __PlayAnim( entity guy, string animation_name, reference = null, o
 	Assert( IsValid_ThisFrame( guy ), "Invalid ent sent to PlayAnim " + animation_name )
 	string animation = GetAnim( guy, animation_name )
 
-	//guy.SetNextThinkNow()	<- SetNextThinkNow() doesn't exist on the client
+	// guy.SetNextThinkNow()	<- SetNextThinkNow() doesn't exist on the client
 
 	if ( reference )
 	{
@@ -139,16 +136,16 @@ void function __PlayAnim( entity guy, string animation_name, reference = null, o
 
 		if ( optionalTag )
 		{
-			if ( typeof( reference ) == "vector" )
+			if ( typeof ( reference ) == "vector" )
 			{
-				Assert( typeof( optionalTag ) == "vector", "Expected angles but got " + optionalTag )
+				Assert( typeof ( optionalTag ) == "vector", "Expected angles but got " + optionalTag )
 
 				guy.Anim_PlayWithRefPoint( animation, reference, optionalTag, blendTime )
 
 				return
 			}
 
-			Assert( typeof( optionalTag ) == "string", "Passed invalid optional tag " + optionalTag )
+			Assert( typeof ( optionalTag ) == "string", "Passed invalid optional tag " + optionalTag )
 
 			if ( guy.GetParent() == reference )
 			{
@@ -161,9 +158,9 @@ void function __PlayAnim( entity guy, string animation_name, reference = null, o
 				vector origin = reference.GetAttachmentOrigin( attachIndex )
 				vector angles = reference.GetAttachmentAngles( attachIndex )
 
-				//table animStartPos = guy.Anim_GetStartForRefEntity_Old( animation, reference, optionalTag )
-				//local origin = animStartPos.origin
-				//local angles = animStartPos.angles
+				// table animStartPos = guy.Anim_GetStartForRefEntity_Old( animation, reference, optionalTag )
+				// local origin = animStartPos.origin
+				// local angles = animStartPos.angles
 
 				guy.Anim_PlayWithRefPoint( animation, origin, angles, blendTime )
 			}
@@ -182,20 +179,20 @@ void function __PlayAnim( entity guy, string animation_name, reference = null, o
 		return
 	}
 
-    if ( !reference )
-	    reference = guy
+	if ( !reference )
+		reference = guy
 
 	expect entity( reference )
 
-    vector origin = reference.GetOrigin()
-    vector angles = reference.GetAngles()
+	vector origin = reference.GetOrigin()
+	vector angles = reference.GetAngles()
 
 	guy.Anim_PlayWithRefPoint( animation, origin, angles, blendTime )
 }
 
 void function TeleportToAnimStart( entity guy, string animation_name, reference, optionalTag = null )
 {
-	return //<- need code feature because Anim_GetStartForRefEntity_Old doesn't exist on client
+	return // <- need code feature because Anim_GetStartForRefEntity_Old doesn't exist on client
 
 	expect entity( reference )
 
@@ -210,9 +207,9 @@ void function TeleportToAnimStart( entity guy, string animation_name, reference,
 	}
 	else
 	{
-		//printt( "Reference is " + reference )
-		//printt( "guy is " + guy )
-		//printt( "animation is " + animation )
+		// printt( "Reference is " + reference )
+		// printt( "guy is " + guy )
+		// printt( "animation is " + animation )
 		vector origin = reference.GetOrigin()
 		vector angles = reference.GetAngles()
 		animStartPos = guy.Anim_GetStartForRefPoint_Old( animation, origin, angles )
@@ -229,7 +226,7 @@ void function ClGlobalAnimEvent_EnableFxGroup( entity model, array<string> token
 {
 	// ex: "enable_fx_group:thrusters"
 	Assert( tokens.len() == 2 )
-	string fxGroup = tokens[1]
+	string fxGroup = tokens[ 1 ]
 	ModelFX_EnableGroup( model, fxGroup )
 }
 
@@ -237,7 +234,7 @@ void function ClGlobalAnimEvent_DisableFxGroup( entity model, array<string> toke
 {
 	// ex: "disable_fx_group:thrusters"
 	Assert( tokens.len() == 2 )
-	string fxGroup = tokens[1]
+	string fxGroup = tokens[ 1 ]
 	ModelFX_DisableGroup( model, fxGroup )
 }
 
@@ -261,96 +258,96 @@ void function ClGlobalAnimEvent_bodyfall_human_small( entity model )
 	ClGlobalAnimEvent_playImpactFXTable( model, tokens )
 }
 
-//playImpactFXTable:impacTableString:AttachmentName
-void function ClGlobalAnimEvent_playImpactFXTable( entity model, array<string> tokens)
+// playImpactFXTable:impacTableString:AttachmentName
+void function ClGlobalAnimEvent_playImpactFXTable( entity model, array<string> tokens )
 {
 	Assert( tokens.len() == 3 )
 
-	string TableString = tokens[1]
-	string AttachmentString = tokens[2]
+	string TableString = tokens[ 1 ]
+	string AttachmentString = tokens[ 2 ]
 
 	int impactTableIndex = GetImpactTableIndex( TableString )
-	Assert( impactTableIndex != -1, "Need to set: RegisterImpactTable(" + TableString + ") in sh_anim_events.nut"  )
+	Assert( impactTableIndex != -1, "Need to set: RegisterImpactTable(" + TableString + ") in sh_anim_events.nut" )
 
 	int attachID = model.LookupAttachment( AttachmentString )
-	Assert( attachID > 0, "Invalid attachment used in 'ClGlobalAnimEvent_playImpactFXTable' Impact Table: " + TableString + " AttachmentString: " + AttachmentString + " for model:" + model )
+	Assert(
+		attachID > 0,
+		"Invalid attachment used in 'ClGlobalAnimEvent_playImpactFXTable' Impact Table: " + TableString + " AttachmentString: " + AttachmentString + " for model:" +
+			model
+	)
 
 	if ( attachID > 0 )
 	{
 		vector origin = model.GetAttachmentOrigin( attachID )
 		vector angles = model.GetAttachmentAngles( attachID )
-		entity ent    = model
+		entity ent = model
 
 		#if SCRIPT_ANIM_DEBUG
-			                                                                                                          
+
 		#endif
 
-		vector fwd         = AnglesToForward( angles )
-		vector startPos    = origin
-		vector endPos      = origin + (fwd * 64)
+		vector fwd = AnglesToForward( angles )
+		vector startPos = origin
+		vector endPos = origin + ( fwd * 64 )
 		TraceResults trace = TraceLine( startPos, endPos, ent, TRACE_MASK_SHOT, TRACE_COLLISION_GROUP_NONE )
 
 		#if SCRIPT_ANIM_DEBUG
-			                                                  
-			                                                  
+
 		#endif
 
 		if ( IsValid( trace.hitEnt ) )
 		{
 			ent.DispatchImpactEffects( trace.hitEnt, startPos, trace.endPos, trace.surfaceNormal, trace.surfaceProp, 0, DMG_MELEE_ATTACK, impactTableIndex, ent, 0 )
-
 			#if SCRIPT_ANIM_DEBUG
-				                                                             
-				                                                                                                          
 			#endif
 		}
 	}
 }
 
-void function ClGlobalAnimEvent_playImpactFXTableNoRot( entity model, array<string> tokens)
+void function ClGlobalAnimEvent_playImpactFXTableNoRot( entity model, array<string> tokens )
 {
 	Assert( tokens.len() == 3 )
 
-	string TableString = tokens[1]
-	string AttachmentString = tokens[2]
+	string TableString = tokens[ 1 ]
+	string AttachmentString = tokens[ 2 ]
 
 	int impactTableIndex = GetImpactTableIndex( TableString )
-	Assert( impactTableIndex != -1, "Need to set: RegisterImpactTable(" + TableString + ") in sh_anim_events.nut"  )
+	Assert( impactTableIndex != -1, "Need to set: RegisterImpactTable(" + TableString + ") in sh_anim_events.nut" )
 
 	int attachID = model.LookupAttachment( AttachmentString )
-	Assert( attachID > 0, "Invalid attachment used in 'ClGlobalAnimEvent_playImpactFXTable' Impact Table: " + TableString + " AttachmentString: " + AttachmentString + " for model:" + model )
+	Assert(
+		attachID > 0,
+		"Invalid attachment used in 'ClGlobalAnimEvent_playImpactFXTable' Impact Table: " + TableString + " AttachmentString: " + AttachmentString + " for model:" +
+			model
+	)
 
 	if ( attachID > 0 )
 	{
 		vector origin = model.GetAttachmentOrigin( attachID )
 
 		vector angles = model.GetAttachmentAngles( attachID )
-		entity ent    = model
+		entity ent = model
 
 		#if SCRIPT_ANIM_DEBUG
-			                                                                                                          
+
 		#endif
 
-		vector startPos            = origin
-		vector endOrigin           = <origin.x, origin.y, -MAX_WORLD_COORD_BUFFER >
-		array <entity> ignoreArray = []
+		vector startPos = origin
+		vector endOrigin = < origin.x, origin.y, -MAX_WORLD_COORD_BUFFER >
+		array<entity> ignoreArray = []
 		if ( IsValid( model ) )
 			ignoreArray.append( model )
 
 		TraceResults trace = TraceLine( origin, endOrigin, ignoreArray, TRACE_MASK_SHOT, TRACE_COLLISION_GROUP_NONE, model )
 
 		#if SCRIPT_ANIM_DEBUG
-			                                                  
-			                                                     
+
 		#endif
 
 		if ( IsValid( trace.hitEnt ) )
 		{
 			ent.DispatchImpactEffects( trace.hitEnt, startPos, trace.endPos, trace.surfaceNormal, trace.surfaceProp, 0, DMG_MELEE_ATTACK, impactTableIndex, ent, 0 )
-
 			#if SCRIPT_ANIM_DEBUG
-				                                                             
-				                                                                                                          
 			#endif
 		}
 	}
@@ -372,10 +369,10 @@ void function ClGlobalAnimEvent_playScreenFx_concussion( entity player, array<st
 
 	if ( IsValid( localViewPlayer.GetCockpit() ) )
 	{
-		//Creates the particle effect
+		// Creates the particle effect
 		int fxID1 = StartParticleEffectOnEntity( localViewPlayer, index, FX_PATTACH_POINT_FOLLOW, localViewPlayer.GetCockpit().LookupAttachment( "CAMERA" ) )
 
-		//Draw over view model
+		// Draw over view model
 		EffectSetIsWithCockpit( fxID1, true )
 	}
 }
@@ -389,7 +386,7 @@ void function ClGlobalAnimEvent_mirage_holo_fx_start( entity model, array<string
 
 	thread PROTO_FadeModelAlphaOverTime( model, 0.5, 0, 255 )
 
-	string AttachmentString = tokens[1]
+	string AttachmentString = tokens[ 1 ]
 	int attachIndex = model.LookupAttachment( AttachmentString )
 
 	StartParticleEffectOnEntity( model, GetParticleSystemIndex( MIRAGE_HOLO_FLASH_FX ), FX_PATTACH_POINT, attachIndex )
@@ -402,14 +399,12 @@ void function ClGlobalAnimEvent_mirage_holo_fx_end( entity model, array<string> 
 
 	thread PROTO_FadeModelAlphaOverTime( model, 0.5, 255, 0 )
 
-	string AttachmentString = tokens[1]
+	string AttachmentString = tokens[ 1 ]
 
 	if ( AttachmentString == "NONE" )
 		return
 
 	int attachIndex = model.LookupAttachment( AttachmentString )
 	StartParticleEffectOnEntity( model, GetParticleSystemIndex( MIRAGE_HOLO_FLASH_FX ), FX_PATTACH_POINT, attachIndex )
-
 }
-
 

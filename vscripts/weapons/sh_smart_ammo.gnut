@@ -2,37 +2,37 @@ untyped
 
 global function SmartAmmo_Init
 
-/****************************************************/
-/*				Mega Weapon Functions				*/
-/****************************************************/
+/* ************************************************** */
+/* Mega Weapon Functions */
+/* ************************************************** */
 
 // Called from mega weapon script callbacks
 global function SmartAmmo_FireWeapon
 
-/********************************/
-/*   Global Utility Functions   */
-/*  Call these from any script  */
-/********************************/
+/* ****************************** */
+/* Global Utility Functions */
+/* Call these from any script */
+/* ****************************** */
 
 // Behavior Option Functions
 global function SmartAmmo_SetAllowUnlockedFiring
-global function SmartAmmo_SetAimAttachment          // Set a custom attachment name for target lockon
-global function SmartAmmo_SetMissileSpeed           // Set the speed the missile will travel when it is first created
-global function SmartAmmo_SetMissileSpeedLimit      // Sets the max speed for the missile. After being created it will accelerate up to this speed
-global function SmartAmmo_SetMissileHomingSpeed     // Set the turning 'homing' rate of the missile
+global function SmartAmmo_SetAimAttachment // Set a custom attachment name for target lockon
+global function SmartAmmo_SetMissileSpeed // Set the speed the missile will travel when it is first created
+global function SmartAmmo_SetMissileSpeedLimit // Sets the max speed for the missile. After being created it will accelerate up to this speed
+global function SmartAmmo_SetMissileHomingSpeed // Set the turning 'homing' rate of the missile
 global function SmartAmmo_SetMissileShouldDropKick
-global function SmartAmmo_SetUnlockAfterBurst       // Makes the targets get cleared after the burst fire is complete. Default is false
-global function SmartAmmo_SetMissileAimAtCursor     // Makes missiles fly towards where the crosshair is aimed, instead of parallel to the crosshair direction. Default is false.
+global function SmartAmmo_SetUnlockAfterBurst // Makes the targets get cleared after the burst fire is complete. Default is false
+global function SmartAmmo_SetMissileAimAtCursor // Makes missiles fly towards where the crosshair is aimed, instead of parallel to the crosshair direction. Default is false.
 global function SmartAmmo_SetWarningIndicatorDelay
 global function SmartAmmo_SetDisplayKeybinding
 global function SmartAmmo_SetExpandContract
 global function SmartAmmo_EntHasEnoughTrackedMarks
 global function SmartAmmo_SetShouldTrackPosition
 
-/****************************************************/
-/*				Interal Get/Set Functions			*/
-/*	( not meant to be called outside smart script )	*/
-/****************************************************/
+/* ************************************************** */
+/* Interal Get/Set Functions */
+/* ( not meant to be called outside smart script ) */
+/* ************************************************** */
 global function SmartAmmo_GetUseAltAmmoFunc
 global function SmartAmmo_GetAllowUnlockedFiring
 global function SmartAmmo_SetWeaponFireFailedTime
@@ -57,23 +57,24 @@ global function SmartAmmo_WeaponRequiresTrackedMarks
 global function SmartAmmo_GetWeaponTargets
 global function SmartAmmo_FireNeedler
 #if CLIENT
-//	global function ClientCodeCallback_OnPredictedEntityRemove
+	// 	global function ClientCodeCallback_OnPredictedEntityRemove
 #endif
 
 global const SMART_AMMO_DEFAULT_AIM_ATTACHMENT = "CHESTFOCUS"
 global const SMART_AMMO_AI_AIM_ATTACHMENT = "HEADSHOT"
-global const SMART_AMMO_GRENADE_AIM_ATTACHMENT = "LIGHT" //Satchels have LIGHT others grenades default to worldspace.
-global const TARGET_SET_FRACTION = 0.0001 //This target.fraction is set so the target is not seen as new.
+global const SMART_AMMO_GRENADE_AIM_ATTACHMENT = "LIGHT" // Satchels have LIGHT others grenades default to worldspace.
+global const TARGET_SET_FRACTION = 0.0001 // This target.fraction is set so the target is not seen as new.
 global const HOMING_SFX_LOOP = "Weapon_Sidwinder_Projectile"
 global const SMART_AMMO_PLAYER_MAX_LOCKS = 3
 
 typedef FireWeaponCallback int functionref( entity, WeaponPrimaryAttackParams, int, int, bool, entity )
 FireWeaponCallback function GetFireWeaponCallbackForWeaponType( int wt )
 {
-	switch( wt )
+	switch ( wt )
 	{
 		case eSmartAmmoWeaponType.homingMissile:
 			return SmartAmmo_FireWeapon_HomingMissile
+
 		case eSmartAmmoWeaponType.bullet:
 			return SmartAmmo_FireWeapon_Bullet
 	}
@@ -86,9 +87,9 @@ void function SmartAmmo_Init()
 {
 }
 
-/******************************************/
-/* 	GLOBAL - CALLED ON CLIENT AND SERVER  */
-/******************************************/
+/* **************************************** */
+/* GLOBAL - CALLED ON CLIENT AND SERVER */
+/* **************************************** */
 
 int function SmartAmmo_FireWeapon( entity weapon, WeaponPrimaryAttackParams attackParams, int damageType, int explosionDamageType )
 {
@@ -113,8 +114,8 @@ int function SmartAmmo_FireWeapon( entity weapon, WeaponPrimaryAttackParams atta
 	bool weaponRequiresTrackedMarks = SmartAmmo_WeaponRequiresTrackedMarks( weapon )
 	if ( weaponRequiresTrackedMarks )
 		RemovePartiallyTrackedEnts( weapon, storedTargets )
-	array< SmartAmmoTarget > targets = weapon.SmartAmmo_GetTargets()
-	//TODO: Update with cleaner tracking count method.
+	array<SmartAmmoTarget> targets = weapon.SmartAmmo_GetTargets()
+	// TODO: Update with cleaner tracking count method.
 	table targetFracs
 	table targetActiveShots
 
@@ -123,8 +124,8 @@ int function SmartAmmo_FireWeapon( entity weapon, WeaponPrimaryAttackParams atta
 		if ( target.fraction < 1.0 )
 			continue
 
-		targetFracs[target.ent] <- target.fraction
-		targetActiveShots[target.ent] <- target.activeShot
+		targetFracs[ target.ent ] <- target.fraction
+		targetActiveShots[ target.ent ] <- target.activeShot
 	}
 
 	if ( attackParams.burstIndex == 0 )
@@ -135,8 +136,8 @@ int function SmartAmmo_FireWeapon( entity weapon, WeaponPrimaryAttackParams atta
 		// and all targets shift in the array
 
 		weapon.SmartAmmo_StoreTargets()
-		//printt( "Storing", weapon.SmartAmmo_GetStoredTargets().len(), "targets" )
-		//PrintTable( weapon.SmartAmmo_GetStoredTargets() )
+		// printt( "Storing", weapon.SmartAmmo_GetStoredTargets().len(), "targets" )
+		// PrintTable( weapon.SmartAmmo_GetStoredTargets() )
 		storedTargets = weapon.SmartAmmo_GetStoredTargets()
 		if ( weaponRequiresTrackedMarks )
 			RemovePartiallyTrackedEnts( weapon, storedTargets )
@@ -158,7 +159,7 @@ int function SmartAmmo_FireWeapon( entity weapon, WeaponPrimaryAttackParams atta
 		{
 			Assert( target in targetFracs )
 
-			burstCount += int( floor( targetFracs[target] ) )
+			burstCount += int( floor( targetFracs[ target ] ) )
 		}
 
 		if ( alwaysDoBurst )
@@ -189,7 +190,7 @@ int function SmartAmmo_FireWeapon( entity weapon, WeaponPrimaryAttackParams atta
 		int burstCount
 
 		if ( target in targetFracs )
-			burstCount = int( floor( targetFracs[target] ) )
+			burstCount = int( floor( targetFracs[ target ] ) )
 		else
 			burstCount = 1
 
@@ -204,7 +205,7 @@ int function SmartAmmo_FireWeapon( entity weapon, WeaponPrimaryAttackParams atta
 	if ( expandedStoredTargets.len() > 0 )
 	{
 		int index = attackParams.burstIndex % expandedStoredTargets.len()
-		target = expandedStoredTargets[index]
+		target = expandedStoredTargets[ index ]
 	}
 
 	// Tried to shoot at a target but it's no longer valid. Don't do anything
@@ -214,7 +215,7 @@ int function SmartAmmo_FireWeapon( entity weapon, WeaponPrimaryAttackParams atta
 	bool activeShot = false
 	if ( target in targetActiveShots )
 	{
-		if ( targetActiveShots[target] )
+		if ( targetActiveShots[ target ] )
 		{
 			activeShot = true
 			damageType = damageType | DF_HEADSHOT
@@ -225,7 +226,7 @@ int function SmartAmmo_FireWeapon( entity weapon, WeaponPrimaryAttackParams atta
 	// Fire the weapon
 	FireWeaponCallback fireWeapFunc = GetFireWeaponCallbackForWeaponType( weapon.GetWeaponSettingEnum( eWeaponVar.smart_ammo_weapon_type, eSmartAmmoWeaponType ) )
 	int shotsFired = fireWeapFunc( weapon, attackParams, damageType, explosionDamageType, activeShot, target )
-	bool isLastShot = (attackParams.burstIndex + 1 == weapon.GetWeaponBurstFireCount())
+	bool isLastShot = ( attackParams.burstIndex + 1 == weapon.GetWeaponBurstFireCount() )
 	if ( isLastShot )
 	{
 		if ( weaponRequiresTrackedMarks )
@@ -295,26 +296,24 @@ int function SmartAmmo_FireNeedler( entity weapon, WeaponPrimaryAttackParams att
 	#endif
 
 	array<entity> storedTargets = weapon.SmartAmmo_GetStoredTargets()
-	
 
 	bool weaponRequiresTrackedMarks = SmartAmmo_WeaponRequiresTrackedMarks( weapon )
 	if ( weaponRequiresTrackedMarks )
 		RemovePartiallyTrackedEnts( weapon, storedTargets )
-	array< SmartAmmoTarget > targets = weapon.SmartAmmo_GetTargets()
-	//TODO: Update with cleaner tracking count method.
+	array<SmartAmmoTarget> targets = weapon.SmartAmmo_GetTargets()
+	// TODO: Update with cleaner tracking count method.
 	table targetFracs
 	table targetActiveShots
 
-	
 	foreach ( target in targets )
 	{
-		//printt("Target detected: " + target)
-		
+		// printt("Target detected: " + target)
+
 		if ( target.fraction < 1.0 )
 			continue
 
-		targetFracs[target.ent] <- target.fraction
-		targetActiveShots[target.ent] <- target.activeShot
+		targetFracs[ target.ent ] <- target.fraction
+		targetActiveShots[ target.ent ] <- target.activeShot
 	}
 
 	if ( attackParams.burstIndex == 0 )
@@ -325,10 +324,10 @@ int function SmartAmmo_FireNeedler( entity weapon, WeaponPrimaryAttackParams att
 		// and all targets shift in the array
 
 		weapon.SmartAmmo_StoreTargets()
-		
-		//printt( "Storing", weapon.SmartAmmo_GetStoredTargets().len(), "targets" )
-		//PrintTable( weapon.SmartAmmo_GetStoredTargets() )
-		
+
+		// printt( "Storing", weapon.SmartAmmo_GetStoredTargets().len(), "targets" )
+		// PrintTable( weapon.SmartAmmo_GetStoredTargets() )
+
 		storedTargets = weapon.SmartAmmo_GetStoredTargets()
 		if ( weaponRequiresTrackedMarks )
 			RemovePartiallyTrackedEnts( weapon, storedTargets )
@@ -350,7 +349,7 @@ int function SmartAmmo_FireNeedler( entity weapon, WeaponPrimaryAttackParams att
 		{
 			Assert( target in targetFracs )
 
-			burstCount += int( floor( targetFracs[target] ) )
+			burstCount += int( floor( targetFracs[ target ] ) )
 		}
 
 		if ( alwaysDoBurst )
@@ -374,7 +373,7 @@ int function SmartAmmo_FireNeedler( entity weapon, WeaponPrimaryAttackParams att
 		int burstCount
 
 		if ( target in targetFracs )
-			burstCount = int( floor( targetFracs[target] ) )
+			burstCount = int( floor( targetFracs[ target ] ) )
 		else
 			burstCount = 1
 
@@ -389,7 +388,7 @@ int function SmartAmmo_FireNeedler( entity weapon, WeaponPrimaryAttackParams att
 	if ( expandedStoredTargets.len() > 0 )
 	{
 		int index = attackParams.burstIndex % expandedStoredTargets.len()
-		target = expandedStoredTargets[index]
+		target = expandedStoredTargets[ index ]
 	}
 
 	// Tried to shoot at a target but it's no longer valid. Don't do anything
@@ -399,7 +398,7 @@ int function SmartAmmo_FireNeedler( entity weapon, WeaponPrimaryAttackParams att
 	bool activeShot = false
 	if ( target in targetActiveShots )
 	{
-		if ( targetActiveShots[target] )
+		if ( targetActiveShots[ target ] )
 		{
 			activeShot = true
 			damageType = damageType | DF_HEADSHOT
@@ -408,45 +407,46 @@ int function SmartAmmo_FireNeedler( entity weapon, WeaponPrimaryAttackParams att
 	}
 
 	// Fire the weapon
-	
-	if(target){
+
+	if ( target )
+	{
 		return SmartAmmo_FireWeapon_HomingMissile_Fixed( weapon, attackParams, damageType, explosionDamageType, activeShot, target )
-	} else {
-		
+	}
+	else
+	{
 		bool shouldPredict = weapon.ShouldPredictProjectiles()
 
 		#if CLIENT
 			if ( !shouldPredict )
 				return 1
 		#endif
-		
+
 		SmartAmmo_SetWeaponFireFailedTime( weapon )
-		
+
 		float missileSpeed = 0.5
-		
+
 		WeaponFireMissileParams fireMissileParams
 		fireMissileParams.pos = attackParams.pos
 		fireMissileParams.dir = attackParams.dir
-		fireMissileParams.speed = missileSpeed/10
+		fireMissileParams.speed = missileSpeed / 10
 		fireMissileParams.scriptTouchDamageType = damageType
 		fireMissileParams.scriptExplosionDamageType = explosionDamageType
 		fireMissileParams.doRandomVelocAndThinkVars = true
 		fireMissileParams.clientPredicted = true
-		
+
 		entity missile2 = weapon.FireWeaponMissile( fireMissileParams )
-			#if SERVER
-					entity trailFXHandle = StartParticleEffectInWorld_ReturnEntity(GetParticleSystemIndex( $"P_skydive_trail_CP" ), missile2.GetOrigin(), <0, 0, 0>)
-					trailFXHandle.SetParent(missile2, "ref")
-					// trailFXHandle.SetAngles(<RandomIntRangeInclusive(-180,180), RandomIntRangeInclusive(-180,180), RandomIntRangeInclusive(-180,180)>)
-					EffectSetControlPointVector( trailFXHandle, 1, <97, 50, 168> )
-					missile2.kv.gravity = 1
-			#endif
+		#if SERVER
+			entity trailFXHandle = StartParticleEffectInWorld_ReturnEntity( GetParticleSystemIndex( $"P_skydive_trail_CP" ), missile2.GetOrigin(), < 0, 0, 0 > )
+			trailFXHandle.SetParent( missile2, "ref" )
+			// trailFXHandle.SetAngles(<RandomIntRangeInclusive(-180,180), RandomIntRangeInclusive(-180,180), RandomIntRangeInclusive(-180,180)>)
+			EffectSetControlPointVector( trailFXHandle, 1, < 97, 50, 168 > )
+			missile2.kv.gravity = 1
+		#endif
 		return 1
 	}
-	
+
 	return 0
 }
-
 
 int function SmartAmmo_FireWeapon_HomingMissile_Fixed( entity weapon, WeaponPrimaryAttackParams attackParams, int damageType, int explosionDamageType, bool activeShot, entity target )
 {
@@ -460,35 +460,35 @@ int function SmartAmmo_FireWeapon_HomingMissile_Fixed( entity weapon, WeaponPrim
 	entity player = weapon.GetWeaponOwner()
 	vector attackPos = attackParams.pos
 	vector attackDir = attackParams.dir
-	
+
 	float missileSpeed = 0.4
 
 	local homingSpeed = 2000
-	
-	//printt("homing speed " + homingSpeed.tostring())
-	
+
+	// printt("homing speed " + homingSpeed.tostring())
+
 	local missileSpeedLimit = SmartAmmo_GetMissileSpeedLimit( weapon )
 
-		WeaponFireMissileParams fireMissileParams
-		fireMissileParams.pos = attackPos
-		fireMissileParams.dir = attackDir
-		fireMissileParams.speed = missileSpeed/10
-		fireMissileParams.scriptTouchDamageType = damageType
-		fireMissileParams.scriptExplosionDamageType = explosionDamageType
-		fireMissileParams.doRandomVelocAndThinkVars = true
-		fireMissileParams.clientPredicted = true
-		
-		entity missile2 = weapon.FireWeaponMissile( fireMissileParams )
+	WeaponFireMissileParams fireMissileParams
+	fireMissileParams.pos = attackPos
+	fireMissileParams.dir = attackDir
+	fireMissileParams.speed = missileSpeed / 10
+	fireMissileParams.scriptTouchDamageType = damageType
+	fireMissileParams.scriptExplosionDamageType = explosionDamageType
+	fireMissileParams.doRandomVelocAndThinkVars = true
+	fireMissileParams.clientPredicted = true
 
-		SetTeam( missile2, player.GetTeam() )
-		missile2.SetHomingSpeeds( homingSpeed, homingSpeed )
-		SmartAmmo_SetMissileTarget( missile2, target )
+	entity missile2 = weapon.FireWeaponMissile( fireMissileParams )
+
+	SetTeam( missile2, player.GetTeam() )
+	missile2.SetHomingSpeeds( homingSpeed, homingSpeed )
+	SmartAmmo_SetMissileTarget( missile2, target )
 	#if SERVER
-					entity trailFXHandle = StartParticleEffectInWorld_ReturnEntity(GetParticleSystemIndex( $"P_skydive_trail_CP" ), missile2.GetOrigin(), <0, 0, 0>)
-					trailFXHandle.SetParent(missile2, "ref")
-					// trailFXHandle.SetAngles(<RandomIntRangeInclusive(-180,180), RandomIntRangeInclusive(-180,180), RandomIntRangeInclusive(-180,180)>)
-					EffectSetControlPointVector( trailFXHandle, 1, <97, 50, 168> )
-					missile2.kv.gravity = 1
+		entity trailFXHandle = StartParticleEffectInWorld_ReturnEntity( GetParticleSystemIndex( $"P_skydive_trail_CP" ), missile2.GetOrigin(), < 0, 0, 0 > )
+		trailFXHandle.SetParent( missile2, "ref" )
+		// trailFXHandle.SetAngles(<RandomIntRangeInclusive(-180,180), RandomIntRangeInclusive(-180,180), RandomIntRangeInclusive(-180,180)>)
+		EffectSetControlPointVector( trailFXHandle, 1, < 97, 50, 168 > )
+		missile2.kv.gravity = 1
 	#endif
 	return 1
 }
@@ -518,7 +518,26 @@ int function SmartAmmo_FireWeapon_HomingMissile( entity weapon, WeaponPrimaryAtt
 
 	if ( missileFlightData.isValid )
 	{
-		firedMissiles = FireExpandContractMissiles( weapon, attackParams, attackPos, attackDir, damageType, explosionDamageType, shouldPredict, expect int( missileFlightData.numRocketsPerShot ), missileSpeed, missileFlightData.launchOutAng, missileFlightData.launchOutTime, missileFlightData.launchInAng, missileFlightData.launchInTime, missileFlightData.launchInLerpTime, missileFlightData.launchStraightLerpTime, missileFlightData.applyRandSpread, weapon.GetWeaponBurstFireCount() )
+		firedMissiles =
+			FireExpandContractMissiles(
+				weapon,
+				attackParams,
+				attackPos,
+				attackDir,
+				damageType,
+				explosionDamageType,
+				shouldPredict,
+				expect int( missileFlightData.numRocketsPerShot ),
+				missileSpeed,
+				missileFlightData.launchOutAng,
+				missileFlightData.launchOutTime,
+				missileFlightData.launchInAng,
+				missileFlightData.launchInTime,
+				missileFlightData.launchInLerpTime,
+				missileFlightData.launchStraightLerpTime,
+				missileFlightData.applyRandSpread,
+				weapon.GetWeaponBurstFireCount()
+			)
 	}
 	else
 	{
@@ -533,7 +552,7 @@ int function SmartAmmo_FireWeapon_HomingMissile( entity weapon, WeaponPrimaryAtt
 		entity missile = weapon.FireWeaponMissile( fireMissileParams )
 		if ( missile )
 		{
-			//InitMissileForRandomDrift( missile, attackPos, attackDir )
+			// InitMissileForRandomDrift( missile, attackPos, attackDir )
 			missile.InitMissileForRandomDriftFromWeaponSettings( attackPos, attackDir )
 			firedMissiles.append( missile )
 		}
@@ -567,9 +586,9 @@ int function SmartAmmo_FireWeapon_HomingMissile( entity weapon, WeaponPrimaryAtt
 	return firedMissiles.len()
 }
 
-/******************************************/
-/* 	 GLOBAL - WEAPON SETTINGS OVERRIDES   */
-/******************************************/
+/* **************************************** */
+/* GLOBAL - WEAPON SETTINGS OVERRIDES */
+/* **************************************** */
 
 void function SmartAmmo_SetWeaponSettingOverride( entity weapon, string setting, value )
 {
@@ -631,7 +650,7 @@ string function SmartAmmo_GetAimAttachment( entity weapon, entity ent )
 {
 	string attachName
 
-	if ( ent.IsPlayer())
+	if ( ent.IsPlayer() )
 		attachName = SMART_AMMO_DEFAULT_AIM_ATTACHMENT
 	else if ( ent.GetNetworkedClassName() == "grenade_frag" )
 		attachName = SMART_AMMO_GRENADE_AIM_ATTACHMENT
@@ -758,9 +777,9 @@ table function SmartAmmo_GetExpandContract( entity weapon )
 	return data
 }
 
-/*******************************/
-/* 	 GLOBAL UTILITY FUNCTION   */
-/*******************************/
+/* ***************************** */
+/* GLOBAL UTILITY FUNCTION */
+/* ***************************** */
 
 void function SmartAmmo_SetMissileTarget( entity missile, entity target )
 {
@@ -768,10 +787,10 @@ void function SmartAmmo_SetMissileTarget( entity missile, entity target )
 		return
 
 	// Set the missile locking offset
-	//local missileTargetOffset = target.IsTitan() ? <0,0,-25> : <0,0,-25>
+	// local missileTargetOffset = target.IsTitan() ? <0,0,-25> : <0,0,-25>
 
 	// Set the missile target and homing speed
-	missile.SetMissileTarget( target, <0,0,0> )
+	missile.SetMissileTarget( target, < 0, 0, 0 > )
 }
 
 void function SmartAmmo_SetMissileTargetPosition( entity missile, entity target )
@@ -780,7 +799,7 @@ void function SmartAmmo_SetMissileTargetPosition( entity missile, entity target 
 		return
 
 	// Set the missile locking offset
-	//local missileTargetOffset = target.IsTitan() ? <0,0,-25> : <0,0,-25>
+	// local missileTargetOffset = target.IsTitan() ? <0,0,-25> : <0,0,-25>
 
 	// Set the missile target and homing speed
 	missile.SetMissileTargetPosition( target.EyePosition() )
@@ -815,7 +834,7 @@ bool function SmartAmmo_CanWeaponBeFired( entity weapon )
 	if ( SmartAmmo_GetAllowUnlockedFiring( weapon ) == true )
 		return true
 
-	array< SmartAmmoTarget > targets = weapon.SmartAmmo_GetTargets()
+	array<SmartAmmoTarget> targets = weapon.SmartAmmo_GetTargets()
 	float highestFraction = 0
 
 	bool weaponRequiresTrackedMarks = SmartAmmo_WeaponRequiresTrackedMarks( weapon )
@@ -832,12 +851,12 @@ bool function SmartAmmo_CanWeaponBeFired( entity weapon )
 	return highestFraction == 1.0
 }
 
-/*************************/
-/* 	 INTERNAL FUNCTION   */
-/*************************/
+/* *********************** */
+/* INTERNAL FUNCTION */
+/* *********************** */
 
 #if CLIENT
-/*
+	/*
 void function ClientCodeCallback_OnPredictedEntityRemove( entity serverEntity, entity predictedEntity )
 {
 }
@@ -845,31 +864,31 @@ void function ClientCodeCallback_OnPredictedEntityRemove( entity serverEntity, e
 #endif // CLIENT
 
 #if SERVER
-void function SmartPistol_DamagedPlayerOrNPC( entity ent, var damageInfo )
-{
-	if ( !IsValid( ent ) )
-		return
-
-	int maxHealth = ent.GetMaxHealth()
-	float damage = DamageInfo_GetDamage( damageInfo )
-
-	if ( IsSpectre( ent ) )
+	void function SmartPistol_DamagedPlayerOrNPC( entity ent, var damageInfo )
 	{
-		DamageInfo_SetDamage( damageInfo, (maxHealth / 2) + 1 )
+		if ( !IsValid( ent ) )
+			return
+
+		int maxHealth = ent.GetMaxHealth()
+		float damage = DamageInfo_GetDamage( damageInfo )
+
+		if ( IsSpectre( ent ) )
+		{
+			DamageInfo_SetDamage( damageInfo, ( maxHealth / 2 ) + 1 )
+		}
+		else if ( IsGrunt( ent ) )
+		{
+			if ( damage < maxHealth )
+				DamageInfo_SetDamage( damageInfo, maxHealth )
+		}
 	}
-	else if ( IsGrunt( ent ) )
-	{
-		if ( damage < maxHealth )
-			DamageInfo_SetDamage( damageInfo, maxHealth )
-	}
-}
 #endif // SERVER
 
 void function RemovePartiallyTrackedEnts( entity weapon, array<entity> targets )
 {
 	for ( int i = targets.len() - 1; i >= 0; i-- )
 	{
-		if ( !SmartAmmo_EntHasEnoughTrackedMarks( weapon, targets[i] ) )
+		if ( !SmartAmmo_EntHasEnoughTrackedMarks( weapon, targets[ i ] ) )
 			targets.remove( i )
 	}
 }
@@ -893,7 +912,7 @@ bool function SmartAmmo_EntHasEnoughTrackedMarks( entity weapon, entity target )
 
 array<entity> function SmartAmmo_GetWeaponTargets( entity weapon )
 {
-	array< SmartAmmoTarget > targets = weapon.SmartAmmo_GetTargets()
+	array<SmartAmmoTarget> targets = weapon.SmartAmmo_GetTargets()
 	array<entity> validTargets = []
 
 	foreach ( target in targets )

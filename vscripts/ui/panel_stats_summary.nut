@@ -22,7 +22,6 @@ void function InitStatsSummaryPanel( var panel )
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 }
 
-
 void function StatsSummaryPanel_OnShow( var panel )
 {
 	//
@@ -35,12 +34,11 @@ void function StatsSummaryPanel_OnHide( var panel )
 
 void function StatsSummaryPanel_Update( var panel )
 {
-
 }
 
 void function StatsSummaryPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
-	//printf( "StatCardDebug: Summary Panel OnFocusChanged" )
+	// printf( "StatCardDebug: Summary Panel OnFocusChanged" )
 
 	if ( !IsValid( panel ) ) //
 		return

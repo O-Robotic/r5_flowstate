@@ -1,5 +1,5 @@
-//untyped
-																						//~mkos
+// untyped
+// ~mkos
 global function Chat_Init
 global function Chat_RegisterPlayerData
 
@@ -25,12 +25,10 @@ global function ParseTimeString
 
 global function CodeCallback_MuteFromRemote
 
-//CHAT EFFECTS
-global struct Chat 
+// CHAT EFFECTS
+global struct Chat
 {
-	table<string,string> effects = 
-	{
-	
+	table<string, string> effects = {
 		["THUMBSUP"] = "󰉥",
 		["SKULL"] = "󰆿",
 		["PISTOL"] = "󰉅",
@@ -62,144 +60,140 @@ global struct Chat
 
 global Chat chat
 
-typedef OffenceTiers array< int > 
+typedef OffenceTiers array<int>
 
 const string YES = "1"
 const bool PRINT_TIME_STRING_ARGS = false
 
-
-struct 
+struct
 {
-	table< string, int > mutedPlayers //uid -> unix unmute time	
-	table< string, int > offenceLevel
+	table<string, int> mutedPlayers // uid -> unix unmute time
+	table<string, int> offenceLevel
 	OffenceTiers offensePenaltyTiers
 	bool bOffenceTierTblGenerated
 	int offencePenaltyTierCount
 	bool offenceTiersEnabled
 	int functionref( entity, int ) DetermineTimeOut
-	
 } file
 
-struct 
+struct
 {
 	bool bGlobalMuteEnabled = true
-	bool opt_in_spam_mute	= true
+	bool opt_in_spam_mute = true
 	float chatInterval
 	int timeoutAmount
 	int chatThreshhold
-	
+
 	float chatMutePenaltyDecayTime
 	int chatMutePenaltyDecayAmount
-	
+
 	bool chatCommandsEnabled
 	bool bLockableServer
-	
-} settings 
+} settings
 
-////////////////
-/// Register //////////////////////////////////////////////////////////////////////////////////////////
-////////////////
+// //////////////
+// / Register //////////////////////////////////////////////////////////////////////////////////////////
+// //////////////
 
-void function RegisterAllChatCommands() //if chat commands enabled.
+void function RegisterAllChatCommands() // if chat commands enabled.
 {
 	// We want to assert out, incase this gets init somewhere else and gamemode is exposed.
 	mAssert( GetCurrentPlaylistVarBool( "enable_chat_commands", true ), FUNC_NAME() + "() was called but enable_chat_commands is set to false" )
-	
-	//common
+
+	// common
 	Commands_Register( "!id", cmd_id, [ "/id", "\\id" ] )
 	Commands_Register( "!aa", cmd_aa, [ "/aa", "\\aa" ] )
 	Commands_Register( "!inputs", cmd_inputs, [ "/inputs", "\\inputs" ] )
-	
-	if( Flowstate_EnableReporting() )
-		Commands_Register( "!cringe", cmd_cringe, ["/cringe", "\\cringe", "!report", "/report", "\\report" ] )
-	
-	if( settings.bLockableServer )
+
+	if ( Flowstate_EnableReporting() )
+		Commands_Register( "!cringe", cmd_cringe, [ "/cringe", "\\cringe", "!report", "/report", "\\report" ] )
+
+	if ( settings.bLockableServer )
 	{
 		Commands_Register( "!lock", cmd_lock, [ "/lock", "\\lock" ] )
 		Commands_Register( "!unlock", cmd_unlock, [ "/unlock", "\\unlock" ] )
 	}
-	
-	//game varient
-	switch( Playlist() )
+
+	// game varient
+	switch ( Playlist() )
 	{
 		case ePlaylists.fs_scenarios:
 			Commands_Register( "!rest", cmd_rest, [ "/rest", "\\rest" ] )
 			Commands_Register( "!team", cmd_team, [ "/team", "\\team" ] )
-		break 
-			
+			break
+
 		case ePlaylists.fs_1v1:
 		case ePlaylists.fs_lgduels_1v1:
-		case ePlaylists.fs_vamp_1v1:		
+		case ePlaylists.fs_vamp_1v1:
 			Commands_Register( "!wait", cmd_wait, [ "/wait", "\\wait" ] )
 			Commands_Register( "!rest", cmd_rest, [ "/rest", "\\rest" ] )
 			Commands_Register( "!info", cmd_info, [ "/info", "\\info" ] )
-			
-			if( GetCurrentPlaylistVarBool( "enable_challenges", true ) )
+
+			if ( GetCurrentPlaylistVarBool( "enable_challenges", true ) )
 			{
-					Commands_Register( "!chal", cmd_chal, [ "/chal", "\\chal", "!challenge", "/challenge", "\\challenge" ] )
-					Commands_Register( "!accept", cmd_accept, [ "/accept", "\\accept" ] )
-					Commands_Register( "!list", cmd_list, [ "/list", "\\list" ] )
-					Commands_Register( "!end", cmd_end, [ "/end", "\\end" ] )
-					Commands_Register( "!remove", cmd_remove, [ "/remove", "\\remove" ] )
-					Commands_Register( "!clear", cmd_clear, [ "/clear", "\\clear" ] )
-					Commands_Register( "!revoke", cmd_revoke, [ "/revoke", "\\revoke" ] )
-					Commands_Register( "!cycle", cmd_cycle, [ "/cycle", "\\cycle" ] )
-					Commands_Register( "!swap", cmd_swap, [ "/swap", "\\swap" ] )
-					Commands_Register( "!legend", cmd_legend, [ "/legend", "\\legend" ] )
-					Commands_Register( "!outlist", cmd_outlist, [ "/outlist", "\\outlist" ] )
+				Commands_Register( "!chal", cmd_chal, [ "/chal", "\\chal", "!challenge", "/challenge", "\\challenge" ] )
+				Commands_Register( "!accept", cmd_accept, [ "/accept", "\\accept" ] )
+				Commands_Register( "!list", cmd_list, [ "/list", "\\list" ] )
+				Commands_Register( "!end", cmd_end, [ "/end", "\\end" ] )
+				Commands_Register( "!remove", cmd_remove, [ "/remove", "\\remove" ] )
+				Commands_Register( "!clear", cmd_clear, [ "/clear", "\\clear" ] )
+				Commands_Register( "!revoke", cmd_revoke, [ "/revoke", "\\revoke" ] )
+				Commands_Register( "!cycle", cmd_cycle, [ "/cycle", "\\cycle" ] )
+				Commands_Register( "!swap", cmd_swap, [ "/swap", "\\swap" ] )
+				Commands_Register( "!legend", cmd_legend, [ "/legend", "\\legend" ] )
+				Commands_Register( "!outlist", cmd_outlist, [ "/outlist", "\\outlist" ] )
 			}
-		break 
+			break
 	}
 }
 
-///////////////////////////////
-/// Define Command Handlers //////////////////////////////////////////////////////////////////////////////////////////
-///////////////////////////////
+// /////////////////////////////
+// / Define Command Handlers //////////////////////////////////////////////////////////////////////////////////////////
+// /////////////////////////////
 
-const MAX_REPORTS_ALLOWED_PER_MAP = 5 
+const MAX_REPORTS_ALLOWED_PER_MAP = 5
 void function cmd_cringe( string tag, array<string> args, entity activator )
 {
-	activator.p.submitCringeCount++	
-	
-	if( activator.p.submitCringeCount >= MAX_REPORTS_ALLOWED_PER_MAP )
+	activator.p.submitCringeCount++
+
+	if ( activator.p.submitCringeCount >= MAX_REPORTS_ALLOWED_PER_MAP )
 	{
 		Message( activator, "Too many reports", "Please limit reports per match to as needed." )
 		return
 	}
-	
-	entity previousPlayer = activator.p.lastOpponent	
-	if( IsValid( previousPlayer ) ) // && ( previousPlayer.p.lastOpponent == activator ) ) //we may want to omit opposition check ( the && expression #2), could be an exploit where enemy quickly finishes next player during the /cringe, and by this time the check would fail if opposition was fast enough in their next fight.
+
+	entity previousPlayer = activator.p.lastOpponent
+	if ( IsValid( previousPlayer ) ) // && ( previousPlayer.p.lastOpponent == activator ) ) //we may want to omit opposition check ( the && expression #2), could be an exploit where enemy quickly finishes next player during the /cringe, and by this time the check would fail if opposition was fast enough in their next fight.
 	{
 		string argReason
-		if( args.len() > 1 )
+		if ( args.len() > 1 )
 		{
-			args.remove( 0 ) //the command "cringe" 
-			argReason = args.join( " " ) //the rest of the string after the command
-			
+			args.remove( 0 ) // the command "cringe"
+			argReason = args.join( " " ) // the rest of the string after the command
+
 			string regex = "^[A-Za-z0-9_ \\[\\]\\(\\):;,\\'\\\"*&^%$#@!+=?.|]*$"
-			if( !IsSafeString( argReason, 255, regex ) )
+			if ( !IsSafeString( argReason, 255, regex ) )
 			{
 				printt( "Unsafe reason string by: ", activator )
 				argReason = "emptied"
 			}
 		}
-		
+
 		CringeReport cringe
 		cringe.cringedOID = previousPlayer.p.UID
-		cringe.cringedName = previousPlayer.p.name 
+		cringe.cringedName = previousPlayer.p.name
 		cringe.reason = argReason
 
 		previousPlayer.p.cringedCount++
 		activator.p.cringeDataReports.append( cringe )
-		
+
 		Message( activator, "Thanks, Report Receieved", "We receieved your report as: \n\n" + argReason )
 	}
-	else 
+	else
 	{
 		Message( activator, "Opponent Left" )
 	}
 }
-
 
 void function cmd_wait( string tag, array<string> args, entity activator )
 {
@@ -209,21 +203,21 @@ void function cmd_wait( string tag, array<string> args, entity activator )
 
 void function cmd_rest( string tag, array<string> args, entity activator )
 {
-	if( !Gamemode1v1_IsRestEnabled() )
+	if ( !Gamemode1v1_IsRestEnabled() )
 		return
-		
-	switch( Playlist() )// only two varients use rest, as it was a 1v1 feature originally.
+
+	switch ( Playlist() ) // only two varients use rest, as it was a 1v1 feature originally.
 	{
 		case ePlaylists.fs_scenarios:
-			
+
 			FS_Scenarios_ClientCommand_Rest( activator, args )
 			break
-			
+
 		case ePlaylists.fs_1v1:
 		case ePlaylists.fs_lgduels_1v1:
 		case ePlaylists.fs_vamp_1v1:
-		
-			ClientCommand_Maki_SoloModeRest( activator, args )	
+
+			ClientCommand_Maki_SoloModeRest( activator, args )
 			break
 	}
 }
@@ -231,10 +225,10 @@ void function cmd_rest( string tag, array<string> args, entity activator )
 void function cmd_info( string tag, array<string> args, entity activator )
 {
 	args[ 0 ] = "player"
-	
-	if( args.len() < 2 )
+
+	if ( args.len() < 2 )
 		args.append( activator.p.name )
-	
+
 	ClientCommand_mkos_return_data( activator, args )
 }
 
@@ -255,7 +249,7 @@ void function cmd_inputs( string tag, array<string> args, entity activator )
 
 void function cmd_chal( string tag, array<string> args, entity activator )
 {
-	args[ 0 ] = "chal" //set client command to chal switch arg
+	args[ 0 ] = "chal" // set client command to chal switch arg
 	ClientCommand_mkos_challenge( activator, args )
 }
 
@@ -292,18 +286,18 @@ void function cmd_clear( string tag, array<string> args, entity activator )
 void function cmd_revoke( string tag, array<string> args, entity activator )
 {
 	args[ 0 ] = "revoke"
-	ClientCommand_mkos_challenge( activator, args )	
+	ClientCommand_mkos_challenge( activator, args )
 }
 
 void function cmd_cycle( string tag, array<string> args, entity activator )
 {
 	args[ 0 ] = "cycle"
-	ClientCommand_mkos_challenge( activator, args )	
+	ClientCommand_mkos_challenge( activator, args )
 }
 
 void function cmd_swap( string tag, array<string> args, entity activator )
 {
-	args[ 0 ] = "swap"	
+	args[ 0 ] = "swap"
 	ClientCommand_mkos_challenge( activator, args )
 }
 
@@ -331,13 +325,13 @@ void function cmd_unlock( string tag, array<string> args, entity activator )
 
 void function UnlockOrLockServer( entity activator, string state )
 {
-	if( !IsServerAdmin( activator.p.UID ) )
+	if ( !IsServerAdmin( activator.p.UID ) )
 		return
-		
+
 	array<string> args
 	args.append( "restricted" )
 	args.append( state )
-	
+
 	ClientCommand_mkos_admin( activator, args )
 }
 
@@ -346,70 +340,70 @@ void function cmd_team( string tag, array<string> args, entity activator )
 	FS_Scenarios_CustomTeamCmd( activator, args )
 }
 
-/////////////
-/// Chat  //////////////////////////////////////////////////////////////////////////////////////////
-/////////////
+// ///////////
+// / Chat  //////////////////////////////////////////////////////////////////////////////////////////
+// ///////////
 
 void function Chat_Init()
 {
-	if( GetCurrentPlaylistVarBool( "disable_chat_monitor", false ) )
+	if ( GetCurrentPlaylistVarBool( "disable_chat_monitor", false ) )
 		return
-	
-	//Init options first
-	settings.chatInterval 				= GetCurrentPlaylistVarFloat( "chat_interval", 12 )
-	settings.chatThreshhold 			= GetCurrentPlaylistVarInt( "chat_threshhold", 5 )
-	settings.opt_in_spam_mute 			= GetCurrentPlaylistVarBool( "opt_in_spam_mute", true )
-	settings.chatMutePenaltyDecayTime 	= GetCurrentPlaylistVarFloat( "textmute_offence_decay_time", 45.0 )
-	settings.chatMutePenaltyDecayAmount	= GetCurrentPlaylistVarInt( "textmute_offence_decay_amount", 1 )
-	settings.chatCommandsEnabled		= GetCurrentPlaylistVarBool( "enable_chat_commands", true )
-	settings.bLockableServer			= GetCurrentPlaylistVarBool( "enable_lock_command", false )
-	settings.bGlobalMuteEnabled 		= TrackerGetSettingBool( "settings.OPT_IN_GLOBAL_MUTE" )
-	
-	//Signals 
+
+	// Init options first
+	settings.chatInterval = GetCurrentPlaylistVarFloat( "chat_interval", 12 )
+	settings.chatThreshhold = GetCurrentPlaylistVarInt( "chat_threshhold", 5 )
+	settings.opt_in_spam_mute = GetCurrentPlaylistVarBool( "opt_in_spam_mute", true )
+	settings.chatMutePenaltyDecayTime = GetCurrentPlaylistVarFloat( "textmute_offence_decay_time", 45.0 )
+	settings.chatMutePenaltyDecayAmount = GetCurrentPlaylistVarInt( "textmute_offence_decay_amount", 1 )
+	settings.chatCommandsEnabled = GetCurrentPlaylistVarBool( "enable_chat_commands", true )
+	settings.bLockableServer = GetCurrentPlaylistVarBool( "enable_lock_command", false )
+	settings.bGlobalMuteEnabled = TrackerGetSettingBool( "settings.OPT_IN_GLOBAL_MUTE" )
+
+	// Signals
 	RegisterSignal( "MuteStateChanged" )
-	
-	//Callbacks
+
+	// Callbacks
 	AddClientCommandCallbackVoid( "say", ChatWatchdog )
 	AddCallback_OnClientConnected( CheckForTextMute )
-	
-	//Commands
+
+	// Commands
 	Commands_SetupArg( "-r", [ "r", "-reason", "reason" ] )
-	
-	if( settings.chatCommandsEnabled )
+
+	if ( settings.chatCommandsEnabled )
 	{
 		RegisterAllChatCommands()
 		AddClientCommandCallbackVoid( "say", ClientCommand_ParseSay )
-	
-		if( settings.opt_in_spam_mute )
-		{			
+
+		if ( settings.opt_in_spam_mute )
+		{
 			file.offensePenaltyTiers = CheckAndGenerateOffenceTierArray()
-				
+
 			array<string> args = []
 			string timeString
-			
-			if( Chat_OffenceTiersEnabled() )//must contain one item
+
+			if ( Chat_OffenceTiersEnabled() ) // must contain one item
 			{
 				settings.timeoutAmount = GetOffenceArray()[ 0 ]
 				file.DetermineTimeOut = DetermineTimeOutFunction_Steps
 				AddCallback_OnClientConnected( SetupForTiers )
 			}
-			else 
+			else
 			{
 				timeString = GetCurrentPlaylistVarString( "chat_timeout", "" )
 				file.DetermineTimeOut = DetermineTimeOutFunction_Common
-				
-				if( !empty( timeString ) )
+
+				if ( !empty( timeString ) )
 				{
 					args = split( timeString, " " )
 					settings.timeoutAmount = ParseTimeString( args )
-					
-					if( settings.timeoutAmount == -1 )
+
+					if ( settings.timeoutAmount == -1 )
 						mAssert( false, "Timeout was set to -1. Was the timeout string correctly formatted in playlists? Use 0 for infinite." )
 				}
 			}
-			
-			if( settings.chatThreshhold <= 0 )
-				mAssert( false, "Opt in mute was enabled, but threshold was " + string( settings.chatThreshhold ) + ". must be greater than 0" ) //let host know: config error
+
+			if ( settings.chatThreshhold <= 0 )
+				mAssert( false, "Opt in mute was enabled, but threshold was " + string( settings.chatThreshhold ) + ". must be greater than 0" ) // let host know: config error
 			else
 				AddCallback_OnClientConnected( Chat_SpamCheck_StartThread )
 		}
@@ -426,12 +420,12 @@ void function Chat_RegisterPlayerData()
 	#endif
 }
 
-#if TRACKER 
+#if TRACKER
 	void function CheckForPersistenceMute( entity player )
 	{
 		MuteFromPersistence( player, Tracker_FetchPlayerData( player.p.UID, "muted" ) )
 	}
-#endif 
+#endif
 
 bool function Chat_InMutedList( string uid )
 {
@@ -441,25 +435,25 @@ bool function Chat_InMutedList( string uid )
 bool function Chat_OffenceTiersEnabled()
 {
 	#if DEVELOPER
-		mAssert( file.bOffenceTierTblGenerated, "Tried to call " + FUNC_NAME() + "() in " + FUNC_NAME(1) + "() before first CheckAndGenerateOffenceTierArray()" )
+		mAssert( file.bOffenceTierTblGenerated, "Tried to call " + FUNC_NAME() + "() in " + FUNC_NAME( 1 ) + "() before first CheckAndGenerateOffenceTierArray()" )
 	#endif
-	
+
 	return file.offenceTiersEnabled
 }
 
 bool function Chat_GlobalMuteEnabled( bool ornull toggle = null )
 {
-	if( toggle != null )
+	if ( toggle != null )
 		settings.bGlobalMuteEnabled = expect bool( toggle )
-		
+
 	return settings.bGlobalMuteEnabled
 }
 
 void function Chat_CheckGlobalMute( entity player )
 {
 	bool globalMute = GetPlayerStatBool( player.GetPlatformUID(), "globally_muted" )
-	
-	if( globalMute )
+
+	if ( globalMute )
 	{
 		LocalMsg( player, "#FS_SPAM_MUTE", "", eMsgUI.DEFAULT, 5, "", "GLOBAL" )
 		MuteFromPersistence( player, YES )
@@ -471,212 +465,210 @@ bool function Chat_ToggleMuteForAll( entity player, bool toggle = true, bool cmd
 {
 	int eHandle
 	bool bSyncToPlayers = true
-	
-	if( IsValid( player ) )
+
+	if ( IsValid( player ) )
 	{
-		eHandle = player.p.handle	
+		eHandle = player.p.handle
 		uid = player.p.UID
 	}
-	else if( !empty( uid ) )
-		bSyncToPlayers = false //attempt list update only
-	else 
+	else if ( !empty( uid ) )
+		bSyncToPlayers = false // attempt list update only
+	else
 		return false
-	
+
 	int timestamp = -1
-	if ( toggle ) //mute
+	if ( toggle ) // mute
 	{
-		if( cmdLine )
+		if ( cmdLine )
 		{
-			if( timeoutAmount > 0 ) //-1
+			if ( timeoutAmount > 0 ) // -1
 			{
 				timestamp = GetUnixTimestamp() + timeoutAmount
 			}
 			else
 			{
 				int determinedTime = ParseTimeString( cmdStringArgs )
-				
-				if( determinedTime > 0 )
+
+				if ( determinedTime > 0 )
 					timestamp = GetUnixTimestamp() + determinedTime
-				else 
+				else
 					timestamp = determinedTime
 			}
-			
-			#if TRACKER
-				table<string, string> settings //todo:_typed
-				
-				string reason = Chat_FindReasonInArgs( cmdStringArgs )	 	
 
-				settings[ "muted_reason" ] 	<- reason
-				settings[ "unmuteTime" ] 	<- timestamp.tostring()
-				settings[ "muted" ] 		<- "1"
-				
+			#if TRACKER
+				table<string, string> settings // todo:_typed
+
+				string reason = Chat_FindReasonInArgs( cmdStringArgs )
+
+				settings[ "muted_reason" ] <- reason
+				settings[ "unmuteTime" ] <- timestamp.tostring()
+				settings[ "muted" ] <- "1"
+
 				tracker.SavePlayerData( uid, settings, !bSyncToPlayers )
 			#endif
-			
-			if( IsTimeInSameMatch( timestamp ) )
+
+			if ( IsTimeInSameMatch( timestamp ) )
 				thread AutoUnmuteAtTime( player, timestamp, uid )
-				
-			if( bSyncToPlayers )
+
+			if ( bSyncToPlayers )
 				SetUnmuteTime_Raw( player, timestamp )
 		}
-		else if( bSyncToPlayers )
+		else if ( bSyncToPlayers )
 			timestamp = GetEntityUnmuteTimestamp( player )
-		else 
+		else
 			timestamp = MutedList_GetUnmuteTime( uid )
-			
+
 		MutedList_Update( uid, timestamp )
 	}
-	else //unmute
-	{		
+	else // unmute
+	{
 		int timeToWait = ParseTimeString( cmdStringArgs )
 		int unmuteTime = GetUnixTimestamp() + timeToWait
-		
-		if( timeToWait > 0 && IsTimeInSameMatch( unmuteTime ) )
+
+		if ( timeToWait > 0 && IsTimeInSameMatch( unmuteTime ) )
 		{
 			MutedList_Update( uid, unmuteTime )
-			thread AutoUnmuteAtTime( player, unmuteTime, uid )	
+			thread AutoUnmuteAtTime( player, unmuteTime, uid )
 			return false
-		}	
-		
-		if( cmdLine )
+		}
+
+		if ( cmdLine )
 		{
 			#if TRACKER
 				table<string, string> settings
-				
-				string reason = Chat_FindReasonInArgs( cmdStringArgs )	 	
-				if( reason != "{none}" )
-					if( reason != Tracker_FetchPlayerData( uid, "muted_reason" ) )
-						settings[ "muted_reason" ] <- reason //ship reason as new unmute reason
-				
+
+				string reason = Chat_FindReasonInArgs( cmdStringArgs )
+				if ( reason != "{none}" )
+					if ( reason != Tracker_FetchPlayerData( uid, "muted_reason" ) )
+						settings[ "muted_reason" ] <- reason // ship reason as new unmute reason
+
 				settings[ "muted" ] <- "0"
 				settings[ "unmuteTime" ] <- "NA"
-				
+
 				tracker.SavePlayerData( uid, settings, !bSyncToPlayers )
 			#endif
 		}
-		else 
+		else
 		{
-			Tracker_SavePlayerData( uid, "muted", "0" ) //save for endgame update
+			Tracker_SavePlayerData( uid, "muted", "0" ) // save for endgame update
 		}
-			
+
 		MutedList_Remove( uid )
 	}
-	
-	if( bSyncToPlayers )
+
+	if ( bSyncToPlayers )
 	{
 		string reason
-		if( !cmdLine && toggle )
+		if ( !cmdLine && toggle )
 		{
 			reason = Tracker_FetchPlayerData( player.p.UID, "muted_reason" )
-			LocalMsg( player, "#FS_SPAM_MUTE", "", eMsgUI.DEFAULT, 5, "", reason )//Token name is misleading..just trust.
+			LocalMsg( player, "#FS_SPAM_MUTE", "", eMsgUI.DEFAULT, 5, "", reason ) // Token name is misleading..just trust.
 		}
-		
+
 		#if TRACKER
-			if( cmdLine )
+			if ( cmdLine )
 			{
-				if( timeoutAmount > 0 ) //-1
+				if ( timeoutAmount > 0 ) // -1
 				{
 					timestamp = GetUnixTimestamp() + timeoutAmount
 				}
 				else
 				{
 					int determinedTime = ParseTimeString( cmdStringArgs )
-					
-					if( determinedTime > 0 )
+
+					if ( determinedTime > 0 )
 						timestamp = GetUnixTimestamp() + determinedTime
-					else 
+					else
 						timestamp = determinedTime
 				}
-				
+
 				reason = Chat_FindReasonInArgs( cmdStringArgs )
 			}
-			
+
 			string byPlayerUid = IsValid( entByPlayer ) && entByPlayer.IsPlayer() ? entByPlayer.p.UID : SERVER_MUTE
 			byPlayerUid = byPlayer != "" ? byPlayer : byPlayerUid
-			
-			string expiry = timestamp <= 0 ? "" : Chat_ReadableExpiresTime( timestamp )		
-			ToggleTextBan( uid, reason, expiry, byPlayerUid, toggle, timestamp )//code func
+
+			string expiry = timestamp <= 0 ? "" : Chat_ReadableExpiresTime( timestamp )
+			ToggleTextBan( uid, reason, expiry, byPlayerUid, toggle, timestamp ) // code func
 		#else
 			ToggleMute( player, toggle )
 		#endif
-		
+
 		#if !TRACKER
 			foreach ( s_player in GetPlayerArray() )
 			{
-				if( !IsValid( s_player ) || player == s_player )
+				if ( !IsValid( s_player ) || player == s_player )
 					continue
-					
+
 				Remote_CallFunction_NonReplay( s_player, "FS_Silence", toggle, eHandle )
 			}
 		#endif
 	}
-	
+
 	return true
 }
 
 string function Chat_GetMutedReason( string uid = "", entity player = null )
 {
 	string reason
-	
-	if( !empty( uid ) )
+
+	if ( !empty( uid ) )
 		reason = Tracker_FetchPlayerData( uid, "muted_reason" )
-	else if( IsValid( player ) )
-		reason = Tracker_FetchPlayerData( player.p.UID, "muted_reason" )	
-		#if DEVELOPER
-	else 
+	else if ( IsValid( player ) )
+		reason = Tracker_FetchPlayerData( player.p.UID, "muted_reason" )
+	#if DEVELOPER
+		else
 			printw( "No valid uid or player entity provided." )
-		#endif 
-		
+	#endif
+
 	return reason
 }
 
 void function Chat_SpamCheck_StartThread( entity player )
 {
-	thread 
-	(		
+	thread (
 		void function() : ( player )
 		{
-			if( settings.chatInterval <= 0 )
+			if ( settings.chatInterval <= 0 )
 			{
 				mAssert( false, "Cannot configure \"chat_interval\" less than or equal to zero, as the vm would hang during thread loop." )
 				return
 			}
-			
-			//check again since this was threaded off 
-			if( !IsValid( player ) )
-				return 
-				
+
+			// check again since this was threaded off
+			if ( !IsValid( player ) )
+				return
+
 			player.EndSignal( "OnDestroy", "OnDisconnected" )
-			
-			for( ; ; )
+
+			for ( ; ; )
 			{
 				wait settings.chatInterval
-				
-				int msgCount = player.p.msg 			
+
+				int msgCount = player.p.msg
 				player.p.msg = maxint( 0, ( msgCount - settings.chatThreshhold ) )
 			}
 		}
 	)()
-	
-	if( Chat_OffenceTiersEnabled() )
+
+	if ( Chat_OffenceTiersEnabled() )
 	{
-		if( settings.chatMutePenaltyDecayTime <= 0 )
+		if ( settings.chatMutePenaltyDecayTime <= 0 )
 		{
 			mAssert( false, "Cannot configure \"textmute_offence_decay_time\" less than or equal to zero, as the vm would hang during thread loop." )
 			return
 		}
-	
-		thread 
-		(
+
+		thread (
 			void function() : ( player )
 			{
-				//check again since this was threaded off 
-				if( !IsValid( player ) )
-					return 
-					
+				// check again since this was threaded off
+				if ( !IsValid( player ) )
+					return
+
 				player.EndSignal( "OnDestroy", "OnDisconnected" )
-				
-				for( ; ; )
+
+				for ( ; ; )
 				{
 					wait settings.chatMutePenaltyDecayTime
 					__OffenceArray_DecrementCount( player, settings.chatMutePenaltyDecayAmount )
@@ -686,38 +678,30 @@ void function Chat_SpamCheck_StartThread( entity player )
 	}
 }
 
-const array<string> SINGLE_ARGS =
-[
-	"-1",
-	"0",
-	"forever",
-	"infinite"
-	"true"
-	"false"
-]
+const array<string> SINGLE_ARGS = [ "-1", "0", "forever", "infinite", "true", "false" ]
 const string TEXT_MUTE_REASON_ARG = "-r"
-string function Chat_FindReasonInArgs( array<string> args ) 
+string function Chat_FindReasonInArgs( array<string> args )
 {
 	int i = 0
-	
-	while ( i < args.len() ) 
-	{
-        string arg = args[ i ]  
 
-		if ( i + 1 < args.len() ) 
+	while ( i < args.len() )
+	{
+		string arg = args[ i ]
+
+		if ( i + 1 < args.len() )
 		{
-            string value = args[ i + 1 ]
+			string value = args[ i + 1 ]
 			if ( Commands_ArgAliasPointsTo( arg, TEXT_MUTE_REASON_ARG ) )
-                return value
-			
+				return value
+
 			int nextIndex = 2
-			
-			if( SINGLE_ARGS.contains( arg ) )
+
+			if ( SINGLE_ARGS.contains( arg ) )
 				--nextIndex
-		
-            i += nextIndex //continue
-		} 
-		else 
+
+			i += nextIndex // continue
+		}
+		else
 		{
 			#if DEVELOPER && PRINT_TIME_STRING_ARGS
 				printw( "Error: Missing value for command", "\"" + arg + "\"" )
@@ -725,35 +709,35 @@ string function Chat_FindReasonInArgs( array<string> args )
 			break
 		}
 	}
-	
+
 	return "{none}"
 }
 
 void function __Commands( entity player, array<string> args )
-{	
+{
 	// #if DEVELOPER
-		// print_string_array( args )
-	// #endif 
-	
+	// print_string_array( args )
+	// #endif
+
 	string userCmd = args[ 0 ]
 	string baseCmd = Commands_ReturnBaseCmdForAlias( userCmd )
-	
-	if( empty( baseCmd ) )
-		return 
-	
-	if( Commands_RequiresPlayersCommandsEnabled( baseCmd ) )
+
+	if ( empty( baseCmd ) )
+		return
+
+	if ( Commands_RequiresPlayersCommandsEnabled( baseCmd ) )
 	{
-		if( !IsCommandsEnabled( player ) )
+		if ( !IsCommandsEnabled( player ) )
 			return
 	}
-	
+
 	CommandCallback handler = Commands_GetCommandHandler( baseCmd )
 	handler( baseCmd, args, player )
 }
 
-/////////////////////
-/// Chat Offences //////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////
+// ///////////////////
+// / Chat Offences //////////////////////////////////////////////////////////////////////////////////////////
+// ///////////////////
 
 // Chat_OffenceTiersEnabled()
 
@@ -784,12 +768,12 @@ bool function __OffenceArray_IsUidSetup( string uid )
 
 void function __OffenceArray_IncrementCount( entity player )
 {
-	if( !__OffenceArray_IsPlayerSetup( player ) )
+	if ( !__OffenceArray_IsPlayerSetup( player ) )
 	{
 		mAssert( false, "Tried to increment offence count without first initializing player's offence slot." )
 		return
 	}
-		
+
 	int maxIndex = maxint( 0, file.offencePenaltyTierCount - 1 )
 	int offenceLevel = __OffenceArray_GetOffenceLevel( player )
 
@@ -800,15 +784,15 @@ void function __OffenceArray_IncrementCount( entity player )
 
 void function __OffenceArray_DecrementCount( entity player, int steps = 1 )
 {
-	if( !__OffenceArray_IsPlayerSetup( player ) )
+	if ( !__OffenceArray_IsPlayerSetup( player ) )
 	{
 		mAssert( false, "Tried to decrement offence count without first initializing player's offence slot." )
 		return
 	}
-		
-	int offenceLevel = __OffenceArray_GetOffenceLevel( player )	
+
+	int offenceLevel = __OffenceArray_GetOffenceLevel( player )
 	offenceLevel = maxint( 0, offenceLevel - steps )
-	
+
 	__OffenceArray_SetOffenceLevel( player, offenceLevel )
 }
 
@@ -819,102 +803,100 @@ void function __OffenceArray_SetOffenceLevel( entity player, int level )
 
 OffenceTiers function CheckAndGenerateOffenceTierArray()
 {
-	if( file.bOffenceTierTblGenerated )
+	if ( file.bOffenceTierTblGenerated )
 		mAssert( 0, "Tried to generate offence tier table more than once." )
-	
+
 	OffenceTiers offenceArray = []
-	
+
 	string playlistString = GetCurrentPlaylistVarString( "textmute_offence_tiers", "" )
-	
-	if( !empty( playlistString ) )
+
+	if ( !empty( playlistString ) )
 	{
 		array<string> playlistOffenceTiers
-		
+
 		try
 		{
 			playlistOffenceTiers = StringToArray( playlistString, 1000 )
-		
-			foreach( string timeString in playlistOffenceTiers )
+
+			foreach ( string timeString in playlistOffenceTiers )
 			{
-				array< string > args = StringToArray( timeString )
+				array<string> args = StringToArray( timeString )
 				int timeInt = ParseTimeString( args )
-				
-				if( timeInt == -1 )
-					continue 
-					
-				offenceArray.append( timeInt )		
+
+				if ( timeInt == -1 )
+					continue
+
+				offenceArray.append( timeInt )
 			}
 		}
-		catch( e )
+		catch ( e )
 		{
 			sqerror( "Error: " + e )
 		}
 	}
-	
+
 	file.offencePenaltyTierCount = offenceArray.len()
-	if( file.offencePenaltyTierCount )
+	if ( file.offencePenaltyTierCount )
 		file.offenceTiersEnabled = true
-		
-	file.bOffenceTierTblGenerated = true 
+
+	file.bOffenceTierTblGenerated = true
 	return offenceArray
 }
 
+// //////////////////
+// / Chat Effects //////////////////////////////////////////////////////////////////////////////////////////
+// //////////////////
 
-
-////////////////////
-/// Chat Effects //////////////////////////////////////////////////////////////////////////////////////////
-////////////////////
-
-table <string,string> function Chat_GetAllEffects()
+table<string, string> function Chat_GetAllEffects()
 {
 	return chat.effects
 }
 
 string function Chat_FindEffect( string key )
 {
-	if( key in chat.effects )
+	if ( key in chat.effects )
 		return chat.effects[ key ]
-	
+
 	string query = key.tolower()
-	
-	foreach( effectKey, chatValue in chat.effects )
+
+	foreach ( effectKey, chatValue in chat.effects )
 	{
 		if ( effectKey.tolower() == query )
 			return chatValue
 	}
-	
-	return "Not found.";
+
+	return "Not found."
 }
 
 #if DEVELOPER
 	void function DEV_PrintAllChatEffects()
 	{
 		string print_effects = format( "\n\n --- Chat Effects --- \n\n" )
-		
-		foreach( key, value in chat.effects )
-			print_effects += format( "%s \n", key ) 
-		
+
+		foreach ( key, value in chat.effects )
+			print_effects += format( "%s \n", key )
+
 		sqprint( print_effects )
 	}
 #endif
 
-///////////////////
+// /////////////////
 // chat utility //////////////////////////////////////////////////////////////////////////////////////////
-///////////////////
+// /////////////////
 
-table<string,int> function GetMutedList()
+table<string, int> function GetMutedList()
 {
 	return file.mutedPlayers
 }
 
 /*
 	Timestring:
-	
+
 		A time string consists of:
 			- 1: how much  2:of what
 
 		A time string can be any combination of, multiples of, omissions of:
-	
+
 			- year/years
 			- month/months
 			- day/days
@@ -926,113 +908,113 @@ table<string,int> function GetMutedList()
 		Valid time string example:
 			- "1 min 2 min 5 seconds"
 
-		This results in a produced time of three minutes, and five seconds. 
+		This results in a produced time of three minutes, and five seconds.
 */
 
 int function ParseTimeString( array<string> args )
 {
 	int argLen = args.len()
-	
-	if( argLen < 1 )
+
+	if ( argLen < 1 )
 		return -1
-		
+
 	#if DEVELOPER && PRINT_TIME_STRING_ARGS
 		string printout
 		{
 			string space = "\n== Parse Time String Args ==\n"
-			for( int j = 0; j < args.len(); j++ )
+			for ( int j = 0; j < args.len(); j++ )
 			{
 				space = j == 0 ? "" : " "
 				printout += space + args[ j ]
 			}
-			
+
 			printw( printout )
 		}
 	#endif
-	
+
 	int startIndex = 0
 	string param = args[ 0 ]
-	
-	//compatibility hack for usage in admin cc
-	switch( param )
+
+	// compatibility hack for usage in admin cc
+	switch ( param )
 	{
 		case "mute":
 		case "unmute":
-		
-			if( argLen >= 4 )
+
+			if ( argLen >= 4 )
 				startIndex = 2
-	
-		break 
-		
+
+			break
+
 		case "-1":
 		case "0":
-		
+
 			--startIndex
-		
-		break
+
+			break
 	}
-	
+
 	int addTime = 0
 	for ( int i = startIndex; i < args.len(); i += 2 )
 	{
 		if ( i >= args.len() )
 			return -1
-			
-		if( !IsStringNumeric( args[ i ] ) )
-			continue 
-		
-		if( Commands_AllArgAliasesContains( args[ i ] ) )
+
+		if ( !IsStringNumeric( args[ i ] ) )
 			continue
-		
+
+		if ( Commands_AllArgAliasesContains( args[ i ] ) )
+			continue
+
 		int timeAmount = 0
 		try
 		{
 			timeAmount = args[ i ].tointeger()
-		} 
-		catch( e )
-		{
-			#if DEVELOPER 
-				printw( "Warning:", e )
-			#endif 
 		}
-		
+		catch ( e )
+		{
+			#if DEVELOPER
+				printw( "Warning:", e )
+			#endif
+		}
+
 		if ( i + 1 >= args.len() )
 			return -1
-		
+
 		string timeUnit = args[ i + 1 ].tolower()
-		
-		if( Commands_AllArgAliasesContains( timeUnit ) )
+
+		if ( Commands_AllArgAliasesContains( timeUnit ) )
 		{
 			--i
 			continue
 		}
-			
-		switch ( timeUnit ) 
+
+		switch ( timeUnit )
 		{
 			case "year":
 			case "years":
 			case "y":
 				addTime += ( timeAmount * 31557600 )
-				break 
-				
+				break
+
 			case "month":
 			case "months":
 			case "m":
-				addTime += ( timeAmount * 2629800 ) //avg
+				addTime += ( timeAmount * 2629800 ) // avg
 				break
-				
+
 			case "day":
 			case "days":
 			case "d":
 				addTime += ( timeAmount * 86400 )
 				break
-				
+
 			case "hour":
 			case "hours":
 			case "h":
 				addTime += ( timeAmount * 3600 )
 				break
-				
+
 			case "min":
 			case "mins":
 			case "minute":
@@ -1040,7 +1022,7 @@ int function ParseTimeString( array<string> args )
 			case "m":
 				addTime += ( timeAmount * 60 )
 				break
-				
+
 			case "sec":
 			case "secs":
 			case "second":
@@ -1048,25 +1030,25 @@ int function ParseTimeString( array<string> args )
 			case "s":
 				addTime += ( timeAmount * 1 )
 				break
-			
+
 			default:
-				#if DEVELOPER 
-					printw( "Invalid time unit used:", "\"" + timeUnit + "\""  )
+				#if DEVELOPER
+					printw( "Invalid time unit used:", "\"" + timeUnit + "\"" )
 				#endif
 				return -1
 		}
-		
+
 		#if DEVELOPER && PRINT_TIME_STRING_ARGS
 			printt( "addtime =", addTime )
 		#endif
 	}
-	
+
 	return addTime
 }
 
 string function Chat_ReadableExpiresTime( int unmuteTime )
 {
-	int currentTime = GetUnixTimestamp()	
+	int currentTime = GetUnixTimestamp()
 	int diff = unmuteTime - currentTime
 
 	if ( diff <= 0 )
@@ -1089,26 +1071,26 @@ string function Chat_ReadableExpiresTime( int unmuteTime )
 
 	array<string> result = []
 
-	if ( years > 0 ) 
+	if ( years > 0 )
 		result.append( years + " " + ( years == 1 ? "year" : "years" ) )
 
-	if ( months > 0 ) 
+	if ( months > 0 )
 		result.append( months + " " + ( months == 1 ? "month" : "months" ) )
 
-	if ( days > 0 ) 
+	if ( days > 0 )
 		result.append( days + " " + ( days == 1 ? "day" : "days" ) )
 
-	if ( hours > 0 ) 
+	if ( hours > 0 )
 		result.append( hours + " " + ( hours == 1 ? "hour" : "hours" ) )
 
-	if ( minutes > 0 ) 
+	if ( minutes > 0 )
 		result.append( minutes + " " + ( minutes == 1 ? "minute" : "minutes" ) )
 
-	if ( seconds > 0 ) 
+	if ( seconds > 0 )
 		result.append( seconds + " " + ( seconds == 1 ? "second" : "seconds" ) )
 
 	int rLen = result.len()
-	
+
 	if ( rLen == 1 )
 		return result[ 0 ]
 	else if ( rLen > 1 )
@@ -1117,212 +1099,207 @@ string function Chat_ReadableExpiresTime( int unmuteTime )
 	return "Less than a second"
 }
 
-
-const array<int> INFINITE_MUTE_TIMES =
-[
-	0,
-	-1
-]
+const array<int> INFINITE_MUTE_TIMES = [ 0, -1 ]
 void function AutoUnmuteAtTime( entity player, int unmuteTime, string uid )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return
-		
+
 	player.Signal( "MuteStateChanged" )
 	EndSignal( player, "OnDestroy", "OnDisconnected", "MuteStateChanged" )
-	
-	if( INFINITE_MUTE_TIMES.contains( unmuteTime ) )
-		return 
-	
-	int currentTime = GetUnixTimestamp() 
-	if( unmuteTime > currentTime )
+
+	if ( INFINITE_MUTE_TIMES.contains( unmuteTime ) )
+		return
+
+	int currentTime = GetUnixTimestamp()
+	if ( unmuteTime > currentTime )
 		wait ( unmuteTime - currentTime )
-	else 
+	else
 	{
-		#if DEVELOPER 
+		#if DEVELOPER
 			printw( "Invalid unmute time? unmuteTime:", unmuteTime, "currentTime:", currentTime )
-		#endif 
-		
+		#endif
+
 		return
 	}
-	
-	for( ; ; )
+
+	for ( ; ; )
 	{
-		if( !Chat_InMutedList( uid ) ) //maybe a manual unmute occurred
+		if ( !Chat_InMutedList( uid ) ) // maybe a manual unmute occurred
 			return
-		
+
 		int currentTimeStamp = GetUnixTimestamp()
 		int newUnmuteTime = MutedList_GetUnmuteTime( uid )
-		
-		if( newUnmuteTime > 0 && newUnmuteTime > currentTimeStamp )
+
+		if ( newUnmuteTime > 0 && newUnmuteTime > currentTimeStamp )
 		{
-			#if DEVELOPER 
+			#if DEVELOPER
 				printw( "New muted time", MutedList_GetUnmuteTime( uid ), " is less thhan current time", currentTimeStamp, "for player", player )
 			#endif
-			
+
 			wait newUnmuteTime - currentTimeStamp
 			continue
 		}
-		else 
+		else
 		{
-			if( newUnmuteTime <= 0 )
-				return //infinite mute time change applied
-			else //(newUnmuteTime < currentTimeStamp)
-				break //break and unmute
+			if ( newUnmuteTime <= 0 )
+				return // infinite mute time change applied
+			else // (newUnmuteTime < currentTimeStamp)
+				break // break and unmute
 		}
 	}
-	
-	//recheck from wait.
-	if( IsValid( player ) )
+
+	// recheck from wait.
+	if ( IsValid( player ) )
 	{
-		Chat_ToggleMuteForAll( player, false ) //saves player data in process for endgame update.
+		Chat_ToggleMuteForAll( player, false ) // saves player data in process for endgame update.
 		LocalMsg( player, "#FS_AUTO_UNMUTED" )
 	}
 	else
 	{
-		MutedList_Remove( uid ) //Todo(mk): verify this
-		Tracker_SavePlayerData( uid, "muted", false, true ) //player disconnected. Save it and ship now.
+		MutedList_Remove( uid ) // Todo(mk): verify this
+		Tracker_SavePlayerData( uid, "muted", false, true ) // player disconnected. Save it and ship now.
 	}
-	
-	#if DEVELOPER 
+
+	#if DEVELOPER
 		printw( "player was auto unmuted:", player )
-	#endif 
+	#endif
 }
 
 void function MuteFromPersistence( entity player, string setting )
 {
-	if( !IsValid( player ) ) 
-		return 
-	
+	if ( !IsValid( player ) )
+		return
+
 	string uid = player.p.UID
-	
-	if( setting == YES )
+
+	if ( setting == YES )
 	{
 		if ( !Chat_InMutedList( uid ) )
 			MutedList_Update( uid, GetEntityUnmuteTimestamp( player ) )
-		
+
 		CheckForTextMute( player )
 	}
 }
 
 void function CheckForTextMute( entity player )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return
-	
+
 	string uid = player.p.UID
-	if( Chat_InMutedList( uid ) )
+	if ( Chat_InMutedList( uid ) )
 	{
-		int unmuteTime = GetEntityUnmuteTimestamp( player )	
-		
-		if( unmuteTime > 0 )
+		int unmuteTime = GetEntityUnmuteTimestamp( player )
+
+		if ( unmuteTime > 0 )
 		{
-			if( GetUnixTimestamp() > unmuteTime )
+			if ( GetUnixTimestamp() > unmuteTime )
 			{
 				Chat_ToggleMuteForAll( player, false )
 				return
 			}
-			else if( IsTimeInSameMatch( unmuteTime ) )
+			else if ( IsTimeInSameMatch( unmuteTime ) )
 			{
 				thread AutoUnmuteAtTime( player, unmuteTime, uid )
 			}
 		}
-	
+
 		Chat_ToggleMuteForAll( player )
 	}
 }
 
 #if TRACKER && HAS_TRACKER_DLL
-void function SetUnmuteTime( entity player, string potentialTimestamp )
-{
-	int timestamp = -1
-	
-	if( !IsStringNumeric( potentialTimestamp ) )
-		return
-	
-	try
+	void function SetUnmuteTime( entity player, string potentialTimestamp )
 	{
-		timestamp = potentialTimestamp.tointeger() //Todo(mk): server-based persistence vars need typed like global stats.
+		int timestamp = -1
+
+		if ( !IsStringNumeric( potentialTimestamp ) )
+			return
+
+		try
+		{
+			timestamp = potentialTimestamp.tointeger() // Todo(mk): server-based persistence vars need typed like global stats.
+		}
+		catch ( e )
+		{
+			#if DEVELOPER
+				printw( "Warning, tried to set timestamp", e )
+			#endif
+		}
+
+		player.p.unmuteTime = timestamp
 	}
-	catch( e )
-	{
-		#if DEVELOPER 
-			printw( "Warning, tried to set timestamp", e )
-		#endif 
-	}
-	
-	player.p.unmuteTime = timestamp
-}
 #endif
 
 void function SetUnmuteTime_Raw( entity player, int timestamp )
-{	
+{
 	player.p.unmuteTime = timestamp
 }
 
 bool function IsTimeInSameMatch( int timestamp )
 {
-	if( ( Tracker_GetStartUnixTime() + ( FlowState_RoundTime() * Flowstate_AutoChangeLevelRounds() ) ) > timestamp )
+	if ( ( Tracker_GetStartUnixTime() + ( FlowState_RoundTime() * Flowstate_AutoChangeLevelRounds() ) ) > timestamp )
 		return true
-		
+
 	return false
 }
 
 int function GetEntityUnmuteTimestamp( entity player )
 {
 	int potentiallyUpdatedTime = -1
-	
-	if( Chat_InMutedList( player.p.UID ) )
+
+	if ( Chat_InMutedList( player.p.UID ) )
 		potentiallyUpdatedTime = MutedList_GetUnmuteTime( player.p.UID )
-		
+
 	return maxint( player.p.unmuteTime, potentiallyUpdatedTime )
 }
 
 void function SetupForTiers( entity player )
 {
-	if( !__OffenceArray_IsPlayerSetup( player ) )
+	if ( !__OffenceArray_IsPlayerSetup( player ) )
 		file.offenceLevel[ player.p.UID ] <- 0
-	else 
+	else
 		file.offenceLevel[ player.p.UID ] = 0
 }
 
 void function ChatWatchdog( entity player, array<string> args )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return
-		
+
 	#if TRACKER
-		if( player.IsMuted() )
+		if ( player.IsMuted() )
 			return
 	#endif
-		
+
 	int wordCount = args.len()
-		
-	if( player.p.bTextmute && wordCount )
+
+	if ( player.p.bTextmute && wordCount )
 	{
 		KickPlayerById( player.GetPlatformUID(), "Attempted to bypass chat mute" )
 		return
 	}
-	
-	if( wordCount && !GetServerVar( "batch_fetch_complete" ) )
+
+	if ( wordCount && !GetServerVar( "batch_fetch_complete" ) )
 		Chat_ToggleMuteForAll( player, true, true, [ "-reason", "Attempting to bypass precheck" ], 30 )
-	
-	if( settings.chatCommandsEnabled && settings.opt_in_spam_mute && wordCount > 0 )
+
+	if ( settings.chatCommandsEnabled && settings.opt_in_spam_mute && wordCount > 0 )
 	{
 		player.p.msg++
-		
-		if( TooManyMessages( player ) )
+
+		if ( TooManyMessages( player ) )
 		{
 			int newTime = file.DetermineTimeOut( player, settings.timeoutAmount )
-			
+
 			Chat_ToggleMuteForAll( player, true, true, [ "-reason", "AutoMute: Spam" ], newTime )
 			__OffenceArray_IncrementCount( player )
-			
+
 			LocalMsg( player, "#FS_SPAM_MUTE", "#FS_SPAM_MUTE_DESC", eMsgUI.DEFAULT, 5.0, "", string( newTime ) )
-			
+
 			#if DEVELOPER
 				printw( "player textmuted for spam: ", player, " msgcount:", player.p.msg, "penalty of:", newTime )
-			#endif 
+			#endif
 		}
 	}
 }
@@ -1342,46 +1319,46 @@ bool function TooManyMessages( entity player )
 	return player.p.msg > settings.chatThreshhold
 }
 
-//chat commands
+// chat commands
 void function ClientCommand_ParseSay( entity player, array<string> args )
-{		
-    if ( !IsValid( player ) || args.len() == 0 )
+{
+	if ( !IsValid( player ) || args.len() == 0 )
 		return
-	
+
 	__Commands( player, args )
 }
 
-#if DEVELOPER 
+#if DEVELOPER
 	void function DEV_PrintOffenceArray()
 	{
-		foreach( int idx, int timeAmount in GetOffenceArray() )
+		foreach ( int idx, int timeAmount in GetOffenceArray() )
 		{
 			printt( idx, "=", timeAmount )
 		}
-		
+
 		printt( "count:", GetOffenceArray().len() )
 	}
-#endif 
+#endif
 
 void function MutedList_Update( string uid, int timestamp = -1 )
 {
-	if( Chat_InMutedList( uid ) && timestamp != -1 )
-		file.mutedPlayers[ uid ] = timestamp 
-	else 
+	if ( Chat_InMutedList( uid ) && timestamp != -1 )
+		file.mutedPlayers[ uid ] = timestamp
+	else
 		file.mutedPlayers[ uid ] <- timestamp
 }
 
 int function MutedList_GetUnmuteTime( string uid )
 {
-	if( Chat_InMutedList( uid ) )
+	if ( Chat_InMutedList( uid ) )
 		return GetMutedList()[ uid ]
-		
+
 	return 0
 }
 
 void function MutedList_Remove( string uid )
 {
-	if( Chat_InMutedList( uid ) )
+	if ( Chat_InMutedList( uid ) )
 		delete GetMutedList()[ uid ]
 }
 
@@ -1389,13 +1366,13 @@ void function CodeCallback_MuteFromRemote( string uid, string reason, bool toggl
 {
 	entity player = GetPlayer( uid )
 
-	if( IsValid( player ) )
+	if ( IsValid( player ) )
 	{
-		if( toggle )
+		if ( toggle )
 			SendResponse( player, format( "You were muted for: %s", reason ), true )
-		else 
+		else
 			SendResponse( player, "You were unmuted", true )
 	}
-		
-	Chat_ToggleMuteForAll( player, toggle, true, [ "-reason", reason ], timeoutAmount, uid, null, byPlayerUID  ) //this func will check for a valid player or use uid to attempt mutelist update.
+
+	Chat_ToggleMuteForAll( player, toggle, true, [ "-reason", reason ], timeoutAmount, uid, null, byPlayerUID ) // this func will check for a valid player or use uid to attempt mutelist update.
 }

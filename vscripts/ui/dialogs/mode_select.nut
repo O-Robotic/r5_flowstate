@@ -1,6 +1,7 @@
 global function InitModeSelectDialog
 
-struct {
+struct
+{
 	var menu
 
 	var modeSelectPopup
@@ -9,7 +10,6 @@ struct {
 	var closeButton
 
 	table<var, string> buttonToMode
-
 } file
 
 void function InitModeSelectDialog( var newMenuArg )
@@ -30,7 +30,6 @@ void function InitModeSelectDialog( var newMenuArg )
 	Hud_AddEventHandler( file.closeButton, UIE_CLICK, OnCloseButton_Activate )
 }
 
-
 void function OnOpenModeSelectDialog()
 {
 	// TEMP START
@@ -43,7 +42,7 @@ void function OnOpenModeSelectDialog()
 
 	var ownerButton = GetModeSelectButton()
 
-	UIPos ownerPos   = REPLACEHud_GetAbsPos( ownerButton )
+	UIPos ownerPos = REPLACEHud_GetAbsPos( ownerButton )
 	UISize ownerSize = REPLACEHud_GetSize( ownerButton )
 
 	array<string> playlists = Lobby_GetPlaylists()
@@ -52,7 +51,7 @@ void function OnOpenModeSelectDialog()
 	var scrollPanel = Hud_GetChild( file.modeList, "ScrollPanel" )
 	for ( int i = 0; i < playlists.len(); i++ )
 	{
-		var button = Hud_GetChild( scrollPanel, ("GridButton" + i) )
+		var button = Hud_GetChild( scrollPanel, ( "GridButton" + i ) )
 
 		if ( i == 0 )
 		{
@@ -66,10 +65,9 @@ void function OnOpenModeSelectDialog()
 			Hud_SetSelected( button, true )
 		}
 
-		ModeButton_Init( button, playlists[i] )
+		ModeButton_Init( button, playlists[ i ] )
 	}
 }
-
 
 void function OnCloseModeSelectDialog()
 {
@@ -78,11 +76,10 @@ void function OnCloseModeSelectDialog()
 	Hud_SetFocused( modeSelectButton )
 }
 
-
 void function ModeButton_Init( var button, string playlistName )
 {
 	var lobbyModeSelectButton = GetModeSelectButton()
-	//Assert( Hud_GetWidth( lobbyModeSelectButton ) == Hud_GetWidth( button ), "" + Hud_GetWidth( lobbyModeSelectButton ) + " != " + Hud_GetWidth( button ) )
+	// Assert( Hud_GetWidth( lobbyModeSelectButton ) == Hud_GetWidth( button ), "" + Hud_GetWidth( lobbyModeSelectButton ) + " != " + Hud_GetWidth( button ) )
 
 	InitButtonRCP( button )
 	var rui = Hud_GetRui( button )
@@ -103,7 +100,7 @@ void function ModeButton_Init( var button, string playlistName )
 	else
 	{
 		ToolTipData toolTipData
-		toolTipData.titleText = "" //name
+		toolTipData.titleText = "" // name
 		toolTipData.descText = GetPlaylistVarString( playlistName, "description", "#HUD_UNKNOWN" )
 
 		Hud_SetToolTipData( button, toolTipData )
@@ -111,19 +108,17 @@ void function ModeButton_Init( var button, string playlistName )
 
 	Hud_SetLocked( button, !isPlaylistAvailable )
 	Hud_AddEventHandler( button, UIE_CLICK, OnModeButton_Activate )
-	file.buttonToMode[button] <- playlistName
+	file.buttonToMode[ button ] <- playlistName
 }
-
 
 void function OnModeButton_Activate( var button )
 {
 	if ( Hud_IsLocked( button ) )
 		return
 
-	Lobby_SetSelectedPlaylist( file.buttonToMode[button] )
+	Lobby_SetSelectedPlaylist( file.buttonToMode[ button ] )
 	CloseAllDialogs()
 }
-
 
 void function OnCloseButton_Activate( var button )
 {

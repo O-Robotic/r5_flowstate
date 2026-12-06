@@ -1,15 +1,15 @@
 untyped
 
-global const SCOREBOARD_LOCAL_PLAYER_COLOR = <LOCAL_R / 255.0, LOCAL_G / 255.0, LOCAL_B / 255.0>
-global const SCOREBOARD_PARTY_COLOR = <PARTY_R / 255.0, PARTY_G / 255.0, PARTY_B / 255.0>
-const SCOREBOARD_FRIENDLY_COLOR = <FRIENDLY_R / 255.0, FRIENDLY_G / 255.0, FRIENDLY_B / 255.0>
-const SCOREBOARD_FRIENDLY_SELECTED_COLOR = <0.6640625,0.7578125,0.85546875>
-const SCOREBOARD_ENEMY_COLOR = <ENEMY_R / 255.0, ENEMY_G / 255.0, ENEMY_B / 255.0>
-const SCOREBOARD_ENEMY_SELECTED_COLOR = <1.0,0.7019,0.592>
-const SCOREBOARD_DEAD_FONT_COLOR = <0.7,0.7,0.7>
-const SCOREBOARD_FFA_COLOR = <0.5,0.5,0.5>
+global const SCOREBOARD_LOCAL_PLAYER_COLOR = < LOCAL_R / 255.0, LOCAL_G / 255.0, LOCAL_B / 255.0 >
+global const SCOREBOARD_PARTY_COLOR = < PARTY_R / 255.0, PARTY_G / 255.0, PARTY_B / 255.0 >
+const SCOREBOARD_FRIENDLY_COLOR = < FRIENDLY_R / 255.0, FRIENDLY_G / 255.0, FRIENDLY_B / 255.0 >
+const SCOREBOARD_FRIENDLY_SELECTED_COLOR = < 0.6640625, 0.7578125, 0.85546875 >
+const SCOREBOARD_ENEMY_COLOR = < ENEMY_R / 255.0, ENEMY_G / 255.0, ENEMY_B / 255.0 >
+const SCOREBOARD_ENEMY_SELECTED_COLOR = < 1.0, 0.7019, 0.592 >
+const SCOREBOARD_DEAD_FONT_COLOR = < 0.7, 0.7, 0.7 >
+const SCOREBOARD_FFA_COLOR = < 0.5, 0.5, 0.5 >
 const SCOREBOARD_BG_ALPHA = 0.35
-const SCOREBOARD_EMPTY_COLOR = <0,0,0>
+const SCOREBOARD_EMPTY_COLOR = < 0, 0, 0 >
 const SCOREBOARD_EMPTY_BG_ALPHA = 0.35
 
 const SCOREBOARD_TITLE_HEIGHT = 50
@@ -31,20 +31,21 @@ const int MIC_STATE_PARTY_TALKING = 4
 const int MIC_STATE_MUTED = 5
 
 global function ClScoreboardMp_Init
-//global function ClScoreboardMp_GetGameTypeDescElem
+// global function ClScoreboardMp_GetGameTypeDescElem
 global function ScoreboardFocus
 global function ScoreboardLoseFocus
 global function ScoreboardSelectPrevPlayer
 global function ScoreboardSelectNextPlayer
-//global function GetScoreBoardFooterRui
-//global function SetScoreboardUpdateCallback
+// global function GetScoreBoardFooterRui
+// global function SetScoreboardUpdateCallback
 global function AddScoreboardCallback_OnShowing
 global function AddScoreboardCallback_OnHiding
 global function ScoreboardToggleFocus
 global function ForceScoreboardLoseFocus
 global function ForceScoreboardFocus
 
-struct {
+struct
+{
 	bool hasFocus = false
 	entity selectedPlayer
 	entity prevPlayer
@@ -56,16 +57,11 @@ struct {
 	var backgroundCustom
 	var titleCustom
 	var hintCustom
-	
+
 	array<var> scoreboardOverlays
 	array<var> scoreboardElems
 
-	table header = {
-		background = null
-		gametypeAndMap = null
-		gametypeDesc = null
-		scoreHeader = null
-	}
+	table header = { background = null, gametypeAndMap = null, gametypeDesc = null, scoreHeader = null }
 
 	var footer
 	var pingText
@@ -80,19 +76,15 @@ struct {
 
 	var scoreboardRUI
 
-	void functionref(entity,var) scoreboardUpdateCallback
-	array <void functionref()> scoreboardCallbacks_OnShowing
-	array <void functionref()> scoreboardCallbacks_OnHiding
-	
+	void functionref( entity, var ) scoreboardUpdateCallback
+	array<void functionref()> scoreboardCallbacks_OnShowing
+	array<void functionref()> scoreboardCallbacks_OnHiding
+
 	bool bResetScoreboardIgnore
 	int max_teams
 } file
 
-const array<int> IGNORE_SCORE_BOARD_RESET = 
-[
-	eGamemodes.SURVIVAL,
-	eGamemodes.fs_aimtrainer
-]
+const array<int> IGNORE_SCORE_BOARD_RESET = [ eGamemodes.SURVIVAL, eGamemodes.fs_aimtrainer ]
 
 void function ClScoreboardMp_Init()
 {
@@ -104,7 +96,7 @@ void function ClScoreboardMp_Init()
 	// RegisterConCommandTriggeredCallback( "+scriptCommand4", ScoreboardToggleFocus )
 	RegisterConCommandTriggeredCallback( "scoreboard_toggle_focus", ScoreboardToggleFocus )
 	RegisterSignal( "ShutDownScoreboardRefresh" )
-	
+
 	AddClientCallback_OnResolutionChanged( ReInitScoreboard )
 	file.bResetScoreboardIgnore = IGNORE_SCORE_BOARD_RESET.contains( Gamemode() )
 	file.max_teams = GetCurrentPlaylistVarInt( "max_teams", MAX_TEAM_SLOTS )
@@ -112,75 +104,75 @@ void function ClScoreboardMp_Init()
 
 void function ReInitScoreboard()
 {
-	//Warning( FUNC_NAME() )
+	// Warning( FUNC_NAME() )
 	file.hasFocus = false
 	thread clGlobal.hideScoreboardFunc()
 	clGlobal.initScoreboardFunc()
 }
 
 void function ScoreboardFocus( entity player )
-{ 
-	//Warning( FUNC_NAME() )
-	//PrintCallStack()
-	
-	if( !clGlobal.isScoreboardShown || file.hasFocus )
+{
+	// Warning( FUNC_NAME() )
+	// PrintCallStack()
+
+	if ( !clGlobal.isScoreboardShown || file.hasFocus )
 	{
-		//Warning( "Return From: " + FUNC_NAME() )
+		// Warning( "Return From: " + FUNC_NAME() )
 		return
 	}
-		
-	//thread ShowScoreboardMP()
+
+	// thread ShowScoreboardMP()
 	file.hasFocus = true
 }
 
 void function ForceScoreboardFocus()
 {
-	//Warning( FUNC_NAME() )
-	
-	if( !clGlobal.isScoreboardShown || file.hasFocus )
+	// Warning( FUNC_NAME() )
+
+	if ( !clGlobal.isScoreboardShown || file.hasFocus )
 	{
-		//Warning( "Return From: " + FUNC_NAME() )
+		// Warning( "Return From: " + FUNC_NAME() )
 		return
 	}
-		
-	//thread ShowScoreboardMP()
+
+	// thread ShowScoreboardMP()
 	file.hasFocus = true
 }
 
 void function ScoreboardLoseFocus( entity player )
 {
-	//Warning( FUNC_NAME() )
-	
-	//mAssert( file.hasFocus, "no focus" )
+	// Warning( FUNC_NAME() )
+
+	// mAssert( file.hasFocus, "no focus" )
 	if ( !clGlobal.isScoreboardShown )
 	{
-		//Warning( "Return From: " + FUNC_NAME() )
+		// Warning( "Return From: " + FUNC_NAME() )
 		return
 	}
-		
-	//thread HideScoreboardMP()
+
+	// thread HideScoreboardMP()
 	file.hasFocus = false
 }
 
-void function ForceScoreboardLoseFocus() //remote func
+void function ForceScoreboardLoseFocus() // remote func
 {
-	//Warning( FUNC_NAME() )
-	
-	//mAssert( file.hasFocus, "no focus" )
+	// Warning( FUNC_NAME() )
+
+	// mAssert( file.hasFocus, "no focus" )
 	if ( !clGlobal.isScoreboardShown )
 	{
-		//Warning( "Return From: " + FUNC_NAME() )
+		// Warning( "Return From: " + FUNC_NAME() )
 		return
 	}
-	
-	if( FS_ShouldHookMapKey() )
+
+	if ( FS_ShouldHookMapKey() )
 	{
 		entity localPlayer = GetLocalClientPlayer()
-		
-		if( IsValid( localPlayer ) )
+
+		if ( IsValid( localPlayer ) )
 			localPlayer.ClientCommand( "toggle_map" )
 	}
-	
+
 	// thread HideScoreboardMP()
 	file.hasFocus = false
 }
@@ -193,16 +185,16 @@ void function ScoreboardToggleFocusCustom( entity player )
 
 void function ScoreboardToggleFocus( entity player )
 {
-	//Warning( FUNC_NAME() )
+	// Warning( FUNC_NAME() )
 
 	if ( file.hasFocus )
 	{
-		//Warning( FUNC_NAME() + " Has Focus, call ScoreboardLoseFocus" )
+		// Warning( FUNC_NAME() + " Has Focus, call ScoreboardLoseFocus" )
 		ScoreboardLoseFocus( player )
 	}
 	else
 	{
-		//Warning( FUNC_NAME() + " No Focus, call ScoreboardFocus" )
+		// Warning( FUNC_NAME() + " No Focus, call ScoreboardFocus" )
 		ScoreboardFocus( player )
 	}
 }
@@ -231,10 +223,10 @@ bool function ScoreboardEnabled()
 void function InitScoreboardMP()
 {
 	entity localPlayer = GetLocalClientPlayer()
-	int myTeam = TEAM_MULTITEAM_FIRST //localPlayer.GetTeam()
+	int myTeam = TEAM_MULTITEAM_FIRST // localPlayer.GetTeam()
 	// if ( myTeam == TEAM_SPECTATOR ) //To handle demos
 	// {
-		// myTeam = GetDefaultNonSpectatorTeam()
+	// myTeam = GetDefaultNonSpectatorTeam()
 	// }
 	string mapName = GetMapDisplayName( GetMapName() )
 
@@ -244,13 +236,13 @@ void function InitScoreboardMP()
 	file.backgroundCustom = HudElement( "FS_DMScoreboard_Frame" )
 	file.titleCustom = HudElement( "FS_DMScoreboard_Title" )
 	file.hintCustom = HudElement( "FS_DMScoreboard_Hint" )
-	
-	if( g_bIs1v1GameType() ) //Playlist() == ePlaylists.fs_1v1 || Playlist() == ePlaylists.fs_lgduels_1v1 )
+
+	if ( g_bIs1v1GameType() ) // Playlist() == ePlaylists.fs_1v1 || Playlist() == ePlaylists.fs_lgduels_1v1 )
 		Hud_SetText( file.hintCustom, "%toggle_map% " + Localize( "#CLOSE" ) )
-	
+
 	string title = "SCOREBOARD"
 
-	Hud_SetText( file.titleCustom, title)
+	Hud_SetText( file.titleCustom, title )
 
 	Hud_SetVisible( file.backgroundCustom, false )
 	Hud_SetVisible( file.titleCustom, false )
@@ -267,7 +259,7 @@ void function InitScoreboardMP()
 
 	file.footer = HudElement( "ScoreboardGamepadFooter", scoreboard )
 	file.pingText = HudElement( "ScoreboardPingText", scoreboard )
-	
+
 	file.scoreboardElems.clear()
 	file.scoreboardElems.append( file.header.gametypeAndMap )
 	file.scoreboardElems.append( file.header.gametypeDesc )
@@ -276,15 +268,16 @@ void function InitScoreboardMP()
 	file.scoreboardElems.append( file.pingText )
 
 	int maxPlayerDisplaySlots = GetNumPlayersToDisplayAsATeam()
-	//string localPlayerFactionChoice = GetFactionChoice( localPlayer )
+	// string localPlayerFactionChoice = GetFactionChoice( localPlayer )
 
-	//First init my team's stuff
+	// First init my team's stuff
 	file.playerElems[ myTeam ] <- []
-	file.teamElems[ myTeam ] <- {
-		logo = HudElement( "ScoreboardMyTeamLogo", scoreboard )
-		score = HudElement( "ScoreboardMyTeamScore", scoreboard )
-		//factionChoice = localPlayerFactionChoice
-	}
+	file.teamElems[ myTeam ] <-
+		{
+			logo = HudElement( "ScoreboardMyTeamLogo", scoreboard ),
+			score = HudElement( "ScoreboardMyTeamScore", scoreboard )
+		// factionChoice = localPlayerFactionChoice
+		}
 
 	file.scoreboardElems.append( file.teamElems[ myTeam ].logo )
 	file.scoreboardElems.append( file.teamElems[ myTeam ].score )
@@ -322,17 +315,17 @@ void function InitScoreboardMP()
 				teamNumberPrefix = "Team" + minint( teamNum, 4 )
 			}
 
-			int currentEnemyTeam = enemyTeams[teamNum - 1]
-			file.teamElems[currentEnemyTeam] <-
-			{
-				logo = HudElement( "ScoreboardEnemy" + teamNumberPrefix + "Logo", scoreboard )
-				score = HudElement( "ScoreboardEnemy" + teamNumberPrefix + "Score", scoreboard )
-			}
+			int currentEnemyTeam = enemyTeams[ teamNum - 1 ]
+			file.teamElems[ currentEnemyTeam ] <-
+				{
+					logo = HudElement( "ScoreboardEnemy" + teamNumberPrefix + "Logo", scoreboard ),
+					score = HudElement( "ScoreboardEnemy" + teamNumberPrefix + "Score", scoreboard )
+				}
 
-			file.scoreboardElems.append( file.teamElems[currentEnemyTeam].logo )
-			file.scoreboardElems.append( file.teamElems[currentEnemyTeam].score )
+			file.scoreboardElems.append( file.teamElems[ currentEnemyTeam ].logo )
+			file.scoreboardElems.append( file.teamElems[ currentEnemyTeam ].score )
 
-			file.playerElems[currentEnemyTeam] <- []
+			file.playerElems[ currentEnemyTeam ] <- []
 			for ( int elem = 0; elem < maxPlayerDisplaySlots; elem++ )
 			{
 				table rowElementTable
@@ -342,7 +335,7 @@ void function InitScoreboardMP()
 
 				file.scoreboardElems.append( rowElementTable.background )
 
-				file.playerElems[currentEnemyTeam].append( rowElementTable )
+				file.playerElems[ currentEnemyTeam ].append( rowElementTable )
 			}
 		}
 	}
@@ -354,8 +347,8 @@ void function InitScoreboardMP()
 
 	if ( UseOnlyMyTeamScoreboard() )
 	{
-		file.teamElems[myTeam].logo.Show()
-		file.teamElems[myTeam].score.Show()
+		file.teamElems[ myTeam ].logo.Show()
+		file.teamElems[ myTeam ].score.Show()
 	}
 	else if ( UseSingleTeamScoreboard() )
 	{
@@ -370,8 +363,8 @@ void function InitScoreboardMP()
 	}
 	else
 	{
-		file.teamElems[myTeam].logo.Show()
-		file.teamElems[myTeam].score.Show()
+		file.teamElems[ myTeam ].logo.Show()
+		file.teamElems[ myTeam ].score.Show()
 
 		foreach ( enemyTeam in enemyTeams )
 		{
@@ -425,32 +418,33 @@ void function ScoreboardFadeOut()
 }
 
 void function ShowScoreboardMP()
-{	
+{
 	clGlobal.levelEnt.Signal( "ShutDownScoreboardRefresh" )
 	clGlobal.levelEnt.EndSignal( "ShutDownScoreboardRefresh" )
-	
-	if( file.bResetScoreboardIgnore ) 
+
+	if ( file.bResetScoreboardIgnore )
 		return
 
 	#if DEVELOPER
-		printf("[SB] %s - %s\n", FUNC_NAME(), GameRules_GetGameMode())
+		printf( "[SB] %s - %s\n", FUNC_NAME(), GameRules_GetGameMode() )
 	#endif
-	
-	foreach( void functionref() callbackFunc in file.scoreboardCallbacks_OnShowing )
+
+	foreach ( void functionref() callbackFunc in file.scoreboardCallbacks_OnShowing )
 		callbackFunc()
 
 	entity localPlayer = GetLocalClientPlayer()
-		
+
 	Hud_SetVisible( file.backgroundCustom, true )
 	Hud_SetVisible( file.titleCustom, true )
-	// if( IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_haloMod" || IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_haloMod_oddball" || IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_1v1" && GetCurrentPlaylistName() == "fs_lgduels_1v1" )
+	// if( IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_haloMod" || IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() ==
+	// "fs_haloMod_oddball" || IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_1v1" && GetCurrentPlaylistName() == "fs_lgduels_1v1" )
 	// {
-		// Hud_SetVisible( file.hintCustom, true )
+	// Hud_SetVisible( file.hintCustom, true )
 	// }
 	// else
-		Hud_SetVisible( file.hintCustom, false )
-	
-	//file.scoreboardBg = RuiCreate( $"ui/scoreboard_background.rpak", clGlobal.topoFullScreen, RUI_DRAW_HUD, 0 )
+	Hud_SetVisible( file.hintCustom, false )
+
+	// file.scoreboardBg = RuiCreate( $"ui/scoreboard_background.rpak", clGlobal.topoFullScreen, RUI_DRAW_HUD, 0 )
 	file.scoreboardOverlays = CreateScoreboardOverlays()
 
 	int myTeam = TEAM_MULTITEAM_FIRST // localPlayer.GetTeam()
@@ -459,7 +453,6 @@ void function ShowScoreboardMP()
 
 	RuiSetGameTime( Hud_GetRui( file.footer ), "startFadeTime", Time() )
 	RuiSetString( Hud_GetRui( file.footer ), "footerText", Localize( "#RIGHT_SCOREBOARD_FOCUS" ) )
-
 
 	// EndSignal( clGlobal.signalDummy, "OnHideScoreboard" )
 
@@ -475,31 +468,33 @@ void function ShowScoreboardMP()
 	totalTeamLogoOffset = SCOREBOARD_TEAM_LOGO_OFFSET
 	numTeams = 1
 
-	int teamHeight = SCOREBOARD_TEAM_LOGO_HEIGHT + SCOREBOARD_PLAYER_ROW_OFFSET + ( SCOREBOARD_PLAYER_ROW_HEIGHT + SCOREBOARD_PLAYER_ROW_SPACING ) * numPlayersOnATeam - SCOREBOARD_PLAYER_ROW_SPACING
-	int scoreboardHeight = SCOREBOARD_TITLE_HEIGHT + SCOREBOARD_SUBTITLE_HEIGHT + ( teamHeight * numTeams ) + totalTeamLogoOffset  + SCOREBOARD_FOOTER_HEIGHT
+	int teamHeight = SCOREBOARD_TEAM_LOGO_HEIGHT + SCOREBOARD_PLAYER_ROW_OFFSET +
+		( SCOREBOARD_PLAYER_ROW_HEIGHT + SCOREBOARD_PLAYER_ROW_SPACING ) * numPlayersOnATeam - SCOREBOARD_PLAYER_ROW_SPACING
+	int scoreboardHeight = SCOREBOARD_TITLE_HEIGHT + SCOREBOARD_SUBTITLE_HEIGHT + ( teamHeight * numTeams ) + totalTeamLogoOffset + SCOREBOARD_FOOTER_HEIGHT
 
-	//printt( "team height: " + teamHeight + ", scoreboardHeight: " + scoreboardHeight )
+	// printt( "team height: " + teamHeight + ", scoreboardHeight: " + scoreboardHeight )
 	int scoreboardYOffset = -int( ( ( 1080 - scoreboardHeight ) / 2 - 48 ) * resMultY )
 	if ( UseSingleTeamScoreboard() )
 		scoreboardYOffset += int( 85 * resMultY )
 
 	int winningTeamYOffset = int( ( SCOREBOARD_SUBTITLE_HEIGHT + SCOREBOARD_TEAM_LOGO_OFFSET ) * resMultY )
 	int teamHeightMultiplied = int( teamHeight * resMultY )
-	//Changing losingTeamYOffset to 0 to help with squeezing more players on screen for survival squads
-	int losingTeamYOffset =  0 //int(  SCOREBOARD_TEAM_LOGO_OFFSET  * resMultY )
+	// Changing losingTeamYOffset to 0 to help with squeezing more players on screen for survival squads
+	int losingTeamYOffset = 0 // int(  SCOREBOARD_TEAM_LOGO_OFFSET  * resMultY )
 
 	int footerYOffset = int( ( scoreboardHeight - SCOREBOARD_TITLE_HEIGHT - SCOREBOARD_FOOTER_HEIGHT + 36 ) * resMultY )
 
-	//printt( "scoreboardYOffset: " + scoreboardYOffset + ", winningTeamYOffset: " + winningTeamYOffset + ", losingTeamYOffset" + losingTeamYOffset + ", footerYOffset" + footerYOffset)
+	// printt( "scoreboardYOffset: " + scoreboardYOffset + ", winningTeamYOffset: " + winningTeamYOffset
+	// + ", losingTeamYOffset" + losingTeamYOffset + ", footerYOffset" + footerYOffset)
 
 	int index
 	var elemTable
 
 	table<int, array<entity> > teamPlayers
-	teamPlayers[myTeam] <- []
+	teamPlayers[ myTeam ] <- []
 	foreach ( enemyTeam in enemyTeams )
 	{
-		teamPlayers[enemyTeam] <- []
+		teamPlayers[ enemyTeam ] <- []
 	}
 
 	array<int> teamsSortedByScore = [ myTeam ]
@@ -510,20 +505,26 @@ void function ShowScoreboardMP()
 
 	file.scoreboard.Show()
 
-	//WHY THE FUCK DID THIS BREAK THE SCOREBOARD - AyeZeeBB
+	// WHY THE FUCK DID THIS BREAK THE SCOREBOARD - AyeZeeBB
 	ScoreboardFadeIn()
 
 	int maxPlayerDisplaySlots = GetNumPlayersToDisplayAsATeam()
 	bool firstUpdate = true
 
-	while( true ) //TODO : revisit
+	while ( true ) // TODO : revisit
 	{
 		localPlayer = GetLocalClientPlayer()
 
 		Assert( clGlobal.isScoreboardShown )
 
-		//if( IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_haloMod_ctf" || IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_haloMod" || IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_haloMod_oddball" || IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_1v1" && GetCurrentPlaylistName() == "fs_lgduels_1v1" )
-		if( IsAlive( GetLocalClientPlayer() ) && Playlist() == ePlaylists.fs_haloMod_ctf || IsAlive( GetLocalClientPlayer() ) && Playlist() == ePlaylists.fs_haloMod || IsAlive( GetLocalClientPlayer() ) && Playlist() == ePlaylists.fs_haloMod_oddball || Playlist() == ePlaylists.fs_1v1 || Playlist() == ePlaylists.fs_lgduels_1v1 )
+		// if( IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_haloMod_ctf" || IsAlive( GetLocalClientPlayer() ) &&
+		// GetCurrentPlaylistName() == "fs_haloMod" || IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_haloMod_oddball"
+		// || IsAlive( GetLocalClientPlayer() ) && GetCurrentPlaylistName() == "fs_1v1" && GetCurrentPlaylistName() == "fs_lgduels_1v1" )
+		if (
+			IsAlive( GetLocalClientPlayer() ) && Playlist() == ePlaylists.fs_haloMod_ctf || IsAlive( GetLocalClientPlayer() ) && Playlist() == ePlaylists.fs_haloMod ||
+			IsAlive( GetLocalClientPlayer() ) && Playlist() == ePlaylists.fs_haloMod_oddball || Playlist() == ePlaylists.fs_1v1 ||
+			Playlist() == ePlaylists.fs_lgduels_1v1
+		)
 		{
 			Hud_SetVisible( file.hintCustom, true )
 		}
@@ -532,32 +533,32 @@ void function ShowScoreboardMP()
 
 		if ( UseOnlyMyTeamScoreboard() )
 		{
-			teamPlayers[myTeam] = GetSortedPlayers( compareFunc, myTeam )
+			teamPlayers[ myTeam ] = GetSortedPlayers( compareFunc, myTeam )
 
 			winningTeam = myTeam
 
-			if ( teamPlayers[myTeam].len() > 0 )
-				RuiSetBool( Hud_GetRui( file.header.scoreHeader ), "winningTeamIsFriendly", teamPlayers[myTeam][0] == GetLocalClientPlayer() )
+			if ( teamPlayers[ myTeam ].len() > 0 )
+				RuiSetBool( Hud_GetRui( file.header.scoreHeader ), "winningTeamIsFriendly", teamPlayers[ myTeam ][ 0 ] == GetLocalClientPlayer() )
 		}
 		else if ( UseSingleTeamScoreboard() )
 		{
-			teamPlayers[myTeam] = GetSortedPlayers_FFA( compareFunc )
+			teamPlayers[ myTeam ] = GetSortedPlayers_FFA( compareFunc )
 			foreach ( enemyTeam in enemyTeams )
 			{
-				teamPlayers[enemyTeam] = []
+				teamPlayers[ enemyTeam ] = []
 			}
 
 			winningTeam = myTeam
 
-			if ( teamPlayers[myTeam].len() > 0 )
-				RuiSetBool( Hud_GetRui( file.header.scoreHeader ), "winningTeamIsFriendly", teamPlayers[myTeam][ 0 ] == GetLocalClientPlayer() )
+			if ( teamPlayers[ myTeam ].len() > 0 )
+				RuiSetBool( Hud_GetRui( file.header.scoreHeader ), "winningTeamIsFriendly", teamPlayers[ myTeam ][ 0 ] == GetLocalClientPlayer() )
 		}
 		else
 		{
-			teamPlayers[myTeam] = GetSortedPlayers( compareFunc, myTeam )
+			teamPlayers[ myTeam ] = GetSortedPlayers( compareFunc, myTeam )
 			foreach ( enemyTeam in enemyTeams )
 			{
-				teamPlayers[enemyTeam] = GetSortedPlayers( compareFunc, enemyTeam )
+				teamPlayers[ enemyTeam ] = GetSortedPlayers( compareFunc, enemyTeam )
 			}
 
 			teamsSortedByScore.sort( CompareTeamScore )
@@ -576,8 +577,8 @@ void function ShowScoreboardMP()
 		if ( UseOnlyMyTeamScoreboard() || UseSingleTeamScoreboard() )
 		{
 			file.header.gametypeAndMap.SetY( scoreboardYOffset )
-			if( winningTeam in file.teamElems )
-				file.teamElems[winningTeam].logo.SetY( winningTeamYOffset )
+			if ( winningTeam in file.teamElems )
+				file.teamElems[ winningTeam ].logo.SetY( winningTeamYOffset )
 			file.footer.SetY( footerYOffset )
 		}
 		else
@@ -588,9 +589,9 @@ void function ShowScoreboardMP()
 			for ( int i = 1; i < teamsSortedByScore.len(); ++i )
 			{
 				int losingTeam = teamsSortedByScore[ i ]
-				RuiSetInt( Hud_GetRui( file.teamElems[losingTeam].score ), "score", GameRules_GetTeamScore( losingTeam ) )
+				RuiSetInt( Hud_GetRui( file.teamElems[ losingTeam ].score ), "score", GameRules_GetTeamScore( losingTeam ) )
 				int calculatedOffSet = winningTeamYOffset + ( i * teamHeightMultiplied ) + losingTeamYOffset
-				file.teamElems[losingTeam].logo.SetY(  calculatedOffSet  )
+				file.teamElems[ losingTeam ].logo.SetY( calculatedOffSet )
 			}
 
 			file.header.gametypeAndMap.SetY( scoreboardYOffset )
@@ -604,7 +605,7 @@ void function ShowScoreboardMP()
 		{
 			index = 0
 
-			if ( UseOnlyMyTeamScoreboard() && (team != myTeam) )
+			if ( UseOnlyMyTeamScoreboard() && ( team != myTeam ) )
 				continue
 
 			foreach ( entity player in players )
@@ -612,7 +613,7 @@ void function ShowScoreboardMP()
 				if ( !IsValid( player ) )
 					continue
 
-				elemTable = file.playerElems[team][index]
+				elemTable = file.playerElems[ team ][ index ]
 				// Hud_SetWidth( elemTable.background, Hud_GetBaseWidth( elemTable.background ) * 1.25 )
 				var rui = Hud_GetRui( elemTable.background )
 
@@ -628,30 +629,28 @@ void function ShowScoreboardMP()
 					RuiSetFloat( rui, "selectedAlpha", 0.0 )
 				}
 
-				//Overwrite color if player is dead
+				// Overwrite color if player is dead
 				bool playerIsAlive = IsAlive( player )
 				if ( !playerIsAlive )
-					RuiSetFloat3( rui, "bgColor", <0.5,0.5,0.5> )
-
+					RuiSetFloat3( rui, "bgColor", < 0.5, 0.5, 0.5 > )
 
 				allPlayers.append( player )
 
 				// Update player name and color
 				string name = player.GetPlayerName()
 				// if ( player.HasBadReputation() )
-					// name = "* " + name
+				// name = "* " + name
 
 				RuiSetString( rui, "playerName", name )
-				
+
 				ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
-				asset classIcon      = CharacterClass_GetGalleryPortrait( character )
+				asset classIcon = CharacterClass_GetGalleryPortrait( character )
 				RuiSetImage( rui, "playerCard", classIcon )
 
 				if ( playerIsAlive )
-					RuiSetFloat3( rui, "textColor", <1,1,1> )
+					RuiSetFloat3( rui, "textColor", < 1, 1, 1 > )
 				else
 					RuiSetFloat3( rui, "textColor", SCOREBOARD_DEAD_FONT_COLOR )
-
 
 				RuiSetInt( rui, "micState", MIC_STATE_NO_MIC )
 
@@ -666,7 +665,7 @@ void function ShowScoreboardMP()
 					break
 
 				if ( !firstUpdate )
-					WaitFrame() //Only update 1 player a frame; loop takes too long otherwise on consoles
+					WaitFrame() // Only update 1 player a frame; loop takes too long otherwise on consoles
 			}
 
 			int reservedCount
@@ -688,16 +687,16 @@ void function ShowScoreboardMP()
 			if ( team > TEAM_UNASSIGNED && ( !UseSingleTeamScoreboard() || team == TEAM_MILITIA ) ) // if you run this block for both teams, then it will show players "connecting" for both teams
 			{
 				int numDone = 0
-				for ( int idx = 0; idx < (reservedCount + connectingCount + loadingCount); idx++ )
+				for ( int idx = 0; idx < ( reservedCount + connectingCount + loadingCount ); idx++ )
 				{
 					if ( index >= maxPlayerDisplaySlots )
 						continue
 
-					elemTable = file.playerElems[team][index]
+					elemTable = file.playerElems[ team ][ index ]
 
 					if ( numDone < loadingCount )
 						RuiSetString( Hud_GetRui( elemTable.background ), "playerName", Localize( "#PENDING_PLAYER_STATUS_LOADING" ) )
-					else if ( numDone < (loadingCount + connectingCount) )
+					else if ( numDone < ( loadingCount + connectingCount ) )
 						RuiSetString( Hud_GetRui( elemTable.background ), "playerName", Localize( "#PENDING_PLAYER_STATUS_CONNECTING" ) )
 					else
 						RuiSetString( Hud_GetRui( elemTable.background ), "playerName", Localize( "#PENDING_PLAYER_STATUS_CONNECTING" ) )
@@ -709,17 +708,17 @@ void function ShowScoreboardMP()
 
 			while ( index < maxPlayerDisplaySlots )
 			{
-				elemTable = file.playerElems[team][index]
-				//Hud_SetWidth( elemTable.background, Hud_GetBaseWidth( elemTable.background ) * 1.25 )
+				elemTable = file.playerElems[ team ][ index ]
+				// Hud_SetWidth( elemTable.background, Hud_GetBaseWidth( elemTable.background ) * 1.25 )
 
 				var rui = Hud_GetRui( elemTable.background )
 				RuiSetString( rui, "playerName", "" )
 				RuiSetImage( rui, "playerStatus", $"" )
-				for ( int i=0; i<6; i++ )
+				for ( int i = 0; i < 6; i++ )
 					RuiSetImage( rui, "extraIcon" + i, $"" )
 				RuiSetFloat3( rui, "bgColor", SCOREBOARD_EMPTY_COLOR )
 				RuiSetFloat( rui, "bgAlpha", SCOREBOARD_EMPTY_BG_ALPHA )
-				if ( (UseSingleTeamScoreboard()) && team != myTeam )
+				if ( ( UseSingleTeamScoreboard() ) && team != myTeam )
 					RuiSetFloat( rui, "bgAlpha", 0.0 )
 				RuiSetImage( rui, "playerCard", $"" )
 				RuiSetInt( rui, "numScoreColumns", 0 )
@@ -746,16 +745,16 @@ void function ShowScoreboardMP()
 
 		foreach ( enemyTeam in enemyTeams )
 		{
-			teamPlayers[enemyTeam].clear()
+			teamPlayers[ enemyTeam ].clear()
 		}
 
 		firstUpdate = false
-		
+
 		wait 0.1
 	}
 }
 
-//Todo: create standalone version for each mode and init for the mode. 
+// Todo: create standalone version for each mode and init for the mode.
 void function UpdateScoreboardForGamemode( entity player, var rowRui, var scoreHeaderRui )
 {
 	array<string> headers = GameMode_GetScoreboardColumnTitles( GAMETYPE )
@@ -764,7 +763,7 @@ void function UpdateScoreboardForGamemode( entity player, var rowRui, var scoreH
 
 	Assert( headers.len() > 0 && headers.len() == playerGameStats.len() && headers.len() == numDigits.len() )
 
-	//int scoreboardWidth = 570
+	// int scoreboardWidth = 570
 	int playerScore1 = 0
 	int playerScore2 = 0
 	int playerScore3 = 0
@@ -784,7 +783,7 @@ void function UpdateScoreboardForGamemode( entity player, var rowRui, var scoreH
 	{
 		case 4:
 			playerScore4Header = headers[ 3 ]
-			if (IsValid( player ))
+			if ( IsValid( player ) )
 			{
 				playerScore4 = player.GetPlayerNetInt( "latency" )
 			}
@@ -792,13 +791,13 @@ void function UpdateScoreboardForGamemode( entity player, var rowRui, var scoreH
 
 		case 3:
 			playerScore3Header = headers[ 2 ]
-			if (IsValid( player ))
+			if ( IsValid( player ) )
 			{
-				if( Playlist() == ePlaylists.fs_dm_oddball || Playlist() == ePlaylists.fs_haloMod_oddball )
+				if ( Playlist() == ePlaylists.fs_dm_oddball || Playlist() == ePlaylists.fs_haloMod_oddball )
 					playerScore3 = player.GetPlayerNetInt( "oddball_ballHeldTime" )
-				else if( Gamemode() == eGamemodes.fs_snd ) 
+				else if ( Gamemode() == eGamemodes.fs_snd )
 					playerScore3 = player.GetPlayerNetInt( "defused" )
-				else if( Playlist() == ePlaylists.fs_scenarios )
+				else if ( Playlist() == ePlaylists.fs_scenarios )
 					playerScore3 = player.GetPlayerNetInt( "FS_Scenarios_PlayerScore" )
 				else
 					playerScore3 = player.GetPlayerNetInt( "damage" )
@@ -807,16 +806,16 @@ void function UpdateScoreboardForGamemode( entity player, var rowRui, var scoreH
 
 		case 2:
 			playerScore2Header = headers[ 1 ]
-			if (IsValid( player ))
+			if ( IsValid( player ) )
 			{
-				if( Gamemode() == eGamemodes.CUSTOM_CTF )
+				if ( Gamemode() == eGamemodes.CUSTOM_CTF )
 					playerScore2 = player.GetPlayerNetInt( "returns" )
-				else if( Playlist() == ePlaylists.fs_lgduels_1v1 )
+				else if ( Playlist() == ePlaylists.fs_lgduels_1v1 )
 					playerScore2 = player.GetPlayerNetInt( "accuracy" )
-				else if( Gamemode() == eGamemodes.fs_snd ) 
+				else if ( Gamemode() == eGamemodes.fs_snd )
 					playerScore2 = player.GetPlayerNetInt( "planted" )
-				else if( Playlist() == ePlaylists.fs_scenarios )
-					playerScore2 = player.GetPlayerNetInt( "FS_Scenarios_MatchesWins")
+				else if ( Playlist() == ePlaylists.fs_scenarios )
+					playerScore2 = player.GetPlayerNetInt( "FS_Scenarios_MatchesWins" )
 				else
 					playerScore2 = player.GetPlayerNetInt( "deaths" )
 			}
@@ -826,10 +825,10 @@ void function UpdateScoreboardForGamemode( entity player, var rowRui, var scoreH
 			playerScore1Header = headers[ 0 ]
 			if ( IsValid( player ) )
 			{
-				if( Gamemode() == eGamemodes.CUSTOM_CTF )
+				if ( Gamemode() == eGamemodes.CUSTOM_CTF )
 					playerScore1 = player.GetPlayerNetInt( "captures" )
-				else if( Playlist() == ePlaylists.fs_scenarios )
-					playerScore1 = player.GetPlayerNetInt( "kills" ) //?
+				else if ( Playlist() == ePlaylists.fs_scenarios )
+					playerScore1 = player.GetPlayerNetInt( "kills" ) // ?
 				else
 					playerScore1 = player.GetPlayerNetInt( "kills" )
 			}
@@ -860,18 +859,18 @@ void function HideScoreboardMP()
 {
 	clGlobal.levelEnt.Signal( "ShutDownScoreboardRefresh" )
 
-	foreach( void functionref() callbackFunc in file.scoreboardCallbacks_OnHiding )
+	foreach ( void functionref() callbackFunc in file.scoreboardCallbacks_OnHiding )
 		callbackFunc()
 
-	//if ( file.hasFocus )
-		//HudInput_PopContext()
-	
+	// if ( file.hasFocus )
+	// HudInput_PopContext()
+
 	Hud_SetVisible( file.backgroundCustom, false )
 	Hud_SetVisible( file.titleCustom, false )
 	Hud_SetVisible( file.hintCustom, false )
 
 	ScoreboardFadeOut()
-	
+
 	wait 0.1
 
 	file.hasFocus = false
@@ -943,10 +942,10 @@ bool function ScoreboardInputMP( int key )
 	unreachable
 }
 
-//var function ClScoreboardMp_GetGameTypeDescElem()
-//{
-//	return file.header.gametypeDesc
-//}
+// var function ClScoreboardMp_GetGameTypeDescElem()
+// {
+// 	return file.header.gametypeDesc
+// }
 
 bool function UseSingleTeamScoreboard()
 {
@@ -957,7 +956,7 @@ bool function UseOnlyMyTeamScoreboard()
 {
 	// bool scoreboard_onlyMyTeam = bool( GetCurrentPlaylistVarInt( "scoreboard_onlyMyTeam", 0 ) )
 	// if ( scoreboard_onlyMyTeam )
-		// return true
+	// return true
 
 	return false
 }
@@ -980,15 +979,15 @@ void function ScoreboardSelectPrevPlayer( entity player )
 	file.selectedPlayer = file.prevPlayer
 }
 
-//var function GetScoreBoardFooterRui()
-//{
-//	return Hud_GetRui( file.footer )
-//}
+// var function GetScoreBoardFooterRui()
+// {
+// 	return Hud_GetRui( file.footer )
+// }
 
-//void function SetScoreboardUpdateCallback( void functionref( entity, var ) func )
-//{
-//	file.scoreboardUpdateCallback = func
-//}
+// void function SetScoreboardUpdateCallback( void functionref( entity, var ) func )
+// {
+// 	file.scoreboardUpdateCallback = func
+// }
 
 void function AddScoreboardCallback_OnShowing( void functionref() func )
 {
@@ -999,7 +998,6 @@ void function AddScoreboardCallback_OnHiding( void functionref() func )
 {
 	file.scoreboardCallbacks_OnHiding.append( func )
 }
-
 
 void function ScoreboardProfile( entity player )
 {

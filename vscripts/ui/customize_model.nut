@@ -3,7 +3,7 @@ global function CustomizeModel_Init
 global function CustomizeModelButton_UpdateAndMarkForUpdating
 global function CustomizeModelButton_UnmarkForUpdating
 
-//global function CustomizeMenus_IsSelectedItemOwned
+// global function CustomizeMenus_IsSelectedItemOwned
 global function CustomizeModelMenus_IsFocusedItem
 global function CustomizeModelMenus_IsFocusedItemParentItemLocked
 global function CustomizeModelMenus_IsFocusedItemEquippable
@@ -16,34 +16,33 @@ global function ActionModelButton_OnClick
 
 struct CustomizeModelButtonContext
 {
-	int                 index
-	var                 button
-	string               usedAsset
-    array<string>        assets
-	//bool          showTooltip
+	int index
+	var button
+	string usedAsset
+	array<string> assets
+	// bool          showTooltip
 
-	void functionref( string )                               previewItemCb = null
-	void functionref( string, void functionref() proceedCb)  confirmationFunc = null
+	void functionref( string ) previewItemCb = null
+	void functionref( string, void functionref() proceedCb ) confirmationFunc = null
 }
 
 struct FileStruct_LifetimeLevel
 {
 	table<var, CustomizeModelButtonContext> activeCustomizeButtons = {}
-	var                                actionButton = null
-	CustomizeModelButtonContext ornull      actionContext
-    string                              currentEquipped
+	var actionButton = null
+	CustomizeModelButtonContext ornull actionContext
+	string currentEquipped
 
 	bool isUnlockOperationActive = false
 }
 
 FileStruct_LifetimeLevel& fileLevel
 
-
-/////////////////////////
-/////////////////////////
-//// Initialiszation ////
-/////////////////////////
-/////////////////////////
+// ///////////////////////
+// ///////////////////////
+// // Initialiszation ////
+// ///////////////////////
+// ///////////////////////
 void function CustomizeModel_Init()
 {
 	FileStruct_LifetimeLevel newFileLevel
@@ -52,36 +51,28 @@ void function CustomizeModel_Init()
 	AddUICallback_InputModeChanged( OnInputModeChanged )
 }
 
-
 void function OnInputModeChanged( bool controllerModeActive )
 {
 	UpdateActionButton()
 }
 
-
-//////////////////////////
-//////////////////////////
-//// Global functions ////
-//////////////////////////
-//////////////////////////
-void function CustomizeModelButton_UpdateAndMarkForUpdating( 
-		var button,
-		array<string> assets,
-		string usedAsset,
-		void functionref( string ) previewItemCb,
-		void functionref( string, void functionref() proceedCb) confirmationFunc
-	)
+// ////////////////////////
+// ////////////////////////
+// // Global functions ////
+// ////////////////////////
+// ////////////////////////
+void function CustomizeModelButton_UpdateAndMarkForUpdating( var button, array<string> assets, string usedAsset, void functionref( string ) previewItemCb, void functionref( string, void functionref() proceedCb ) confirmationFunc )
 {
-	Assert( !(button in fileLevel.activeCustomizeButtons) )
+	Assert( !( button in fileLevel.activeCustomizeButtons ) )
 
 	CustomizeModelButtonContext cbc
 	cbc.index = fileLevel.activeCustomizeButtons.len()
 	cbc.button = button
 	cbc.usedAsset = usedAsset
-    cbc.assets = assets
+	cbc.assets = assets
 	cbc.previewItemCb = previewItemCb
 	cbc.confirmationFunc = confirmationFunc
-	fileLevel.activeCustomizeButtons[button] <- cbc
+	fileLevel.activeCustomizeButtons[ button ] <- cbc
 
 	Hud_AddEventHandler( button, UIE_CLICK, CustomizeModelButton_OnClick )
 	Hud_AddEventHandler( button, UIE_CLICKRIGHT, CustomizeModelButton_OnRightClick )
@@ -90,13 +81,12 @@ void function CustomizeModelButton_UpdateAndMarkForUpdating(
 	UpdateCustomizeItemButton( cbc, true )
 }
 
-
 void function CustomizeModelButton_UnmarkForUpdating( var button )
 {
 	Assert( button in fileLevel.activeCustomizeButtons )
-	CustomizeModelButtonContext cbc = fileLevel.activeCustomizeButtons[button]
+	CustomizeModelButtonContext cbc = fileLevel.activeCustomizeButtons[ button ]
 
-	delete fileLevel.activeCustomizeButtons[button]
+	delete fileLevel.activeCustomizeButtons[ button ]
 
 	Hud_RemoveEventHandler( button, UIE_CLICK, CustomizeModelButton_OnClick )
 	Hud_RemoveEventHandler( button, UIE_CLICKRIGHT, CustomizeModelButton_OnRightClick )
@@ -105,7 +95,7 @@ void function CustomizeModelButton_UnmarkForUpdating( var button )
 
 bool function CustomizeModelMenus_IsFocusedItem()
 {
-	foreach( var button, CustomizeModelButtonContext cbc in fileLevel.activeCustomizeButtons )
+	foreach ( var button, CustomizeModelButtonContext cbc in fileLevel.activeCustomizeButtons )
 	{
 		if ( Hud_IsFocused( button ) )
 			return true
@@ -114,21 +104,20 @@ bool function CustomizeModelMenus_IsFocusedItem()
 	return false
 }
 
-
 bool function CustomizeModelMenus_IsFocusedItemEquippable()
 {
 	if ( !GRX_IsInventoryReady() )
 		return false
 
-	foreach( var button, CustomizeModelButtonContext cbc in fileLevel.activeCustomizeButtons )
+	foreach ( var button, CustomizeModelButtonContext cbc in fileLevel.activeCustomizeButtons )
 	{
 		if ( Hud_IsFocused( button ) )
 		{
-			//bool isOwned = GRX_IsItemOwnedByPlayer( cbc.itemFlavor )
+			// bool isOwned = GRX_IsItemOwnedByPlayer( cbc.itemFlavor )
 
 			bool isEquipped = fileLevel.currentEquipped == cbc.usedAsset
 
-            printl("ISEQUIPPED: " + isEquipped)
+			printl( "ISEQUIPPED: " + isEquipped )
 
 			return !isEquipped
 		}
@@ -137,35 +126,33 @@ bool function CustomizeModelMenus_IsFocusedItemEquippable()
 	return false
 }
 
-
 bool function CustomizeModelMenus_IsFocusedItemUnlocked()
 {
 	return true
 }
-
 
 bool function CustomizeModelMenus_IsFocusedItemLocked()
 {
 	return false
 }
 
-
 bool function CustomizeModelMenus_IsFocusedItemParentItemLocked()
 {
 	return false
 }
-
 
 bool function IsParentItemOwned( CustomizeModelButtonContext cbc )
 {
 	return true
 }
 
-
 void function CustomizeModelMenus_SetActionButton( var button )
 {
 	if ( button != null )
-		Assert( fileLevel.actionButton == null, "CustomizeMenus_SetActionButton() passed a non-null value when fileLevel.actionButton wasn't null. This likely means some script isn't clearing it when it should." )
+		Assert(
+			fileLevel.actionButton == null,
+			"CustomizeMenus_SetActionButton() passed a non-null value when fileLevel.actionButton wasn't null. This likely means some script isn't clearing it when it should."
+		)
 
 	if ( fileLevel.actionButton != null )
 		Hud_RemoveEventHandler( fileLevel.actionButton, UIE_CLICK, ActionModelButton_OnClick )
@@ -178,24 +165,22 @@ void function CustomizeModelMenus_SetActionButton( var button )
 	UpdateActionButton()
 }
 
-
-///////////////////
-///////////////////
-//// Internals ////
-///////////////////
-///////////////////
+// /////////////////
+// /////////////////
+// // Internals ////
+// /////////////////
+// /////////////////
 void function CustomizeModelButton_OnClick( var button )
 {
-	CustomizeModelButtonContext cbc = fileLevel.activeCustomizeButtons[button]
+	CustomizeModelButtonContext cbc = fileLevel.activeCustomizeButtons[ button ]
 	CustomizeModelMenus_UpdateActionContext( button )
 	PlayPreviewSound()
 	PreviewCustomizeButtonItem( cbc )
 }
 
-
 void function CustomizeModelButton_OnRightClick( var button )
 {
-	CustomizeModelButtonContext cbc = fileLevel.activeCustomizeButtons[button]
+	CustomizeModelButtonContext cbc = fileLevel.activeCustomizeButtons[ button ]
 
 	if ( cbc.assets.len() > 1 )
 	{
@@ -213,16 +198,16 @@ void function CustomizeModelButton_OnRightClick( var button )
 	CustomizeModelButton_OnRightOrDoubleClick( button )
 }
 
-
 void function CustomizeModelButton_OnRightOrDoubleClick( var button )
 {
-	CustomizeModelButtonContext cbc = fileLevel.activeCustomizeButtons[button]
+	CustomizeModelButtonContext cbc = fileLevel.activeCustomizeButtons[ button ]
 	CustomizeModelMenus_UpdateActionContext( button )
 	PreviewCustomizeButtonItem( cbc )
 	EquipCustomizeButtonItemOrShowSlotPickerDialogOrShowUnlockDialog( cbc )
 }
 
-void function CustomizeModelMenus_Equip(string toEquip) {
+void function CustomizeModelMenus_Equip( string toEquip )
+{
 	fileLevel.currentEquipped = toEquip
 }
 
@@ -230,7 +215,7 @@ void function PreviewCustomizeButtonItem( CustomizeModelButtonContext cbc )
 {
 	Hud_SetNew( cbc.button, false )
 
-	foreach( var b, CustomizeModelButtonContext cbcIter in fileLevel.activeCustomizeButtons )
+	foreach ( var b, CustomizeModelButtonContext cbcIter in fileLevel.activeCustomizeButtons )
 		Hud_SetSelected( b, cbc == cbcIter )
 
 	if ( cbc.previewItemCb != null )
@@ -240,24 +225,20 @@ void function PreviewCustomizeButtonItem( CustomizeModelButtonContext cbc )
 	CustomizeModelMenus_UpdateActionContext( cbc.button )
 }
 
-
 void function EquipCustomizeButtonItemOrShowSlotPickerDialogOrShowUnlockDialog( CustomizeModelButtonContext cbc )
 {
 	PlayerClickedToEquipThing( cbc )
 }
-
 
 void function PlayerClickedToEquipThing( CustomizeModelButtonContext cbc )
 {
 	PlayerClickedToEquipThing_Part1_UnlockDialog( cbc )
 }
 
-
 void function PlayerClickedToEquipThing_Part1_UnlockDialog( CustomizeModelButtonContext cbc )
 {
 	PlayerClickedToEquipThing_Part2_SlotPicker( cbc )
 }
-
 
 void function PlayerClickedToEquipThing_Part2_SlotPicker( CustomizeModelButtonContext cbc )
 {
@@ -268,25 +249,28 @@ void function PlayerClickedToEquipThing_Part3_ConfirmationDialog( CustomizeModel
 {
 	if ( cbc.confirmationFunc != null )
 	{
-		cbc.confirmationFunc( cbc.usedAsset, void function() : ( cbc, to, slotIndex ) {
-			PlayerClickedToEquipThing_Part4_DoIt( cbc, to, slotIndex )
-		} )
+		cbc.confirmationFunc(
+			cbc.usedAsset,
+			void function() : ( cbc, to, slotIndex )
+			{
+				PlayerClickedToEquipThing_Part4_DoIt( cbc, to, slotIndex )
+			}
+		)
 		return
 	}
 
 	PlayerClickedToEquipThing_Part4_DoIt( cbc, to, slotIndex )
 }
 
-
 void function PlayerClickedToEquipThing_Part4_DoIt( CustomizeModelButtonContext cbc, string to, int slotIndex )
 {
 	fileLevel.currentEquipped = to
-	foreach(key, value in fileLevel.activeCustomizeButtons) {
-		UpdateCustomizeItemButton(value, false)
+	foreach ( key, value in fileLevel.activeCustomizeButtons )
+	{
+		UpdateCustomizeItemButton( value, false )
 	}
 	PlayEquipSound()
 }
-
 
 void function PlayPreviewSound()
 {
@@ -300,28 +284,27 @@ void function PlayEquipSound()
 	EmitUISound( sound )
 }
 
-
 void function UpdateCustomizeItemButton( CustomizeModelButtonContext cbc, bool justAdded )
 {
 	var rui = Hud_GetRui( cbc.button )
 
 	// Name, icon and quality
-	string name = Localize(cbc.usedAsset)
+	string name = Localize( cbc.usedAsset )
 	int quality = 0
 
 	RuiSetString( rui, "buttonText", name )
-	RuiSetImage( rui, "buttonImage",  $"" )
+	RuiSetImage( rui, "buttonImage", $"" )
 	RuiSetInt( rui, "quality", quality )
-	RuiSetImage( rui, "sourceIcon",  $"" )
+	RuiSetImage( rui, "sourceIcon", $"" )
 
 	// Tooltip
-	//if ( cbc.showTooltip )
-	//{
-	//	ToolTipData toolTipData
-	//	toolTipData.titleText = Localize( ItemFlavor_GetName( cbc.itemFlavor ) )
-	//	//toolTipData.descText = ""
-	//	Hud_SetToolTipData( cbc.button, toolTipData )
-	//}
+	// if ( cbc.showTooltip )
+	// {
+	// 	ToolTipData toolTipData
+	// 	toolTipData.titleText = Localize( ItemFlavor_GetName( cbc.itemFlavor ) )
+	// 	//toolTipData.descText = ""
+	// 	Hud_SetToolTipData( cbc.button, toolTipData )
+	// }
 
 	// Newness
 	// todo(dw): make new and locked mutually exclusive
@@ -344,9 +327,8 @@ void function UpdateCustomizeItemButton( CustomizeModelButtonContext cbc, bool j
 	bool isOwned = true
 
 	Hud_SetLocked( cbc.button, !isOwned )
-	//RuiSetBool( rui, "isOwned", isOwned )
+	// RuiSetBool( rui, "isOwned", isOwned )
 }
-
 
 void function UpdateAllCurrentCustomizeItemButtons()
 {
@@ -362,19 +344,17 @@ void function UpdateAllCurrentCustomizeItemButtons()
 	UpdateActionButton()
 }
 
-
 void function OnLoadoutSlotContentsChanged( EHI playerEHI, ItemFlavor contents )
 {
 	UpdateAllCurrentCustomizeItemButtons()
 	UpdateActionButton()
 }
 
-
 void function CustomizeModelMenus_UpdateActionContext( var button )
 {
 	if ( button in fileLevel.activeCustomizeButtons )
 	{
-		fileLevel.actionContext = fileLevel.activeCustomizeButtons[button]
+		fileLevel.actionContext = fileLevel.activeCustomizeButtons[ button ]
 	}
 	else
 	{
@@ -384,7 +364,7 @@ void function CustomizeModelMenus_UpdateActionContext( var button )
 			{
 				if ( Hud_IsSelected( b ) )
 				{
-					fileLevel.actionContext = fileLevel.activeCustomizeButtons[b]
+					fileLevel.actionContext = fileLevel.activeCustomizeButtons[ b ]
 					break
 				}
 			}
@@ -393,16 +373,14 @@ void function CustomizeModelMenus_UpdateActionContext( var button )
 		fileLevel.actionContext = null
 	}
 
-	//printt( "Set context:", ItemFlavor_GetHumanReadableRef( expect CustomizeModelButtonContext( fileLevel.actionContext ).itemFlavor ) )
+	// printt( "Set context:", ItemFlavor_GetHumanReadableRef( expect CustomizeModelButtonContext( fileLevel.actionContext ).itemFlavor ) )
 	UpdateActionButton()
 }
-
 
 CustomizeModelButtonContext ornull function GetActionContext()
 {
 	return fileLevel.actionContext
 }
-
 
 void function ActionModelButton_OnClick( var button )
 {
@@ -411,16 +389,13 @@ void function ActionModelButton_OnClick( var button )
 		return
 
 	expect CustomizeModelButtonContext( cbc )
-
-//	EquipCustomizeButtonItemOrShowSlotPickerDialogOrShowUnlockDialog( cbc )
+	// 	EquipCustomizeButtonItemOrShowSlotPickerDialogOrShowUnlockDialog( cbc )
 }
-
 
 bool function IsItemInCBCEquipped( CustomizeModelButtonContext cbc )
 {
 	return cbc.usedAsset == fileLevel.currentEquipped
 }
-
 
 void function UpdateActionButton()
 {
@@ -435,12 +410,12 @@ void function UpdateActionButton()
 	}
 
 	expect CustomizeModelButtonContext( cbc )
-	//ItemFlavor item = cbc.itemFlavor
+	// ItemFlavor item = cbc.itemFlavor
 
 	bool isParentItemOwned = IsParentItemOwned( cbc )
-	bool isOwned           = true
-	bool isEquipped        = IsItemInCBCEquipped( cbc )
-	bool isVisible         = !isParentItemOwned || !isOwned || (isOwned && !isEquipped)
+	bool isOwned = true
+	bool isEquipped = IsItemInCBCEquipped( cbc )
+	bool isVisible = !isParentItemOwned || !isOwned || ( isOwned && !isEquipped )
 
 	Hud_SetVisible( fileLevel.actionButton, isVisible )
 
@@ -450,7 +425,7 @@ void function UpdateActionButton()
 	string buttonText
 	bool controllerActive = IsControllerModeActive()
 
-    buttonText = controllerActive ? "#X_BUTTON_EQUIP" : "#EQUIP"
+	buttonText = controllerActive ? "#X_BUTTON_EQUIP" : "#EQUIP"
 
 	HudElem_SetRuiArg( fileLevel.actionButton, "centerText", buttonText )
 }

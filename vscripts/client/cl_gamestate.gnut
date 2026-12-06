@@ -59,24 +59,24 @@ global enum ePlayerStatusType
 struct PilotTitanStatus
 {
 	int playerCount
-	int[8] slotTypes
+	int[ 8 ] slotTypes
 }
 
 global enum sbflag
 {
-	SKIP_STANDARD_UPDATE = (1<<0),
+	SKIP_STANDARD_UPDATE = ( 1 << 0 ),
 	_count = 1
 }
 
 struct
 {
-	var  gamestateRui
+	var gamestateRui
 	bool gameStateRuiCreated = false
-	var  letterBoxRui = null
+	var letterBoxRui = null
 	bool thirtySecondWarningDone = false
 
 	void functionref( var ) gameModeScoreBarUpdateRules
-	array< void functionref() > onScoreboardCreatedFuncs
+	array<void functionref()> onScoreboardCreatedFuncs
 	int gameModeScoreBarUpdateFlags = 0
 
 	table<int, PilotTitanStatus> pilotTitanStatus
@@ -89,15 +89,12 @@ struct
 	asset gameStateFullmapRuiAsset = $""
 } file
 
-const DEV_COUNTDOWNTIMER = 0//turn on to see the countdown timer to match starts - helps with lining up intros
-
-
-
+const DEV_COUNTDOWNTIMER = 0 // turn on to see the countdown timer to match starts - helps with lining up intros
 
 void function ClGameState_Init()
 {
 	RegisterServerVarChangeCallback( "gameState", ClGameState_Changed )
-	//RegisterServerVarChangeCallback( "badRepPresent", UpdateScoreboardBadRepPresentMessage )
+	// RegisterServerVarChangeCallback( "badRepPresent", UpdateScoreboardBadRepPresentMessage )
 	AddOnSpectatorTargetChangedCallback( GameState_SpectatorTargetChanged )
 
 	AddCallback_OnClientScriptInit( ClGameState_AddClient )
@@ -141,136 +138,136 @@ void function Hud_SetModeEmblem()
 }
 
 void function SetCommonScoreRUIVars( var rui )
-{	
+{
 	if ( Gamemode() != eGamemodes.SURVIVAL || Playlist() == ePlaylists.survival_solos )
 	{
 		RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
 		RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ALIVE" )
 		RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ALIVE" )
-		
+
 		int pl = Playlist()
 
-		if( Flowstate_IsHaloMode() )
+		if ( Flowstate_IsHaloMode() )
 			RuiSetString( rui, "gameModeString", "HALO SLAYER" )
-			
-		switch( pl )
+
+		switch ( pl )
 		{
 			case ePlaylists.winterexpress:
-			RuiSetString( rui, "gameModeString", "WINTER EXPRESS" )
-			RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
-			break
+				RuiSetString( rui, "gameModeString", "WINTER EXPRESS" )
+				RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
+				break
 
 			case ePlaylists.fs_1v1_coaching:
-			RuiSetString( rui, "gameModeString", "FS 1v1 COACHING" )
-			RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
-			break
-			
+				RuiSetString( rui, "gameModeString", "FS 1v1 COACHING" )
+				RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
+				break
+
 			case ePlaylists.fs_1v1:
-			RuiSetString( rui, "gameModeString", "FS 1v1" )
-			RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
-			break
+				RuiSetString( rui, "gameModeString", "FS 1v1" )
+				RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
+				break
 
 			case ePlaylists.fs_lgduels_1v1:
-			RuiSetString( rui, "gameModeString", "FS LGDUELS" )
-			RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
-			break
-			
-			case ePlaylists.fs_scenarios:
-			// RuiSetString( rui, "gameModeString", "FS ZONE WARS" )
-			// RuiSetString( rui, "squadsRemainingTextSingular", "ENEMY ALIVE" )
-			// RuiSetString( rui, "squadsRemainingTextPlural", "ENEMIES ALIVE" )
-			break
-			
-			case ePlaylists.fs_movementgym:
-			RuiSetString( rui, "gameModeString", "FS MOVEMENT GYM" )
-			break
-			
-			case ePlaylists.fs_dm:
-			RuiSetString( rui, "gameModeString", "FS DEATHMATCH" )
-			break
-			
-			case ePlaylists.fs_realistic_ttv:
-			RuiSetString( rui, "gameModeString", "FS REALISTIC TTV" )
-			break
-			
-			case ePlaylists.survival_solos:
-			RuiSetString( rui, "gameModeString", "APEX SOLOS" )
-			break
+				RuiSetString( rui, "gameModeString", "FS LGDUELS" )
+				RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
+				break
 
-			case ePlaylists.fs_haloMod_ctf:	
-			RuiSetString( rui, "gameModeString", "HALO CTF" )
-			RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
-			RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ALIVE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ALIVE" )
-			RuiSetVisible(rui, true)
-			break
-			
-			case ePlaylists.fs_haloMod_oddball:	
-			RuiSetString( rui, "gameModeString", "HALO ODDBALL" )
-			RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
-			RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ALIVE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ALIVE" )
-			RuiSetVisible(rui, true)
-			break
-		
+			case ePlaylists.fs_scenarios:
+				// RuiSetString( rui, "gameModeString", "FS ZONE WARS" )
+				// RuiSetString( rui, "squadsRemainingTextSingular", "ENEMY ALIVE" )
+				// RuiSetString( rui, "squadsRemainingTextPlural", "ENEMIES ALIVE" )
+				break
+
+			case ePlaylists.fs_movementgym:
+				RuiSetString( rui, "gameModeString", "FS MOVEMENT GYM" )
+				break
+
+			case ePlaylists.fs_dm:
+				RuiSetString( rui, "gameModeString", "FS DEATHMATCH" )
+				break
+
+			case ePlaylists.fs_realistic_ttv:
+				RuiSetString( rui, "gameModeString", "FS REALISTIC TTV" )
+				break
+
+			case ePlaylists.survival_solos:
+				RuiSetString( rui, "gameModeString", "APEX SOLOS" )
+				break
+
+			case ePlaylists.fs_haloMod_ctf:
+				RuiSetString( rui, "gameModeString", "HALO CTF" )
+				RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
+				RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ALIVE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ALIVE" )
+				RuiSetVisible( rui, true )
+				break
+
+			case ePlaylists.fs_haloMod_oddball:
+				RuiSetString( rui, "gameModeString", "HALO ODDBALL" )
+				RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
+				RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ALIVE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ALIVE" )
+				RuiSetVisible( rui, true )
+				break
+
 			case ePlaylists.fs_dm_fast_instagib:
-			RuiSetString( rui, "gameModeString", "CAFE'S INSTAGIB" )
-			RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
-			RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ALIVE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ALIVE" )
-			RuiSetVisible(rui, true)
-			break
+				RuiSetString( rui, "gameModeString", "CAFE'S INSTAGIB" )
+				RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
+				RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ALIVE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ALIVE" )
+				RuiSetVisible( rui, true )
+				break
 
 			case ePlaylists.fs_infected:
-			RuiSetString( rui, "gameModeString", "FS INFECTED" )
-			RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
-			RuiSetString( rui, "squadsRemainingTextSingular", "#SHADOW_SQUAD_PLAYERS_REMAIN" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "#SHADOW_SQUAD_PLAYERS_REMAIN" )
-			RuiSetString( rui, "squadsRemaining2TextSingular", "INFECTED" )
-			RuiSetString( rui, "squadsRemaining2TextPlural", "INFECTED" )
-			break
-			
+				RuiSetString( rui, "gameModeString", "FS INFECTED" )
+				RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
+				RuiSetString( rui, "squadsRemainingTextSingular", "#SHADOW_SQUAD_PLAYERS_REMAIN" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "#SHADOW_SQUAD_PLAYERS_REMAIN" )
+				RuiSetString( rui, "squadsRemaining2TextSingular", "INFECTED" )
+				RuiSetString( rui, "squadsRemaining2TextPlural", "INFECTED" )
+				break
+
 			case ePlaylists.fs_prophunt:
-			RuiSetString( rui, "gameModeString", "FS PROPHUNT" )
-			RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
-			RuiSetString( rui, "squadsRemainingTextSingular", "PROP ALIVE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PROPS ALIVE" )
-			RuiSetVisible(rui, true)
-			break
-			
+				RuiSetString( rui, "gameModeString", "FS PROPHUNT" )
+				RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
+				RuiSetString( rui, "squadsRemainingTextSingular", "PROP ALIVE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PROPS ALIVE" )
+				RuiSetVisible( rui, true )
+				break
+
 			case ePlaylists.fs_duckhunt:
-			RuiSetString( rui, "gameModeString", "FS DUCKHUNT" )
-			RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
-			RuiSetString( rui, "squadsRemainingTextSingular", "DUCK ALIVE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "DUCKS ALIVE" )
-			RuiSetVisible(rui, true)	
-			break
-				
+				RuiSetString( rui, "gameModeString", "FS DUCKHUNT" )
+				RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
+				RuiSetString( rui, "squadsRemainingTextSingular", "DUCK ALIVE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "DUCKS ALIVE" )
+				RuiSetVisible( rui, true )
+				break
+
 			case ePlaylists.fs_snd:
-			RuiSetString( rui, "gameModeString", "SEARCH AND DESTROY" )
-			RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
-			RuiSetString( rui, "squadsRemainingTextSingular", "ENEMY ALIVE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "ENEMIES ALIVE" )
-			RuiSetVisible(rui, true)	
-			break
-	
+				RuiSetString( rui, "gameModeString", "SEARCH AND DESTROY" )
+				RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
+				RuiSetString( rui, "squadsRemainingTextSingular", "ENEMY ALIVE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "ENEMIES ALIVE" )
+				RuiSetVisible( rui, true )
+				break
+
 			case ePlaylists.custom_ctf:
-			RuiSetString( rui, "gameModeString", "CAPTURE THE FLAG" )
-			RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
-			RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
-			RuiSetVisible(rui, true)
-			break
-			
+				RuiSetString( rui, "gameModeString", "CAPTURE THE FLAG" )
+				RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
+				RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ONLINE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ONLINE" )
+				RuiSetVisible( rui, true )
+				break
+
 			case ePlaylists.flowstate_pkknockback:
-			RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ALIVE" )
-			RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ALIVE" )
-			RuiSetString( rui, "gameModeString", "KNOCKBACK KNOCKOUT" )
-			break
+				RuiSetString( rui, "squadsRemainingTextSingular", "PLAYER ALIVE" )
+				RuiSetString( rui, "squadsRemainingTextPlural", "PLAYERS ALIVE" )
+				RuiSetString( rui, "gameModeString", "KNOCKBACK KNOCKOUT" )
+				break
 		}
 	}
 	else
@@ -291,14 +288,16 @@ void function SetCommonScoreRUIVars( var rui )
 		RuiSetInt( rui, "livingPlayerCountMin", 10 )
 		RuiSetString( rui, "squadsRemainingTextSingular", "#SURVIVAL_SQUADS_REMAIN" )
 		RuiSetString( rui, "squadsRemainingTextPlural", "#SURVIVAL_SQUADS_REMAIN" )
-		
-		if( Playlist() == ePlaylists.survival )
+
+		if ( Playlist() == ePlaylists.survival )
 		{
 			RuiSetString( rui, "gameModeString", "APEX" )
-		} else if( Playlist() == ePlaylists.survival_duos )
+		}
+		else if ( Playlist() == ePlaylists.survival_duos )
 		{
 			RuiSetString( rui, "gameModeString", "APEX DUOS" )
-		} else if( Playlist() == ePlaylists.fs_haloMod_survival )
+		}
+		else if ( Playlist() == ePlaylists.fs_haloMod_survival )
 		{
 			RuiSetString( rui, "gameModeString", "FS Halo BR" )
 		}
@@ -316,24 +315,21 @@ void function UpdateCommonScoreRuiTracking( var rui, entity player )
 	RuiTrackInt( rui, "killCount", player, RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( "kills" ) )
 	RuiSetBool( rui, "shouldDisplayLivingPlayerCount", false )
 
-	if( Playlist() != ePlaylists.fs_scenarios && Gamemode() != eGamemodes.WINTEREXPRESS )
+	if ( Playlist() != ePlaylists.fs_scenarios && Gamemode() != eGamemodes.WINTEREXPRESS )
 		RuiTrackInt( rui, "playerObservedCount", player, RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( "damage" ) )
 	// else
-		// RuiTrackInt( rui, "playerObservedCount", player, RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( "playerObservedCount" ) )
-	
+	// RuiTrackInt( rui, "playerObservedCount", player, RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( "playerObservedCount" ) )
 
 	RuiTrackBool( rui, "hasDeathFieldImmunity", player, RUI_TRACK_SCRIPT_NETWORK_VAR_BOOL, GetNetworkedVariableIndex( "hasDeathFieldImmunity" ) )
 
 	if ( IsRankedGame() )
 		RuiTrackInt( rui, "assistCount", player, RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( "assists" ) )
-		
-
 }
 
-void function SND_ForceUpdateObservedCount(int newObservedCount)
+void function SND_ForceUpdateObservedCount( int newObservedCount )
 {
 	var rui = file.gamestateRui
-	
+
 	RuiSetInt( rui, "playerObservedCount", newObservedCount )
 }
 
@@ -359,10 +355,9 @@ void function ClGameState_SetInfoStatusText( string statusText )
 		RuiSetString( file.gamestateRui, "statusText", Localize( statusText ) )
 }
 
-
 asset function GetGameStateAsset()
 {
-	if ( file.gameStateRuiAsset != $"" ) //Gamemodes should set this by calling ClGameState_RegisterGameStateAsset in their init script
+	if ( file.gameStateRuiAsset != $"" ) // Gamemodes should set this by calling ClGameState_RegisterGameStateAsset in their init script
 		return file.gameStateRuiAsset
 
 	return $"ui/gamestate_info.rpak"
@@ -386,7 +381,6 @@ void function ClGameState_RegisterGameStateFullmapAsset( asset gameStateFullmapA
 	file.gameStateFullmapRuiAsset = gameStateFullmapAsset
 }
 
-
 void function ClGameState_AddClient( entity player )
 {
 	player.cv.scoreboardBadRepPresentMessage <- HudElement( "ScoreboardBadRepPresentMessage", HudElement( "Scoreboard" ) )
@@ -396,14 +390,12 @@ void function ClGameState_AddClient( entity player )
 	#else
 		player.cv.scoreboardBadRepPresentMessage.SetText( "#ASTERISK_BAD_REPUTATION" )
 	#endif
-	
 	// player.cv.hudCheaterMessage <- HudElement( "HudCheaterMessage" )
 	// if ( !Durango_IsDurango() && !IsLobby() && player.HasBadReputation() )
-		// player.cv.hudCheaterMessage.Show()
+	// player.cv.hudCheaterMessage.Show()
 	// else
-		// player.cv.hudCheaterMessage.Hide()
+	// player.cv.hudCheaterMessage.Hide()
 }
-
 
 var function ClGameState_GetRui()
 {
@@ -411,7 +403,6 @@ var function ClGameState_GetRui()
 		return null
 	return file.gamestateRui
 }
-
 
 void function ClGameState_Think()
 {
@@ -453,16 +444,16 @@ void function ClGameState_Think()
 
 void function ClGameStateThink_Prematch( entity player )
 {
-	//string factionChoice = GetFactionChoice( player )
-	//ItemDisplayData displayData = GetItemDisplayData( factionChoice )
-	//asset factionLogo = displayData.image
-	//string factionTitle = displayData.name
+	// string factionChoice = GetFactionChoice( player )
+	// ItemDisplayData displayData = GetItemDisplayData( factionChoice )
+	// asset factionLogo = displayData.image
+	// string factionTitle = displayData.name
 	//
-	//var rui = ClGameState_GetRui()
-	//if ( rui != null )
-	//	RuiSetImage( rui, "factionImage", factionLogo )
+	// var rui = ClGameState_GetRui()
+	// if ( rui != null )
+	// 	RuiSetImage( rui, "factionImage", factionLogo )
 
-	//removing countdown timer all together
+	// removing countdown timer all together
 	if ( !DEV_COUNTDOWNTIMER )
 		return
 
@@ -487,17 +478,17 @@ void function ClGameStateThink_WaitingForPlayers( entity player )
 	int minPlayers = GetCurrentPlaylistVarInt( "min_players", 0 )
 	int expectedPlayers = maxint( minPlayers, allKnownPlayersCount )
 
-	if ( !("lastTimeRemaining" in player.cv) )
+	if ( !( "lastTimeRemaining" in player.cv ) )
 		player.cv.lastTimeRemaining <- null
 
 	float endTime = GetNV_PreGameStartTime()
 	if ( Time() <= endTime )
 	{
-		float timeRemainingFloat = (endTime - Time())
+		float timeRemainingFloat = ( endTime - Time() )
 		float timeRemaining = ceil( timeRemainingFloat )
 
-		//player.cv.waitingForPlayersDesc.SetText( "#HUD_WAITING_FOR_PLAYERS", connectedCount, expectedPlayers, timeRemaining )
-		//player.cv.waitingForPlayersDesc.Show()
+		// player.cv.waitingForPlayersDesc.SetText( "#HUD_WAITING_FOR_PLAYERS", connectedCount, expectedPlayers, timeRemaining )
+		// player.cv.waitingForPlayersDesc.Show()
 
 		if ( timeRemaining != player.cv.lastTimeRemaining )
 		{
@@ -508,8 +499,8 @@ void function ClGameStateThink_WaitingForPlayers( entity player )
 	}
 	else
 	{
-		//player.cv.waitingForPlayersDesc.SetText( "#HUD_WAITING_FOR_PLAYERS", connectedCount, expectedPlayers, "" )
-		//player.cv.waitingForPlayersDesc.Show()
+		// player.cv.waitingForPlayersDesc.SetText( "#HUD_WAITING_FOR_PLAYERS", connectedCount, expectedPlayers, "" )
+		// player.cv.waitingForPlayersDesc.Show()
 	}
 }
 
@@ -524,7 +515,7 @@ entity function GetTopCompetitor( int team )
 	entity topCompetitor
 	foreach ( player in players )
 	{
-		if ( !topCompetitor || (GameRules_GetTeamScore( player.GetTeam()) ) > GameRules_GetTeamScore( topCompetitor.GetTeam()) )
+		if ( !topCompetitor || ( GameRules_GetTeamScore( player.GetTeam() ) ) > GameRules_GetTeamScore( topCompetitor.GetTeam() ) )
 			topCompetitor = player
 	}
 
@@ -547,11 +538,11 @@ float function GetGameStateRoundEndTime()
 {
 	if ( IsRoundBased() )
 	{
-		float result = (expect float( level.nv.roundEndTime ))
+		float result = ( expect float( level.nv.roundEndTime ) )
 		return result
 	}
 
-	float result = (expect float( level.nv.gameEndTime ))
+	float result = ( expect float( level.nv.gameEndTime ) )
 	return result
 }
 
@@ -559,7 +550,7 @@ void function GameState_UpdateRuiRoundEndGameTime( var rui, string argName )
 {
 	float endTime = GetGameStateRoundEndTime()
 
-	if ( (endTime == 0.0) || (Time() > endTime) )
+	if ( ( endTime == 0.0 ) || ( Time() > endTime ) )
 		RuiSetGameTime( rui, argName, RUI_BADGAMETIME )
 	else
 		RuiSetGameTime( rui, argName, endTime )
@@ -631,15 +622,15 @@ string function GetTitanClass( entity titan )
 	return GetGlobalSettingsString( settingsName, "titanCharacterName" )
 }
 
-array< int > function GetPilotTitanStatusForTeam( int team, int teamSize )
+array<int> function GetPilotTitanStatusForTeam( int team, int teamSize )
 {
-	array< int > statusTypes
+	array<int> statusTypes
 	statusTypes.resize( teamSize, ePlayerStatusType.PTS_TYPE_NONE )
 	int playerIndex = 0
-	array< entity > teamPlayers = GetPlayerArrayOfTeam( team )
+	array<entity> teamPlayers = GetPlayerArrayOfTeam( team )
 	foreach ( teamPlayer in teamPlayers )
 	{
-		statusTypes[playerIndex] = GetPilotTitanStatusForPlayer( teamPlayer )
+		statusTypes[ playerIndex ] = GetPilotTitanStatusForPlayer( teamPlayer )
 		playerIndex++
 	}
 
@@ -686,21 +677,27 @@ int function GetPilotTitanStatusForPlayer( entity teamPlayer )
 					case "ion":
 						statusIndex = ePlayerStatusType.PTS_TYPE_ION
 						break
+
 					case "scorch":
 						statusIndex = ePlayerStatusType.PTS_TYPE_SCORCH
 						break
+
 					case "ronin":
 						statusIndex = ePlayerStatusType.PTS_TYPE_RONIN
 						break
+
 					case "tone":
 						statusIndex = ePlayerStatusType.PTS_TYPE_TONE
 						break
+
 					case "legion":
 						statusIndex = ePlayerStatusType.PTS_TYPE_LEGION
 						break
+
 					case "northstar":
 						statusIndex = ePlayerStatusType.PTS_TYPE_NORTHSTAR
 						break
+
 					case "vanguard":
 						statusIndex = ePlayerStatusType.PTS_TYPE_VANGUARD
 						break
@@ -738,8 +735,8 @@ void function ClGameStateThink_Postmatch( entity player )
 
 void function ClGameStateThink_SwitchingSides( entity player )
 {
-	//player.cv.vignette.SetColor( 0, 0, 0, 255 )
-	//player.cv.vignette.Show()
+	// player.cv.vignette.SetColor( 0, 0, 0, 255 )
+	// player.cv.vignette.Show()
 }
 
 bool function IsSonyMP()
@@ -774,7 +771,7 @@ void function ClGameState_Changed()
 	switch ( GetGameState() )
 	{
 		case eGameState.WaitingForCustomStart:
-			//player.cv.gamescomWaitTillReady.Show()
+			// player.cv.gamescomWaitTillReady.Show()
 			break
 
 		case eGameState.WaitingForPlayers:
@@ -789,20 +786,20 @@ void function ClGameState_Changed()
 
 			SetCrosshairPriorityState( crosshairPriorityLevel.PREMATCH, CROSSHAIR_STATE_HIDE_ALL )
 
-			//player.cv.waitingForPlayersDesc.HideOverTime( 0.25 )
-			//player.cv.waitingForPlayersLine.HideOverTime( 0.25 )
-			//player.cv.waitingForPlayersTimer.HideOverTime( 0.25 )
+			// player.cv.waitingForPlayersDesc.HideOverTime( 0.25 )
+			// player.cv.waitingForPlayersLine.HideOverTime( 0.25 )
+			// player.cv.waitingForPlayersTimer.HideOverTime( 0.25 )
 
 			if ( GetCurrentPlaylistVarInt( "prematch_letterbox_enabled", 0 ) == 1 )
 				file.letterBoxRui = RuiCreate( $"ui/letter_box.rpak", clGlobal.topoFullScreen, RUI_DRAW_HUD, 0 )
 
-			//player.cv.prematchTimer.SetAlpha( 255 )
-			//player.cv.prematchTimerGlow.SetAlpha( 255 )
-			//player.cv.prematchDesc.SetAlpha( 255 )
+			// player.cv.prematchTimer.SetAlpha( 255 )
+			// player.cv.prematchTimerGlow.SetAlpha( 255 )
+			// player.cv.prematchDesc.SetAlpha( 255 )
 
 			file.thirtySecondWarningDone = false
 
-			StopLocal1PDeathSound() //If you were watching your own kill replay, don't want this playing through till next round
+			StopLocal1PDeathSound() // If you were watching your own kill replay, don't want this playing through till next round
 
 			clGlobal.levelEnt.Signal( "AnnoucementPurge" )
 
@@ -810,12 +807,12 @@ void function ClGameState_Changed()
 
 		case eGameState.Playing:
 			ClearCrosshairPriority( crosshairPriorityLevel.PREMATCH )
-			//player.cv.vignette.HideOverTime( 0.25 )
+			// player.cv.vignette.HideOverTime( 0.25 )
 			if ( file.letterBoxRui != null )
 				RuiSetGameTime( file.letterBoxRui, "hideStartTime", Time() )
-			//player.cv.prematchTimer.HideOverTime( 0.25 )
-			//player.cv.prematchTimerGlow.HideOverTime( 0.25 )
-			//player.cv.prematchDesc.HideOverTime( 0.25 )
+			// player.cv.prematchTimer.HideOverTime( 0.25 )
+			// player.cv.prematchTimerGlow.HideOverTime( 0.25 )
+			// player.cv.prematchDesc.HideOverTime( 0.25 )
 
 			ShowScriptHUD( player )
 			break
@@ -835,13 +832,13 @@ void function ClGameState_Changed()
 			break
 
 		case eGameState.Epilogue:
-			//thread MainHud_Outro( level.nv.winningTeam )
+			// thread MainHud_Outro( level.nv.winningTeam )
 			break
 
 		case eGameState.SwitchingSides:
 
 			float announcementDuration = 7.0
-			if ( IsRoundWinningKillReplayEnabled() == true && ( !IsRoundBased() && IsSwitchSidesBased() ) ) //Ideally this should be a call to WillShowRoundWinningKillReplay(), but that's only available on the server
+			if ( IsRoundWinningKillReplayEnabled() == true && ( !IsRoundBased() && IsSwitchSidesBased() ) ) // Ideally this should be a call to WillShowRoundWinningKillReplay(), but that's only available on the server
 				announcementDuration = SWITCHING_SIDES_DELAY + ROUND_WINNING_KILL_REPLAY_TOTAL_LENGTH
 
 			AnnouncementData announcement = Announcement_Create( "#GameState_HALFTIME" )
@@ -885,13 +882,12 @@ void function ClGameState_Changed()
 			break
 
 		case eGameState.Postmatch:
-			//ShowScoreboard()
-			//wait for scoreboard to be up
+			// ShowScoreboard()
+			// wait for scoreboard to be up
 			delaythread( 1.5 ) ServerCallback_ResetMapSettings()
 			break
 	}
-
-	//UpdateIsSonyMP()
+	// UpdateIsSonyMP()
 }
 
 void function GameState_SpectatorTargetChanged( entity player, entity previousTarget, entity currentTarget )
@@ -922,22 +918,22 @@ void function SwitchingSides_Changed()
 
 void function SwitchingSides_Changed_threaded()
 {
-	//entity player = GetLocalViewPlayer()
+	// entity player = GetLocalViewPlayer()
 	//
-	//if ( level.nv.switchingSides )
-	//{
-	//	player.cv.halfTimeText.SetText( "Test - Switching Sides" )
-	//	player.cv.halfTimeText.Show()
-	//	wait 1.5
-	//}
-	//else
-	//{
-	//	player.cv.halfTimeText.Hide()
+	// if ( level.nv.switchingSides )
+	// {
+	// 	player.cv.halfTimeText.SetText( "Test - Switching Sides" )
+	// 	player.cv.halfTimeText.Show()
+	// 	wait 1.5
+	// }
+	// else
+	// {
+	// 	player.cv.halfTimeText.Hide()
 	//
-	//}
+	// }
 }
 
-//Note that RoundWinningKillReplay doesn't send imcTeamScore2 and militiaTeamScore2 overrides.
+// Note that RoundWinningKillReplay doesn't send imcTeamScore2 and militiaTeamScore2 overrides.
 void function ShowRoundScoresInAnnouncement( AnnouncementData announcement, float subtext2IconDelay, int ornull imcTeamScore2 = null, int ornull militiaTeamScore2 = null )
 {
 	entity player = GetLocalClientPlayer()
@@ -959,7 +955,7 @@ void function ShowRoundScoresInAnnouncement( AnnouncementData announcement, floa
 		rightIcon = TEAM_ICON_IMC
 	}
 
-	if ( level.nv.roundScoreLimitComplete == true ) //Generally this is never true except for modes with RoundWinningKillReplay enabled
+	if ( level.nv.roundScoreLimitComplete == true ) // Generally this is never true except for modes with RoundWinningKillReplay enabled
 	{
 		if ( friendlyTeam == level.nv.winningTeam )
 		{
@@ -975,8 +971,8 @@ void function ShowRoundScoresInAnnouncement( AnnouncementData announcement, floa
 		}
 	}
 
-	//Hack: GetTeamScore2 doesn't work mid-kill replay because we get the rewound values as opposed to the current values.
-	//Fix for R2 when we get the ability to flag certain values as "use current value instead of rewound value"
+	// Hack: GetTeamScore2 doesn't work mid-kill replay because we get the rewound values as opposed to the current values.
+	// Fix for R2 when we get the ability to flag certain values as "use current value instead of rewound value"
 	if ( imcTeamScore2 == null && militiaTeamScore2 == null )
 	{
 		Announcement_SetLeftText( announcement, "#GAMEMODE_JUST_THE_SCORE", GameRules_GetTeamScore2( friendlyTeam ) )
@@ -984,7 +980,7 @@ void function ShowRoundScoresInAnnouncement( AnnouncementData announcement, floa
 	}
 	else
 	{
-		Assert( imcTeamScore2 != null && militiaTeamScore2 != null ) //Don't have only one team with teamScore2 override
+		Assert( imcTeamScore2 != null && militiaTeamScore2 != null ) // Don't have only one team with teamScore2 override
 		if ( friendlyTeam == TEAM_IMC )
 		{
 			Announcement_SetLeftText( announcement, "#GAMEMODE_JUST_THE_SCORE", imcTeamScore2 )
@@ -1003,7 +999,7 @@ void function ShowRoundScoresInAnnouncement( AnnouncementData announcement, floa
 
 void function PlayRoundWonConversationWithAnnouncementDelay( float conversationDelay )
 {
-	WaitEndFrame() //Necessary so we don't get the AnnouncementPurge signal from the same announcement we are originating from
+	WaitEndFrame() // Necessary so we don't get the AnnouncementPurge signal from the same announcement we are originating from
 	clGlobal.levelEnt.EndSignal( "AnnoucementPurge" )
 
 	if ( conversationDelay > 0 )
@@ -1038,7 +1034,7 @@ void function UpdateChatHudLocationForTop3()
 	var height = hudElement.GetHeight()
 	var screenSize = Hud.GetScreenSize()
 	var position = hudElement.GetPos()
-	HudElement( "IngameTextChat" ).SetPos( position[0], -1 * ( screenSize[1] - ( height + screenSize[1] * 0.10 ) ) )
+	HudElement( "IngameTextChat" ).SetPos( position[ 0 ], -1 * ( screenSize[ 1 ] - ( height + screenSize[ 1 ] * 0.1 ) ) )
 }
 
 float function GetGameStartTime()
@@ -1056,7 +1052,6 @@ void function ClGameState_SetPilotTitanStatusCallback( int functionref( entity, 
 	file.pilotTitanStatusCallback = func
 }
 
-
 void function UpdateScoreBar( entity player )
 {
 	PerfStart( PerfIndexClient.ScoreBoardUpdate )
@@ -1066,8 +1061,8 @@ void function UpdateScoreBar( entity player )
 
 void function AddCallback_OnScoreboardCreated( void functionref() func )
 {
-	Assert( !file.onScoreboardCreatedFuncs.contains(func) )
-	file.onScoreboardCreatedFuncs.append(func)
+	Assert( !file.onScoreboardCreatedFuncs.contains( func ) )
+	file.onScoreboardCreatedFuncs.append( func )
 }
 
-//maxPlayerCount
+// maxPlayerCount

@@ -2,11 +2,10 @@ global function InitCardBadgesPanel
 
 struct
 {
-	var               panel
-	var               listPanel
+	var panel
+	var listPanel
 	array<ItemFlavor> cardBadgeList
 } file
-
 
 void function InitCardBadgesPanel( var panel )
 {
@@ -19,13 +18,23 @@ void function InitCardBadgesPanel( var panel )
 
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 	//
-	//AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK_LEGEND", "#X_BUTTON_UNLOCK_LEGEND", null, CustomizeMenus_IsFocusedItemParentItemLocked )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK_LEGEND",
+	// "#X_BUTTON_UNLOCK_LEGEND", null, CustomizeMenus_IsFocusedItemParentItemLocked )
 	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, CustomizeMenus_IsFocusedItemEquippable )
-	AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_CLEAR", "#X_BUTTON_CLEAR", null, bool function () : ()
-	{
-		return ( CustomizeMenus_IsFocusedItemUnlocked() && !CustomizeMenus_IsFocusedItemEquippable() )
-	} )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
+	AddPanelFooterOption(
+		panel,
+		LEFT,
+		BUTTON_X,
+		false,
+		"#X_BUTTON_CLEAR",
+		"#X_BUTTON_CLEAR",
+		null,
+		bool function() : ()
+		{
+			return ( CustomizeMenus_IsFocusedItemUnlocked() && !CustomizeMenus_IsFocusedItemEquippable() )
+		}
+	)
+	// AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
 	//
 	//
 	//
@@ -34,18 +43,15 @@ void function InitCardBadgesPanel( var panel )
 	RegisterSignal( "StopCycleBadgePreviewImageThread" )
 }
 
-
 void function CardBadgesPanel_OnShow( var panel )
 {
 	CardBadgesPanel_Update( panel )
 }
 
-
 void function CardBadgesPanel_OnHide( var panel )
 {
 	CardBadgesPanel_Update( panel )
 }
-
 
 void function CardBadgesPanel_Update( var panel )
 {
@@ -66,13 +72,13 @@ void function CardBadgesPanel_Update( var panel )
 	if ( IsPanelActive( file.panel ) )
 	{
 		ItemFlavor character = GetTopLevelCustomizeContext()
-		int badgeIndex       = 0 //
+		int badgeIndex = 0 //
 
 		array<LoadoutEntry> entries
 		LoadoutEntry entry
-		for ( int i=0; i<GLADIATOR_CARDS_NUM_BADGES; i++ )
+		for ( int i = 0; i < GLADIATOR_CARDS_NUM_BADGES; i++ )
 		{
-			entry   = Loadout_GladiatorCardBadge( character, i )
+			entry = Loadout_GladiatorCardBadge( character, i )
 			entries.append( entry )
 		}
 
@@ -93,10 +99,12 @@ void function CardBadgesPanel_Update( var panel )
 			ToolTipData toolTipData
 			toolTipData.titleText = Localize( ItemFlavor_GetLongName( flav ) )
 			array<GladCardBadgeTierData> tierDataList = GladiatorCardBadge_GetTierDataList( flav )
-			string badgeHint                          = GladiatorCardBadge_IsCharacterBadge( flav ) ? Localize( "#CHARACTER_BADGE", Localize( ItemFlavor_GetLongName( character ) ) ) : "#ACCOUNT_BADGE"
+			string badgeHint = GladiatorCardBadge_IsCharacterBadge( flav )
+				? Localize( "#CHARACTER_BADGE", Localize( ItemFlavor_GetLongName( character ) ) )
+				: "#ACCOUNT_BADGE"
 			if ( tierDataList.len() > 1 )
 			{
-				int currTierIdx = tierDataList.len() - 1//GetPlayerBadgeDataInteger( LocalClientEHI(), flav, badgeIndex, character )
+				int currTierIdx = tierDataList.len() - 1 // GetPlayerBadgeDataInteger( LocalClientEHI(), flav, badgeIndex, character )
 
 				string goalStr = ""
 				foreach ( int tierIdx, GladCardBadgeTierData tierData in tierDataList )
@@ -106,7 +114,7 @@ void function CardBadgesPanel_Update( var panel )
 
 					if ( currTierIdx == tierIdx )
 						goalStr += "`3"
-					goalStr += string(tierData.unlocksAt)
+					goalStr += string( tierData.unlocksAt )
 					if ( currTierIdx == tierIdx )
 						goalStr += "`2"
 				}
@@ -114,13 +122,13 @@ void function CardBadgesPanel_Update( var panel )
 
 				toolTipData.actionHint2 = badgeHint
 
-				int displayTierIdx      = maxint( 0, currTierIdx )
-				float unlockRequirement = tierDataList[displayTierIdx].unlocksAt
-				toolTipData.descText = Localize( ItemFlavor_GetShortDescription( flav ), format( "`2%s`0", string(unlockRequirement) ) )
+				int displayTierIdx = maxint( 0, currTierIdx )
+				float unlockRequirement = tierDataList[ displayTierIdx ].unlocksAt
+				toolTipData.descText = Localize( ItemFlavor_GetShortDescription( flav ), format( "`2%s`0", string( unlockRequirement ) ) )
 			}
 			else
 			{
-				if ( tierDataList.len() == 1 && tierDataList[0].unlocksAt > 0 )
+				if ( tierDataList.len() == 1 && tierDataList[ 0 ].unlocksAt > 0 )
 				{
 					string unlockStatRef = GladiatorCardBadge_GetUnlockStatRef( flav, character )
 					if ( IsValidStatEntryRef( unlockStatRef ) )
@@ -128,38 +136,38 @@ void function CardBadgesPanel_Update( var panel )
 						StatEntry se = GetStatEntryByRef( unlockStatRef )
 						if ( se.type == eStatType.INT || se.type == eStatType.FLOAT )
 						{
-							bool good     = true
+							bool good = true
 							float currVal = 0
-							float goalVal = tierDataList[0].unlocksAt
+							float goalVal = tierDataList[ 0 ].unlocksAt
 							if ( se.type == eStatType.INT )
 							{
 								if ( goalVal == 1 )
 									good = false
 								else
-									currVal = float(GetStat_Int( GetUIPlayer(), se ))
+									currVal = float( GetStat_Int( GetUIPlayer(), se ) )
 							}
 							else if ( se.type == eStatType.FLOAT )
 							{
 								currVal = GetStat_Float( GetUIPlayer(), se )
 							}
 							if ( good )
-								toolTipData.actionHint1 = format( "%s / %s", string(currVal), string(goalVal) )
+								toolTipData.actionHint1 = format( "%s / %s", string( currVal ), string( goalVal ) )
 						}
 					}
 				}
 
-				//R5Reloaded Temp
-				if(ItemFlavor_GetHumanReadableRef(flav) == "gcard_badge_account_dev_badge")
+				// R5Reloaded Temp
+				if ( ItemFlavor_GetHumanReadableRef( flav ) == "gcard_badge_account_dev_badge" )
 				{
 					toolTipData.titleText = "R5Reloaded Badge"
 					toolTipData.descText = "Play R5Reloaded"
 				}
 				else
 					toolTipData.descText = Localize( ItemFlavor_GetShortDescription( flav ) )
-				//////////////////////////////////////////////////////////////
+				// ////////////////////////////////////////////////////////////
 
-				//Original Code
-				//toolTipData.descText = Localize( ItemFlavor_GetShortDescription( flav ) )
+				// Original Code
+				// toolTipData.descText = Localize( ItemFlavor_GetShortDescription( flav ) )
 
 				toolTipData.actionHint2 = badgeHint
 			}
@@ -168,7 +176,6 @@ void function CardBadgesPanel_Update( var panel )
 		}
 	}
 }
-
 
 void function CardBadgesPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
@@ -189,36 +196,38 @@ void function CardBadgesPanel_OnFocusChanged( var panel, var oldFocus, var newFo
 	}
 }
 
-
 void function CycleBadgePreviewImageThread( var button )
 {
 	EndSignal( button, "StopCycleBadgePreviewImageThread" )
 
-	ItemFlavor badgeFlav                      = CustomizeButton_GetItemFlavor( button )
+	ItemFlavor badgeFlav = CustomizeButton_GetItemFlavor( button )
 	array<GladCardBadgeTierData> tierDataList = GladiatorCardBadge_GetTierDataList( badgeFlav )
 	if ( tierDataList.len() <= 1 )
 		return
 
 	int tierIndex = 0
 
-	OnThreadEnd( void function() : ( button, badgeFlav ) {
-		if ( IsValid( button ) )
+	OnThreadEnd(
+		void function() : ( button, badgeFlav )
 		{
-			int badgeIndex       = GetCardPropertyIndex()
-			var rui              = Hud_GetRui( button )
-			RuiDestroyNestedIfAlive( rui, "badge" )
-			if ( IsTopLevelCustomizeContextValid() )
+			if ( IsValid( button ) )
 			{
-				ItemFlavor character = GetTopLevelCustomizeContext()
-				CreateNestedGladiatorCardBadge( rui, "badge", LocalClientEHI(), badgeFlav, badgeIndex, character, null )
+				int badgeIndex = GetCardPropertyIndex()
+				var rui = Hud_GetRui( button )
+				RuiDestroyNestedIfAlive( rui, "badge" )
+				if ( IsTopLevelCustomizeContextValid() )
+				{
+					ItemFlavor character = GetTopLevelCustomizeContext()
+					CreateNestedGladiatorCardBadge( rui, "badge", LocalClientEHI(), badgeFlav, badgeIndex, character, null )
+				}
 			}
 		}
-	} )
+	)
 
 	while ( IsValid( button ) && Hud_IsFocused( button ) && IsTopLevelCustomizeContextValid() )
 	{
 		ItemFlavor character = GetTopLevelCustomizeContext()
-		var rui              = Hud_GetRui( button )
+		var rui = Hud_GetRui( button )
 		RuiDestroyNestedIfAlive( rui, "badge" )
 		CreateNestedGladiatorCardBadge( rui, "badge", LocalClientEHI(), badgeFlav, -1, character, tierIndex )
 
@@ -230,13 +239,11 @@ void function CycleBadgePreviewImageThread( var button )
 	}
 }
 
-
 void function PreviewCardBadge( ItemFlavor flav )
 {
 	int badgeIndex = GetCardPropertyIndex()
 	SendMenuGladCardPreviewCommand( eGladCardPreviewCommandType.BADGE, badgeIndex, flav )
 }
-
 
 int function CanEquipCanBuyBadgeCheck( ItemFlavor unused )
 {
@@ -248,7 +255,6 @@ int function CanEquipCanBuyBadgeCheck( ItemFlavor unused )
 	return status
 }
 
-
 void function SortBadgesAndFilter( ItemFlavor character, array<ItemFlavor> badgeList )
 {
 	table<ItemFlavor, int> equippedBadgeSet
@@ -258,27 +264,29 @@ void function SortBadgesAndFilter( ItemFlavor character, array<ItemFlavor> badge
 		if ( LoadoutSlot_IsReady( LocalClientEHI(), badgeSlot ) )
 		{
 			ItemFlavor badge = LoadoutSlot_GetItemFlavor( LocalClientEHI(), badgeSlot )
-			equippedBadgeSet[badge] <- iterBadgeIndex
+			equippedBadgeSet[ badge ] <- iterBadgeIndex
 		}
 	}
 	for ( int i = badgeList.len() - 1; i >= 0; i-- )
 	{
-		if ( !ShouldDisplayBadge( badgeList[i], equippedBadgeSet, character ) )
+		if ( !ShouldDisplayBadge( badgeList[ i ], equippedBadgeSet, character ) )
 			badgeList.remove( i )
 	}
 
-	badgeList.sort( int function( ItemFlavor a, ItemFlavor b ) : ( equippedBadgeSet ) {
-		bool a_isEquipped = (a in equippedBadgeSet)
-		bool b_isEquipped = (b in equippedBadgeSet)
-		if ( a_isEquipped != b_isEquipped )
-			return (a_isEquipped ? -1 : 1)
+	badgeList.sort(
+		int function( ItemFlavor a, ItemFlavor b ) : ( equippedBadgeSet )
+		{
+			bool a_isEquipped = ( a in equippedBadgeSet )
+			bool b_isEquipped = ( b in equippedBadgeSet )
+			if ( a_isEquipped != b_isEquipped )
+				return ( a_isEquipped ? -1 : 1 )
 
-		int aso = GladiatorCardBadge_GetSortOrdinal( a )
-		int bso = GladiatorCardBadge_GetSortOrdinal( b )
-		return aso - bso
-	} )
+			int aso = GladiatorCardBadge_GetSortOrdinal( a )
+			int bso = GladiatorCardBadge_GetSortOrdinal( b )
+			return aso - bso
+		}
+	)
 }
-
 
 bool function ShouldDisplayBadge( ItemFlavor badge, table<ItemFlavor, int> equippedBadgeSet, ItemFlavor character )
 {

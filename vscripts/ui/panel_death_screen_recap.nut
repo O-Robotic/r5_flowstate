@@ -25,13 +25,13 @@ void function InitDeathScreenRecapPanel( var panel )
 	file.blockArray.append( Hud_GetChild( panel, "Block8" ) )
 	file.blockArray.append( Hud_GetChild( panel, "Block9" ) )
 
-	foreach( button in file.blockArray )
+	foreach ( button in file.blockArray )
 	{
 		AddButtonEventHandler( button, UIE_CLICK, DamageBlockButtonClick )
 		//
 	}
 
-	InitDeathScreenPanelFooter( panel, eDeathScreenPanel.DEATH_RECAP)
+	InitDeathScreenPanelFooter( panel, eDeathScreenPanel.DEATH_RECAP )
 }
 
 void function OnOpenPanel( var panel )
@@ -46,14 +46,13 @@ void function OnOpenPanel( var panel )
 	RegisterButtonPressedCallback( BUTTON_DPAD_DOWN, DeathScreenNextDamageLog )
 	RegisterButtonPressedCallback( MOUSE_WHEEL_UP, DeathScreenPrevDamageLog )
 	RegisterButtonPressedCallback( BUTTON_DPAD_UP, DeathScreenPrevDamageLog )
-	//RegisterButtonPressedCallback( KEY_R, DeathScreenOnReportButtonClick )
+	// RegisterButtonPressedCallback( KEY_R, DeathScreenOnReportButtonClick )
 
 	DeathScreenUpdateCursor()
 
 	array<var> b = file.blockArray
-	RunClientScript( "UICallback_ShowDeathRecap", headerElement, recapElement, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9] )
+	RunClientScript( "UICallback_ShowDeathRecap", headerElement, recapElement, b[ 0 ], b[ 1 ], b[ 2 ], b[ 3 ], b[ 4 ], b[ 5 ], b[ 6 ], b[ 7 ], b[ 8 ], b[ 9 ] )
 }
-
 
 void function OnClosePanel( var panel )
 {
@@ -63,11 +62,10 @@ void function OnClosePanel( var panel )
 	DeregisterButtonPressedCallback( BUTTON_DPAD_DOWN, DeathScreenNextDamageLog )
 	DeregisterButtonPressedCallback( MOUSE_WHEEL_UP, DeathScreenPrevDamageLog )
 	DeregisterButtonPressedCallback( BUTTON_DPAD_UP, DeathScreenPrevDamageLog )
-	//DeregisterButtonPressedCallback( KEY_R, DeathScreenOnReportButtonClick )
+	// DeregisterButtonPressedCallback( KEY_R, DeathScreenOnReportButtonClick )
 
 	RunClientScript( "UICallback_CloseDeathRecap" )
 }
-
 
 void function UI_UpdateRespawnStatus( int respawnStatus )
 {
@@ -92,7 +90,7 @@ void function DeathScreenNextDamageLog( var button )
 	RunClientScript( "UICallback_NextRecapBlock" )
 }
 
-void function DeathScreenPrevDamageLog( var button  )
+void function DeathScreenPrevDamageLog( var button )
 {
 	//
 

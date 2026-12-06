@@ -29,16 +29,16 @@ struct
 	var inventorySwapIcon
 
 	bool groundItemUpdateInProgress = false
-	var  selectedGroundItemEntIndex = -1
-	int  selectedGroundItemPosition = -1
+	var selectedGroundItemEntIndex = -1
+	int selectedGroundItemPosition = -1
 
 	bool closeOnQuickSwapClose = false
 	bool quickInventoryGridPanelShowing = false
 
-	int       swappedItemSlot = -1
+	int swappedItemSlot = -1
 
-	float 		lastScrollTime
-	float 		trackedScrollValue
+	float lastScrollTime
+	float trackedScrollValue
 
 	string guidOverride = ""
 } file
@@ -52,7 +52,7 @@ void function OnGroundListCommand( var panel, var button, int index, string comm
 	}
 }
 
-void function OnQuickSwapMenuCommand( var panel, var button, int index, string command  )
+void function OnQuickSwapMenuCommand( var panel, var button, int index, string command )
 {
 }
 
@@ -114,13 +114,12 @@ void function InitGroundListMenu( var newMenuArg )
 	RuiSetImage( Hud_GetRui( file.inventorySwapIcon ), "basicImage", $"rui/hud/loot/loot_swap_icon" )
 
 	AddMenuFooterOption( menu, RIGHT, BUTTON_B, true, "#B_BUTTON_CLOSE", "#CLOSE" )
-
 	// var weaponSwapButton = Hud_GetChild( menu, "WeaponSwapButton" )
 	// var rui = Hud_GetRui( weaponSwapButton )
 	// RuiSetImage( rui, "iconImage", $"rui/hud/loot/weapon_swap_icon" )
 	// //
 	// RuiSetInt( rui, "lootTier", 1 )
-	//Hud_AddEventHandler( weaponSwapButton, UIE_CLICK, OnWeaponSwapButtonClick )
+	// Hud_AddEventHandler( weaponSwapButton, UIE_CLICK, OnWeaponSwapButtonClick )
 }
 
 void function OnSurvivalGroundListMenu_Open()
@@ -138,7 +137,6 @@ void function OnSurvivalGroundListMenu_Open()
 
 	RunClientScript( "UICallback_SetGroundMenuHeaderToPlayerName", file.groundHeader )
 }
-
 
 void function OnSurvivalGroundListMenu_Show()
 {
@@ -159,14 +157,14 @@ void function Delayed_SetCursorToObject( var obj )
 
 	wait 0.1 // TODO: Why do we need this?
 
-	float width  = 1920
+	float width = 1920
 	float height = 1080
 
 	UISize screenSize = GetScreenSize()
-	float x = float( Hud_GetAbsX( obj ) + Hud_GetWidth( obj )/2 ) / screenSize.width
-	float y = float( Hud_GetAbsY( obj ) + Hud_GetHeight( obj )/2 ) / screenSize.height
+	float x = float( Hud_GetAbsX( obj ) + Hud_GetWidth( obj ) / 2 ) / screenSize.width
+	float y = float( Hud_GetAbsY( obj ) + Hud_GetHeight( obj ) / 2 ) / screenSize.height
 
-	SetCursorPosition( <width * x, height * y, 0> )
+	SetCursorPosition( < width * x, height * y, 0 > )
 }
 
 void function UpdateGroundListMenu()
@@ -209,7 +207,6 @@ void function OnBindListItem( var panel, var button, int position )
 {
 	if ( !IsConnected() )
 		return
-
 
 	if ( IsLobby() )
 		return
@@ -277,10 +274,12 @@ void function StartGroundItemExtendedUse( var button, int position, float durati
 		}
 	)
 
-	while ( ( InputIsButtonDown( MOUSE_LEFT ) || InputIsButtonDown( BUTTON_A ) ) && Time() < uiEndTime && ( GetMouseFocus() == button || GetDpadNavigationActive() ) )
+	while (
+		( InputIsButtonDown( MOUSE_LEFT ) || InputIsButtonDown( BUTTON_A ) ) && Time() < uiEndTime && ( GetMouseFocus() == button || GetDpadNavigationActive() )
+	)
 	{
 		vector screenPos = ConvertCursorToScreenPos()
-		Hud_SetPos( elem, screenPos.x - Hud_GetWidth( elem )*0.5, screenPos.y - Hud_GetHeight( elem )*0.5 )
+		Hud_SetPos( elem, screenPos.x - Hud_GetWidth( elem ) * 0.5, screenPos.y - Hud_GetHeight( elem ) * 0.5 )
 		WaitFrame()
 	}
 
@@ -322,11 +321,11 @@ void function GroundItem_OpenQuickSwap( var button, int position, int guid )
 		Hud_ClearToolTipData( button )
 	}
 
-	int buttonY    = Hud_GetY( button ) + (Hud_GetHeight( button ) / 2)
+	int buttonY = Hud_GetY( button ) + ( Hud_GetHeight( button ) / 2 )
 	int gridHeight = Hud_GetHeight( file.quickSwapGrid )
-	int listAbsY   = Hud_GetAbsY( file.groundList )
+	int listAbsY = Hud_GetAbsY( file.groundList )
 
-	int gridOffset = -buttonY + (gridHeight / 2)
+	int gridOffset = -buttonY + ( gridHeight / 2 )
 
 	Hud_SetY( file.quickSwapGrid, gridOffset )
 
@@ -352,12 +351,10 @@ void function OnGroundListScroll( var panel, float scrollValue )
 		RunClientScript( "GroundListResetNextFrame" )
 }
 
-
 bool function OnGroundItemKeyPress( var panel, var button, int position, int keyId, bool isDown )
 {
 	if ( !isDown )
 		return false
-
 
 	if ( IsLobby() )
 		return false
@@ -372,11 +369,9 @@ bool function OnGroundItemKeyPress( var panel, var button, int position, int key
 	return false
 }
 
-
 void function OnGroundItemGetFocus( var panel, var button, int position )
 {
 }
-
 
 void function OnGroundItemLoseFocus( var panel, var button, int position )
 {
@@ -417,12 +412,10 @@ void function OnQuickSwapItemClickRight( var panel, var button, int index )
 	if ( IsLobby() )
 		return
 
-
 	int position = TranslateBackpackGridPosition( index )
 
 	RunClientScript( "UICallback_OnQuickSwapItemClickRight", button, position )
 }
-
 
 void function ShowInventoryGridPanel()
 {
@@ -433,7 +426,6 @@ void function ShowInventoryGridPanel()
 
 	file.quickInventoryGridPanelShowing = true
 }
-
 
 void function HideInventoryGridPanel( bool isClosingTopPanel = false )
 {
@@ -517,10 +509,10 @@ void function OnWeaponSwapButtonClick( var button )
 
 float function GetGroundListItemHeight( var panel, int index )
 {
-	if( SurvivalGroundItem_IsHeader( index ) )
+	if ( SurvivalGroundItem_IsHeader( index ) )
 		return 0.5
-	
-	if( SurvivalGroundItem_IsWeapon( index ) || SurvivalGroundItem_IsAmmo( index ) )
+
+	if ( SurvivalGroundItem_IsWeapon( index ) || SurvivalGroundItem_IsAmmo( index ) )
 		return 1.0
 
 	return 1.0
@@ -528,14 +520,14 @@ float function GetGroundListItemHeight( var panel, int index )
 
 float function GetGroundListItemWidth( var panel, int index )
 {
-	if( SurvivalGroundItem_IsHeader( index ) )
+	if ( SurvivalGroundItem_IsHeader( index ) )
 		return 1
-	
-	if( SurvivalGroundItem_IsWeapon( index ) )
+
+	if ( SurvivalGroundItem_IsWeapon( index ) )
 		return 0.497
-	else if( SurvivalGroundItem_IsAmmo( index ) )
+	else if ( SurvivalGroundItem_IsAmmo( index ) )
 		return 0.195
-	
+
 	return 1
 }
 

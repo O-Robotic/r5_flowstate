@@ -1,6 +1,6 @@
-//=========================================================
-//	cl_gamemode_survival.nut
-//=========================================================
+// =========================================================
+// 	cl_gamemode_survival.nut
+// =========================================================
 
 global function ClGamemodeSurvival_Init
 global function CLSurvival_RegisterNetworkFunctions
@@ -124,9 +124,9 @@ global function FS_ShouldHookMapKey
 
 global struct NextCircleDisplayCustomData
 {
-	float  circleStartTime
-	float  circleCloseTime
-	int    roundNumber
+	float circleStartTime
+	float circleCloseTime
+	int roundNumber
 	string roundString
 
 	vector deathFieldOrigin
@@ -136,7 +136,7 @@ global struct NextCircleDisplayCustomData
 	float deathfieldStartRadius
 	float deathfieldEndRadius
 
-	asset  altIcon = $""
+	asset altIcon = $""
 	string altIconText
 }
 
@@ -162,7 +162,7 @@ const FULLMAP_ZOOM_SPEED_CONTROLLER = 0.1
 
 const string SOUND_UI_TEAMMATE_KILLED = "UI_DeathAlert_Friendly"
 
-const string CIRCLE_CLOSING_IN_SOUND = "UI_InGame_RingMoveWarning" //"survival_circle_close_alarm_01"
+const string CIRCLE_CLOSING_IN_SOUND = "UI_InGame_RingMoveWarning" // "survival_circle_close_alarm_01"
 const string CIRCLE_CLOSING_SOUND = "survival_circle_close_alarm_02"
 const float TITAN_DESYNC_TIME = 1.0
 const float OVERVIEW_MAP_SIZE = 4096 //
@@ -175,7 +175,7 @@ const int HEALTH_STATE_REVIVE = 2
 const string SFX_DROPSELECTION_ME = "UI_Survival_DropSelection_Player"
 const string SFX_DROPSELECTION_TEAM = "UI_Survival_DropSelection_TeamMember"
 
-global const vector SAFE_ZONE_COLOR = <1, 1, 1>
+global const vector SAFE_ZONE_COLOR = < 1, 1, 1 >
 global const float SAFE_ZONE_ALPHA = 0.05
 
 global const string HEALTHKIT_BIND_COMMAND = "+scriptCommand2"
@@ -185,14 +185,14 @@ struct MinimapLabelStruct
 {
 	string name
 	vector pos
-	float  width = 200
-	float  scale = 1.0
+	float width = 200
+	float scale = 1.0
 }
 
 struct WaitingForPlayersCameraLocPair
 {
-    vector origin = <0, 0, 0>
-    vector angles = <0, 0, 0>
+	vector origin = < 0, 0, 0 >
+	vector angles = < 0, 0, 0 >
 }
 
 global struct SquadSummaryPlayerData
@@ -209,7 +209,7 @@ global struct SquadSummaryPlayerData
 global struct SquadSummaryData
 {
 	array<SquadSummaryPlayerData> playerData
-	int                           squadPlacement = -1
+	int squadPlacement = -1
 }
 
 struct
@@ -221,13 +221,13 @@ struct
 
 	var fallbackMMRui
 
-	array<var>         minimapTopos
+	array<var> minimapTopos
 	table<entity, var> minimapTopoClientEnt
 
 	// fullscreen map
-	var   mapAimRui
-	var   mapTopo
-	var   mapTopoBG
+	var mapAimRui
+	var mapTopo
+	var mapTopoBG
 	float mapCornerX
 	float mapCornerY
 	float mapScale
@@ -238,9 +238,9 @@ struct
 	bool superHintAllowed = true
 	bool needsMapHint = true
 
-	bool                        toggleMuteKeysEnabled = false
-	bool                        isSquadMuted = false
-	array< void functionref() > squadMuteChangeCallbacks
+	bool toggleMuteKeysEnabled = false
+	bool isSquadMuted = false
+	array<void functionref()> squadMuteChangeCallbacks
 
 	entity lastPrimaryWeapon
 
@@ -259,10 +259,10 @@ struct
 
 	array<MinimapLabelStruct> minimapLabels
 
-	string                  rodeoOfferingHintShown = ""
+	string rodeoOfferingHintShown = ""
 	ConsumableInventoryItem rodeoOfferedItem
 
-	bool  wantsGroundItemUpdate = false
+	bool wantsGroundItemUpdate = false
 	float nextGroundItemUpdate = 0
 
 	bool requestReviveButtonRegistered = false
@@ -271,18 +271,18 @@ struct
 
 	var inWorldMinimapDeathFieldRui
 
-	vector fullmapAimPos = <0.5, 0.5, 0>
-	vector fullmapZoomPos = <0.5, 0.5, 0>
-	float  fullmapZoomFactor = 1.0
-	float  moveInputPrevTime = 0.0
+	vector fullmapAimPos = < 0.5, 0.5, 0 >
+	vector fullmapZoomPos = < 0.5, 0.5, 0 >
+	float fullmapZoomFactor = 1.0
+	float moveInputPrevTime = 0.0
 
 	table<string, string> toggleAttachments
 
 	vector victorySequencePosition = < 0, 0, 10000 >
 	vector victorySequenceAngles = < 0, 0, 0 >
-	float  victorySunIntensity = 1.0
-	float  victorySkyIntensity = 1.0
-	var    victoryRui = null
+	float victorySunIntensity = 1.0
+	float victorySkyIntensity = 1.0
+	var victoryRui = null
 	bool IsShowingVictorySequence = false
 
 	SquadSummaryData squadSummaryData
@@ -311,9 +311,9 @@ struct
 
 void function ClGamemodeSurvival_Init()
 {
-	if( GetCurrentPlaylistVarBool( "flowstate_evo_shields", false ) )
+	if ( GetCurrentPlaylistVarBool( "flowstate_evo_shields", false ) )
 		SetConVarInt( "colorblind_mode", 0 )
-	
+
 	Sh_ArenaDeathField_Init()
 	ClSurvivalCommentary_Init()
 
@@ -340,13 +340,13 @@ void function ClGamemodeSurvival_Init()
 
 	ClGameState_RegisterGameStateAsset( $"ui/gamestate_info_survival.rpak" )
 	#if(true)
-		//
-		//
-		if ( IsFallLTM() )
-		{
-			ClGameState_RegisterGameStateAsset( $"ui/gamestate_info_shadow_squad.rpak" )
-			ClGameState_RegisterGameStateFullmapAsset( $"ui/gamestate_info_fullmap_shadow_squad.rpak" )
-		}
+	//
+	//
+	if ( IsFallLTM() )
+	{
+		ClGameState_RegisterGameStateAsset( $"ui/gamestate_info_shadow_squad.rpak" )
+		ClGameState_RegisterGameStateFullmapAsset( $"ui/gamestate_info_fullmap_shadow_squad.rpak" )
+	}
 	#endif
 
 	AddCallback_OnClientScriptInit( OverrideMinimapPackages )
@@ -385,9 +385,9 @@ void function ClGamemodeSurvival_Init()
 	file.mapCornerX = Minimap_GetFloatForKey( "pos_x" )
 	file.mapCornerY = Minimap_GetFloatForKey( "pos_y" )
 	file.mapScale = max( Minimap_GetFloatForKey( "scale" ), 1.0 )
-	float displayDist    = Minimap_GetFloatForKey( "displayDist" )
+	float displayDist = Minimap_GetFloatForKey( "displayDist" )
 	float threatDistNear = Minimap_GetFloatForKey( "threatNearDist" )
-	float threatDistFar  = Minimap_GetFloatForKey( "threatFarDist" )
+	float threatDistFar = Minimap_GetFloatForKey( "threatFarDist" )
 	file.threatMaxDist = Minimap_GetFloatForKey( "threatMaxDist" )
 
 	file.inventoryCountRui = CreateFullscreenRui( $"ui/inventory_count_meter.rpak", 0 )
@@ -410,11 +410,11 @@ void function ClGamemodeSurvival_Init()
 	AddCallback_OnViewPlayerChanged( OnViewPlayerChanged )
 	AddCallback_ItemFlavorLoadoutSlotDidChange_AnyPlayer( Loadout_CharacterClass(), OnPlayerLoadoutChanged )
 	AddCallback_OnPlayerConsumableInventoryChanged( UpdateDpadHud )
-	
+
 	AddClientCallback_OnResolutionChanged( OnResolutionChanged_FixRuiSize )
 	AddCallback_GameStateEnter( eGameState.WaitingForPlayers, Survival_WaitForPlayers )
 	AddCallback_GameStateEnter( eGameState.WaitingForPlayers, EnableToggleMuteKeys )
-	if( Playlist() != ePlaylists.fs_scenarios )
+	if ( Playlist() != ePlaylists.fs_scenarios )
 		AddCallback_GameStateEnter( eGameState.PickLoadout, Survival_RunCharacterSelection )
 	AddCallback_GameStateEnter( eGameState.PickLoadout, DisableToggleMuteKeys )
 	AddCallback_GameStateEnter( eGameState.Prematch, OnGamestatePrematch )
@@ -447,54 +447,52 @@ void function ClGamemodeSurvival_Init()
 
 	if ( IsSoloMode() || ShouldModeDisableCharacterComms() )
 		SetCommsDialogueEnabled( false )
-	
-	if( Playlist() == ePlaylists.fs_haloMod_survival )
-		RegisterSignal("NewKillChangeRui")
-}
 
+	if ( Playlist() == ePlaylists.fs_haloMod_survival )
+		RegisterSignal( "NewKillChangeRui" )
+}
 
 void function Survival_EntitiesDidLoad()
 {
-	//SetConVarInt( "fps_max", 190 ) //remove me when 190 fps fix arrives
-	
+	// SetConVarInt( "fps_max", 190 ) //remove me when 190 fps fix arrives
+
 	InitInWorldScreens()
 
 	foreach ( data in file.minimapLabels )
 	{
 		AddMinimapLabel( data.name, data.pos.x, data.pos.y, data.width, data.scale )
 	}
-	
+
 	thread Flowstate_CheckForLaserSightsAndApplyEffect()
-	
-	// Hud_SetVisible(HudElement( "Overshields_TestFrame" ), true)	
+
+	// Hud_SetVisible(HudElement( "Overshields_TestFrame" ), true)
 	// RuiSetImage( Hud_GetRui( HudElement( "Overshields_TestFrame" ) ), "basicImage", $"rui/flowstatecustom/overshield_info_box")
-	
+
 	file.toposInitialized = true
 }
-
 
 void function Flowstate_CheckForLaserSightsAndApplyEffect()
 {
 	Signal( clGlobal.signalDummy, "RestartLaserSightThread" )
 	EndSignal( clGlobal.signalDummy, "RestartLaserSightThread" )
-	
+
 	entity player = GetLocalViewPlayer()
-	
+
 	entity weapon
 	entity weapon2
 	entity activeWeapon
 	array<string> mods
-	table<string,int> e
+	table<string, int> e
 	bool hasLaser = false
 	bool exitCheck = false
-	e["fxHandle"] <- -1
+	e[ "fxHandle" ] <- -1
 	bool changedWeapon = false
 
 	while ( true )
 	{
 		WaitFrame()
-		
-		if( !IsValid( player ) )
+
+		if ( !IsValid( player ) )
 			break
 
 		weapon = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_0 )
@@ -503,24 +501,24 @@ void function Flowstate_CheckForLaserSightsAndApplyEffect()
 		activeWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
 		mods.clear()
 
-		if( IsValid( activeWeapon ) )
+		if ( IsValid( activeWeapon ) )
 			mods = clone activeWeapon.GetMods()
-		
+
 		exitCheck = false
 		hasLaser = false
-		
+
 		foreach ( mod in mods )
-		{			
-			if( exitCheck )
+		{
+			if ( exitCheck )
 				continue
-			
-			if( !SURVIVAL_Loot_IsRefValid( mod ) )
+
+			if ( !SURVIVAL_Loot_IsRefValid( mod ) )
 				continue
-			
+
 			if ( mod != "laser_sight_l1" && mod != "laser_sight_l2" && mod != "laser_sight_l3" && mod != "laser_sight_l4" )
 			{
 				hasLaser = false
-			} 
+			}
 			else
 			{
 				hasLaser = true
@@ -528,35 +526,28 @@ void function Flowstate_CheckForLaserSightsAndApplyEffect()
 				continue
 			}
 		}
-		
+
 		// #if DEVELOPER
 		// printt("DEBUG LASER - ID: " + e["fxHandle"] + " - hasLaser: " + hasLaser + "\n Current active weapon: " + activeWeapon )
 		// #endif
-		
-		if( !IsAlive( player ) || 
-			!IsValid( weapon ) && !IsValid( weapon2 ) || 
-			!IsValid( activeWeapon ) || 
-			activeWeapon.IsWeaponAdsButtonPressed() || 
-			activeWeapon != weapon && activeWeapon != weapon2 || 
-			activeWeapon.GetWeaponClassName().find("melee") > 0 || 
-			activeWeapon.IsDiscarding() || 
-			!hasLaser || 
-			player.Player_IsFreefalling() ||
-			player != GetLocalViewPlayer() ||
-			player.IsThirdPersonShoulderModeOn() ||
-			changedWeapon )
+
+		if (
+			!IsAlive( player ) || !IsValid( weapon ) && !IsValid( weapon2 ) || !IsValid( activeWeapon ) || activeWeapon.IsWeaponAdsButtonPressed() ||
+			activeWeapon != weapon && activeWeapon != weapon2 || activeWeapon.GetWeaponClassName().find( "melee" ) > 0 || activeWeapon.IsDiscarding() || !hasLaser ||
+			player.Player_IsFreefalling() || player != GetLocalViewPlayer() || player.IsThirdPersonShoulderModeOn() || changedWeapon
+		)
 		{
-			if ( e["fxHandle"] != -1 )
+			if ( e[ "fxHandle" ] != -1 )
 			{
-				EffectStop( e["fxHandle"], true, false )
-				e["fxHandle"] = -1
+				EffectStop( e[ "fxHandle" ], true, false )
+				e[ "fxHandle" ] = -1
 			}
 			continue
 		}
-		
-		if ( hasLaser && e["fxHandle"] == -1 )
+
+		if ( hasLaser && e[ "fxHandle" ] == -1 )
 		{
-			e["fxHandle"] = activeWeapon.PlayWeaponEffectReturnViewEffectHandle( $"P_wpn_lasercannon_aim", $"", "muzzle_flash" )
+			e[ "fxHandle" ] = activeWeapon.PlayWeaponEffectReturnViewEffectHandle( $"P_wpn_lasercannon_aim", $"", "muzzle_flash" )
 		}
 	}
 }
@@ -577,9 +568,9 @@ void function InitInWorldScreens()
 
 	file.mapCornerX = Minimap_GetFloatForKey( "pos_x" )
 	file.mapCornerY = Minimap_GetFloatForKey( "pos_y" )
-	float displayDist    = Minimap_GetFloatForKey( "displayDist" )
+	float displayDist = Minimap_GetFloatForKey( "displayDist" )
 	float threatDistNear = Minimap_GetFloatForKey( "threatNearDist" )
-	float threatDistFar  = Minimap_GetFloatForKey( "threatFarDist" )
+	float threatDistFar = Minimap_GetFloatForKey( "threatFarDist" )
 	file.mapScale = max( Minimap_GetFloatForKey( "scale" ), 1.0 )
 
 	file.threatMaxDist = Minimap_GetFloatForKey( "threatMaxDist" )
@@ -587,14 +578,14 @@ void function InitInWorldScreens()
 	foreach ( screen in topos )
 	{
 		var rui2 = RuiCreate( $"ui/basic_image.rpak", screen, RUI_DRAW_WORLD, FULLMAP_Z_BASE )
-		RuiSetFloat3( rui2, "basicImageColor", <0, 0, 0> )
+		RuiSetFloat3( rui2, "basicImageColor", < 0, 0, 0 > )
 
 		var rui = RuiCreate( $"ui/in_world_minimap_base.rpak", screen, RUI_DRAW_WORLD, FULLMAP_Z_BASE )
-		RuiSetFloat3( rui, "mapCorner", <file.mapCornerX, file.mapCornerY, 0> )
+		RuiSetFloat3( rui, "mapCorner", < file.mapCornerX, file.mapCornerY, 0 > )
 		RuiSetFloat( rui, "mapScale", file.mapScale )
 		RuiSetImage( rui, "mapImage", mapImage )
 		RuiSetImage( rui, "mapBgTileImage", GetMinimapBackgroundTileImage() )
-		entity ent = CreateClientSidePropDynamic( <0, 0, 0>, <0, 0, 0>, $"mdl/dev/empty_model.rmdl" )
+		entity ent = CreateClientSidePropDynamic( < 0, 0, 0 >, < 0, 0, 0 >, $"mdl/dev/empty_model.rmdl" )
 		file.minimapTopoClientEnt[ ent ] <- screen
 		thread CleanupRuiOnTopoDestroy( rui, screen )
 		thread CleanupRuiOnTopoDestroy( rui2, screen )
@@ -612,13 +603,11 @@ void function InitInWorldScreens()
 		file.needsMapHint = false
 }
 
-
 bool function SprintFXAreEnabled()
 {
 	bool enabled = GetCurrentPlaylistVarBool( "fp_sprint_fx", false )
 	return enabled
 }
-
 
 void function OnPlayerCreated( entity player )
 {
@@ -628,37 +617,37 @@ void function OnPlayerCreated( entity player )
 			thread TrackSprint( player )
 	}
 
-	if ( (player.GetTeam() == GetLocalClientPlayer().GetTeam()) && (SquadMuteIntroEnabled() || SquadMuteLegendSelectEnabled()) )
+	if ( ( player.GetTeam() == GetLocalClientPlayer().GetTeam() ) && ( SquadMuteIntroEnabled() || SquadMuteLegendSelectEnabled() ) )
 	{
 		//
 		if ( IsSquadMuted() )
 			SetSquadMuteState( IsSquadMuted() )
 	}
 
-	if( IsFiringRangeGameMode() )
+	if ( IsFiringRangeGameMode() )
 	{
 		ItemFlavor musicPack = GetMusicPackForPlayer( player )
 		string desiredMusicTrack = MusicPack_GetLobbyMusic( musicPack )
 
 		EmitSoundOnEntity( player, desiredMusicTrack )
 	}
-	
-	if( GetCurrentPlaylistVarBool( "fs_stamina_mod", false ) && player == GetLocalClientPlayer() )
-		thread UpdateStaminaBar(player)
+
+	if ( GetCurrentPlaylistVarBool( "fs_stamina_mod", false ) && player == GetLocalClientPlayer() )
+		thread UpdateStaminaBar( player )
 }
 
-void function UpdateStaminaBar(entity player)
+void function UpdateStaminaBar( entity player )
 {
 	Hud_SetVisible( HudElement( "StaminaBarMover" ), true )
 	Hud_SetVisible( HudElement( "StaminaBarMover2" ), false )
 	Hud_SetVisible( HudElement( "StaminaBar" ), true )
 	Hud_SetVisible( HudElement( "StaminaText" ), true )
 
-	while( true )
+	while ( true )
 	{
 		WaitFrame()
 
-		if( !IsValid( player ) || !IsAlive( player ) || GetGameState() != eGameState.Playing || player.IsObserver() )
+		if ( !IsValid( player ) || !IsAlive( player ) || GetGameState() != eGameState.Playing || player.IsObserver() )
 		{
 			Hud_SetVisible( HudElement( "StaminaBarMover" ), false )
 			Hud_SetVisible( HudElement( "StaminaBarMover2" ), false )
@@ -666,30 +655,30 @@ void function UpdateStaminaBar(entity player)
 			Hud_SetVisible( HudElement( "StaminaText" ), false )
 			continue
 		}
-		
+
 		Hud_SetVisible( HudElement( "StaminaBar" ), true )
 		Hud_SetVisible( HudElement( "StaminaText" ), true )
 
-		if(player.GetPlayerNetBool("playerStaminaRecovering")) {
+		if ( player.GetPlayerNetBool( "playerStaminaRecovering" ) )
+		{
 			Hud_SetVisible( HudElement( "StaminaBarMover" ), false )
 			Hud_SetVisible( HudElement( "StaminaBarMover2" ), true )
 		}
-		else {
+		else
+		{
 			Hud_SetVisible( HudElement( "StaminaBarMover" ), true )
 			Hud_SetVisible( HudElement( "StaminaBarMover2" ), false )
 		}
 
-		Hud_SetWidth( HudElement( "StaminaBarMover" ), (player.GetPlayerNetInt( "playerStamina" ).tofloat() - 0.0) / (100 - 0) * 300)
-		Hud_SetWidth( HudElement( "StaminaBarMover2" ), (player.GetPlayerNetInt( "playerStamina" ).tofloat() - 0.0) / (100 - 0) * 300)
-		Hud_SetWidth( HudElement( "StaminaBar" ), (100 - 0.0) / (100 - 0) * 300)
+		Hud_SetWidth( HudElement( "StaminaBarMover" ), ( player.GetPlayerNetInt( "playerStamina" ).tofloat() - 0.0 ) / ( 100 - 0 ) * 300 )
+		Hud_SetWidth( HudElement( "StaminaBarMover2" ), ( player.GetPlayerNetInt( "playerStamina" ).tofloat() - 0.0 ) / ( 100 - 0 ) * 300 )
+		Hud_SetWidth( HudElement( "StaminaBar" ), ( 100 - 0.0 ) / ( 100 - 0 ) * 300 )
 	}
 }
 
 void function OnPlayerDestroyed( entity player )
 {
-
 }
-
 
 void function TrackSprint( entity player )
 {
@@ -701,7 +690,7 @@ void function TrackSprint( entity player )
 
 	while ( 1 )
 	{
-		bool isSprint     = e[ "sprintingVisuals" ]
+		bool isSprint = e[ "sprintingVisuals" ]
 		bool shouldSprint = ShouldShowSprintVisuals( player )
 
 		if ( isSprint && !shouldSprint )
@@ -727,7 +716,6 @@ void function TrackSprint( entity player )
 	}
 }
 
-
 bool function ShouldShowSprintVisuals( entity player )
 {
 	if ( player.GetParent() != null )
@@ -743,12 +731,11 @@ bool function ShouldShowSprintVisuals( entity player )
 	return vel.Length() >= 221 && player.IsOnGround()
 }
 
-
 var function AddInWorldMinimapTopo( entity ent, float width, float height )
 {
-	vector ang   = ent.GetAngles()
-	vector right = ((AnglesToRight( ang ) * -1) * width * 0.5)
-	vector down  = ((AnglesToUp( ang ) * -1) * height * 0.5)
+	vector ang = ent.GetAngles()
+	vector right = ( ( AnglesToRight( ang ) * -1 ) * width * 0.5 )
+	vector down = ( ( AnglesToUp( ang ) * -1 ) * height * 0.5 )
 
 	vector org = ent.GetOrigin()
 
@@ -776,24 +763,24 @@ void function Cl_Survival_AddClient( entity player )
 	CreateFullmap()
 	HideMapRui()
 
-	asset mapImage       = Minimap_GetAssetForKey( "minimap" )
-	float displayDist    = Minimap_GetFloatForKey( "displayDist" )
+	asset mapImage = Minimap_GetAssetForKey( "minimap" )
+	float displayDist = Minimap_GetFloatForKey( "displayDist" )
 	float threatDistNear = Minimap_GetFloatForKey( "threatNearDist" )
-	float threatDistFar  = Minimap_GetFloatForKey( "threatFarDist" )
+	float threatDistFar = Minimap_GetFloatForKey( "threatFarDist" )
 
 	file.mapCornerX = Minimap_GetFloatForKey( "pos_x" )
 	file.mapCornerY = Minimap_GetFloatForKey( "pos_y" )
 	file.mapScale = max( Minimap_GetFloatForKey( "scale" ), 1.0 )
 
 	var rui = RuiCreate( $"ui/in_world_minimap_base.rpak", file.mapTopo, FULLMAP_RUI_DRAW_LAYER, FULLMAP_Z_BASE )
-	RuiSetFloat3( rui, "mapCorner", <file.mapCornerX, file.mapCornerY, 0> )
+	RuiSetFloat3( rui, "mapCorner", < file.mapCornerX, file.mapCornerY, 0 > )
 	RuiSetFloat( rui, "mapScale", file.mapScale )
 	RuiTrackFloat2( rui, "zoomPos", null, RUI_TRACK_BIG_MAP_ZOOM_ANCHOR )
 	RuiTrackFloat( rui, "zoomFactor", null, RUI_TRACK_BIG_MAP_ZOOM_SCALE )
 	RuiSetImage( rui, "mapImage", mapImage )
 	RuiSetImage( rui, "mapBgTileImage", GetMinimapBackgroundTileImage() )
 	RuiSetBool( rui, "hudVersion", false )
-	
+
 	file.fullmaprui = rui
 	Fullmap_AddRui( rui )
 
@@ -804,12 +791,12 @@ void function Cl_Survival_AddClient( entity player )
 	SetDpadMenuVisible()
 
 	// #if DEVELOPER
-		// if ( GetBugReproNum() == 1972 )
-			// file.pilotRui = CreatePermanentCockpitPostFXRui( $"ui/survival_player_hud_editor_version.rpak", HUD_Z_BASE )
-		// else
-			// file.pilotRui = CreatePermanentCockpitPostFXRui( SURVIVAL_HUD_PLAYER, HUD_Z_BASE )
+	// if ( GetBugReproNum() == 1972 )
+	// file.pilotRui = CreatePermanentCockpitPostFXRui( $"ui/survival_player_hud_editor_version.rpak", HUD_Z_BASE )
+	// else
+	// file.pilotRui = CreatePermanentCockpitPostFXRui( SURVIVAL_HUD_PLAYER, HUD_Z_BASE )
 	// #else
-		// file.pilotRui = CreatePermanentCockpitPostFXRui( SURVIVAL_HUD_PLAYER, HUD_Z_BASE )
+	// file.pilotRui = CreatePermanentCockpitPostFXRui( SURVIVAL_HUD_PLAYER, HUD_Z_BASE )
 	// #endif
 
 	if ( GetCurrentPlaylistVarBool( "flowstate_enable_editor_hud", false ) )
@@ -820,14 +807,13 @@ void function Cl_Survival_AddClient( entity player )
 	RuiSetBool( file.pilotRui, "isVisible", GetHudDefaultVisibility() )
 	RuiSetBool( file.pilotRui, "useShields", true )
 
-
 	WaitingForPlayersOverlay_Setup( player )
 
-	if( nonCompassModes.contains( Playlist() ) )
-	{	
-		#if DEVELOPER 
-			printt("non compass mode")
-		#endif 
+	if ( nonCompassModes.contains( Playlist() ) )
+	{
+		#if DEVELOPER
+			printt( "non compass mode" )
+		#endif
 		return
 	}
 
@@ -837,16 +823,16 @@ void function Cl_Survival_AddClient( entity player )
 
 	if ( GetCurrentPlaylistVarBool( "pc_force_pushtotalk", false ) )
 		player.ClientCommand( "+pushtotalk" )
-	
-	//SetConVarFloat( "dof_variable_blur", 0.0 )
 
-	if(GetCurrentPlaylistVarBool( "firingrange_aimtrainerbycolombia", false ))
+	// SetConVarFloat( "dof_variable_blur", 0.0 )
+
+	if ( GetCurrentPlaylistVarBool( "firingrange_aimtrainerbycolombia", false ) )
 	{
 		RuiTrackInt( file.compassRui, "gameState", null, RUI_TRACK_SCRIPT_NETWORK_VAR_GLOBAL_INT, 0 )
 	}
 }
 
-void function FS_ForceCompass( )
+void function FS_ForceCompass()
 {
 	if ( file.compassRui != null )
 		RuiDestroyIfAlive( file.compassRui )
@@ -867,7 +853,7 @@ void function InitSurvivalHealthBar()
 	Assert( IsNewThread(), "Must be threaded off" )
 	entity player = GetLocalViewPlayer()
 
-	if( Playlist() == ePlaylists.fs_movementgym )
+	if ( Playlist() == ePlaylists.fs_movementgym )
 	{
 		MG_CustomPilotRUI( player, file.pilotRui )
 		return
@@ -875,7 +861,6 @@ void function InitSurvivalHealthBar()
 
 	SURVIVAL_PopulatePlayerInfoRui( player, file.pilotRui )
 }
-
 
 void function SURVIVAL_PopulatePlayerInfoRui( entity player, var rui )
 {
@@ -890,7 +875,7 @@ void function SURVIVAL_PopulatePlayerInfoRui( entity player, var rui )
 		RuiTrackInt( rui, "micStatus", player, RUI_TRACK_MIC_STATUS )
 
 		ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
-		asset classIcon      = CharacterClass_GetGalleryPortrait( character )
+		asset classIcon = CharacterClass_GetGalleryPortrait( character )
 
 		RuiSetImage( rui, "playerIcon", classIcon )
 		RuiTrackFloat( rui, "playerHealthFrac", player, RUI_TRACK_HEALTH )
@@ -898,9 +883,11 @@ void function SURVIVAL_PopulatePlayerInfoRui( entity player, var rui )
 		RuiTrackFloat( rui, "playerShieldFrac", player, RUI_TRACK_SHIELD_FRACTION )
 		// RuiTrackFloat( rui, "cameraViewFrac", player, RUI_TRACK_STATUS_EFFECT_SEVERITY, eStatusEffect.camera_view ) //
 
-		vector shieldFrac = < SURVIVAL_GetArmorShieldCapacity( 0 ) / 100.0,
-				SURVIVAL_GetArmorShieldCapacity( 1 ) / 100.0,
-				SURVIVAL_GetArmorShieldCapacity( 2 ) / 100.0 >
+		vector shieldFrac = <
+			SURVIVAL_GetArmorShieldCapacity( 0 ) / 100.0,
+			SURVIVAL_GetArmorShieldCapacity( 1 ) / 100.0,
+			SURVIVAL_GetArmorShieldCapacity( 2 ) / 100.0
+		>
 
 		RuiSetColorAlpha( rui, "shieldFrac", shieldFrac, float( SURVIVAL_GetArmorShieldCapacity( 3 ) ) )
 		RuiTrackFloat( rui, "playerTargetShieldFrac", player, RUI_TRACK_STATUS_EFFECT_SEVERITY, eStatusEffect.target_shields )
@@ -915,7 +902,7 @@ void function SURVIVAL_PopulatePlayerInfoRui( entity player, var rui )
 	RuiTrackInt( rui, "micStatus", player, RUI_TRACK_MIC_STATUS )
 
 	ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
-	asset classIcon      = CharacterClass_GetGalleryPortrait( character )
+	asset classIcon = CharacterClass_GetGalleryPortrait( character )
 
 	RuiSetImage( rui, "playerIcon", classIcon )
 
@@ -925,33 +912,35 @@ void function SURVIVAL_PopulatePlayerInfoRui( entity player, var rui )
 	RuiTrackFloat( rui, "playerShieldFrac", player, RUI_TRACK_SHIELD_FRACTION )
 	RuiTrackFloat( rui, "cameraViewFrac", player, RUI_TRACK_STATUS_EFFECT_SEVERITY, eStatusEffect.camera_view ) //
 
-	vector shieldFrac = < SURVIVAL_GetArmorShieldCapacity( 0 ) / 100.0,
-			SURVIVAL_GetArmorShieldCapacity( 1 ) / 100.0,
-			SURVIVAL_GetArmorShieldCapacity( 2 ) / 100.0 >
+	vector shieldFrac = <
+		SURVIVAL_GetArmorShieldCapacity( 0 ) / 100.0,
+		SURVIVAL_GetArmorShieldCapacity( 1 ) / 100.0,
+		SURVIVAL_GetArmorShieldCapacity( 2 ) / 100.0
+	>
 
 	RuiSetColorAlpha( rui, "shieldFrac", shieldFrac, float( SURVIVAL_GetArmorShieldCapacity( 3 ) ) )
 	RuiTrackFloat( rui, "playerTargetShieldFrac", player, RUI_TRACK_STATUS_EFFECT_SEVERITY, eStatusEffect.target_shields )
 	RuiTrackFloat( rui, "playerTargetHealthFrac", player, RUI_TRACK_STATUS_EFFECT_SEVERITY, eStatusEffect.target_health )
 	RuiTrackFloat( rui, "playerTargetHealthFracTemp", player, RUI_TRACK_HEAL_TARGET )
-	
+
 	OverwriteWithCustomPlayerInfoTreatment( player, rui )
-	
-	if( Gamemode() != eGamemodes.SURVIVAL && !GetCurrentPlaylistVarBool( "flowstate_evo_shields", false ) ) //TODO playlist init to struct
+
+	if ( Gamemode() != eGamemodes.SURVIVAL && !GetCurrentPlaylistVarBool( "flowstate_evo_shields", false ) ) // TODO playlist init to struct
 	{
-		RuiSetColorAlpha( rui, "customCharacterColor", SrgbToLinear( <255, 0, 119> / 255.0 ), 1.0 )
+		RuiSetColorAlpha( rui, "customCharacterColor", SrgbToLinear( < 255, 0, 119 > / 255.0 ), 1.0 )
 		RuiSetBool( rui, "useCustomCharacterColor", true )
 	}
-	
-	if(RGB_HUD)
-		thread RGBRui(rui)
+
+	if ( RGB_HUD )
+		thread RGBRui( rui )
 }
 
-void function RGBRui(var rui)
+void function RGBRui( var rui )
 {
 	entity player = GetLocalClientPlayer()
-	while(RGB_HUD)
+	while ( RGB_HUD )
 	{
-		RuiSetColorAlpha( rui, "customCharacterColor", SrgbToLinear( <RandomInt(255), RandomInt(255) , RandomInt(255)> / 255.0 ), 1.0 )	
+		RuiSetColorAlpha( rui, "customCharacterColor", SrgbToLinear( < RandomInt( 255 ), RandomInt( 255 ), RandomInt( 255 ) > / 255.0 ), 1.0 )
 		wait 0.1
 	}
 }
@@ -961,17 +950,17 @@ void function OverwriteWithCustomPlayerInfoTreatment( entity player, var rui )
 	if ( GetCurrentPlaylistVarBool( "flowstate_enable_editor_hud", false ) )
 	{
 		if ( player in file.customCharacterIcon )
-			RuiSetImage( rui, "playerIcon", file.customCharacterIcon[player] )
+			RuiSetImage( rui, "playerIcon", file.customCharacterIcon[ player ] )
 
 		return
 	}
 
 	if ( player in file.customCharacterIcon )
-		RuiSetImage( rui, "playerIcon", file.customCharacterIcon[player] )
+		RuiSetImage( rui, "playerIcon", file.customCharacterIcon[ player ] )
 
 	if ( player in file.customPlayerInfoTreatment )
 	{
-		RuiSetImage( rui, "customTreatment", file.customPlayerInfoTreatment[player] )
+		RuiSetImage( rui, "customTreatment", file.customPlayerInfoTreatment[ player ] )
 	}
 	else
 	{
@@ -991,38 +980,38 @@ void function OverwriteWithCustomPlayerInfoTreatment( entity player, var rui )
 
 void function SetCustomPlayerInfoCharacterIcon( entity player, asset customIcon )
 {
-	if ( !(player in file.customCharacterIcon) )
-		file.customCharacterIcon[player] <- customIcon
-	file.customCharacterIcon[player] = customIcon
+	if ( !( player in file.customCharacterIcon ) )
+		file.customCharacterIcon[ player ] <- customIcon
+	file.customCharacterIcon[ player ] = customIcon
 	if ( file.pilotRui != null )
-		RuiSetImage( file.pilotRui, "playerIcon", file.customCharacterIcon[player] )
+		RuiSetImage( file.pilotRui, "playerIcon", file.customCharacterIcon[ player ] )
 }
 
-void function ClearCustomPlayerInfoCharacterIcon(entity player)
+void function ClearCustomPlayerInfoCharacterIcon( entity player )
 {
 	if ( player in file.customCharacterIcon )
 	{
-		delete file.customCharacterIcon[player]
+		delete file.customCharacterIcon[ player ]
 		ItemFlavor character = LoadoutSlot_WaitForItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
-		asset classIcon      = CharacterClass_GetGalleryPortrait( character )
-		RuiSetImage( file.pilotRui, "playerIcon", classIcon )	
+		asset classIcon = CharacterClass_GetGalleryPortrait( character )
+		RuiSetImage( file.pilotRui, "playerIcon", classIcon )
 	}
 }
 
 void function SetCustomPlayerInfoTreatment( entity player, asset treatmentImage )
 {
-	if ( !(player in file.customPlayerInfoTreatment) )
-		file.customPlayerInfoTreatment[player] <- treatmentImage
-	file.customPlayerInfoTreatment[player] = treatmentImage
+	if ( !( player in file.customPlayerInfoTreatment ) )
+		file.customPlayerInfoTreatment[ player ] <- treatmentImage
+	file.customPlayerInfoTreatment[ player ] = treatmentImage
 	if ( file.pilotRui != null )
-		RuiSetImage( file.pilotRui, "customTreatment", file.customPlayerInfoTreatment[player] )
+		RuiSetImage( file.pilotRui, "customTreatment", file.customPlayerInfoTreatment[ player ] )
 }
 
-void function ClearCustomPlayerInfoTreatment(entity player)
+void function ClearCustomPlayerInfoTreatment( entity player )
 {
 	if ( player in file.customPlayerInfoTreatment )
 	{
-		delete file.customPlayerInfoTreatment[player]
+		delete file.customPlayerInfoTreatment[ player ]
 		RuiSetImage( file.pilotRui, "customTreatment", $"" )
 	}
 }
@@ -1035,31 +1024,29 @@ void function SetCustomPlayerInfoShadowFormState( entity player, bool state )
 
 void function SetCustomPlayerInfoColor( entity player, vector characterColor )
 {
-	if ( !(player in file.customCharacterColor ) )
-		file.customCharacterColor[player] <- characterColor
-	file.customCharacterColor[player] = characterColor
+	if ( !( player in file.customCharacterColor ) )
+		file.customCharacterColor[ player ] <- characterColor
+	file.customCharacterColor[ player ] = characterColor
 	if ( file.pilotRui != null )
 	{
-		RuiSetColorAlpha( file.pilotRui, "customCharacterColor", SrgbToLinear( file.customCharacterColor[player] / 255.0 ), 1.0 )
+		RuiSetColorAlpha( file.pilotRui, "customCharacterColor", SrgbToLinear( file.customCharacterColor[ player ] / 255.0 ), 1.0 )
 		RuiSetBool( file.pilotRui, "useCustomCharacterColor", true )
 	}
-
 }
 
 vector function GetPlayerInfoColor( entity player )
 {
 	if ( player in file.customCharacterColor )
-		return file.customCharacterColor[player]
+		return file.customCharacterColor[ player ]
 
 	return GetKeyColor( COLORID_MEMBER_COLOR0, player.GetTeamMemberIndex() )
 }
-
 
 void function ClearCustomPlayerInfoColor( entity player )
 {
 	if ( player in file.customCharacterColor )
 	{
-		delete file.customCharacterColor[player]
+		delete file.customCharacterColor[ player ]
 		RuiSetBool( file.pilotRui, "useCustomCharacterColor", false )
 	}
 }
@@ -1084,13 +1071,27 @@ void function OverrideMinimapPackages( entity player )
 	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.AT_BANK, MINIMAP_OBJECT_RUI, MinimapPackage_MarkerInit )
 	RegisterMinimapPackage( "npc_titan", eMinimapObject_npc_titan.AT_BOUNTY_BOSS, MINIMAP_OBJECT_RUI, FD_NPCTitanInit )
 	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.VAULT_KEY, MINIMAP_OBJECT_RUI, MinimapPackage_VaultKey )
-	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.VAULT_PANEL, MINIMAP_OBJECT_RUI, MinimapPackage_VaultPanel, FULLMAP_OBJECT_RUI, MinimapPackage_VaultPanel )
-	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.VAULT_PANEL_OPEN, MINIMAP_OBJECT_RUI, MinimapPackage_VaultPanelOpen, FULLMAP_OBJECT_RUI, MinimapPackage_VaultPanelOpen )
+	RegisterMinimapPackage(
+		"prop_script",
+		eMinimapObject_prop_script.VAULT_PANEL,
+		MINIMAP_OBJECT_RUI,
+		MinimapPackage_VaultPanel,
+		FULLMAP_OBJECT_RUI,
+		MinimapPackage_VaultPanel
+	)
+	RegisterMinimapPackage(
+		"prop_script",
+		eMinimapObject_prop_script.VAULT_PANEL_OPEN,
+		MINIMAP_OBJECT_RUI,
+		MinimapPackage_VaultPanelOpen,
+		FULLMAP_OBJECT_RUI,
+		MinimapPackage_VaultPanelOpen
+	)
 	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.SURVEY_BEACON, MINIMAP_OBJECT_RUI, MinimapPackage_SurveyBeacon )
 	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.HOVERTANK, MINIMAP_OBJECT_RUI, MinimapPackage_HoverTank )
 	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.HOVERTANK_DESTINATION, MINIMAP_OBJECT_RUI, MinimapPackage_HoverTankDestination )
 	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.TRAIN, MINIMAP_OBJECT_RUI, MinimapPackage_Train )
-	
+
 	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.SND_A, MINIMAP_OBJECT_RUI, MinimapPackage_A )
 	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.SND_B, MINIMAP_OBJECT_RUI, MinimapPackage_B )
 	RegisterMinimapPackage( "prop_script", eMinimapObject_prop_script.BOMB, MINIMAP_OBJECT_RUI, MinimapPackage_Bomb )
@@ -1107,7 +1108,7 @@ void function FD_NPCTitanInit( entity ent, var rui )
 void function MinimapPackage_VaultPanel( entity ent, var rui )
 {
 	RuiSetImage( rui, "defaultIcon", $"rui/hud/gametype_icons/survival/data_knife_vault" )
-	RuiSetFloat3( rui, "iconColor", (GetKeyColor( COLORID_LOOT_TIER5 )/255.0) )
+	RuiSetFloat3( rui, "iconColor", ( GetKeyColor( COLORID_LOOT_TIER5 ) / 255.0 ) )
 	RuiSetImage( rui, "clampedDefaultIcon", $"" )
 	RuiSetBool( rui, "useTeamColor", false )
 }
@@ -1117,7 +1118,7 @@ void function MinimapPackage_VaultPanelOpen( entity ent, var rui )
 	RuiSetImage( rui, "defaultIcon", $"rui/hud/gametype_icons/survival/data_knife_vault_open" )
 	RuiSetImage( rui, "smallIcon", $"rui/hud/gametype_icons/survival/data_knife_vault_small" )
 	RuiSetBool( rui, "hasSmallIcon", true )
-	RuiSetFloat3( rui, "iconColor", (GetKeyColor( COLORID_LOOT_TIER5 )/255.0) )
+	RuiSetFloat3( rui, "iconColor", ( GetKeyColor( COLORID_LOOT_TIER5 ) / 255.0 ) )
 	RuiSetImage( rui, "clampedDefaultIcon", $"" )
 	RuiSetBool( rui, "useTeamColor", false )
 }
@@ -1163,12 +1164,12 @@ void function MinimapPackage_Bomb( entity ent, var rui )
 void function MinimapPackage_FlagIMC( entity ent, var rui )
 {
 	asset icon = $""
-	
-	if(GetLocalClientPlayer().GetTeam() == TEAM_IMC )
+
+	if ( GetLocalClientPlayer().GetTeam() == TEAM_IMC )
 		icon = $"rui/gamemodes/capture_the_flag/imc_flag"
-	else if(GetLocalClientPlayer().GetTeam() == TEAM_MILITIA )
+	else if ( GetLocalClientPlayer().GetTeam() == TEAM_MILITIA )
 		icon = $"rui/gamemodes/capture_the_flag/mil_flag"
-		
+
 	RuiSetImage( rui, "defaultIcon", icon )
 	RuiSetImage( rui, "clampedDefaultIcon", $"" )
 	RuiSetBool( rui, "useTeamColor", false )
@@ -1178,11 +1179,11 @@ void function MinimapPackage_FlagMIL( entity ent, var rui )
 {
 	asset icon = $""
 
-	if(GetLocalClientPlayer().GetTeam() == TEAM_MILITIA )
+	if ( GetLocalClientPlayer().GetTeam() == TEAM_MILITIA )
 		icon = $"rui/gamemodes/capture_the_flag/imc_flag"
-	else if(GetLocalClientPlayer().GetTeam() == TEAM_IMC )
+	else if ( GetLocalClientPlayer().GetTeam() == TEAM_IMC )
 		icon = $"rui/gamemodes/capture_the_flag/mil_flag"
-	
+
 	RuiSetImage( rui, "defaultIcon", icon )
 	RuiSetImage( rui, "clampedDefaultIcon", $"" )
 	RuiSetBool( rui, "useTeamColor", false )
@@ -1191,12 +1192,12 @@ void function MinimapPackage_FlagMIL( entity ent, var rui )
 void function MinimapPackage_A( entity ent, var rui )
 {
 	asset icon = $""
-	
-	if(GetLocalClientPlayer().GetTeam() == Sh_GetAttackerTeam())
+
+	if ( GetLocalClientPlayer().GetTeam() == Sh_GetAttackerTeam() )
 		icon = $"rui/flowstatecustom/A_Attack"
-	else if(GetLocalClientPlayer().GetTeam() == Sh_GetDefenderTeam())
+	else if ( GetLocalClientPlayer().GetTeam() == Sh_GetDefenderTeam() )
 		icon = $"rui/flowstatecustom/A_Defend"
-		
+
 	RuiSetImage( rui, "defaultIcon", icon )
 	RuiSetImage( rui, "clampedDefaultIcon", $"" )
 	RuiSetBool( rui, "useTeamColor", false )
@@ -1204,12 +1205,12 @@ void function MinimapPackage_A( entity ent, var rui )
 void function MinimapPackage_B( entity ent, var rui )
 {
 	asset icon = $""
-	
-	if(GetLocalClientPlayer().GetTeam() == Sh_GetAttackerTeam())
-		icon = $"rui/flowstatecustom/B_Attack"	
-	else if(GetLocalClientPlayer().GetTeam() == Sh_GetDefenderTeam())
+
+	if ( GetLocalClientPlayer().GetTeam() == Sh_GetAttackerTeam() )
+		icon = $"rui/flowstatecustom/B_Attack"
+	else if ( GetLocalClientPlayer().GetTeam() == Sh_GetDefenderTeam() )
 		icon = $"rui/flowstatecustom/B_Defend"
-		
+
 	RuiSetImage( rui, "defaultIcon", icon )
 	RuiSetImage( rui, "clampedDefaultIcon", $"" )
 	RuiSetBool( rui, "useTeamColor", false )
@@ -1224,7 +1225,6 @@ void function MinimapPackage_MarkerInit( entity ent, var rui )
 	RuiSetBool( rui, "useTeamColor", true )
 }
 
-
 void function MinimapPackage_PlaneInit( entity ent, var rui )
 {
 	if ( ent.GetTargetName() != "planeMapEnt" )
@@ -1234,7 +1234,6 @@ void function MinimapPackage_PlaneInit( entity ent, var rui )
 	RuiSetImage( rui, "clampedDefaultIcon", $"rui/survival_ship" )
 	RuiSetBool( rui, "useTeamColor", false )
 }
-
 
 void function MinimapPackage_ObjectiveAreaInit( entity ent, var rui )
 {
@@ -1248,59 +1247,42 @@ void function MinimapPackage_ObjectiveAreaInit( entity ent, var rui )
 	{
 		case "safeZone":
 			RuiTrackFloat3( rui, "playerPos", GetLocalViewPlayer(), RUI_TRACK_ABSORIGIN_FOLLOW )
-			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( SAFE_ZONE_COLOR ), SAFE_ZONE_ALPHA )  //
+			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( SAFE_ZONE_COLOR ), SAFE_ZONE_ALPHA ) //
 			RuiSetBool( rui, "drawLine", true )
 			break
 
 		case "safeZone_noline":
 			//
-			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( SAFE_ZONE_COLOR ), SAFE_ZONE_ALPHA )  //
+			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( SAFE_ZONE_COLOR ), SAFE_ZONE_ALPHA ) //
 			//
 			break
 
 		case "surveyZone":
 			RuiSetBool( rui, "blink", false )
-			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( TEAM_COLOR_PARTY / 255.0 ), 0.05 )  //
+			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( TEAM_COLOR_PARTY / 255.0 ), 0.05 ) //
 			break
-
-#if(true)
+			#if(true)
 
 		case "trainIcon":
 			//
 			//
 			RuiSetBool( rui, "blink", false )
-			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( TEAM_COLOR_PARTY / 255.0 ), 1.0 )  //
+			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( TEAM_COLOR_PARTY / 255.0 ), 1.0 ) //
 			break
-#endif
-
-#if(false)
-
-
-
-
-
-
-//
-
-
-
-
-
-
-
-//
-
-#endif
+			#endif
+			#if(false)
+			//
+			//
+			#endif
 
 		case "hotZone":
-			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( <128, 188, 255> / 255.0 ), 0.25 )
-			RuiSetColorAlpha( rui, "objBorderColor", SrgbToLinear( <128, 188, 255> / 255.0 ), 0.5 )
+			RuiSetColorAlpha( rui, "objColor", SrgbToLinear( < 128, 188, 255 > / 255.0 ), 0.25 )
+			RuiSetColorAlpha( rui, "objBorderColor", SrgbToLinear( < 128, 188, 255 > / 255.0 ), 0.5 )
 			RuiSetBool( rui, "blink", true )
 			RuiSetBool( rui, "borderBlink", true )
 			break
 	}
 }
-
 
 void function CLSurvival_RegisterNetworkFunctions()
 {
@@ -1312,27 +1294,24 @@ void function CLSurvival_RegisterNetworkFunctions()
 	RegisterNetworkedVariableChangeCallback_bool( "isHealing", OnIsHealingChanged )
 }
 
-
 void function ScorebarInitTracking( entity player, var statusRui )
 {
 	RuiTrackInt( statusRui, "connectedPlayerCount", null, RUI_TRACK_SCRIPT_NETWORK_VAR_GLOBAL_INT, GetNetworkedVariableIndex( "connectedPlayerCount" ) )
 	RuiTrackFloat( statusRui, "deathfieldDistance", player, RUI_TRACK_DEATHFIELD_DISTANCE )
 	RuiTrackInt( statusRui, "teamMemberIndex", player, RUI_TRACK_PLAYER_TEAM_MEMBER_INDEX )
 
-	
-	if( Gamemode() != eGamemodes.fs_snd && Playlist() != ePlaylists.fs_scenarios )
+	if ( Gamemode() != eGamemodes.fs_snd && Playlist() != ePlaylists.fs_scenarios )
 	{
 		RuiTrackInt( statusRui, "livingPlayerCount", null, RUI_TRACK_SCRIPT_NETWORK_VAR_GLOBAL_INT, GetNetworkedVariableIndex( "livingPlayerCount" ) )
 		RuiTrackInt( statusRui, "squadsRemainingCount", null, RUI_TRACK_SCRIPT_NETWORK_VAR_GLOBAL_INT, GetNetworkedVariableIndex( "squadsRemainingCount" ) )
 	}
-	
+
 	if ( GetCurrentPlaylistVarBool( "second_scorebar_enabled", false ) == true || Gamemode() == eGamemodes.fs_infected )
 	{
 		RuiTrackInt( statusRui, "squadsRemainingCount", null, RUI_TRACK_SCRIPT_NETWORK_VAR_GLOBAL_INT, GetNetworkedVariableIndex( "livingPlayerCount" ) )
 		RuiTrackInt( statusRui, "squadsRemainingCount2", null, RUI_TRACK_SCRIPT_NETWORK_VAR_GLOBAL_INT, GetNetworkedVariableIndex( "livingShadowPlayerCount" ) )
 	}
 }
-
 
 void function OnHealthPickupTypeChanged( entity player, int oldKitType, int kitType, bool actuallyChanged )
 {
@@ -1343,11 +1322,10 @@ void function OnHealthPickupTypeChanged( entity player, int oldKitType, int kitT
 
 	if ( !IsLocalViewPlayer( player ) )
 		return
-	
-	if(!GetCurrentPlaylistVarBool( "firingrange_aimtrainerbycolombia", false ))
+
+	if ( !GetCurrentPlaylistVarBool( "firingrange_aimtrainerbycolombia", false ) )
 		UpdateDpadHud( player )
 }
-
 
 void function UpdateDpadHud( entity player )
 {
@@ -1372,7 +1350,7 @@ void function UpdateDpadHud( entity player )
 	if ( kitType != -1 )
 	{
 		PerfStart( PerfIndexClient.SUR_HudRefresh_3 )
-		string kitRef    = SURVIVAL_Loot_GetHealthPickupRefFromType( kitType )
+		string kitRef = SURVIVAL_Loot_GetHealthPickupRefFromType( kitType )
 		LootData kitData = SURVIVAL_Loot_GetLootDataByRef( kitRef )
 		PerfEnd( PerfIndexClient.SUR_HudRefresh_3 )
 		RuiSetInt( file.dpadMenuRui, "selectedHealthPickupCount", SURVIVAL_CountItemsInInventory( player, kitRef ) )
@@ -1387,15 +1365,15 @@ void function UpdateDpadHud( entity player )
 
 	// if( Flowstate_IsHaloMode() )
 	// {
-		// RuiSetInt( file.dpadMenuRui, "selectedHealthPickupCount", 1 )
-		// RuiSetImage( file.dpadMenuRui, "selectedHealthPickupIcon", $"rui/pilot_loadout/tactical/pilot_tactical_cloak" )
+	// RuiSetInt( file.dpadMenuRui, "selectedHealthPickupCount", 1 )
+	// RuiSetImage( file.dpadMenuRui, "selectedHealthPickupIcon", $"rui/pilot_loadout/tactical/pilot_tactical_cloak" )
 	// }
 
 	RuiSetInt( file.dpadMenuRui, "healthTypeCount", GetCountForLootType( eLootType.HEALTH ) )
 
 	entity ordnanceWeapon = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_ANTI_TITAN )
-	int ammo              = 0
-	asset ordnanceIcon    = $""
+	int ammo = 0
+	asset ordnanceIcon = $""
 
 	if ( IsValid( ordnanceWeapon ) )
 	{
@@ -1411,7 +1389,7 @@ void function UpdateDpadHud( entity player )
 void function UpdateDpadHud_Copy()
 {
 	entity player = GetLocalViewPlayer()
-	
+
 	if ( !IsValid( player ) || file.pilotRui == null || file.dpadMenuRui == null )
 		return
 
@@ -1433,7 +1411,7 @@ void function UpdateDpadHud_Copy()
 	if ( kitType != -1 )
 	{
 		PerfStart( PerfIndexClient.SUR_HudRefresh_3 )
-		string kitRef    = SURVIVAL_Loot_GetHealthPickupRefFromType( kitType )
+		string kitRef = SURVIVAL_Loot_GetHealthPickupRefFromType( kitType )
 		LootData kitData = SURVIVAL_Loot_GetLootDataByRef( kitRef )
 		PerfEnd( PerfIndexClient.SUR_HudRefresh_3 )
 		RuiSetInt( file.dpadMenuRui, "selectedHealthPickupCount", SURVIVAL_CountItemsInInventory( player, kitRef ) )
@@ -1448,15 +1426,15 @@ void function UpdateDpadHud_Copy()
 
 	// if( Flowstate_IsHaloMode() )
 	// {
-		// RuiSetInt( file.dpadMenuRui, "selectedHealthPickupCount", 1 )
-		// RuiSetImage( file.dpadMenuRui, "selectedHealthPickupIcon", $"rui/pilot_loadout/tactical/pilot_tactical_cloak" )
+	// RuiSetInt( file.dpadMenuRui, "selectedHealthPickupCount", 1 )
+	// RuiSetImage( file.dpadMenuRui, "selectedHealthPickupIcon", $"rui/pilot_loadout/tactical/pilot_tactical_cloak" )
 	// }
 
 	RuiSetInt( file.dpadMenuRui, "healthTypeCount", GetCountForLootType( eLootType.HEALTH ) )
 
 	entity ordnanceWeapon = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_ANTI_TITAN )
-	int ammo              = 0
-	asset ordnanceIcon    = $""
+	int ammo = 0
+	asset ordnanceIcon = $""
 
 	if ( IsValid( ordnanceWeapon ) )
 	{
@@ -1485,7 +1463,7 @@ void function AddCallback_OnVictoryCharacterModelSpawned( void functionref( enti
 
 void function OnResolutionChanged_FixRuiSize()
 {
-	if( GetGameState() == eGameState.WaitingForPlayers )
+	if ( GetGameState() == eGameState.WaitingForPlayers )
 	{
 		UpdateFullscreenTopology( clGlobal.topoFullscreenHud, true, true )
 		UpdateFullscreenTopology( clGlobal.topoFullscreenHudPermanent, true, true )
@@ -1532,7 +1510,7 @@ void function GameModeScoreBarRules( var gamestateRui )
 			RuiSetBool( file.dpadMenuRui, "showButtonHints", showButtonHints )
 
 		//
-		foreach( func in s_callbacks_OnUpdateShowButtonHints )
+		foreach ( func in s_callbacks_OnUpdateShowButtonHints )
 			func( showButtonHints )
 
 		file.shouldShowButtonHintsLocal = showButtonHints
@@ -1550,7 +1528,6 @@ void function GameModeScoreBarRules( var gamestateRui )
 	PerfEnd( PerfIndexClient.SUR_ScoreBoardRules_1 )
 }
 
-
 void function OnIsHealingChanged( entity player, bool old, bool new, bool actuallyChanged )
 {
 	if ( player != GetLocalClientPlayer() )
@@ -1559,7 +1536,6 @@ void function OnIsHealingChanged( entity player, bool old, bool new, bool actual
 	UpdateHealHint( player )
 }
 
-
 void function SetNextCircleDisplayCustom_( NextCircleDisplayCustomData data )
 {
 	entity localViewPlayer = GetLocalViewPlayer()
@@ -1567,12 +1543,12 @@ void function SetNextCircleDisplayCustom_( NextCircleDisplayCustomData data )
 		return
 
 	var gamestateRui = ClGameState_GetRui()
-	array<var> ruis = [gamestateRui]
+	array<var> ruis = [ gamestateRui ]
 	var cameraRui = GetCameraCircleStatusRui()
 	if ( IsValid( cameraRui ) )
 		ruis.append( cameraRui )
 
-	foreach( rui in ruis )
+	foreach ( rui in ruis )
 	{
 		RuiTrackFloat3( rui, "playerOrigin", localViewPlayer, RUI_TRACK_ABSORIGIN_FOLLOW )
 
@@ -1588,12 +1564,11 @@ void function SetNextCircleDisplayCustom_( NextCircleDisplayCustomData data )
 		RuiSetFloat( rui, "deathfieldStartRadius", data.deathfieldStartRadius )
 		RuiSetFloat( rui, "deathfieldEndRadius", data.deathfieldEndRadius )
 
-		RuiSetBool( rui, "hasAltIcon", (data.altIcon != $"") )
+		RuiSetBool( rui, "hasAltIcon", ( data.altIcon != $"" ) )
 		RuiSetImage( rui, "altIcon", data.altIcon )
 		RuiSetString( rui, "altIconText", data.altIconText )
 	}
 }
-
 
 void function SetNextCircleDisplayCustomStarting( float circleStartTime, asset altIcon, string altIconText )
 {
@@ -1605,7 +1580,6 @@ void function SetNextCircleDisplayCustomStarting( float circleStartTime, asset a
 	SetNextCircleDisplayCustom_( data )
 }
 
-
 void function SetNextCircleDisplayCustomClosing( float circleCloseTime, string prompt )
 {
 	NextCircleDisplayCustomData data
@@ -1616,39 +1590,36 @@ void function SetNextCircleDisplayCustomClosing( float circleCloseTime, string p
 	SetNextCircleDisplayCustom_( data )
 }
 
-
 void function SetNextCircleDisplayCustomClear()
 {
 	NextCircleDisplayCustomData data
 	SetNextCircleDisplayCustom_( data )
 }
 
-
 void function NextCircleStartTimeChanged( entity player, float old, float new, bool actuallyChanged )
 {
-	if ( !actuallyChanged  || ! CircleAnnouncementsEnabled() )
+	if ( !actuallyChanged || !CircleAnnouncementsEnabled() )
 		return
 
-    if(SURVIVAL_GetCurrentDeathFieldStage() == -1)
-        return
+	if ( SURVIVAL_GetCurrentDeathFieldStage() == -1 )
+		return
 	UpdateFullmapRuiTracks()
 
 	var gamestateRui = ClGameState_GetRui()
-	array<var> ruis = [gamestateRui]
+	array<var> ruis = [ gamestateRui ]
 	var cameraRui = GetCameraCircleStatusRui()
 	if ( IsValid( cameraRui ) )
 		ruis.append( cameraRui )
 
-
-	int roundNumber = (SURVIVAL_GetCurrentDeathFieldStage() + 1)
+	int roundNumber = ( SURVIVAL_GetCurrentDeathFieldStage() + 1 )
 	string roundString = Localize( "#SURVIVAL_CIRCLE_STATUS_ROUND_CLOSING", roundNumber )
 	if ( SURVIVAL_IsFinalDeathFieldStage() )
 		roundString = Localize( "#SURVIVAL_CIRCLE_STATUS_ROUND_CLOSING_FINAL" )
 	DeathFieldStageData data = GetDeathFieldStage( SURVIVAL_GetCurrentDeathFieldStage() )
-	float currentRadius      = SURVIVAL_GetDeathFieldCurrentRadius()
-	float endRadius          = data.endRadius
+	float currentRadius = SURVIVAL_GetDeathFieldCurrentRadius()
+	float endRadius = data.endRadius
 
-	foreach( rui in ruis )
+	foreach ( rui in ruis )
 	{
 		RuiSetGameTime( rui, "circleStartTime", new )
 		RuiSetInt( rui, "roundNumber", roundNumber )
@@ -1662,7 +1633,7 @@ void function NextCircleStartTimeChanged( entity player, float old, float new, b
 			RuiTrackFloat3( rui, "playerOrigin", localViewPlayer, RUI_TRACK_ABSORIGIN_FOLLOW )
 
 			#if(true)
-				RuiTrackInt( rui, "teamMemberIndex", localViewPlayer, RUI_TRACK_PLAYER_TEAM_MEMBER_INDEX )
+			RuiTrackInt( rui, "teamMemberIndex", localViewPlayer, RUI_TRACK_PLAYER_TEAM_MEMBER_INDEX )
 			#endif
 		}
 	}
@@ -1697,15 +1668,14 @@ void function NextCircleStartTimeChanged( entity player, float old, float new, b
 	}
 }
 
-
 void function CircleCloseTimeChanged( entity player, float old, float new, bool actuallyChanged )
 {
 	var gamestateRui = ClGameState_GetRui()
-	array<var> ruis = [gamestateRui]
+	array<var> ruis = [ gamestateRui ]
 	var cameraRui = GetCameraCircleStatusRui()
 	if ( IsValid( cameraRui ) )
 		ruis.append( cameraRui )
-	foreach( rui in ruis )
+	foreach ( rui in ruis )
 	{
 		RuiSetGameTime( rui, "circleCloseTime", new )
 	}
@@ -1713,12 +1683,10 @@ void function CircleCloseTimeChanged( entity player, float old, float new, bool 
 	UpdateFullmapRuiTracks()
 }
 
-
 void function InventoryCountChanged( entity player, int old, int new, bool actuallyChanged )
 {
 	ResetInventoryMenu( player )
 }
-
 
 asset function GetArmorIconForTypeIndex( int typeIndex )
 {
@@ -1740,12 +1708,11 @@ asset function GetArmorIconForTypeIndex( int typeIndex )
 	unreachable
 }
 
-
 void function EquipmentChanged( entity player, string equipSlot, int new )
 {
-	int tier              = 0
-	EquipmentSlot es      = Survival_GetEquipmentSlotDataByRef( equipSlot )
-	asset hudIcon         = es.emptyImage
+	int tier = 0
+	EquipmentSlot es = Survival_GetEquipmentSlotDataByRef( equipSlot )
+	asset hudIcon = es.emptyImage
 	bool isEvolvingShield = false
 	int evolvingKillCount = 0
 
@@ -1758,15 +1725,15 @@ void function EquipmentChanged( entity player, string equipSlot, int new )
 		if ( es.attachmentPoint != "" )
 		{
 			string attachmentStyle = GetAttachmentPointStyle( es.attachmentPoint, data.ref )
-			hudIcon = emptyAttachmentSlotImages[attachmentStyle]
+			hudIcon = emptyAttachmentSlotImages[ attachmentStyle ]
 		}
 	}
 
 	if ( player == GetLocalViewPlayer() )
 	{
 		// if( tier > 5 )
-			// tier = 5
-		
+		// tier = 5
+
 		RuiSetInt( file.pilotRui, es.unitFrameTierVar, tier )
 		RuiSetImage( file.pilotRui, es.unitFrameImageVar, hudIcon )
 		UpdateActiveLootPings()
@@ -1778,12 +1745,11 @@ void function EquipmentChanged( entity player, string equipSlot, int new )
 	}
 }
 
-
 void function BackpackChanged( entity player, string equipSlot, int new )
 {
-	int tier         = 0
+	int tier = 0
 	EquipmentSlot es = Survival_GetEquipmentSlotDataByRef( equipSlot )
-	asset hudIcon    = es.emptyImage
+	asset hudIcon = es.emptyImage
 
 	if ( new > -1 )
 	{
@@ -1799,10 +1765,9 @@ void function BackpackChanged( entity player, string equipSlot, int new )
 	}
 }
 
-
 void function UpdateActiveLootPings()
 {
-	entity player           = GetLocalViewPlayer()
+	entity player = GetLocalViewPlayer()
 	array<entity> waypoints = Waypoints_GetActiveLootPings()
 	foreach ( wp in waypoints )
 	{
@@ -1819,7 +1784,6 @@ void function UpdateActiveLootPings()
 	}
 }
 
-
 void function LinkContestedChanged( entity player, bool old, bool new, bool actuallyChanged )
 {
 	if ( player != GetLocalClientPlayer() )
@@ -1830,7 +1794,6 @@ void function LinkContestedChanged( entity player, bool old, bool new, bool actu
 
 	RuiSetBool( file.titanLinkProgressRui, "isContested", new )
 }
-
 
 void function LinkInUseChanged( entity player, bool old, bool new, bool actuallyChanged )
 {
@@ -1843,7 +1806,6 @@ void function LinkInUseChanged( entity player, bool old, bool new, bool actually
 	RuiSetBool( file.titanLinkProgressRui, "isInUse", new )
 }
 
-
 void function OnPilotCockpitCreated( entity cockpit, entity player )
 {
 	if ( file.pilotRui != null )
@@ -1852,7 +1814,13 @@ void function OnPilotCockpitCreated( entity cockpit, entity player )
 	if ( player == GetLocalViewPlayer() )
 	{
 		RuiTrackBool( file.dpadMenuRui, "inventoryEnabled", GetLocalViewPlayer(), RUI_TRACK_SCRIPT_NETWORK_VAR_BOOL, GetNetworkedVariableIndex( "inventoryEnabled" ) )
-		RuiTrackInt( file.dpadMenuRui, "selectedHealthPickup", GetLocalViewPlayer(), RUI_TRACK_SCRIPT_NETWORK_VAR_INT, GetNetworkedVariableIndex( "selectedHealthPickupType" ) )
+		RuiTrackInt(
+			file.dpadMenuRui,
+			"selectedHealthPickup",
+			GetLocalViewPlayer(),
+			RUI_TRACK_SCRIPT_NETWORK_VAR_INT,
+			GetNetworkedVariableIndex( "selectedHealthPickupType" )
+		)
 		RuiTrackFloat( file.dpadMenuRui, "bleedoutEndTime", GetLocalViewPlayer(), RUI_TRACK_SCRIPT_NETWORK_VAR, GetNetworkedVariableIndex( "bleedoutEndTime" ) )
 
 		EquipmentSlot es = Survival_GetEquipmentSlotDataByRef( "backpack" )
@@ -1869,7 +1837,6 @@ void function OnPilotCockpitCreated( entity cockpit, entity player )
 	}
 }
 
-
 void function ToggleFireSelect( entity player )
 {
 	if ( file.nextAllowToggleFireRateTime > Time() )
@@ -1881,8 +1848,8 @@ void function ToggleFireSelect( entity player )
 
 	if ( !IsValid( weapon ) )
 		return
-	
-	if( weapon.GetWeaponClassName() == "mp_weapon_titan_sword" )
+
+	if ( weapon.GetWeaponClassName() == "mp_weapon_titan_sword" )
 		return
 
 	if ( weapon.IsDiscarding() )
@@ -1910,14 +1877,12 @@ void function ToggleFireSelect( entity player )
 		WeaponModCommand_Toggle( "altfire" )
 		return
 	}
-	
 	// if( DoesModExist( weapon, "choke" ) )
 	// {
-		// WeaponModCommand_Toggle( "choke" )
-		// return
+	// WeaponModCommand_Toggle( "choke" )
+	// return
 	// }
 }
-
 
 void function ServerCallback_SUR_PingMinimap( vector origin, float duration, float spreadRadius, float ringRadius, int colorIndex )
 {
@@ -1927,11 +1892,11 @@ void function ServerCallback_SUR_PingMinimap( vector origin, float duration, flo
 	{
 		case 0:
 			color = TEAM_COLOR_ENEMY
-			break;
+			break
 
 		case 1:
 			color = TEAM_COLOR_FRIENDLY
-			break;
+			break
 
 		case 2:
 			color = COLOR_AIRDROP
@@ -1944,7 +1909,6 @@ void function ServerCallback_SUR_PingMinimap( vector origin, float duration, flo
 	}
 	thread ServerCallback_SUR_PingMinimap_Internal( origin, duration, spreadRadius, ringRadius, color, altIcon )
 }
-
 
 void function ServerCallback_SUR_PingMinimap_Internal( vector origin, float duration, float spreadRadius, float ringRadius, vector color, asset altIcon = $"" )
 {
@@ -1960,11 +1924,11 @@ void function ServerCallback_SUR_PingMinimap_Internal( vector origin, float dura
 	float maxWait = 1.0
 
 	float pulseDuration = 1.5
-	float lifeTime      = 1.5
+	float lifeTime = 1.5
 
 	while ( Time() < endTime )
 	{
-		vector newOrigin = origin + < RandomIntRange( randMin, randMax ), RandomIntRange( randMin, randMax ), 0 >  //
+		vector newOrigin = origin + < RandomIntRange( randMin, randMax ), RandomIntRange( randMin, randMax ), 0 > //
 
 		Minimap_RingPulseAtLocation( newOrigin, ringRadius, color / 255.0, pulseDuration, lifeTime, false, altIcon )
 		FullMap_PingLocation( newOrigin, ringRadius, color / 255.0, pulseDuration, lifeTime, false, altIcon )
@@ -1985,23 +1949,22 @@ FullmapDrawParams function GetFullmapDrawParams()
 	UISize screenSize = GetScreenSize()
 
 	float mapSizeScale = GetCurrentPlaylistVarFloat( "fullmap_size_scale", 0.94 )
-	float posScaleX    = GetCurrentPlaylistVarFloat( "fullmap_pos_x", -0.5 )
-	float posScaleY    = GetCurrentPlaylistVarFloat( "fullmap_pos_y", -0.5/**/ )
+	float posScaleX = GetCurrentPlaylistVarFloat( "fullmap_pos_x", -0.5 )
+	float posScaleY = GetCurrentPlaylistVarFloat( "fullmap_pos_y", -0.5 /* */ )
 
-	float size  = (screenSize.height * mapSizeScale)
-	float baseX = (screenSize.width * 0.5)
-	float baseY = (screenSize.height * 0.5)
+	float size = ( screenSize.height * mapSizeScale )
+	float baseX = ( screenSize.width * 0.5 )
+	float baseY = ( screenSize.height * 0.5 )
 
-	float posX = baseX + (screenSize.height * posScaleX)
-	float posY = baseY + (screenSize.height * posScaleY)
+	float posX = baseX + ( screenSize.height * posScaleX )
+	float posY = baseY + ( screenSize.height * posScaleY )
 
 	FullmapDrawParams fp
-	fp.org = <posX, posY, 0.0>
-	fp.right = <size, 0, 0>
-	fp.down = <0, size, 0>
+	fp.org = < posX, posY, 0.0 >
+	fp.right = < size, 0, 0 >
+	fp.down = < 0, size, 0 >
 	return fp
 }
-
 
 void function CreateFullmap()
 {
@@ -2014,12 +1977,10 @@ void function CreateFullmap()
 	Fullmap_AddRui( file.mapAimRui )
 }
 
-
 void function FullMap_UpdateAimPos()
 {
 	RuiSetGameTime( file.mapAimRui, "updateTime", Time() )
 }
-
 
 void function FullMap_UpdateTopologies()
 {
@@ -2028,7 +1989,6 @@ void function FullMap_UpdateTopologies()
 	RuiTopology_UpdatePos( file.mapTopoBG, fp.org, fp.right, fp.down )
 	RuiTopology_UpdatePos( file.mapTopo, fp.org, fp.right, fp.down )
 }
-
 
 void function HideMapRui()
 {
@@ -2041,7 +2001,6 @@ void function HideMapRui()
 	Fullmap_SetVisible( false )
 	UpdateMainHudVisibility( GetLocalViewPlayer() )
 }
-
 
 void function ShowMapRui()
 {
@@ -2056,7 +2015,6 @@ void function ShowMapRui()
 	UpdateMainHudVisibility( GetLocalViewPlayer() )
 }
 
-
 bool function MapDevCheatsAreActive()
 {
 	#if DEVELOPER
@@ -2069,21 +2027,19 @@ bool function MapDevCheatsAreActive()
 	return false
 }
 
-
 void function UpdateMap_THREAD()
 {
 	Fullmap_SetVisible( true )
 	UpdateMainHudVisibility( GetLocalViewPlayer() )
 
-	OnThreadEnd
-	(
+	OnThreadEnd(
 		void function() : ()
 		{
 			Fullmap_SetVisible( false )
 			UpdateMainHudVisibility( GetLocalViewPlayer() )
 		}
 	)
-	
+
 	EndSignal( clGlobal.signalDummy, "OnHideScoreboard" )
 
 	for ( ; ; )
@@ -2103,7 +2059,6 @@ void function UpdateMap_THREAD()
 		WaitFrame()
 	}
 }
-
 
 void function ChangeFullMapZoomFactor( float delta )
 {
@@ -2131,41 +2086,38 @@ void function ChangeFullMapZoomFactor( float delta )
 
 	vector zoomDelta = oldAimPos - newAimPos
 
-	float zoomScreenWidth       = 1.0 / GetBigMapZoomScale()
+	float zoomScreenWidth = 1.0 / GetBigMapZoomScale()
 	float zoomAreaUpperLeftFrac = 1.0 - zoomScreenWidth
 
 	if ( zoomAreaUpperLeftFrac > 0 )
 	{
 		file.fullmapZoomPos += zoomDelta / zoomAreaUpperLeftFrac
-		file.fullmapZoomPos = <clamp( file.fullmapZoomPos.x, 0, 0.99999 ), clamp( file.fullmapZoomPos.y, 0, 0.99999 ), 0>
+		file.fullmapZoomPos = < clamp( file.fullmapZoomPos.x, 0, 0.99999 ), clamp( file.fullmapZoomPos.y, 0, 0.99999 ), 0 >
 
 		SetBigMapZoomAnchor( file.fullmapZoomPos.x, file.fullmapZoomPos.y )
 	}
 }
 
-const array<int> SHOULD_HOOK_MAP_KEY =
-[
-	ePlaylists.fs_1v1, 
-	ePlaylists.fs_lgduels_1v1, 
+const array<int> SHOULD_HOOK_MAP_KEY = [
+	ePlaylists.fs_1v1,
+	ePlaylists.fs_lgduels_1v1,
 	ePlaylists.fs_vamp_1v1,
-	ePlaylists.fs_snd, 
+	ePlaylists.fs_snd,
 	ePlaylists.fs_dm,
 	ePlaylists.fs_dm_fast_instagib,
 	ePlaylists.fs_realistic_ttv,
 	ePlaylists.fs_grapples_n_guns
-	
-	//ePlaylists.fs_scenarios
+
+// ePlaylists.fs_scenarios
 ]
-bool function FS_ShouldHookMapKey() 
+bool function FS_ShouldHookMapKey()
 {
-	if
-	( 	
-		Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival && GetGameState() == eGameState.Playing
-		|| Gamemode() == eGamemodes.CUSTOM_CTF && GetGameState() == eGameState.Playing 
-		|| SHOULD_HOOK_MAP_KEY.contains( Playlist() )
+	if (
+		Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival && GetGameState() == eGameState.Playing ||
+		Gamemode() == eGamemodes.CUSTOM_CTF && GetGameState() == eGameState.Playing || SHOULD_HOOK_MAP_KEY.contains( Playlist() )
 	)
 		return true
-	
+
 	return false
 }
 
@@ -2174,19 +2126,19 @@ void function Sur_OnScoreboardShow()
 	if ( RadialMenu_IsShowing() )
 		RadialMenu_Destroy()
 
-	if( FS_ShouldHookMapKey() )
+	if ( FS_ShouldHookMapKey() )
 	{
-		if( IsAlive( GetLocalClientPlayer() ) )
+		if ( IsAlive( GetLocalClientPlayer() ) )
 			ScoreboardToggleFocus( GetLocalClientPlayer() )
 		return
 	}
 
-	if( Flowstate_IsHaloMode() )
+	if ( Flowstate_IsHaloMode() )
 	{
 		FS_ForceDestroyCustomAdsOverlay()
 		GetLocalClientPlayer().ClientCommand( "-zoom" )
 	}
-	
+
 	ShowMapRui()
 	UpdateFullmapRuiTracks()
 
@@ -2207,7 +2159,7 @@ void function Sur_OnScoreboardShow()
 	inputContext.keyInputCallback = Survival_HandleKeyInput
 	inputContext.moveInputCallback = Survival_HandleMoveInput
 	inputContext.viewInputCallback = Survival_HandleViewInput
-	inputContext.hudInputFlags = (HIF_ALLOW_AUTOSPRINT_FORWARD)
+	inputContext.hudInputFlags = ( HIF_ALLOW_AUTOSPRINT_FORWARD )
 	HudInput_PushContext( inputContext )
 	file.mapContextPushed = true
 }
@@ -2216,9 +2168,9 @@ void function Sur_OnScoreboardHide()
 {
 	Signal( clGlobal.signalDummy, "OnHideScoreboard" )
 
-	if( FS_ShouldHookMapKey() )
+	if ( FS_ShouldHookMapKey() )
 	{
-		if( IsAlive( GetLocalClientPlayer() ) )
+		if ( IsAlive( GetLocalClientPlayer() ) )
 			ScoreboardToggleFocus( GetLocalClientPlayer() )
 		return
 	}
@@ -2232,14 +2184,12 @@ void function Sur_OnScoreboardHide()
 	}
 }
 
-
 void function AddInWorldMinimapObject( entity ent )
 //
 {
 	Assert( IsValid( ent ) )
 	thread AddInWorldMinimapObject_WhenValid( ent )
 }
-
 
 void function AddInWorldMinimapObject_WhenValid( entity ent )
 {
@@ -2253,7 +2203,7 @@ void function AddInWorldMinimapObject_WhenValid( entity ent )
 		case CRYPTO_DRONE_TARGETNAME:
 		case "no_minimap_object":
 			return
-		
+
 		case "scenariosDeathField":
 		case "deathField":
 			thread AddInWorldMinimapDeathFieldInternal( ent, file.mapTopo )
@@ -2262,25 +2212,27 @@ void function AddInWorldMinimapObject_WhenValid( entity ent )
 		case "hotZone":
 			SetMapFeatureItem( 300, "#HOT_ZONE", "#HOT_ZONE_DESC", $"rui/hud/gametype_icons/survival/hot_zone" )
 			//
-#if(false)
-
-
-
-#endif
+			#if(false)
+			#endif
 
 		case "safeZone":
 		case "safeZone_noline":
 		case "surveyZone":
 			thread AddInWorldMinimapObjectiveInternal( ent, file.mapTopo )
 			return
-
-#if(true)
+			#if(true)
 
 		case "trainIcon":
 			foreach ( screen in file.minimapTopos )
-				thread AddInWorldMinimapObjectInternal( ent, screen, $"rui/hud/gametype_icons/sur_train_minimap", $"rui/hud/gametype_icons/sur_train_minimap", <1.5, 1.5, 0.0>, <0.5, 0.5, 0.5> )
+				thread AddInWorldMinimapObjectInternal(
+					ent,
+					screen,
+					$"rui/hud/gametype_icons/sur_train_minimap",
+					$"rui/hud/gametype_icons/sur_train_minimap",
+					< 1.5, 1.5, 0.0 >,
+					< 0.5, 0.5, 0.5 >
+				)
 			return
-
 			//
 			//
 			//
@@ -2290,43 +2242,56 @@ void function AddInWorldMinimapObject_WhenValid( entity ent )
 			//
 			//
 			//
-#endif
+			#endif
 
 		case "hovertank":
 			foreach ( screen in file.minimapTopos )
-				thread AddInWorldMinimapObjectInternal( ent, screen, $"rui/hud/gametype_icons/survival/sur_hovertank_minimap", $"rui/hud/gametype_icons/survival/sur_hovertank_minimap", <1.5, 1.5, 0.0>, <0.5, 0.5, 0.5> )
+				thread AddInWorldMinimapObjectInternal(
+					ent,
+					screen,
+					$"rui/hud/gametype_icons/survival/sur_hovertank_minimap",
+					$"rui/hud/gametype_icons/survival/sur_hovertank_minimap",
+					< 1.5, 1.5, 0.0 >,
+					< 0.5, 0.5, 0.5 >
+				)
 			return
 
 		case "hovertankDestination":
 			foreach ( screen in file.minimapTopos )
-				thread AddInWorldMinimapObjectInternal( ent, screen, $"rui/hud/gametype_icons/survival/sur_hovertank_minimap_destination", $"rui/hud/gametype_icons/survival/sur_hovertank_minimap_destination", <1.5, 1.5, 0.0>, <0.5, 0.5, 0.5> )
+				thread AddInWorldMinimapObjectInternal(
+					ent,
+					screen,
+					$"rui/hud/gametype_icons/survival/sur_hovertank_minimap_destination",
+					$"rui/hud/gametype_icons/survival/sur_hovertank_minimap_destination",
+					< 1.5, 1.5, 0.0 >,
+					< 0.5, 0.5, 0.5 >
+				)
 			return
-
-#if(false)
-
-
-
-
-
-#endif
+			#if(false)
+			#endif
 
 		case "SurveyBeacon":
 			foreach ( screen in file.minimapTopos )
-				thread AddInWorldMinimapObjectInternal( ent, screen, $"rui/hud/gametype_icons/survival/survey_beacon_only_pathfinder", $"rui/hud/gametype_icons/survival/survey_beacon_only_pathfinder", <1.5, 1.5, 0.0>, <0.5, 0.5, 0.5> )
+				thread AddInWorldMinimapObjectInternal(
+					ent,
+					screen,
+					$"rui/hud/gametype_icons/survival/survey_beacon_only_pathfinder",
+					$"rui/hud/gametype_icons/survival/survey_beacon_only_pathfinder",
+					< 1.5, 1.5, 0.0 >,
+					< 0.5, 0.5, 0.5 >
+				)
 			return
-
-#if(true)
-
-		//
-		//
-		//
-		//
-		//
-		//
-		//
-		//
-		//
-#endif
+			#if(true)
+			//
+			//
+			//
+			//
+			//
+			//
+			//
+			//
+			//
+			#endif
 
 		case "pathCenterEnt":
 			ent.SetDoDestroyCallback( true )
@@ -2337,7 +2302,7 @@ void function AddInWorldMinimapObject_WhenValid( entity ent )
 
 		case "planeEnt":
 			foreach ( screen in file.minimapTopos )
-				thread AddInWorldMinimapObjectInternal( ent, screen, $"rui/survival_ship", $"", <1.5, 1.5, 0.0>, <0.5, 0.5, 0.5> )
+				thread AddInWorldMinimapObjectInternal( ent, screen, $"rui/survival_ship", $"", < 1.5, 1.5, 0.0 >, < 0.5, 0.5, 0.5 > )
 			return
 
 		case "worldMarker":
@@ -2354,12 +2319,13 @@ void function AddInWorldMinimapObject_WhenValid( entity ent )
 			if ( IsFriendlyTeam( ent.GetTeam(), GetLocalViewPlayer().GetTeam() ) )
 				thread AddInWorldMinimapTeslaTrap( ent, file.mapTopo )
 			return
+
 		case "ctf_flag_mil":
-				thread AddInWorldMinimapObjectInternal( ent, file.mapTopo, $"ctf_flag_mil", $"ctf_flag_mil" )
+			thread AddInWorldMinimapObjectInternal( ent, file.mapTopo, $"ctf_flag_mil", $"ctf_flag_mil" )
 			return
 
 		case "ctf_flag_imc":
-				thread AddInWorldMinimapObjectInternal( ent, file.mapTopo, $"ctf_flag_imc", $"ctf_flag_imc" )
+			thread AddInWorldMinimapObjectInternal( ent, file.mapTopo, $"ctf_flag_imc", $"ctf_flag_imc" )
 			return
 	}
 
@@ -2370,8 +2336,7 @@ void function AddInWorldMinimapObject_WhenValid( entity ent )
 	{
 		#if(false)
 
-
-#endif //
+		#endif //
 
 		if ( ent.IsPlayer() && ent.GetTeam() != GetLocalViewPlayer().GetTeam() )
 		{
@@ -2395,7 +2360,6 @@ void function AddInWorldMinimapObject_WhenValid( entity ent )
 	thread AddInWorldMinimapObjectInternal( ent, file.mapTopo )
 }
 
-
 void function WaitForEntUpdate( entity ent, entity viewPlayer )
 {
 	EndSignal( ent, "SettingsChanged", "OnDeath", "TeamChanged" )
@@ -2404,7 +2368,6 @@ void function WaitForEntUpdate( entity ent, entity viewPlayer )
 
 	WaitForever()
 }
-
 
 void function AddInWorldMinimapPlaneLine( var screen )
 {
@@ -2427,7 +2390,7 @@ void function AddInWorldMinimapPlaneLine( var screen )
 	#endif
 
 	var rui = RuiCreate( $"ui/in_world_minimap_line.rpak", screen, drawType, FULLMAP_Z_BASE + 10 )
-	RuiSetFloat3( rui, "mapCorner", <file.mapCornerX, file.mapCornerY, 0.0> )
+	RuiSetFloat3( rui, "mapCorner", < file.mapCornerX, file.mapCornerY, 0.0 > )
 	RuiSetFloat( rui, "mapScale", file.mapScale )
 	RuiTrackFloat3( rui, "startPos", file.planeStart, RUI_TRACK_ABSORIGIN_FOLLOW )
 	RuiTrackFloat3( rui, "endPos", file.planeEnd, RUI_TRACK_ABSORIGIN_FOLLOW )
@@ -2439,8 +2402,8 @@ void function AddInWorldMinimapPlaneLine( var screen )
 		{
 			#if DEVELOPER
 				printt( "Line Destroy " + rui )
-			#endif 
-			
+			#endif
+
 			RuiDestroy( rui )
 		}
 	)
@@ -2452,16 +2415,15 @@ void function AddInWorldMinimapPlaneLine( var screen )
 	WaitForever()
 }
 
-
 void function AddInWorldMinimapObjectiveInternal( entity ent, var screen )
 {
 	if ( !IsValid( ent ) || Gamemode() == eGamemodes.fs_snd || Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival )
 		return
 
-	int customState    = ent.Minimap_GetCustomState()
+	int customState = ent.Minimap_GetCustomState()
 	asset minimapAsset = $"ui/in_world_minimap_objective_area.rpak"
-	int zOrder         = ent.Minimap_GetZOrder()
-	entity viewPlayer  = GetLocalViewPlayer()
+	int zOrder = ent.Minimap_GetZOrder()
+	entity viewPlayer = GetLocalViewPlayer()
 
 	int drawType = RUI_DRAW_WORLD
 	if ( screen == file.mapTopo )
@@ -2469,7 +2431,7 @@ void function AddInWorldMinimapObjectiveInternal( entity ent, var screen )
 
 	var rui = RuiCreate( minimapAsset, screen, drawType, FULLMAP_Z_BASE + zOrder )
 
-	RuiSetFloat3( rui, "mapCorner", <file.mapCornerX, file.mapCornerY, 0.0> )
+	RuiSetFloat3( rui, "mapCorner", < file.mapCornerX, file.mapCornerY, 0.0 > )
 	RuiSetFloat( rui, "mapScale", file.mapScale )
 	RuiTrackFloat2( rui, "zoomPos", null, RUI_TRACK_BIG_MAP_ZOOM_ANCHOR )
 	RuiTrackFloat( rui, "zoomFactor", null, RUI_TRACK_BIG_MAP_ZOOM_SCALE )
@@ -2502,7 +2464,7 @@ void function AddInWorldMinimapObjectiveInternal( entity ent, var screen )
 		while ( IsValid( ent ) )
 		{
 			WaitSignal( ent, "SettingsChanged", "OnDeath" )
-			RuiSetFloat2( rui, "iconScale", ent.IsTitan() ? <1.0, 1.0, 0.0> : <2.0, 2.0, 0.0> )
+			RuiSetFloat2( rui, "iconScale", ent.IsTitan() ? < 1.0, 1.0, 0.0 > : < 2.0, 2.0, 0.0 > )
 		}
 	}
 	else
@@ -2511,16 +2473,15 @@ void function AddInWorldMinimapObjectiveInternal( entity ent, var screen )
 	}
 }
 
-
 void function AddInWorldMinimapDeathFieldInternal( entity ent, var screen )
 {
 	if ( !IsValid( ent ) )
 		return
 
-	int customState    = ent.Minimap_GetCustomState()
+	int customState = ent.Minimap_GetCustomState()
 	asset minimapAsset = $"ui/in_world_minimap_death_field.rpak"
-	int zOrder         = ent.Minimap_GetZOrder()
-	entity viewPlayer  = GetLocalViewPlayer()
+	int zOrder = ent.Minimap_GetZOrder()
+	entity viewPlayer = GetLocalViewPlayer()
 
 	int drawType = RUI_DRAW_WORLD
 	if ( screen == file.mapTopo )
@@ -2533,7 +2494,7 @@ void function AddInWorldMinimapDeathFieldInternal( entity ent, var screen )
 	RuiSetImage( rui, "mapImage", mapImage )
 	RuiSetImage( rui, "mapBgTileImage", GetMinimapBackgroundTileImage() )
 
-	RuiSetFloat3( rui, "mapCorner", <file.mapCornerX, file.mapCornerY, 0.0> )
+	RuiSetFloat3( rui, "mapCorner", < file.mapCornerX, file.mapCornerY, 0.0 > )
 	RuiSetFloat( rui, "mapScale", file.mapScale )
 	RuiTrackFloat2( rui, "zoomPos", null, RUI_TRACK_BIG_MAP_ZOOM_ANCHOR )
 	RuiTrackFloat( rui, "zoomFactor", null, RUI_TRACK_BIG_MAP_ZOOM_SCALE )
@@ -2564,7 +2525,6 @@ void function AddInWorldMinimapDeathFieldInternal( entity ent, var screen )
 	ent.WaitSignal( "OnDestroy" )
 }
 
-
 void function FullMap_SetDeathFieldRadius( float radius )
 {
 	if ( file.inWorldMinimapDeathFieldRui == null )
@@ -2573,14 +2533,17 @@ void function FullMap_SetDeathFieldRadius( float radius )
 	RuiSetFloat( file.inWorldMinimapDeathFieldRui, "objectRadius", radius / SURVIVAL_MINIMAP_RING_SCALE )
 }
 
-
-void function AddInWorldMinimapObjectInternal( entity ent, var screen, asset defaultIcon = $"", asset clampedDefaultIcon = $"", vector iconScale = <1.0, 1.0, 0.0>, vector iconColor = <1, 1, 1> )
+void function AddInWorldMinimapObjectInternal( entity ent, var screen, asset defaultIcon = $"", asset clampedDefaultIcon = $"", vector iconScale = <
+	1.0,
+	1.0,
+	0.0
+>, vector iconColor = < 1, 1, 1 > )
 {
-	entity viewPlayer  = GetLocalViewPlayer()
-	bool isNPCTitan    = ent.IsNPC() && ent.IsTitan()
-	bool isPetTitan    = ent == viewPlayer.GetPetTitan()
+	entity viewPlayer = GetLocalViewPlayer()
+	bool isNPCTitan = ent.IsNPC() && ent.IsTitan()
+	bool isPetTitan = ent == viewPlayer.GetPetTitan()
 	bool isLocalPlayer = ent == viewPlayer
-	int customState    = ent.Minimap_GetCustomState()
+	int customState = ent.Minimap_GetCustomState()
 	asset minimapAsset = FULLMAP_OBJECT_RUI
 	if ( ent.IsPlayer() )
 	{
@@ -2598,45 +2561,46 @@ void function AddInWorldMinimapObjectInternal( entity ent, var screen, asset def
 
 	if ( ent.IsPlayer() )
 	{
-		foreach(player, savedRui in file.playerArrows)
+		foreach ( player, savedRui in file.playerArrows )
 		{
-			if(ent == player)
+			if ( ent == player )
 				return
 		}
-		
-		file.playerArrows[ent] <- rui
+
+		file.playerArrows[ ent ] <- rui
 	}
-	
-	if ( ent.IsPlayer() && Gamemode() == eGamemodes.fs_snd || ent.IsPlayer() && Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival ) //add enabled var and refresh funct so if we change location to a map one it works
+
+	if ( ent.IsPlayer() && Gamemode() == eGamemodes.fs_snd || ent.IsPlayer() && Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival ) // add enabled var and refresh funct so if we change location to a map one it works
 	{
-		foreach(player, savedRui in file.playerArrows)
+		foreach ( player, savedRui in file.playerArrows )
 		{
-			if(ent == player)
+			if ( ent == player )
 				return
 		}
-		
-		file.playerArrows[ent] <- rui
+
+		file.playerArrows[ ent ] <- rui
 
 		thread HACK_TrackPlayerPositionOnScript( rui, ent, true )
 		file.mapCornerX = 0
 		file.mapCornerY = 0
-	} else if( Gamemode() != eGamemodes.fs_snd )
+	}
+	else if ( Gamemode() != eGamemodes.fs_snd )
 	{
 		RuiTrackFloat3( rui, "objectPos", ent, RUI_TRACK_ABSORIGIN_FOLLOW )
 		RuiTrackFloat3( rui, "objectAngles", ent, RUI_TRACK_EYEANGLES_FOLLOW )
 	}
-	
-	RuiSetFloat3( rui, "mapCorner", <file.mapCornerX, file.mapCornerY, 0.0> )
+
+	RuiSetFloat3( rui, "mapCorner", < file.mapCornerX, file.mapCornerY, 0.0 > )
 	RuiSetFloat( rui, "mapScale", file.mapScale )
 	RuiTrackFloat2( rui, "zoomPos", null, RUI_TRACK_BIG_MAP_ZOOM_ANCHOR )
 	RuiTrackFloat( rui, "zoomFactor", null, RUI_TRACK_BIG_MAP_ZOOM_SCALE )
-	
+
 	RuiTrackInt( rui, "objectFlags", ent, RUI_TRACK_MINIMAP_FLAGS )
 	RuiTrackInt( rui, "customState", ent, RUI_TRACK_MINIMAP_CUSTOM_STATE )
 	RuiSetFloat( rui, "displayDist", max( file.threatMaxDist, 2200 ) )
 	RuiSetFloat( rui, "iconBlend", 1.0 )
 	RuiSetFloat( rui, "iconPremul", 0.0 )
-	RuiSetFloat2( rui, "iconScale", ent.IsTitan() ? <1.5, 1.5, 0.0> : <2.0, 2.0, 0.0> )
+	RuiSetFloat2( rui, "iconScale", ent.IsTitan() ? < 1.5, 1.5, 0.0 > : < 2.0, 2.0, 0.0 > )
 	RuiSetBool( rui, "hudVersion", screen == file.mapTopo )
 
 	if ( ent.IsPlayer() )
@@ -2656,29 +2620,31 @@ void function AddInWorldMinimapObjectInternal( entity ent, var screen, asset def
 		}
 		else
 		{
-			if( defaultIcon == $"ctf_flag_mil" )
+			if ( defaultIcon == $"ctf_flag_mil" )
 			{
 				asset icon = $""
 
-				if(GetLocalClientPlayer().GetTeam() == TEAM_MILITIA )
+				if ( GetLocalClientPlayer().GetTeam() == TEAM_MILITIA )
 					icon = $"rui/gamemodes/capture_the_flag/imc_flag"
-				else if(GetLocalClientPlayer().GetTeam() == TEAM_IMC )
+				else if ( GetLocalClientPlayer().GetTeam() == TEAM_IMC )
 					icon = $"rui/gamemodes/capture_the_flag/mil_flag"
 				clampedDefaultIcon = icon
 				RuiSetImage( rui, "defaultIcon", icon )
 				RuiSetImage( rui, "clampedDefaultIcon", clampedDefaultIcon )
-			} else if( defaultIcon == $"ctf_flag_imc" )
+			}
+			else if ( defaultIcon == $"ctf_flag_imc" )
 			{
 				asset icon = $""
 
-				if(GetLocalClientPlayer().GetTeam() == TEAM_IMC )
+				if ( GetLocalClientPlayer().GetTeam() == TEAM_IMC )
 					icon = $"rui/gamemodes/capture_the_flag/imc_flag"
-				else if(GetLocalClientPlayer().GetTeam() == TEAM_MILITIA )
+				else if ( GetLocalClientPlayer().GetTeam() == TEAM_MILITIA )
 					icon = $"rui/gamemodes/capture_the_flag/mil_flag"
 				clampedDefaultIcon = icon
 				RuiSetImage( rui, "defaultIcon", icon )
 				RuiSetImage( rui, "clampedDefaultIcon", clampedDefaultIcon )
-			} else
+			}
+			else
 			{
 				RuiSetImage( rui, "defaultIcon", defaultIcon )
 				RuiSetImage( rui, "clampedDefaultIcon", clampedDefaultIcon )
@@ -2708,7 +2674,7 @@ void function AddInWorldMinimapObjectInternal( entity ent, var screen, asset def
 		while ( IsValid( ent ) )
 		{
 			WaitSignal( ent, "SettingsChanged", "OnDeath" )
-			RuiSetFloat2( rui, "iconScale", ent.IsTitan() ? <1.0, 1.0, 0.0> : <2.0, 2.0, 0.0> )
+			RuiSetFloat2( rui, "iconScale", ent.IsTitan() ? < 1.0, 1.0, 0.0 > : < 2.0, 2.0, 0.0 > )
 		}
 	}
 	else
@@ -2717,22 +2683,25 @@ void function AddInWorldMinimapObjectInternal( entity ent, var screen, asset def
 	}
 }
 
-void function UpdateImageAndScaleOnFullmapRUI(asset image, float mapscale)
+void function UpdateImageAndScaleOnFullmapRUI( asset image, float mapscale )
 {
-	try{
-		if(file.fullmaprui != null)
+	try
+	{
+		if ( file.fullmaprui != null )
 		{
 			file.mapScale = mapscale
 			RuiSetImage( file.fullmaprui, "mapImage", image )
 			RuiSetFloat( file.fullmaprui, "mapScale", file.mapScale )
-			
-			foreach(player, savedRui in file.playerArrows)
+
+			foreach ( player, savedRui in file.playerArrows )
 			{
-				
 				RuiSetFloat( savedRui, "mapScale", file.mapScale )
 			}
 		}
-	}catch(e420){}
+	}
+	catch ( e420 )
+	{
+	}
 }
 
 float function GetFullMapScale()
@@ -2744,23 +2713,22 @@ void function MinimapPackage_PlayerInit( entity ent, var rui )
 {
 	RuiTrackGameTime( rui, "lastFireTime", ent, RUI_TRACK_LAST_FIRED_TIME )
 	if ( Is2TeamPvPGame() )
-		//
+	//
 	{
 		RuiTrackFloat( rui, "sonarDetectedFrac", ent, RUI_TRACK_STATUS_EFFECT_SEVERITY, eStatusEffect.sonar_detected )
 		RuiTrackFloat( rui, "maphackDetectedFrac", ent, RUI_TRACK_STATUS_EFFECT_SEVERITY, eStatusEffect.maphack_detected )
 	}
 }
 
-
 void function AddMinimapLabel( string title, float xPos, float yPos, float width = 200, float scale = 1.0 )
 {
-	if( Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival )
+	if ( Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival )
 		return
 
 	foreach ( topo in file.minimapTopos )
 	{
 		int drawType = RUI_DRAW_WORLD
-		int sort     = FULLMAP_Z_BASE
+		int sort = FULLMAP_Z_BASE
 		if ( topo == file.mapTopo )
 		{
 			drawType = FULLMAP_RUI_DRAW_LAYER
@@ -2769,7 +2737,7 @@ void function AddMinimapLabel( string title, float xPos, float yPos, float width
 
 		var rui = RuiCreate( $"ui/in_world_minimap_label.rpak", topo, drawType, sort )
 		RuiSetString( rui, "title", title )
-		RuiSetFloat2( rui, "pos", <xPos, yPos, 0> )
+		RuiSetFloat2( rui, "pos", < xPos, yPos, 0 > )
 		RuiTrackFloat2( rui, "zoomPos", null, RUI_TRACK_BIG_MAP_ZOOM_ANCHOR )
 		RuiTrackFloat( rui, "zoomFactor", null, RUI_TRACK_BIG_MAP_ZOOM_SCALE )
 		RuiSetFloat( rui, "width", width )
@@ -2786,17 +2754,16 @@ void function AddMinimapLabel( string title, float xPos, float yPos, float width
 	}
 }
 
-
 void function AddInWorldMinimapTeslaTrap( entity trapEnt, var screen )
 {
-	vector iconScale = <1.0, 1.0, 0.0>
-	vector iconColor = <1, 1, 1>
+	vector iconScale = < 1.0, 1.0, 0.0 >
+	vector iconColor = < 1, 1, 1 >
 
-	entity viewPlayer  = GetLocalViewPlayer()
+	entity viewPlayer = GetLocalViewPlayer()
 	bool isLocalPlayer = trapEnt == viewPlayer
-	int customState    = trapEnt.Minimap_GetCustomState()
+	int customState = trapEnt.Minimap_GetCustomState()
 	asset minimapAsset = FULLMAP_OBJECT_RUI
-	int zOrder         = trapEnt.Minimap_GetZOrder()
+	int zOrder = trapEnt.Minimap_GetZOrder()
 
 	int drawType = RUI_DRAW_WORLD
 	if ( screen == file.mapTopo )
@@ -2805,7 +2772,7 @@ void function AddInWorldMinimapTeslaTrap( entity trapEnt, var screen )
 	var rui = RuiCreate( $"ui/in_world_minimap_tesla_trap.rpak", screen, drawType, FULLMAP_Z_BASE + zOrder )
 	RegisterTeslaTrapMinimapRui( trapEnt, rui )
 
-	RuiSetFloat3( rui, "mapCorner", <file.mapCornerX, file.mapCornerY, 0.0> )
+	RuiSetFloat3( rui, "mapCorner", < file.mapCornerX, file.mapCornerY, 0.0 > )
 	RuiSetFloat( rui, "mapScale", file.mapScale )
 	RuiTrackFloat2( rui, "zoomPos", null, RUI_TRACK_BIG_MAP_ZOOM_ANCHOR )
 	RuiTrackFloat( rui, "zoomFactor", null, RUI_TRACK_BIG_MAP_ZOOM_SCALE )
@@ -2830,10 +2797,8 @@ void function AddInWorldMinimapTeslaTrap( entity trapEnt, var screen )
 	if ( clientEnt != null )
 		clientEnt.EndSignal( "OnDestroy" )
 
-
 	trapEnt.WaitSignal( "OnDestroy" )
 }
-
 
 void function CleanupRuiOnTopoDestroy( var rui, var topo )
 {
@@ -2842,7 +2807,7 @@ void function CleanupRuiOnTopoDestroy( var rui, var topo )
 		clientEnt.EndSignal( "OnDestroy" )
 
 	OnThreadEnd(
-		function () : ( rui )
+		function() : ( rui )
 		{
 			Fullmap_RemoveRui( rui )
 		}
@@ -2851,12 +2816,10 @@ void function CleanupRuiOnTopoDestroy( var rui, var topo )
 	WaitForever()
 }
 
-
 void function AllowSuperHint( entity player )
 {
 	file.superHintAllowed = true
 }
-
 
 void function Survival_OnPlayerClassChanged( entity player )
 {
@@ -2910,40 +2873,40 @@ void function Survival_OnPlayerClassChanged( entity player )
 	ServerCallback_ClearHints()
 
 	bool doublejumpTest = false
-	foreach( mod in player.GetPlayerSettingsMods() )
-		if( mod == "enable_doublejump" )
+	foreach ( mod in player.GetPlayerSettingsMods() )
+		if ( mod == "enable_doublejump" )
 			doublejumpTest = true
-	
-	if( doublejumpTest )
+
+	if ( doublejumpTest )
 	{
-		if( !player.IsOnGround() )
+		if ( !player.IsOnGround() )
 		{
-			thread function () : ( player )
+			thread function() : ( player )
 			{
 				EndSignal( player, "OnDeath" )
-				
-				AddPlayerHint( 5.0, 0.25, $"", "Press %jump% to double jump" ) //#JUMP_PAD_DOUBLE_JUMP_HINT
-				
+
+				AddPlayerHint( 5.0, 0.25, $"", "Press %jump% to double jump" ) // #JUMP_PAD_DOUBLE_JUMP_HINT
+
 				OnThreadEnd(
-					function () : ( player )
+					function() : ( player )
 					{
-						HidePlayerHint( "Press %jump% to double jump" ) //#JUMP_PAD_DOUBLE_JUMP_HINT
+						HidePlayerHint( "Press %jump% to double jump" ) // #JUMP_PAD_DOUBLE_JUMP_HINT
 					}
 				)
-				
+
 				bool stillHasDoubleJumpMod
-				
-				while( !player.IsOnGround() )
+
+				while ( !player.IsOnGround() )
 				{
 					stillHasDoubleJumpMod = false
-					
-					foreach( mod in player.GetPlayerSettingsMods() )
-						if( mod == "enable_doublejump" )
+
+					foreach ( mod in player.GetPlayerSettingsMods() )
+						if ( mod == "enable_doublejump" )
 							stillHasDoubleJumpMod = true
-						
-					if( !stillHasDoubleJumpMod )
+
+					if ( !stillHasDoubleJumpMod )
 						break
-					
+
 					WaitFrame()
 				}
 			}()
@@ -2951,24 +2914,21 @@ void function Survival_OnPlayerClassChanged( entity player )
 	}
 }
 
-
 void function OnPropDynamicCreated( entity prop )
 {
 	if ( prop.GetTargetName() == "fakeButton" )
 		AddEntityCallback_GetUseEntOverrideText( prop, DroppodButtonUseTextOverride )
 }
 
-
 void function OnPropCreated( entity prop )
 {
-	//(cafe) not used
+	// (cafe) not used
 	// if ( prop.GetSurvivalInt() < 0 )
 	// {
-		// PROTO_OnContainerCreated( prop )
-		// return
+	// PROTO_OnContainerCreated( prop )
+	// return
 	// }
 }
-
 
 string function DroppodButtonUseTextOverride( entity prop )
 {
@@ -2976,7 +2936,6 @@ string function DroppodButtonUseTextOverride( entity prop )
 		return " "
 	return ""
 }
-
 
 void function OpenSurvivalMenu()
 {
@@ -2992,26 +2951,23 @@ void function OpenSurvivalMenu()
 	}
 }
 
-
 void function PROTO_OpenInventoryOrSpecifiedMenu( entity player )
 {
 	HideScoreboard()
-	
-	if( Playlist() == ePlaylists.fs_scenarios && player.GetPlayerNetTime( "FS_Scenarios_timePlayerEnteredInLobby" ) != -1 && IsAlive( GetLocalClientPlayer() ) )
+
+	if ( Playlist() == ePlaylists.fs_scenarios && player.GetPlayerNetTime( "FS_Scenarios_timePlayerEnteredInLobby" ) != -1 && IsAlive( GetLocalClientPlayer() ) )
 	{
 		RunUIScript( "UI_OpenScenariosStandingsMenu" )
 		return
 	}
-	
+
 	OpenSurvivalInventory( player )
 }
-
 
 void function OpenQuickSwap( entity player )
 {
 	thread TryOpenQuickSwap()
 }
-
 
 void function PeriodicHealHint()
 {
@@ -3021,7 +2977,6 @@ void function PeriodicHealHint()
 		UpdateHealHint( GetLocalClientPlayer() )
 	}
 }
-
 
 void function TrackAmmoPool( entity player )
 {
@@ -3060,7 +3015,6 @@ void function TrackAmmoPool( entity player )
 	}
 }
 
-
 void function TrackPrimaryWeapon( entity player )
 {
 	if ( player != GetLocalViewPlayer() )
@@ -3074,7 +3028,7 @@ void function TrackPrimaryWeapon( entity player )
 	player.EndSignal( "OnDeath" )
 
 	entity oldWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
-	int oldBitField  = 0
+	int oldBitField = 0
 
 	if ( oldWeapon != null && oldWeapon.IsWeaponOffhand() )
 		oldWeapon = null
@@ -3103,7 +3057,7 @@ void function TrackPrimaryWeapon( entity player )
 				bitField = weapon.GetModBitField()
 		}
 
-		if ( (weapon != oldWeapon || bitField != oldBitField || firstRun) )
+		if ( ( weapon != oldWeapon || bitField != oldBitField || firstRun ) )
 		{
 			firstRun = false
 
@@ -3129,7 +3083,6 @@ void function TrackPrimaryWeapon( entity player )
 	}
 }
 
-
 void function ServerCallback_SurvivalHint( int hintType )
 {
 	string hintString
@@ -3152,7 +3105,6 @@ void function ServerCallback_SurvivalHint( int hintType )
 	AddPlayerHint( duration, 0.5, $"", hintString )
 }
 
-
 void function ServerCallback_ClearHints()
 {
 	HidePlayerHint( "#SURVIVAL_MAP_HINT" )
@@ -3163,7 +3115,6 @@ void function ServerCallback_ClearHints()
 	HidePlayerHint( "#SURVIVAL_TITAN_HOVER_HINT" )
 }
 
-
 void function SurvivalTitanHoverHint()
 {
 	ServerCallback_ClearHints()
@@ -3171,54 +3122,51 @@ void function SurvivalTitanHoverHint()
 	AddPlayerHint( 6.0, 0.5, $"", "#SURVIVAL_TITAN_HOVER_HINT" )
 }
 
-
 vector function NormalizeWorldPos( vector pos, float zoomFactor = 1.0 )
 {
-	float mapScaleTweak  = max( file.mapScale * OVERVIEW_MAP_SIZE, 1 )
-	vector normalizedPos = (pos - <file.mapCornerX, file.mapCornerY, 0>) / mapScaleTweak
-	normalizedPos = <normalizedPos.x, -1 * normalizedPos.y, 0> * zoomFactor
+	float mapScaleTweak = max( file.mapScale * OVERVIEW_MAP_SIZE, 1 )
+	vector normalizedPos = ( pos - < file.mapCornerX, file.mapCornerY, 0 > ) / mapScaleTweak
+	normalizedPos = < normalizedPos.x, -1 * normalizedPos.y, 0 > * zoomFactor
 	return normalizedPos
 }
 
-
 vector function ConvertNormalizedPosToWorldPos( vector normalizedPos, float zoomFactor = 1.0 )
 {
-	vector fixedPos     = <normalizedPos.x, -1 * normalizedPos.y, 0> / zoomFactor
+	vector fixedPos = < normalizedPos.x, -1 * normalizedPos.y, 0 > / zoomFactor
 	float mapScaleTweak = max( file.mapScale * OVERVIEW_MAP_SIZE, 1 )
-	vector pos          = (fixedPos * mapScaleTweak) + <file.mapCornerX, file.mapCornerY, 0>
+	vector pos = ( fixedPos * mapScaleTweak ) + < file.mapCornerX, file.mapCornerY, 0 >
 	return pos
 }
-
 
 //
 bool function Survival_HandleKeyInput( int key )
 {
-#if DEVELOPER
-	if ( MapDevCheatsAreActive() )
-	{
-		switch ( key )
+	#if DEVELOPER
+		if ( MapDevCheatsAreActive() )
 		{
-			case BUTTON_A:
-			case MOUSE_LEFT:
-				vector worldPos = ConvertNormalizedPosToWorldPos( GetMapNormalizedAimCoordinate() )
-				GetLocalClientPlayer().ClientCommand( format( "GoToMapPoint %.3f %.3f %.3f", worldPos.x, worldPos.y, worldPos.z ) )
-				ScreenFlash( 0.0, 0.0, 0.0, 0.1, 0.5 )
-				EmitSoundOnEntity( GetLocalViewPlayer(), "dropship_mp_epilogue_warpout" )
-				delaythread( 0.25 ) HideScoreboard()
-				return true
+			switch ( key )
+			{
+				case BUTTON_A:
+				case MOUSE_LEFT:
+					vector worldPos = ConvertNormalizedPosToWorldPos( GetMapNormalizedAimCoordinate() )
+					GetLocalClientPlayer().ClientCommand( format( "GoToMapPoint %.3f %.3f %.3f", worldPos.x, worldPos.y, worldPos.z ) )
+					ScreenFlash( 0.0, 0.0, 0.0, 0.1, 0.5 )
+					EmitSoundOnEntity( GetLocalViewPlayer(), "dropship_mp_epilogue_warpout" )
+					delaythread( 0.25 ) HideScoreboard()
+					return true
 
-			case BUTTON_B:
-			case MOUSE_RIGHT:
-				vector worldPos = ConvertNormalizedPosToWorldPos( GetMapNormalizedAimCoordinate() )
-				GetLocalClientPlayer().ClientCommand( format( "UpdateCirclePos %.3f %.3f %.3f", worldPos.x, worldPos.y, worldPos.z ) )
-				delaythread( 0.25 ) HideScoreboard()
-				return true
+				case BUTTON_B:
+				case MOUSE_RIGHT:
+					vector worldPos = ConvertNormalizedPosToWorldPos( GetMapNormalizedAimCoordinate() )
+					GetLocalClientPlayer().ClientCommand( format( "UpdateCirclePos %.3f %.3f %.3f", worldPos.x, worldPos.y, worldPos.z ) )
+					delaythread( 0.25 ) HideScoreboard()
+					return true
+			}
+
+			return false
 		}
-
-		return false
-	}
-	else
-#endif //
+		else
+	#endif //
 	{
 		if ( TPPromptIsActive() )
 		{
@@ -3236,7 +3184,7 @@ bool function Survival_HandleKeyInput( int key )
 		}
 	}
 
-	bool pressedPing  = false
+	bool pressedPing = false
 	bool swallowInput = false
 	switch ( key )
 	{
@@ -3286,8 +3234,8 @@ bool function Survival_HandleKeyInput( int key )
 	}
 
 	#if DEVELOPER
-	if ( pressedPing )
-		printt( "pressedPing", key )
+		if ( pressedPing )
+			printt( "pressedPing", key )
 	#endif
 
 	if ( ButtonIsBoundToAction( key, "use" ) )
@@ -3302,7 +3250,7 @@ bool function Survival_HandleKeyInput( int key )
 	if ( ButtonIsBoundToAction( key, "offhand4" ) )
 		return true
 
-	if ( (!IsControllerModeActive() && ButtonIsBoundToPing( key )) || pressedPing )
+	if ( ( !IsControllerModeActive() && ButtonIsBoundToPing( key ) ) || pressedPing )
 	{
 		vector worldPos = ConvertNormalizedPosToWorldPos( GetMapNormalizedAimCoordinate() )
 		Ping_SetMapWaypoint( GetLocalClientPlayer(), worldPos )
@@ -3312,29 +3260,26 @@ bool function Survival_HandleKeyInput( int key )
 	return swallowInput
 }
 
-
 vector function SmoothInput( vector vecIn )
 {
 	const float DEADZONE = 0.05
 
 	float len = min( Length2D( vecIn ), 1.0 )
 	if ( len < DEADZONE )
-		return <0, 0, 0>
+		return < 0, 0, 0 >
 
-	float factor = (len * len)
-	return (vecIn * factor)
+	float factor = ( len * len )
+	return ( vecIn * factor )
 }
-
 
 vector function GetMapNormalizedAimCoordinate()
 {
 	float zoomScreenWidth = 1.0 / file.fullmapZoomFactor
 
 	float zoomAreaUpperLeftFrac = 1.0 - zoomScreenWidth
-	vector zoomAreaUpperLeft    = file.fullmapZoomPos * zoomAreaUpperLeftFrac
+	vector zoomAreaUpperLeft = file.fullmapZoomPos * zoomAreaUpperLeftFrac
 	return zoomAreaUpperLeft + file.fullmapAimPos * zoomScreenWidth
 }
-
 
 bool function Survival_HandleViewInput( float x, float y )
 {
@@ -3345,28 +3290,28 @@ bool function Survival_HandleViewInput( float x, float y )
 
 	vector oldAimPos = GetMapNormalizedAimCoordinate()
 
-	file.fullmapAimPos += <x, -y, 0> * 0.001
+	file.fullmapAimPos += < x, -y, 0 > * 0.001
 	vector desiredFullMapPos = file.fullmapAimPos
 
-	if ( InputIsButtonDown( MOUSE_RIGHT ) )//
+	if ( InputIsButtonDown( MOUSE_RIGHT ) ) //
 	{
 		vector newAimPos = GetMapNormalizedAimCoordinate()
 
 		vector delta = oldAimPos - newAimPos
 
-		float zoomScreenWidth       = 1.0 / file.fullmapZoomFactor
+		float zoomScreenWidth = 1.0 / file.fullmapZoomFactor
 		float zoomAreaUpperLeftFrac = 1.0 - zoomScreenWidth
 
 		if ( zoomAreaUpperLeftFrac > 0 )
 			file.fullmapZoomPos += delta / zoomAreaUpperLeftFrac
 	}
 
-	file.fullmapAimPos = <clamp( file.fullmapAimPos.x, 0, 0.99999 ), clamp( file.fullmapAimPos.y, 0, 0.99999 ), 0>
+	file.fullmapAimPos = < clamp( file.fullmapAimPos.x, 0, 0.99999 ), clamp( file.fullmapAimPos.y, 0, 0.99999 ), 0 >
 	vector clampDiff = desiredFullMapPos - file.fullmapAimPos
 	if ( file.fullmapZoomFactor > 0 )
 		file.fullmapZoomPos += clampDiff / file.fullmapZoomFactor
 
-	file.fullmapZoomPos = <clamp( file.fullmapZoomPos.x, 0, 0.99999 ), clamp( file.fullmapZoomPos.y, 0, 0.99999 ), 0>
+	file.fullmapZoomPos = < clamp( file.fullmapZoomPos.x, 0, 0.99999 ), clamp( file.fullmapZoomPos.y, 0, 0.99999 ), 0 >
 	SetBigMapZoomAnchor( file.fullmapZoomPos.x, file.fullmapZoomPos.y )
 
 	if ( IsValid( file.mapAimRui ) )
@@ -3374,7 +3319,6 @@ bool function Survival_HandleViewInput( float x, float y )
 
 	return true
 }
-
 
 bool s_inputDebounceIsActive = false
 bool function Survival_HandleMoveInput( float x, float y )
@@ -3387,7 +3331,7 @@ bool function Survival_HandleMoveInput( float x, float y )
 	if ( s_inputDebounceIsActive )
 	{
 		const float DEBOUNCE_THRESHOLD = 0.4
-		float len = min( Length2D( <x, y, 0> ), 1.0 )
+		float len = min( Length2D( < x, y, 0 > ), 1.0 )
 		if ( len > DEBOUNCE_THRESHOLD )
 			return true
 		s_inputDebounceIsActive = false
@@ -3399,21 +3343,18 @@ bool function Survival_HandleMoveInput( float x, float y )
 	if ( deltaTime > 1.0 )
 		deltaTime = 0.01
 
-	vector smoothed = SmoothInput( <x, y, 0> )
-	file.fullmapAimPos += <smoothed.x, (-1.0 * smoothed.y), 0> * deltaTime / file.fullmapZoomFactor
-	file.fullmapAimPos = <clamp( file.fullmapAimPos.x, 0, 0.99999 ), clamp( file.fullmapAimPos.y, 0, 0.99999 ), 0>
+	vector smoothed = SmoothInput( < x, y, 0 > )
+	file.fullmapAimPos += < smoothed.x, ( -1.0 * smoothed.y ), 0 > * deltaTime / file.fullmapZoomFactor
+	file.fullmapAimPos = < clamp( file.fullmapAimPos.x, 0, 0.99999 ), clamp( file.fullmapAimPos.y, 0, 0.99999 ), 0 >
 	file.fullmapZoomPos = file.fullmapAimPos
 	RuiSetFloat2( file.mapAimRui, "pos", file.fullmapAimPos )
 	SetBigMapZoomAnchor( file.fullmapZoomPos.x, file.fullmapZoomPos.y )
 	return true
 }
 
-
 void function Sur_Cl_PickLoadout( entity player )
 {
-
 }
-
 
 void function Survival_WaitForPlayers()
 {
@@ -3422,7 +3363,6 @@ void function Survival_WaitForPlayers()
 	SetMapSetting_FogEnabled( true )
 	Minimap_UpdateMinimapVisibility( GetLocalClientPlayer() )
 }
-
 
 void function EnableToggleMuteKeys()
 {
@@ -3438,11 +3378,10 @@ void function EnableToggleMuteKeys()
 	file.toggleMuteKeysEnabled = true
 }
 
-
 void function DisableToggleMuteKeys()
 {
 	DisableCustomMapAndGamemodeNameFrames()
-	
+
 	if ( !SquadMuteIntroEnabled() )
 		return
 
@@ -3455,7 +3394,6 @@ void function DisableToggleMuteKeys()
 	file.toggleMuteKeysEnabled = false
 }
 
-
 void function OnToggleMute( var button )
 {
 	ToggleSquadMute()
@@ -3463,27 +3401,26 @@ void function OnToggleMute( var button )
 
 bool function GetWaitingForPlayersOverlayEnabled( entity player )
 {
-	if( Playlist() == ePlaylists.fs_movementgym )
+	if ( Playlist() == ePlaylists.fs_movementgym )
 		return false
 
 	if ( IsTestMap() )
 		return false
 
 	// if ( player.GetTeam() == TEAM_SPECTATOR )
-		// return false
+	// return false
 
 	if ( GetCurrentPlaylistVarBool( "survival_staging_area_enabled", false ) )
 		return false
-	
-	// if( GameRules_GetGameMode() != SURVIVAL )
-		// return false
 
-	if( Gamemode() == eGamemodes.fs_snd )
+	// if( GameRules_GetGameMode() != SURVIVAL )
+	// return false
+
+	if ( Gamemode() == eGamemodes.fs_snd )
 		return false
-	
+
 	return true
 }
-
 
 var s_overlayRui = null
 void function WaitingForPlayersOverlay_Setup( entity player )
@@ -3495,12 +3432,13 @@ void function WaitingForPlayersOverlay_Setup( entity player )
 	RuiSetResolutionToScreenSize( s_overlayRui )
 
 	UpdateWaitingForPlayersMuteHint()
-	
-	if( GetCamerasForMap( GetMapName() ).len() > 0 )
+
+	if ( GetCamerasForMap( GetMapName() ).len() > 0 )
 	{
 		RuiSetBool( s_overlayRui, "isOpaque", false )
 		WaitingForPlayers_CreateCustomCameras()
-	} else 
+	}
+	else
 	{
 		RuiSetBool( s_overlayRui, "isOpaque", PreGame_GetWaitingForPlayersHasBlackScreen() && !CircularHudEnabled() )
 	}
@@ -3508,9 +3446,9 @@ void function WaitingForPlayersOverlay_Setup( entity player )
 
 void function WaitingForPlayersOverlay_Destroy()
 {
-	if( Gamemode() != eGamemodes.fs_aimtrainer )
+	if ( Gamemode() != eGamemodes.fs_aimtrainer )
 		WaitingForPlayers_RemoveCustomCameras()
-	
+
 	if ( s_overlayRui == null )
 		return
 
@@ -3531,25 +3469,25 @@ void function UpdateWaitingForPlayersMuteHint()
 
 void function WaitingForPlayers_CreateCustomCameras()
 {
-	if( IsDevGamemode() && s_overlayRui != null )
+	if ( IsDevGamemode() && s_overlayRui != null )
 	{
 		RuiSetBool( s_overlayRui, "isOpaque", true )
 		return
 	}
-	
+
 	entity player = GetLocalClientPlayer()
-	
+
 	WaitingForPlayersCameraLocPair waitingForPlayersCamera = ReturnCameraForThisTime()
-	
+
 	vector origin = waitingForPlayersCamera.origin
 	origin.z += 100
-	
+
 	entity camera = CreateClientSidePointCamera( origin, waitingForPlayersCamera.angles, 70 )
 	player.ClearMenuCameraEntity()
 	player.SetMenuCameraEntityWithAudio( camera )
-	camera.SetTargetFOV( 70, true, EASING_CUBIC_INOUT, 0.50 )
+	camera.SetTargetFOV( 70, true, EASING_CUBIC_INOUT, 0.5 )
 
-	if( Gamemode() == eGamemodes.fs_aimtrainer )
+	if ( Gamemode() == eGamemodes.fs_aimtrainer )
 	{
 		DisableCustomMapAndGamemodeNameFrames()
 		return
@@ -3559,84 +3497,82 @@ void function WaitingForPlayers_CreateCustomCameras()
 
 void function FS_GamemodeHudSetup()
 {
-	if( Gamemode() == eGamemodes.SURVIVAL )
-		return//hud is set in wrong place, needs to be on loadscreen
-	Hud_SetVisible(HudElement( "WaitingForPlayers_GamemodeFrame" ), true)
+	if ( Gamemode() == eGamemodes.SURVIVAL )
+		return // hud is set in wrong place, needs to be on loadscreen
+	Hud_SetVisible( HudElement( "WaitingForPlayers_GamemodeFrame" ), true )
 
-	RuiSetImage( Hud_GetRui( HudElement( "WaitingForPlayers_GamemodeFrame" ) ), "basicImage", $"rui/gamemodes/survival/waitingforplayers/gamemode")
-	RuiSetImage( Hud_GetRui( HudElement( "WaitingForPlayers_MapFrame" ) ), "basicImage", $"rui/gamemodes/survival/waitingforplayers/map")
-	
-	Hud_SetVisible(HudElement( "WaitingForPlayers_GamemodeName" ), true)
-	Hud_SetVisible(HudElement( "WaitingForPlayers_MapFrame" ), true)
-	Hud_SetVisible(HudElement( "WaitingForPlayers_MapName" ), true)
+	RuiSetImage( Hud_GetRui( HudElement( "WaitingForPlayers_GamemodeFrame" ) ), "basicImage", $"rui/gamemodes/survival/waitingforplayers/gamemode" )
+	RuiSetImage( Hud_GetRui( HudElement( "WaitingForPlayers_MapFrame" ) ), "basicImage", $"rui/gamemodes/survival/waitingforplayers/map" )
+
+	Hud_SetVisible( HudElement( "WaitingForPlayers_GamemodeName" ), true )
+	Hud_SetVisible( HudElement( "WaitingForPlayers_MapFrame" ), true )
+	Hud_SetVisible( HudElement( "WaitingForPlayers_MapName" ), true )
 
 	string modeString
 	string modeSubString
-	switch( Playlist() )
+	switch ( Playlist() )
 	{
 		case ePlaylists.winterexpress:
-		modeString = "FLOWSTATE"
-		modeSubString = "WINTER EXPRESS"
-		break
-		
+			modeString = "FLOWSTATE"
+			modeSubString = "WINTER EXPRESS"
+			break
+
 		case ePlaylists.fs_haloMod_ctf:
-		modeString = "Halo Mod"
-		modeSubString = "CAPTURE THE FLAG"
-		break
-		
+			modeString = "Halo Mod"
+			modeSubString = "CAPTURE THE FLAG"
+			break
+
 		case ePlaylists.fs_haloMod_oddball:
-		modeString = "Halo Mod"
-		modeSubString = "ODDBALL"
-		break
+			modeString = "Halo Mod"
+			modeSubString = "ODDBALL"
+			break
 
 		case ePlaylists.fs_haloMod:
-		modeString = "Halo Mod"
-		modeSubString = "DEATH MATCH"
-		break
-		
+			modeString = "Halo Mod"
+			modeSubString = "DEATH MATCH"
+			break
+
 		default:
-		modeString = GetCurrentPlaylistVarString( "name", "APEX" )
-		modeSubString = "#" + GetMapName()
-		break
+			modeString = GetCurrentPlaylistVarString( "name", "APEX" )
+			modeSubString = "#" + GetMapName()
+			break
 	}
 
-	Hud_SetText( HudElement( "WaitingForPlayers_GamemodeName"), modeString )
-	Hud_SetText( HudElement( "WaitingForPlayers_MapName"), modeSubString)
-	
+	Hud_SetText( HudElement( "WaitingForPlayers_GamemodeName" ), modeString )
+	Hud_SetText( HudElement( "WaitingForPlayers_MapName" ), modeSubString )
 }
 
 void function DisableCustomMapAndGamemodeNameFrames()
 {
-	Hud_SetVisible(HudElement( "WaitingForPlayers_GamemodeFrame" ), false)
-	Hud_SetVisible(HudElement( "WaitingForPlayers_GamemodeName" ), false)
-	Hud_SetVisible(HudElement( "WaitingForPlayers_MapFrame" ), false)
-	Hud_SetVisible(HudElement( "WaitingForPlayers_MapName" ), false)
-	
+	Hud_SetVisible( HudElement( "WaitingForPlayers_GamemodeFrame" ), false )
+	Hud_SetVisible( HudElement( "WaitingForPlayers_GamemodeName" ), false )
+	Hud_SetVisible( HudElement( "WaitingForPlayers_MapFrame" ), false )
+	Hud_SetVisible( HudElement( "WaitingForPlayers_MapName" ), false )
 }
 
 void function WaitingForPlayers_RemoveCustomCameras()
 {
 	entity player = GetLocalClientPlayer()
-	
+
 	player.ClearMenuCameraEntity()
 	SetMapSetting_FogEnabled( true )
 	DisableCustomMapAndGamemodeNameFrames()
-	
-	if( Playlist() != ePlaylists.survival && Playlist() != ePlaylists.survival_duos && Playlist() != ePlaylists.survival_solos )
+
+	if ( Playlist() != ePlaylists.survival && Playlist() != ePlaylists.survival_duos && Playlist() != ePlaylists.survival_solos )
 		return
-		
+
 	entity targetCamera = GetEntByScriptName( "target_char_sel_camera_new" )
 	entity camera = CreateClientSidePointCamera( targetCamera.GetOrigin(), targetCamera.GetAngles(), 35.5 )
 	player.SetMenuCameraEntity( camera )
 }
 
-WaitingForPlayersCameraLocPair function NewCameraPair(vector origin, vector angles)
+WaitingForPlayersCameraLocPair function NewCameraPair( vector origin, vector angles )
 {
-    WaitingForPlayersCameraLocPair locPair
-    locPair.origin = origin
-    locPair.angles = angles
+	WaitingForPlayersCameraLocPair locPair
+	locPair.origin = origin
+	locPair.angles = angles
 
-    return locPair
+	return locPair
 }
 
 WaitingForPlayersCameraLocPair function ReturnCameraForThisTime()
@@ -3647,8 +3583,8 @@ WaitingForPlayersCameraLocPair function ReturnCameraForThisTime()
 array<WaitingForPlayersCameraLocPair> function GetCamerasForMap( string map )
 {
 	array<WaitingForPlayersCameraLocPair> cutsceneSpawns
-	
-	switch(map)
+
+	switch ( map )
 	{
 		case "mp_rr_desertlands_holiday":
 		case "mp_rr_desertlands_64k_x_64k":
@@ -3658,102 +3594,102 @@ array<WaitingForPlayersCameraLocPair> function GetCamerasForMap( string map )
 		case "mp_rr_desertlands_mu1":
 		case "mp_rr_desertlands_mu1_tt":
 		case "mp_rr_desertlands_mu2":
-			cutsceneSpawns.append(NewCameraPair( <-17572.3301, 11646.5137, -3777.35034>, <0, 155.688446, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-15497.5586, 25198.2129, -4041.42749>, <0, 9.20065498, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <28017.6992, 8541.48926, -3296.67017>, <0, 106.955139, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <10490.2441, 6386.27734, -4340.8833>, <-23, -120.848991, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-1528.49048, -7687.84863, -4087.68896>, <0, -7.29582596, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <4207.39697, -21928.7891, -3208.28174>, <0, -16.8694267, 0> ))
-		break
-		
+			cutsceneSpawns.append( NewCameraPair( < -17572.3301, 11646.5137, -3777.35034 >, < 0, 155.688446, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -15497.5586, 25198.2129, -4041.42749 >, < 0, 9.20065498, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 28017.6992, 8541.48926, -3296.67017 >, < 0, 106.955139, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 10490.2441, 6386.27734, -4340.8833 >, < -23, -120.848991, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -1528.49048, -7687.84863, -4087.68896 >, < 0, -7.29582596, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 4207.39697, -21928.7891, -3208.28174 >, < 0, -16.8694267, 0 > ) )
+			break
+
 		case "mp_rr_canyonlands_64k_x_64k":
 		case "mp_rr_canyonlands_mu1":
 		case "mp_rr_canyonlands_mu1_night":
-			cutsceneSpawns.append(NewCameraPair( <-6049.01807, 18478.2285, 2771.03174>, <0, -34.2617683, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-15686.7402, 1259.25342, 2888.13013>, <0, 143.531845, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-26376.4258, -3842.12036, 2760.02759>, <0, 52.9255295, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <28823.8867, 4136.58398, 4171.0459>, <0, -135.179871, 0> ))
-		break
-		
+			cutsceneSpawns.append( NewCameraPair( < -6049.01807, 18478.2285, 2771.03174 >, < 0, -34.2617683, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -15686.7402, 1259.25342, 2888.13013 >, < 0, 143.531845, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -26376.4258, -3842.12036, 2760.02759 >, < 0, 52.9255295, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 28823.8867, 4136.58398, 4171.0459 >, < 0, -135.179871, 0 > ) )
+			break
+
 		case "mp_rr_canyonlands_mu2":
 		case "mp_rr_canyonlands_mu2_tt":
-			cutsceneSpawns.append(NewCameraPair( <-6049.01807, 18478.2285, 2771.03174>, <0, -34.2617683, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-15686.7402, 1259.25342, 2888.13013>, <0, 143.531845, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-26376.4258, -3842.12036, 2760.02759>, <0, 52.9255295, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <29186.4004, 4389.00684, 4393.5957>, <0, -144.792419, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <19051.4375, 10624.1055, 4916.54883>, <0, -8.65356064, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <34535.5469, 24481.7012, 4585.43506>, <0, -44.7645645, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-12433.5381, -9732.68555, 3427.97339>, <0, -48.9345093, 0> ))
-		break
-		
+			cutsceneSpawns.append( NewCameraPair( < -6049.01807, 18478.2285, 2771.03174 >, < 0, -34.2617683, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -15686.7402, 1259.25342, 2888.13013 >, < 0, 143.531845, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -26376.4258, -3842.12036, 2760.02759 >, < 0, 52.9255295, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 29186.4004, 4389.00684, 4393.5957 >, < 0, -144.792419, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 19051.4375, 10624.1055, 4916.54883 >, < 0, -8.65356064, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 34535.5469, 24481.7012, 4585.43506 >, < 0, -44.7645645, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -12433.5381, -9732.68555, 3427.97339 >, < 0, -48.9345093, 0 > ) )
+			break
+
 		case "mp_rr_olympus_tt":
 		case "mp_rr_olympus":
-			cutsceneSpawns.append(NewCameraPair( <-25235.1055, 1220.16565, -5563.3125> , <0, 14.9181824, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-22515.6289, 18350.7285, -6227.43359> , <0, -31.012104, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-34199.1133, 10023.2178, -3739.12305> , <0, 57.2625656, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-42535.6719, -8651.65527, -3381.62817> , <0, -117.898598, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-34771.207, -18455.5371, -3415.63062> , <0, 96.4288177, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-7813.10205, -26010.8672, -2247.70752> , <0, -149.884628, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-3477.38794, -29067.6367, -975.647644> , <0, 51.4941902, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <22722.5684, -17699.8711, -5239.71533> , <0, -123.869438, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <14765.1807, -4291.78955, -3995.76563> , <0, -23.8360157, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <16342.6611, 5930.64844, -3591.96875> , <0, 149.040939, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <5397.75439, 22433.9219, -5673.11865> , <0, 43.7146683, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-293.680786, 6115.55811, -4848.82373> , <0, 68.2613144, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-2724.11963, 862.047485, -5981.30273> , <0, -88.4052658, 0> ))
-			cutsceneSpawns.append(NewCameraPair( <-20965.0313, 373.067291, -5486.98096> , <0, -61.3815041, 0> ))
-		break
-		
+			cutsceneSpawns.append( NewCameraPair( < -25235.1055, 1220.16565, -5563.3125 >, < 0, 14.9181824, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -22515.6289, 18350.7285, -6227.43359 >, < 0, -31.012104, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -34199.1133, 10023.2178, -3739.12305 >, < 0, 57.2625656, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -42535.6719, -8651.65527, -3381.62817 >, < 0, -117.898598, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -34771.207, -18455.5371, -3415.63062 >, < 0, 96.4288177, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -7813.10205, -26010.8672, -2247.70752 >, < 0, -149.884628, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -3477.38794, -29067.6367, -975.647644 >, < 0, 51.4941902, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 22722.5684, -17699.8711, -5239.71533 >, < 0, -123.869438, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 14765.1807, -4291.78955, -3995.76563 >, < 0, -23.8360157, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 16342.6611, 5930.64844, -3591.96875 >, < 0, 149.040939, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 5397.75439, 22433.9219, -5673.11865 >, < 0, 43.7146683, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -293.680786, 6115.55811, -4848.82373 >, < 0, 68.2613144, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -2724.11963, 862.047485, -5981.30273 >, < 0, -88.4052658, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -20965.0313, 373.067291, -5486.98096 >, < 0, -61.3815041, 0 > ) )
+			break
+
 		case "mp_rr_arena_empty":
-			cutsceneSpawns.append(NewCameraPair( <41000,-10000,0>, <0,0,0> ) )
-		break
+			cutsceneSpawns.append( NewCameraPair( < 41000, -10000, 0 >, < 0, 0, 0 > ) )
+			break
 
 		case "mp_rr_arena_composite":
-		cutsceneSpawns.append(NewCameraPair( <2307.4375, 1415.3374, 429.479797> , <0, 130.879272, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <2877.44409, 5697.83105, 1672.90344> , <0, 10.1077566, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-890.250305, 6196.06494, 1501.16028> , <0, -149.713516, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-1853.4906, 4318.04736, 791.386963> , <0, -108.551895, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-2628.37329, -472.374023, 325.194672> , <0, 80.4712677, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-854.504883, 844.514343, 608.447632> , <0, -21.671114, 0> ) )
-		break
-		
-		case "mp_rr_aqueduct":
-		cutsceneSpawns.append(NewCameraPair( <4536.32324, -4842.01514, 627.977661> , <0, 168.955353, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <2123.55908, -5994.70752, 422.766052> , <0, 169.391968, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-324.00824, -6295.51123, 1393.36169> , <0, 61.8894501, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-974.514282, -1108.53979, -55.8972359> , <0, -51.9891815, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <1274.22766, -5196.98389, 1064.73584> , <0, 143.300842, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-763.161804, -5228.40234, 477.852356> , <0, 124.9048, 0> ) )
-		break
-		
-		case "mp_rr_arena_phase_runner":
-		cutsceneSpawns.append(NewCameraPair( <20500.5332, 18673.2109, -371.418091> , <0, 5.8379364, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <22216.2598, 14448.0566, 120.776726> , <0, 26.7628136, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <25429.293, 13582.9941, -808.916077> , <0, 10.6653433, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <28682.6699, 17033.4258, -739.663818> , <0, 171.884537, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <23470.3652, 17689.8359, -1296.198> , <0, 64.2433472, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <24990.2383, 21005.0762, -621.474304> , <0, 46.2398949, 0> ) )
+			cutsceneSpawns.append( NewCameraPair( < 2307.4375, 1415.3374, 429.479797 >, < 0, 130.879272, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 2877.44409, 5697.83105, 1672.90344 >, < 0, 10.1077566, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -890.250305, 6196.06494, 1501.16028 >, < 0, -149.713516, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -1853.4906, 4318.04736, 791.386963 >, < 0, -108.551895, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -2628.37329, -472.374023, 325.194672 >, < 0, 80.4712677, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -854.504883, 844.514343, 608.447632 >, < 0, -21.671114, 0 > ) )
+			break
 
-		break
-		
+		case "mp_rr_aqueduct":
+			cutsceneSpawns.append( NewCameraPair( < 4536.32324, -4842.01514, 627.977661 >, < 0, 168.955353, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 2123.55908, -5994.70752, 422.766052 >, < 0, 169.391968, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -324.00824, -6295.51123, 1393.36169 >, < 0, 61.8894501, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -974.514282, -1108.53979, -55.8972359 >, < 0, -51.9891815, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 1274.22766, -5196.98389, 1064.73584 >, < 0, 143.300842, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -763.161804, -5228.40234, 477.852356 >, < 0, 124.9048, 0 > ) )
+			break
+
+		case "mp_rr_arena_phase_runner":
+			cutsceneSpawns.append( NewCameraPair( < 20500.5332, 18673.2109, -371.418091 >, < 0, 5.8379364, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 22216.2598, 14448.0566, 120.776726 >, < 0, 26.7628136, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 25429.293, 13582.9941, -808.916077 >, < 0, 10.6653433, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 28682.6699, 17033.4258, -739.663818 >, < 0, 171.884537, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 23470.3652, 17689.8359, -1296.198 >, < 0, 64.2433472, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 24990.2383, 21005.0762, -621.474304 >, < 0, 46.2398949, 0 > ) )
+
+			break
+
 		case "mp_rr_party_crasher":
-		cutsceneSpawns.append(NewCameraPair( <3385.96265, -1591.92493, 2220.44629> , <0, 97.7711029, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-1012.03864, -2472.96851, 1999.18762> , <0, 131.942291, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-1949.47925, -565.452087, 1366.40222> , <0, -4.39630127, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <-840.577515, 3031.18994, 1057.86731> , <0, -49.7104607, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <416.486328, 2083.01709, 562.318604> , <0, -83.0055008, 0> ) )
-		cutsceneSpawns.append(NewCameraPair( <2646.22314, 2588.46582, 1168.85779> , <0, -107.622498, 0> ) )
-		break
+			cutsceneSpawns.append( NewCameraPair( < 3385.96265, -1591.92493, 2220.44629 >, < 0, 97.7711029, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -1012.03864, -2472.96851, 1999.18762 >, < 0, 131.942291, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -1949.47925, -565.452087, 1366.40222 >, < 0, -4.39630127, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < -840.577515, 3031.18994, 1057.86731 >, < 0, -49.7104607, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 416.486328, 2083.01709, 562.318604 >, < 0, -83.0055008, 0 > ) )
+			cutsceneSpawns.append( NewCameraPair( < 2646.22314, 2588.46582, 1168.85779 >, < 0, -107.622498, 0 > ) )
+			break
 	}
-	
-	return cutsceneSpawns	
+
+	return cutsceneSpawns
 }
 
 void function OnGamestatePlaying()
 {
 	WaitingForPlayersOverlay_Destroy()
-	
-	if( Playlist() == ePlaylists.survival || Playlist() == ePlaylists.survival_duos || Playlist() == ePlaylists.survival_solos )
+
+	if ( Playlist() == ePlaylists.survival || Playlist() == ePlaylists.survival_duos || Playlist() == ePlaylists.survival_solos )
 		GetLocalClientPlayer().ClearMenuCameraEntity()
 }
 
@@ -3777,12 +3713,12 @@ void function Survival_RunCharacterSelection_Thread()
 	if ( !Survival_CharacterSelectEnabled() )
 		return
 
-	while( GetGlobalNetBool( "characterSelectionReady" ) == false )
+	while ( GetGlobalNetBool( "characterSelectionReady" ) == false )
 		WaitFrame()
-	for ( ;; )
+	for ( ; ; )
 	{
 		entity player = GetLocalClientPlayer()
-		if ( IsValid( player ) && (player.GetPlayerNetInt( "characterSelectLockstepPlayerIndex" ) >= 0) )
+		if ( IsValid( player ) && ( player.GetPlayerNetInt( "characterSelectLockstepPlayerIndex" ) >= 0 ) )
 			break
 		WaitFrame()
 	}
@@ -3794,12 +3730,12 @@ void function Survival_RunCharacterSelection_Thread()
 	WaitFrame()
 	OpenCharacterSelectNewMenu()
 
-	while( Time() < GetGlobalNetTime( "squadPresentationStartTime" ) )
+	while ( Time() < GetGlobalNetTime( "squadPresentationStartTime" ) )
 		WaitFrame()
 
 	if ( GetCurrentPlaylistVarInt( "survival_enable_squad_intro", 1 ) == 1 )
 	{
-		if( GetCurrentPlaylistVarBool( "r5reloaded_AnimatedCharacterSelect", false ) )
+		if ( GetCurrentPlaylistVarBool( "r5reloaded_AnimatedCharacterSelect", false ) )
 			thread DoAnimatedSquadCardsPresentation()
 		else
 			thread DoSquadCardsPresentation()
@@ -3807,18 +3743,17 @@ void function Survival_RunCharacterSelection_Thread()
 	else
 		CloseCharacterSelectNewMenu()
 
-	while( Time() < GetGlobalNetTime( "championSquadPresentationStartTime" ) )
+	while ( Time() < GetGlobalNetTime( "championSquadPresentationStartTime" ) )
 		WaitFrame()
 
 	if ( GetCurrentPlaylistVarInt( "survival_enable_gladiator_intros", 1 ) == 1 )
 	{
-		if( GetCurrentPlaylistVarBool( "r5reloaded_AnimatedCharacterSelect", false) )
+		if ( GetCurrentPlaylistVarBool( "r5reloaded_AnimatedCharacterSelect", false ) )
 			thread DoAnimatedChampionSquadCardsPresentation()
 		else
 			thread DoChampionSquadCardsPresentation()
 	}
 }
-
 
 void function OnGamestateChanged()
 {
@@ -3828,7 +3763,7 @@ void function OnGamestateChanged()
 	if ( gamestateRui == null )
 		return
 
-	bool gamestateIsPlaying         = GamePlaying()
+	bool gamestateIsPlaying = GamePlaying()
 	bool gamestateWaitingForPlayers = GetGameState() == eGameState.WaitingForPlayers
 	RuiSetBool( gamestateRui, "gamestateIsPlaying", gamestateIsPlaying )
 	RuiSetBool( gamestateRui, "gamestateWaitingForPlayers", gamestateWaitingForPlayers )
@@ -3844,7 +3779,6 @@ void function OnGamestateChanged()
 	}
 }
 
-
 void function OnGamestatePrematch()
 {
 	SetDpadMenuHidden()
@@ -3852,15 +3786,13 @@ void function OnGamestatePrematch()
 	Minimap_UpdateMinimapVisibility( GetLocalClientPlayer() )
 }
 
-
 void function SetDpadMenuVisible()
 {
-	if(!GetCurrentPlaylistVarBool( "firingrange_aimtrainerbycolombia", false ))
+	if ( !GetCurrentPlaylistVarBool( "firingrange_aimtrainerbycolombia", false ) )
 		RuiSetBool( file.dpadMenuRui, "isVisible", GetHudDefaultVisibility() )
 	else
 		RuiSetBool( file.dpadMenuRui, "isVisible", false )
 }
-
 
 void function SetDpadMenuHidden()
 {
@@ -3868,20 +3800,20 @@ void function SetDpadMenuHidden()
 }
 
 void function ChangeHUDVisibilityWhenInCryptoDrone( bool isInCryptoDrone = false )
-{	
-	//TODO: debug it 
-	
+{
+	// TODO: debug it
+
 	// if ( IsAlive( GetLocalClientPlayer() ) )
 	// {
-		
-		// var cryptoAnimatedTacticalRui = GetCryptoAnimatedTacticalRui()
-	
-		// if ( cryptoAnimatedTacticalRui != null )
-		// {
-			// RuiSetBool( cryptoAnimatedTacticalRui, "isVisible", isInCryptoDrone ? false : GetHudDefaultVisibility() )
-		// }
+
+	// var cryptoAnimatedTacticalRui = GetCryptoAnimatedTacticalRui()
+
+	// if ( cryptoAnimatedTacticalRui != null )
+	// {
+	// RuiSetBool( cryptoAnimatedTacticalRui, "isVisible", isInCryptoDrone ? false : GetHudDefaultVisibility() )
 	// }
-	
+	// }
+
 	RuiSetBool( GetUltimateRui(), "isVisible", isInCryptoDrone ? false : GetHudDefaultVisibility() )
 }
 
@@ -3889,10 +3821,9 @@ void function OnGameStatePlaying_CheckCryptoDrone()
 {
 	entity player = GetLocalClientPlayer()
 
-	
-	if (PlayerHasPassive( player, ePassives.PAS_CRYPTO ))
+	if ( PlayerHasPassive( player, ePassives.PAS_CRYPTO ) )
 	{
-		ChangeHUDVisibilityWhenInCryptoDrone(IsPlayerInCryptoDroneCameraView(player))
+		ChangeHUDVisibilityWhenInCryptoDrone( IsPlayerInCryptoDroneCameraView( player ) )
 	}
 }
 
@@ -3900,7 +3831,6 @@ void function Survival_ClearHints()
 {
 	UpdateHealHint( GetLocalViewPlayer() )
 }
-
 
 void function ServerCallback_PlayerBootsOnGround()
 {
@@ -3932,17 +3862,16 @@ void function ServerCallback_PlayerBootsOnGround()
 	SetConVarFloat( "dof_variable_blur", 0.0 )
 }
 
-
 void function ServerCallback_AnnounceCircleClosing()
 {
 	if ( !CircleAnnouncementsEnabled() )
 		return
 
-	float duration                = 4.0
+	float duration = 4.0
 	string circleClosingSound = "survival_circle_close_alarm_02"
 	#if(true)
-		if ( IsFallLTM() )
-			circleClosingSound = "survival_circle_close_alarm_02_ss"
+	if ( IsFallLTM() )
+		circleClosingSound = "survival_circle_close_alarm_02_ss"
 	#endif
 
 	AnnouncementData announcement = Announcement_Create( Localize( "#SURVIVAL_CIRCLE_STARTING" ) )
@@ -3954,7 +3883,6 @@ void function ServerCallback_AnnounceCircleClosing()
 	announcement.duration = duration
 	AnnouncementFromClass( GetLocalViewPlayer(), announcement )
 }
-
 
 void function Sur_OnBleedoutStarted( entity victim, float endTime )
 {
@@ -3968,7 +3896,6 @@ void function Sur_OnBleedoutStarted( entity victim, float endTime )
 		RunUIScript( "TryCloseSurvivalInventory", null )
 }
 
-
 void function Sur_OnBleedoutEnded( entity victim )
 {
 	if ( victim != GetLocalViewPlayer() )
@@ -3978,17 +3905,15 @@ void function Sur_OnBleedoutEnded( entity victim )
 	RuiSetBool( file.pilotRui, "isDowned", false )
 }
 
-
 void function SURVIVAL_AddMinimapLevelLabel( string name, float x, float y, float scale = 1.0, float width = 200 )
 {
 	MinimapLabelStruct s
 	s.name = name
-	s.pos = <x, y, 0>
+	s.pos = < x, y, 0 >
 	s.scale = scale
 	s.width = width
 	file.minimapLabels.append( s )
 }
-
 
 bool function DontCreateRuisForEnemies( entity ent )
 {
@@ -3996,17 +3921,7 @@ bool function DontCreateRuisForEnemies( entity ent )
 	{
 		#if(false)
 
-
-
-
-
-
-
-
-
-
-
-#endif //
+		#endif //
 
 		if ( ent.GetTeam() != GetLocalViewPlayer().GetTeam() )
 		{
@@ -4017,19 +3932,16 @@ bool function DontCreateRuisForEnemies( entity ent )
 	return true
 }
 
-
 void function MarkDpadAsBlocked( bool isBlocked )
 {
 	if ( file.dpadMenuRui != null )
 		RuiSetBool( file.dpadMenuRui, "dpadNotAvailable", isBlocked )
 }
 
-
 void function OnTrackTitanTeam( entity titan )
 {
 	thread OnTrackTitanTeamInternal( titan )
 }
-
 
 void function OnTrackTitanTeamInternal( entity titan )
 {
@@ -4050,7 +3962,6 @@ void function OnTrackTitanTeamInternal( entity titan )
 	}
 }
 
-
 entity function GetClientEntFromTopo( var screen )
 {
 	entity entToReturn
@@ -4065,14 +3976,13 @@ entity function GetClientEntFromTopo( var screen )
 	return entToReturn
 }
 
-
 var function FullMap_CommonAdd( asset ruiAsset, int zOrder = 50 )
 {
 	if ( !file.mapTopo )
 		return null
 	var rui = RuiCreate( ruiAsset, file.mapTopo, FULLMAP_RUI_DRAW_LAYER, FULLMAP_Z_BASE + zOrder )
 
-	RuiSetFloat3( rui, "mapCorner", <file.mapCornerX, file.mapCornerY, 0> )
+	RuiSetFloat3( rui, "mapCorner", < file.mapCornerX, file.mapCornerY, 0 > )
 	RuiSetFloat( rui, "mapScale", file.mapScale )
 	RuiTrackFloat2( rui, "zoomPos", null, RUI_TRACK_BIG_MAP_ZOOM_ANCHOR )
 	RuiTrackFloat( rui, "zoomFactor", null, RUI_TRACK_BIG_MAP_ZOOM_SCALE )
@@ -4085,14 +3995,12 @@ var function FullMap_CommonAdd( asset ruiAsset, int zOrder = 50 )
 	return rui
 }
 
-
 void function FullMap_CommonTrackEntOrigin( var rui, entity ent, bool doTrackAngles )
 {
 	RuiTrackFloat3( rui, "objectPos", ent, RUI_TRACK_ABSORIGIN_FOLLOW )
 	if ( doTrackAngles )
 		RuiTrackFloat3( rui, "objectAngles", ent, RUI_TRACK_EYEANGLES_FOLLOW )
 }
-
 
 var function FullMap_Ping_( float radius, vector color, float pulseDuration, float lifeTime, bool reverse, asset customRing = $"" )
 {
@@ -4113,12 +4021,11 @@ var function FullMap_Ping_( float radius, vector color, float pulseDuration, flo
 	if ( lifeTime > 0 )
 	{
 		RuiSetFloat( rui, "lifeTime", lifeTime )
-		delaythread( lifeTime - (1 / 60.0) ) Fullmap_RemoveRui( rui )
+		delaythread( lifeTime - ( 1 / 60.0 ) ) Fullmap_RemoveRui( rui )
 	}
 
 	return rui
 }
-
 
 var function FullMap_PingLocation( vector origin, float radius, vector color, float pulseDuration, float lifeTime = -1, bool reverse = false, asset altIcon = $"" )
 {
@@ -4127,10 +4034,9 @@ var function FullMap_PingLocation( vector origin, float radius, vector color, fl
 
 	var rui = FullMap_Ping_( radius, color, pulseDuration, lifeTime, reverse, altIcon )
 	RuiSetFloat3( rui, "objectPos", origin )
-	RuiSetFloat3( rui, "objectAngles", <0, 0, 0> )
+	RuiSetFloat3( rui, "objectAngles", < 0, 0, 0 > )
 	return rui
 }
-
 
 var function FullMap_PingEntity( entity ent, float radius, vector color, float pulseDuration, float lifeTime = -1, bool reverse = false )
 {
@@ -4142,7 +4048,6 @@ var function FullMap_PingEntity( entity ent, float radius, vector color, float p
 	return rui
 }
 
-
 //
 //
 //
@@ -4151,7 +4056,7 @@ var function FullMap_PingEntity( entity ent, float radius, vector color, float p
 struct PROTO_LootContainerState
 {
 	entity container
-	bool   isLit = false
+	bool isLit = false
 	entity light = null
 }
 
@@ -4167,15 +4072,13 @@ void function PROTO_OnContainerCreated( entity container )
 	{
 		thread PROTO_ContainersThink()
 	}
-
 	//
 }
-
 
 void function PROTO_ContainersThink()
 {
 	proto_isContainerThinkRunning = true
-	while( true )
+	while ( true )
 	{
 		if ( proto_lootContainerStateList.len() == 0 )
 		{
@@ -4186,7 +4089,7 @@ void function PROTO_ContainersThink()
 		entity player = GetLocalViewPlayer()
 
 		array<int> stateIndexesToRemove = []
-		foreach( int stateIndex, PROTO_LootContainerState state in proto_lootContainerStateList )
+		foreach ( int stateIndex, PROTO_LootContainerState state in proto_lootContainerStateList )
 		{
 			if ( !IsValid( state.container ) )
 			{
@@ -4194,22 +4097,22 @@ void function PROTO_ContainersThink()
 				continue
 			}
 
-			float dist           = Distance2D( state.container.GetWorldSpaceCenter(), player.GetWorldSpaceCenter() )
-			float fullOnPoint    = 100.0
-			float offPoint       = 120.0
-			bool shouldBecomeLit = (dist < offPoint)
+			float dist = Distance2D( state.container.GetWorldSpaceCenter(), player.GetWorldSpaceCenter() )
+			float fullOnPoint = 100.0
+			float offPoint = 120.0
+			bool shouldBecomeLit = ( dist < offPoint )
 			//
 
 			if ( shouldBecomeLit )
 			{
 				if ( !state.isLit )
 				{
-					state.light = CreateClientSideDynamicLight( state.container.GetWorldSpaceCenter(), <0, 0, 0>, <0, 0, 0>, 0.0 )
+					state.light = CreateClientSideDynamicLight( state.container.GetWorldSpaceCenter(), < 0, 0, 0 >, < 0, 0, 0 >, 0.0 )
 					//
 					state.isLit = true
 				}
 			}
-			else//
+			else //
 			{
 				if ( state.isLit )
 				{
@@ -4221,7 +4124,7 @@ void function PROTO_ContainersThink()
 
 			if ( state.isLit )
 			{
-				vector lightCol  = <0, 1, 1>
+				vector lightCol = < 0, 1, 1 >
 				float brightness = GraphCapped( dist, fullOnPoint, offPoint, 1.0, 0.0 )
 				state.light.SetLightColor( lightCol * brightness )
 				state.light.SetLightRadius( 220.0 )
@@ -4230,18 +4133,17 @@ void function PROTO_ContainersThink()
 
 		for ( int i = stateIndexesToRemove.len() - 1; i >= 0; i-- )
 		{
-			PROTO_LootContainerState state = proto_lootContainerStateList[ stateIndexesToRemove[i] ]
+			PROTO_LootContainerState state = proto_lootContainerStateList[ stateIndexesToRemove[ i ] ]
 			if ( state.light != null )
 			{
 				state.light.Destroy()
 			}
-			proto_lootContainerStateList.fastremove( stateIndexesToRemove[i] )
+			proto_lootContainerStateList.fastremove( stateIndexesToRemove[ i ] )
 		}
 
 		wait 0.1
 	}
 }
-
 
 void function TryCycleOrdnance( entity player )
 {
@@ -4264,7 +4166,6 @@ void function TryCycleOrdnance( entity player )
 	}
 }
 
-
 void function ReloadPressed( entity player )
 {
 	player.Signal( "ReloadPressed" )
@@ -4284,17 +4185,19 @@ void function ReloadPressed( entity player )
 	if ( weapon.GetWeaponType() == WT_ANTITITAN )
 		return
 
-	if ( weapon.GetWeaponPrimaryClipCountMax() <= 0 || !weapon.GetWeaponSettingBool( eWeaponVar.uses_ammo_pool ) || player.AmmoPool_GetCount( weapon.GetWeaponAmmoPoolType() ) > 0 )
+	if (
+		weapon.GetWeaponPrimaryClipCountMax() <= 0 || !weapon.GetWeaponSettingBool( eWeaponVar.uses_ammo_pool ) ||
+		player.AmmoPool_GetCount( weapon.GetWeaponAmmoPoolType() ) > 0
+	)
 		return
 
-	bool isUsePressed   = player.IsInputCommandPressed( IN_USE )
+	bool isUsePressed = player.IsInputCommandPressed( IN_USE )
 	entity playerUseEnt = player.GetUseEntity()
 	if ( isUsePressed && playerUseEnt != null )
 		return
 
 	NotifyReloadAttemptButNoReserveAmmo()
 }
-
 
 void function UsePressed( entity player )
 {
@@ -4324,7 +4227,7 @@ void function UsePressed( entity player )
 
 					float weaponClipMax = float( weapon.GetWeaponPrimaryClipCountMax() )
 					float currClipCount = float( weapon.GetWeaponPrimaryClipCount() )
-					float ammoFrac      = currClipCount / weaponClipMax
+					float ammoFrac = currClipCount / weaponClipMax
 
 					if ( weaponClipMax > currClipCount && ammoFrac > lowAmmoFrac )
 						AddPlayerHint( 2.0, 0.5, $"", "#HINT_RELOAD_TAP_TO_USE" )
@@ -4334,7 +4237,6 @@ void function UsePressed( entity player )
 	}
 }
 
-
 void function ShowPlaneTube( entity ent, var topo )
 {
 	int drawMode = RUI_DRAW_WORLD
@@ -4342,7 +4244,7 @@ void function ShowPlaneTube( entity ent, var topo )
 		drawMode = FULLMAP_RUI_DRAW_LAYER
 
 	var rui = RuiCreate( $"ui/in_world_minimap_plane_path.rpak", topo, drawMode, FULLMAP_Z_BASE )
-	RuiSetFloat3( rui, "mapCorner", <file.mapCornerX, file.mapCornerY, 0> )
+	RuiSetFloat3( rui, "mapCorner", < file.mapCornerX, file.mapCornerY, 0 > )
 	RuiSetFloat( rui, "mapScale", file.mapScale )
 	RuiTrackFloat2( rui, "zoomPos", null, RUI_TRACK_BIG_MAP_ZOOM_ANCHOR )
 	RuiTrackFloat( rui, "zoomFactor", null, RUI_TRACK_BIG_MAP_ZOOM_SCALE )
@@ -4357,7 +4259,7 @@ void function ShowPlaneTube( entity ent, var topo )
 		Fullmap_AddRui( rui )
 
 	OnThreadEnd(
-		function () : ( rui, topo )
+		function() : ( rui, topo )
 		{
 			if ( topo == file.mapTopo )
 				Fullmap_RemoveRui( rui )
@@ -4368,7 +4270,6 @@ void function ShowPlaneTube( entity ent, var topo )
 
 	ent.WaitSignal( "OnDestroy" )
 }
-
 
 void function UpdateFallbackMatchmaking( string fallbackPlaylistName, string fallbackStatusText )
 {
@@ -4393,12 +4294,10 @@ void function UpdateFallbackMatchmaking( string fallbackPlaylistName, string fal
 	RuiSetString( file.fallbackMMRui, "fallbackStatusText", fallbackStatusText )
 }
 
-
 void function PROTO_ServerCallback_Sur_HoldForUltimate()
 {
 	AddPlayerHint( 4.0, 0.25, $"", "Hold %offhand4%" )
 }
-
 
 void function SetVictorySequenceLocation( vector position, vector angles )
 {
@@ -4406,13 +4305,11 @@ void function SetVictorySequenceLocation( vector position, vector angles )
 	file.victorySequenceAngles = angles
 }
 
-
 void function SetVictorySequenceSunSkyIntensity( float sunIntensity, float skyIntensity )
 {
 	file.victorySunIntensity = sunIntensity
 	file.victorySkyIntensity = skyIntensity
 }
-
 
 void function ServerCallback_MatchEndAnnouncement( bool victory, int winningTeam )
 {
@@ -4425,7 +4322,7 @@ void function ServerCallback_MatchEndAnnouncement( bool victory, int winningTeam
 	Assert( IsValid( clientPlayer ) )
 
 	bool isPureSpectator = clientPlayer.GetTeam() == TEAM_SPECTATOR
-	
+
 	if ( clientPlayer.GetTeam() == winningTeam || IsAlive( clientPlayer ) || isPureSpectator )
 		ShowChampionVictoryScreen( winningTeam )
 }
@@ -4434,13 +4331,13 @@ void function ServerCallback_Scenarios_MatchEndAnnouncement()
 {
 	// DeathScreenCreateNonMenuBlackBars()
 	// DeathScreenUpdate()
-	thread function () : ()
+	thread function() : ()
 	{
 		entity clientPlayer = GetLocalClientPlayer()
 
 		if ( IsAlive( clientPlayer ) )
 			ShowChampionVictoryScreen( GetLocalClientPlayer().GetTeam() )
-			
+
 		wait 4
 
 		ForceDestroyBlackBarRui()
@@ -4451,16 +4348,17 @@ void function ServerCallback_Scenarios_MatchEndAnnouncement()
 void function ServerCallback_DestroyEndAnnouncement()
 {
 	entity clientPlayer = GetLocalClientPlayer()
-	
-	if(!IsValid(clientPlayer)) return
-	
+
+	if ( !IsValid( clientPlayer ) )
+		return
+
 	ForceDestroyBlackBarRui()
 	ForceDestroyChampionScreenRui()
 }
 
 void function ForceDestroyChampionScreenRui()
 {
-	if(file.victoryRui != null)
+	if ( file.victoryRui != null )
 	{
 		RuiDestroyIfAlive( file.victoryRui )
 		file.victoryRui = null
@@ -4488,7 +4386,7 @@ void function ShowChampionVictoryScreen( int winningTeam )
 
 asset function GetChampionScreenRuiAsset()
 {
-	if( Gamemode() == eGamemodes.fs_infected )
+	if ( Gamemode() == eGamemodes.fs_infected )
 		return $"ui/shadowfall_legend_champion_screen.rpak"
 
 	if ( file.customChampionScreenRuiAsset != $"" )
@@ -4528,29 +4426,28 @@ void function ServerCallback_AddWinningSquadData( int index, int eHandle, int ki
 	file.winnerSquadSummaryData.squadPlacement = 1
 }
 
-
 SquadSummaryData function GetSquadSummaryData()
 {
 	return file.squadSummaryData
 }
 
 #if DEVELOPER
-void function Dev_ShowVictorySequence()
-{
-	ServerCallback_AddWinningSquadData( -1, -1, 0, 0, 0, 0, 0 )
-	foreach( int i, entity player in GetPlayerArrayOfTeam( GetLocalClientPlayer().GetTeam() ) )
-		ServerCallback_AddWinningSquadData( i, player.GetEncodedEHandle(), 2, 1234, 600, 3, 1 )
-	thread ShowVictorySequence()
-}
+	void function Dev_ShowVictorySequence()
+	{
+		ServerCallback_AddWinningSquadData( -1, -1, 0, 0, 0, 0, 0 )
+		foreach ( int i, entity player in GetPlayerArrayOfTeam( GetLocalClientPlayer().GetTeam() ) )
+			ServerCallback_AddWinningSquadData( i, player.GetEncodedEHandle(), 2, 1234, 600, 3, 1 )
+		thread ShowVictorySequence()
+	}
 
-void function Dev_AdjustVictorySequence()
-{
-	ServerCallback_AddWinningSquadData( -1, -1, 0, 0, 0, 0, 0 )
-	foreach( int i, entity player in GetPlayerArrayOfTeam( GetLocalClientPlayer().GetTeam() ) )
-		ServerCallback_AddWinningSquadData( i, player.GetEncodedEHandle(), 2, 1234, 600, 3, 1 )
-	GetLocalClientPlayer().FreezeControlsOnClient()
-	thread ShowVictorySequence( true )
-}
+	void function Dev_AdjustVictorySequence()
+	{
+		ServerCallback_AddWinningSquadData( -1, -1, 0, 0, 0, 0, 0 )
+		foreach ( int i, entity player in GetPlayerArrayOfTeam( GetLocalClientPlayer().GetTeam() ) )
+			ServerCallback_AddWinningSquadData( i, player.GetEncodedEHandle(), 2, 1234, 600, 3, 1 )
+		GetLocalClientPlayer().FreezeControlsOnClient()
+		thread ShowVictorySequence( true )
+	}
 #endif
 
 void function ServerCallback_ShowWinningSquadSequence()
@@ -4558,13 +4455,12 @@ void function ServerCallback_ShowWinningSquadSequence()
 	thread ShowVictorySequence()
 }
 
-
 bool function IsSquadDataPersistenceEmpty()
 {
 	entity player = GetLocalClientPlayer()
 
 	int maxTrackedSquadMembers = PersistenceGetArrayCount( "lastGameSquadStats" )
-	for ( int i = 0 ; i < maxTrackedSquadMembers ; i++ )
+	for ( int i = 0; i < maxTrackedSquadMembers; i++ )
 	{
 		int eHandle = player.GetPersistentVarAsInt( "lastGameSquadStats[" + i + "].eHandle" )
 
@@ -4573,7 +4469,6 @@ bool function IsSquadDataPersistenceEmpty()
 	}
 	return true
 }
-
 
 void function SetSquadDataToLocalTeam()
 {
@@ -4586,7 +4481,7 @@ void function SetSquadDataToLocalTeam()
 	#endif
 
 	file.squadSummaryData.playerData.clear()
-	for ( int i = 0 ; i < maxTrackedSquadMembers ; i++ )
+	for ( int i = 0; i < maxTrackedSquadMembers; i++ )
 	{
 		int eHandle = player.GetPersistentVarAsInt( "lastGameSquadStats[" + i + "].eHandle" )
 
@@ -4622,9 +4517,7 @@ void function SetSquadDataToLocalTeam()
 	#if DEVELOPER
 		printt( "PD: squadPlacement", player.GetPersistentVarAsInt( "lastGameRank" ) )
 	#endif
-
 }
-
 
 void function VictorySequenceOrderLocalPlayerFirst( entity player )
 {
@@ -4633,7 +4526,7 @@ void function VictorySequenceOrderLocalPlayerFirst( entity player )
 	array<SquadSummaryPlayerData> playerDataArray
 	SquadSummaryPlayerData localPlayerData
 
-	foreach( SquadSummaryPlayerData data in file.winnerSquadSummaryData.playerData )
+	foreach ( SquadSummaryPlayerData data in file.winnerSquadSummaryData.playerData )
 	{
 		if ( data.eHandle == playerEHandle )
 		{
@@ -4650,11 +4543,10 @@ void function VictorySequenceOrderLocalPlayerFirst( entity player )
 		file.winnerSquadSummaryData.playerData.insert( 0, localPlayerData )
 }
 
-
 void function ShowVictorySequence( bool placementMode = false )
 {
 	#if(!DEV)
-		placementMode = false
+	placementMode = false
 	#endif
 
 	entity player = GetLocalClientPlayer()
@@ -4662,7 +4554,7 @@ void function ShowVictorySequence( bool placementMode = false )
 	EndSignal( player, "OnDestroy" )
 
 	#if(true)
-		array<int> offsetArray = [90, 78, 78, 90, 90, 78, 78, 90, 90, 78]
+	array<int> offsetArray = [ 90, 78, 78, 90, 90, 78, 78, 90, 90, 78 ]
 	#endif
 
 	ScreenFade( player, 255, 255, 255, 255, 0.4, 2.0, FFADE_OUT | FFADE_PURGE )
@@ -4691,12 +4583,12 @@ void function ShowVictorySequence( bool placementMode = false )
 
 	ScreenFade( player, 255, 255, 255, 255, 0.4, 0.0, FFADE_IN | FFADE_PURGE )
 
-	if( GetCurrentPlaylistVarBool( "survival_server_restart_after_end", false ) )
+	if ( GetCurrentPlaylistVarBool( "survival_server_restart_after_end", false ) )
 		DM_HintCatalog( 5, null )
-	
-	asset defaultModel                = GetGlobalSettingsAsset( DEFAULT_PILOT_SETTINGS, "bodyModel" )
+
+	asset defaultModel = GetGlobalSettingsAsset( DEFAULT_PILOT_SETTINGS, "bodyModel" )
 	LoadoutEntry loadoutSlotCharacter = Loadout_CharacterClass()
-	vector characterAngles            = < file.victorySequenceAngles.x / 2.0, file.victorySequenceAngles.y, file.victorySequenceAngles.z >
+	vector characterAngles = < file.victorySequenceAngles.x / 2.0, file.victorySequenceAngles.y, file.victorySequenceAngles.z >
 
 	array<entity> cleanupEnts
 	array<var> overHeadRuis
@@ -4706,27 +4598,60 @@ void function ShowVictorySequence( bool placementMode = false )
 	int maxPlayersToShow = -1
 	if ( victoryPlatformModelData.isSet )
 	{
-		platformModel = CreateClientSidePropDynamic( file.victorySequencePosition + victoryPlatformModelData.originOffset, victoryPlatformModelData.modelAngles, victoryPlatformModelData.modelAsset )
+		platformModel =
+			CreateClientSidePropDynamic(
+				file.victorySequencePosition + victoryPlatformModelData.originOffset,
+				victoryPlatformModelData.modelAngles,
+				victoryPlatformModelData.modelAsset
+			)
 		#if(true)
-			if ( IsFallLTM() )
-			{
-				entity platformModel2 = CreateClientSidePropDynamic( PositionOffsetFromEnt( platformModel, -284, 1000, 0 ), victoryPlatformModelData.modelAngles, victoryPlatformModelData.modelAsset )
-				entity platformModel3 = CreateClientSidePropDynamic( PositionOffsetFromEnt( platformModel, -284, 0, 0 ), victoryPlatformModelData.modelAngles, victoryPlatformModelData.modelAsset )					//
-				entity platformModel4 = CreateClientSidePropDynamic( PositionOffsetFromEnt( platformModel, -500, 200, 0 ), victoryPlatformModelData.modelAngles, victoryPlatformModelData.modelAsset )
-				entity platformModel5 = CreateClientSidePropDynamic( PositionOffsetFromEnt( platformModel, -284, 500, 0 ), victoryPlatformModelData.modelAngles, victoryPlatformModelData.modelAsset )
-				entity platformModel6 = CreateClientSidePropDynamic( PositionOffsetFromEnt( platformModel, 0, 500, 0 ), victoryPlatformModelData.modelAngles, victoryPlatformModelData.modelAsset )					//
-				entity platformModel7 = CreateClientSidePropDynamic( PositionOffsetFromEnt( platformModel, 300, 300, 0 ), victoryPlatformModelData.modelAngles, victoryPlatformModelData.modelAsset )
-				entity platformModel8 = CreateClientSidePropDynamic( PositionOffsetFromEnt( platformModel, 0, 1000, 0 ), victoryPlatformModelData.modelAngles, victoryPlatformModelData.modelAsset )
-				cleanupEnts.append( platformModel2 )
-				cleanupEnts.append( platformModel3 )
-				cleanupEnts.append( platformModel4 )
-				cleanupEnts.append( platformModel5 )
-				cleanupEnts.append( platformModel6 )
-				cleanupEnts.append( platformModel7 )
-				cleanupEnts.append( platformModel8 )
-				if ( IsShadowVictory() )
-					maxPlayersToShow = 16
-			}
+		if ( IsFallLTM() )
+		{
+			entity platformModel2 = CreateClientSidePropDynamic(
+				PositionOffsetFromEnt( platformModel, -284, 1000, 0 ),
+				victoryPlatformModelData.modelAngles,
+				victoryPlatformModelData.modelAsset
+			)
+			entity platformModel3 = CreateClientSidePropDynamic(
+				PositionOffsetFromEnt( platformModel, -284, 0, 0 ),
+				victoryPlatformModelData.modelAngles,
+				victoryPlatformModelData.modelAsset
+			) //
+			entity platformModel4 = CreateClientSidePropDynamic(
+				PositionOffsetFromEnt( platformModel, -500, 200, 0 ),
+				victoryPlatformModelData.modelAngles,
+				victoryPlatformModelData.modelAsset
+			)
+			entity platformModel5 = CreateClientSidePropDynamic(
+				PositionOffsetFromEnt( platformModel, -284, 500, 0 ),
+				victoryPlatformModelData.modelAngles,
+				victoryPlatformModelData.modelAsset
+			)
+			entity platformModel6 = CreateClientSidePropDynamic(
+				PositionOffsetFromEnt( platformModel, 0, 500, 0 ),
+				victoryPlatformModelData.modelAngles,
+				victoryPlatformModelData.modelAsset
+			) //
+			entity platformModel7 = CreateClientSidePropDynamic(
+				PositionOffsetFromEnt( platformModel, 300, 300, 0 ),
+				victoryPlatformModelData.modelAngles,
+				victoryPlatformModelData.modelAsset
+			)
+			entity platformModel8 = CreateClientSidePropDynamic(
+				PositionOffsetFromEnt( platformModel, 0, 1000, 0 ),
+				victoryPlatformModelData.modelAngles,
+				victoryPlatformModelData.modelAsset
+			)
+			cleanupEnts.append( platformModel2 )
+			cleanupEnts.append( platformModel3 )
+			cleanupEnts.append( platformModel4 )
+			cleanupEnts.append( platformModel5 )
+			cleanupEnts.append( platformModel6 )
+			cleanupEnts.append( platformModel7 )
+			cleanupEnts.append( platformModel8 )
+			if ( IsShadowVictory() )
+				maxPlayersToShow = 16
+		}
 		#endif
 
 		cleanupEnts.append( platformModel )
@@ -4734,7 +4659,7 @@ void function ShowVictorySequence( bool placementMode = false )
 
 		VictorySequenceOrderLocalPlayerFirst( player )
 
-		foreach( int i, SquadSummaryPlayerData data in file.winnerSquadSummaryData.playerData )
+		foreach ( int i, SquadSummaryPlayerData data in file.winnerSquadSummaryData.playerData )
 		{
 			if ( maxPlayersToShow > 0 && i > maxPlayersToShow )
 				break
@@ -4761,58 +4686,63 @@ void function ShowVictorySequence( bool placementMode = false )
 			SetForceDrawWhileParented( characterModel, true )
 			characterModel.MakeSafeForUIScriptHack()
 			CharacterSkin_Apply( characterModel, characterSkin )
-			if( Flowstate_IsHaloMode() )
+			if ( Flowstate_IsHaloMode() )
 			{
 				entity modelPlayer = FromEHI( data.eHandle )
-			
-				if( !IsValid( modelPlayer ) )
+
+				if ( !IsValid( modelPlayer ) )
 					characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief.rmdl" )
 				else
 				{
-					switch( modelPlayer.GetPlayerNetInt( "fs_haloMod_assignedMasterChief" ) )
+					switch ( modelPlayer.GetPlayerNetInt( "fs_haloMod_assignedMasterChief" ) )
 					{
 						case 0:
-						characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_yellow.rmdl" )
-						break
-						
+							characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_yellow.rmdl" )
+							break
+
 						case 1:
-						characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_white.rmdl" )
-						break
-						
+							characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_white.rmdl" )
+							break
+
 						case 2:
-						characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_red.rmdl" )
-						break
-						
+							characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_red.rmdl" )
+							break
+
 						case 3:
-						characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_purple.rmdl" )
-						break
-						
+							characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_purple.rmdl" )
+							break
+
 						case 4:
-						characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_pink.rmdl" )
-						break
-						
+							characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_pink.rmdl" )
+							break
+
 						case 5:
-						characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_orange.rmdl" )
-						break
-						
+							characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_orange.rmdl" )
+							break
+
 						case 6:
-						characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_blue.rmdl" )
-						break
+							characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief_blue.rmdl" )
+							break
 
 						case 7:
-						characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief.rmdl" )
-						break
+							characterModel.SetModel( $"mdl/Humans/pilots/w_master_chief.rmdl" )
+							break
 					}
 				}
 			}
-				
+
 			cleanupEnts.append( characterModel )
 
 			#if DEVELOPER
 				if ( GetBugReproNum() == 1111 )
 				{
-					var topo = CreateRUITopology_Worldspace( OffsetPointRelativeToVector( pos, < 0, -50, 0 >, characterModel.GetForwardVector() ), characterAngles + <0, 180, 0>, 1000, 500 )
-					var rui  = RuiCreate( $"ui/dev_blue_screen.rpak", topo, RUI_DRAW_WORLD, 1000 )
+					var topo = CreateRUITopology_Worldspace(
+						OffsetPointRelativeToVector( pos, < 0, -50, 0 >, characterModel.GetForwardVector() ),
+						characterAngles + < 0, 180, 0 >,
+						1000,
+						500
+					)
+					var rui = RuiCreate( $"ui/dev_blue_screen.rpak", topo, RUI_DRAW_WORLD, 1000 )
 					characterModel.Hide()
 				}
 				else if ( GetBugReproNum() == 2222 )
@@ -4822,7 +4752,7 @@ void function ShowVictorySequence( bool placementMode = false )
 				}
 			#endif
 
-			foreach( func in s_callbacks_OnVictoryCharacterModelSpawned )
+			foreach ( func in s_callbacks_OnVictoryCharacterModelSpawned )
 				func( characterModel, character, data.eHandle )
 
 			characterModel.SetParent( characterNode, "", false )
@@ -4830,14 +4760,13 @@ void function ShowVictorySequence( bool placementMode = false )
 			characterModel.Anim_Play( victoryAnim )
 			characterModel.Anim_EnableUseAnimatedRefAttachmentInsteadOfRootMotion()
 			#if(true)
-				if ( IsFallLTM() )
-				{
-					float duration = characterModel.GetSequenceDuration( victoryAnim )
-					float initialTime = RandomFloatRange( 0, duration )
-					characterModel.Anim_SetInitialTime( initialTime )
-				}
+			if ( IsFallLTM() )
+			{
+				float duration = characterModel.GetSequenceDuration( victoryAnim )
+				float initialTime = RandomFloatRange( 0, duration )
+				characterModel.Anim_SetInitialTime( initialTime )
+			}
 			#endif
-
 
 			#if DEVELOPER
 				if ( GetBugReproNum() == 1111 || GetBugReproNum() == 2222 )
@@ -4849,20 +4778,20 @@ void function ShowVictorySequence( bool placementMode = false )
 
 			bool createOverheadRui = true
 			#if(true)
-				if ( IsFallLTM() && IsShadowVictory() && player.GetEncodedEHandle() != data.eHandle )
-				{
-					createOverheadRui = false
-				}
+			if ( IsFallLTM() && IsShadowVictory() && player.GetEncodedEHandle() != data.eHandle )
+			{
+				createOverheadRui = false
+			}
 			#endif
 			if ( createOverheadRui )
 			{
 				int offset = 78
 				#if(true)
-					if ( IsFallLTM() )
-						offset = offsetArray[i]
+				if ( IsFallLTM() )
+					offset = offsetArray[ i ]
 				#endif
 
-				entity overheadEnt = CreateClientSidePropDynamic( pos + (AnglesToUp( file.victorySequenceAngles ) * offset), <0, 0, 0>, $"mdl/dev/empty_model.rmdl" )
+				entity overheadEnt = CreateClientSidePropDynamic( pos + ( AnglesToUp( file.victorySequenceAngles ) * offset ), < 0, 0, 0 >, $"mdl/dev/empty_model.rmdl" )
 				overheadEnt.Hide()
 				var overheadRui = RuiCreate( $"ui/winning_squad_member_overhead_name.rpak", clGlobal.topoFullScreen, RUI_DRAW_HUD, 0 )
 				RuiSetString( overheadRui, "playerName", playerName )
@@ -4895,19 +4824,19 @@ void function ShowVictorySequence( bool placementMode = false )
 		VictoryCameraPackage victoryCameraPackage = GetVictoryCameraPackage()
 
 		vector camera_offset_start = victoryCameraPackage.camera_offset_start
-		vector camera_offset_end   = victoryCameraPackage.camera_offset_end
+		vector camera_offset_end = victoryCameraPackage.camera_offset_end
 		vector camera_focus_offset = victoryCameraPackage.camera_focus_offset
-		float camera_fov           = victoryCameraPackage.camera_fov
+		float camera_fov = victoryCameraPackage.camera_fov
 
 		vector camera_start_pos = OffsetPointRelativeToVector( file.victorySequencePosition, camera_offset_start, AnglesToForward( file.victorySequenceAngles ) )
-		vector camera_end_pos   = OffsetPointRelativeToVector( file.victorySequencePosition, camera_offset_end, AnglesToForward( file.victorySequenceAngles ) )
+		vector camera_end_pos = OffsetPointRelativeToVector( file.victorySequencePosition, camera_offset_end, AnglesToForward( file.victorySequenceAngles ) )
 		vector camera_focus_pos = OffsetPointRelativeToVector( file.victorySequencePosition, camera_focus_offset, AnglesToForward( file.victorySequenceAngles ) )
 
 		vector camera_start_angles = VectorToAngles( camera_focus_pos - camera_start_pos )
-		vector camera_end_angles   = VectorToAngles( camera_focus_pos - camera_end_pos )
+		vector camera_end_angles = VectorToAngles( camera_focus_pos - camera_end_pos )
 
 		entity cameraMover = CreateClientsideScriptMover( $"mdl/dev/empty_model.rmdl", camera_start_pos, camera_start_angles )
-		entity camera      = CreateClientSidePointCamera( camera_start_pos, camera_start_angles, camera_fov )
+		entity camera = CreateClientSidePointCamera( camera_start_pos, camera_start_angles, camera_fov )
 		player.SetMenuCameraEntity( camera )
 		camera.SetTargetFOV( camera_fov, true, EASING_CUBIC_INOUT, 0.0 )
 		camera.SetParent( cameraMover, "", false )
@@ -4928,20 +4857,20 @@ void function ShowVictorySequence( bool placementMode = false )
 				if ( IsValid( platformModel ) )
 					platformModel.SetParent( cameraMover, "", true )
 
-				while( true )
+				while ( true )
 				{
-					vector pos        = cameraMover.GetOrigin()
-					vector ang        = cameraMover.GetAngles()
+					vector pos = cameraMover.GetOrigin()
+					vector ang = cameraMover.GetAngles()
 					vector flatAngles = FlattenAngles( ang )
 
 					vector forward = AnglesToForward( flatAngles )
-					vector right   = AnglesToRight( flatAngles )
-					vector up      = <0, 0, 1>
+					vector right = AnglesToRight( flatAngles )
+					vector up = < 0, 0, 1 >
 
-					float moveSpeed = 800.0 + (InputGetAxis( ANALOG_L_TRIGGER ) * 5000.0)
+					float moveSpeed = 800.0 + ( InputGetAxis( ANALOG_L_TRIGGER ) * 5000.0 )
 					moveSpeed *= max( 1.0 - InputGetAxis( ANALOG_R_TRIGGER ), 0.05 )
 
-					float rotateSpeed = 2.0 + (InputGetAxis( ANALOG_L_TRIGGER ) * 10.0)
+					float rotateSpeed = 2.0 + ( InputGetAxis( ANALOG_L_TRIGGER ) * 10.0 )
 					rotateSpeed *= max( 1.0 - InputGetAxis( ANALOG_R_TRIGGER ), 0.05 )
 
 					if ( InputGetAxis( ANALOG_LEFT_Y ) > 0.15 || InputGetAxis( ANALOG_LEFT_Y ) < -0.15 )
@@ -4955,14 +4884,17 @@ void function ShowVictorySequence( bool placementMode = false )
 
 					if ( InputGetAxis( ANALOG_RIGHT_X ) > 0.15 || InputGetAxis( ANALOG_RIGHT_X ) < -0.15 )
 					{
-						float yaw = ang.y + (InputGetAxis( ANALOG_RIGHT_X ) * -rotateSpeed)
+						float yaw = ang.y + ( InputGetAxis( ANALOG_RIGHT_X ) * -rotateSpeed )
 						ang = ClampAngles( < ang.x, yaw, ang.z > )
 					}
 
 					cameraMover.NonPhysicsMoveTo( pos, 0.1, 0.0, 0.0 )
 					cameraMover.NonPhysicsRotateTo( ang, 0.1, 0.0, 0.0 )
 
-					printt( "SetVictorySequenceLocation(" + (platformModel.GetOrigin() - victoryPlatformModelData.originOffset) + ", " + ClampAngles( < 0, camera.GetAngles().y + 180, 0 > ) + " )" )
+					printt(
+						"SetVictorySequenceLocation(" + ( platformModel.GetOrigin() - victoryPlatformModelData.originOffset ) + ", " +
+							ClampAngles( < 0, camera.GetAngles().y + 180, 0 > ) + " )"
+					)
 
 					WaitFrame()
 				}
@@ -4977,7 +4909,7 @@ void function ShowVictorySequence( bool placementMode = false )
 	#endif
 
 	Assert( !IsSquadDataPersistenceEmpty(), "Persistence didn't get transmitted to the client in time!" )
-	SetSquadDataToLocalTeam()    //
+	SetSquadDataToLocalTeam() //
 
 	ShowDeathScreen( eDeathScreenPanel.SQUAD_SUMMARY )
 	EnableDeathScreenTab( eDeathScreenPanel.SPECTATE, false )
@@ -4986,13 +4918,12 @@ void function ShowVictorySequence( bool placementMode = false )
 
 	wait 1.0
 
-	foreach( rui in overHeadRuis )
+	foreach ( rui in overHeadRuis )
 		RuiDestroyIfAlive( rui )
 
-	foreach( entity ent in cleanupEnts )
+	foreach ( entity ent in cleanupEnts )
 		ent.Destroy()
 }
-
 
 bool function IsShowingVictorySequence()
 {
@@ -5012,49 +4943,48 @@ VictorySoundPackage function GetVictorySoundPackage()
 		return file.victorySoundPackageCallback()
 
 	#if(true)
-		if ( IsFallLTM() )
+	if ( IsFallLTM() )
+	{
+		float randomFloat = RandomFloatRange( 0, 1 )
+		if ( IsShadowVictory() )
 		{
-			float randomFloat = RandomFloatRange( 0, 1 )
-			if ( IsShadowVictory() )
-			{
-				string shadowsWinAlias
-				if ( randomFloat < 0.33 )
-					shadowsWinAlias = "diag_ap_nocNotify_shadowSquadWin_01_3p"
-				else if ( randomFloat < 0.66 )
-					shadowsWinAlias = "diag_ap_nocNotify_shadowSquadWin_02_3p"
-				else
-					shadowsWinAlias = "diag_ap_nocNotify_shadowSquadWin_03_3p"
-				victorySoundPackage.youAreChampPlural = shadowsWinAlias
-				victorySoundPackage.youAreChampSingular = shadowsWinAlias
-				victorySoundPackage.theyAreChampPlural = shadowsWinAlias
-				victorySoundPackage.theyAreChampSingular = shadowsWinAlias
-			}
-			else //
-			{
-				if ( randomFloat < 0.33 )
-				{
-					victorySoundPackage.youAreChampPlural = "diag_ap_nocNotify_victorySquad_01_3p" //
-					victorySoundPackage.youAreChampSingular = "diag_ap_nocNotify_victorySolo_03_3p" //
-					victorySoundPackage.theyAreChampSingular = "diag_ap_nocNotify_victorySolo_01_3p" //
-				}
-				else if ( randomFloat < 0.66 )
-				{
-					victorySoundPackage.youAreChampPlural = "diag_ap_nocNotify_victorySquad_02_3p" //
-					victorySoundPackage.youAreChampSingular = "diag_ap_nocNotify_victorySolo_04_3p" //
-					victorySoundPackage.theyAreChampSingular = "diag_ap_nocNotify_victorySolo_02_3p" //
-				}
-				else
-				{
-					victorySoundPackage.youAreChampPlural = "diag_ap_nocNotify_victorySquad_03_3p" //
-					victorySoundPackage.youAreChampSingular = "diag_ap_nocNotify_victorySolo_05_3p" //
-					victorySoundPackage.theyAreChampSingular = "diag_ap_nocNotify_victorySolo_01_3p" //
-				}
-				victorySoundPackage.theyAreChampPlural = "diag_ap_nocNotify_victorySquad_03_3p" //
-
-			}
-
-			return victorySoundPackage
+			string shadowsWinAlias
+			if ( randomFloat < 0.33 )
+				shadowsWinAlias = "diag_ap_nocNotify_shadowSquadWin_01_3p"
+			else if ( randomFloat < 0.66 )
+				shadowsWinAlias = "diag_ap_nocNotify_shadowSquadWin_02_3p"
+			else
+				shadowsWinAlias = "diag_ap_nocNotify_shadowSquadWin_03_3p"
+			victorySoundPackage.youAreChampPlural = shadowsWinAlias
+			victorySoundPackage.youAreChampSingular = shadowsWinAlias
+			victorySoundPackage.theyAreChampPlural = shadowsWinAlias
+			victorySoundPackage.theyAreChampSingular = shadowsWinAlias
 		}
+		else //
+		{
+			if ( randomFloat < 0.33 )
+			{
+				victorySoundPackage.youAreChampPlural = "diag_ap_nocNotify_victorySquad_01_3p" //
+				victorySoundPackage.youAreChampSingular = "diag_ap_nocNotify_victorySolo_03_3p" //
+				victorySoundPackage.theyAreChampSingular = "diag_ap_nocNotify_victorySolo_01_3p" //
+			}
+			else if ( randomFloat < 0.66 )
+			{
+				victorySoundPackage.youAreChampPlural = "diag_ap_nocNotify_victorySquad_02_3p" //
+				victorySoundPackage.youAreChampSingular = "diag_ap_nocNotify_victorySolo_04_3p" //
+				victorySoundPackage.theyAreChampSingular = "diag_ap_nocNotify_victorySolo_02_3p" //
+			}
+			else
+			{
+				victorySoundPackage.youAreChampPlural = "diag_ap_nocNotify_victorySquad_03_3p" //
+				victorySoundPackage.youAreChampSingular = "diag_ap_nocNotify_victorySolo_05_3p" //
+				victorySoundPackage.theyAreChampSingular = "diag_ap_nocNotify_victorySolo_01_3p" //
+			}
+			victorySoundPackage.theyAreChampPlural = "diag_ap_nocNotify_victorySquad_03_3p" //
+		}
+
+		return victorySoundPackage
+	}
 	#endif //
 
 	victorySoundPackage.youAreChampPlural = "diag_ap_aiNotify_winnerFound_07" //
@@ -5065,121 +4995,115 @@ VictorySoundPackage function GetVictorySoundPackage()
 	return victorySoundPackage
 }
 
-
 VictoryCameraPackage function GetVictoryCameraPackage()
 {
 	VictoryCameraPackage victoryCameraPackage
 
 	#if(true)
-		if ( IsFallLTM() )
+	if ( IsFallLTM() )
+	{
+		if ( IsShadowVictory() )
 		{
-			if ( IsShadowVictory() )
-			{
-				victoryCameraPackage.camera_offset_start = <0, 725, 100>
-				victoryCameraPackage.camera_offset_end = <0, 400, 48>
-			}
-			else
-			{
-				victoryCameraPackage.camera_offset_start = <0, 735, 68>
-				victoryCameraPackage.camera_offset_end = <0, 625, 48>
-			}
-
-			victoryCameraPackage.camera_focus_offset = <0, 0, 36>
-			victoryCameraPackage.camera_fov = 35.5
-
-			return victoryCameraPackage
+			victoryCameraPackage.camera_offset_start = < 0, 725, 100 >
+			victoryCameraPackage.camera_offset_end = < 0, 400, 48 >
 		}
+		else
+		{
+			victoryCameraPackage.camera_offset_start = < 0, 735, 68 >
+			victoryCameraPackage.camera_offset_end = < 0, 625, 48 >
+		}
+
+		victoryCameraPackage.camera_focus_offset = < 0, 0, 36 >
+		victoryCameraPackage.camera_fov = 35.5
+
+		return victoryCameraPackage
+	}
 	#endif //
 
-	victoryCameraPackage.camera_offset_start = <0, 320, 68>
-	victoryCameraPackage.camera_offset_end = <0, 200, 48>
-	victoryCameraPackage.camera_focus_offset = <0, 0, 36>
+	victoryCameraPackage.camera_offset_start = < 0, 320, 68 >
+	victoryCameraPackage.camera_offset_end = < 0, 200, 48 >
+	victoryCameraPackage.camera_focus_offset = < 0, 0, 36 >
 	victoryCameraPackage.camera_fov = 35.5
 
 	return victoryCameraPackage
 }
 
-
-
 vector function GetVictorySquadFormationPosition( vector mainPosition, vector angles, int index )
 {
 	if ( index == 0 )
-		return mainPosition - <0, 0, 8>
+		return mainPosition - < 0, 0, 8 >
 
 	float offset_side = 48.0
 	float offset_back = -28.0
 
 	#if(true)
-		if ( IsFallLTM() )
+	if ( IsFallLTM() )
+	{
+		if ( IsShadowVictory() )
 		{
-			if ( IsShadowVictory() )
+			if ( index < 7 )
 			{
-				if ( index < 7 )
-				{
-					offset_side = 48.0
-					offset_back = -48.0
-				}
-				else if ( index == 7 )
-					return OffsetPointRelativeToVector( mainPosition, <24, 16, -8>, AnglesToForward( angles ) )
-				else if ( index == 8 )
-					return OffsetPointRelativeToVector( mainPosition, <48, 16, -8>, AnglesToForward( angles ) )
-				else if ( index == 9 )
-					return OffsetPointRelativeToVector( mainPosition, <72, 16, -8>, AnglesToForward( angles ) )
-				else if ( index == 10 )
-					return OffsetPointRelativeToVector( mainPosition, <96, 16, -8>, AnglesToForward( angles ) )
-				else if ( index == 11 )
-					return OffsetPointRelativeToVector( mainPosition, <120, 16, -8>, AnglesToForward( angles ) )
-				else if ( index == 12 )
-					return OffsetPointRelativeToVector( mainPosition, <-24, 16, -8>, AnglesToForward( angles ) )
-				else if ( index == 13 )
-					return OffsetPointRelativeToVector( mainPosition, <-48, 16, -8>, AnglesToForward( angles ) )
-				else if ( index == 14 )
-					return OffsetPointRelativeToVector( mainPosition, <-96, 16, -8>, AnglesToForward( angles ) )
-				else if ( index == 15 )
-					return OffsetPointRelativeToVector( mainPosition, <-120, 16, -8>, AnglesToForward( angles ) )
-				else if ( index == 16 )
-					return OffsetPointRelativeToVector( mainPosition, <12, 32, -8>, AnglesToForward( angles ) )
+				offset_side = 48.0
+				offset_back = -48.0
 			}
-			else
+			else if ( index == 7 )
+				return OffsetPointRelativeToVector( mainPosition, < 24, 16, -8 >, AnglesToForward( angles ) )
+			else if ( index == 8 )
+				return OffsetPointRelativeToVector( mainPosition, < 48, 16, -8 >, AnglesToForward( angles ) )
+			else if ( index == 9 )
+				return OffsetPointRelativeToVector( mainPosition, < 72, 16, -8 >, AnglesToForward( angles ) )
+			else if ( index == 10 )
+				return OffsetPointRelativeToVector( mainPosition, < 96, 16, -8 >, AnglesToForward( angles ) )
+			else if ( index == 11 )
+				return OffsetPointRelativeToVector( mainPosition, < 120, 16, -8 >, AnglesToForward( angles ) )
+			else if ( index == 12 )
+				return OffsetPointRelativeToVector( mainPosition, < -24, 16, -8 >, AnglesToForward( angles ) )
+			else if ( index == 13 )
+				return OffsetPointRelativeToVector( mainPosition, < -48, 16, -8 >, AnglesToForward( angles ) )
+			else if ( index == 14 )
+				return OffsetPointRelativeToVector( mainPosition, < -96, 16, -8 >, AnglesToForward( angles ) )
+			else if ( index == 15 )
+				return OffsetPointRelativeToVector( mainPosition, < -120, 16, -8 >, AnglesToForward( angles ) )
+			else if ( index == 16 )
+				return OffsetPointRelativeToVector( mainPosition, < 12, 32, -8 >, AnglesToForward( angles ) )
+		}
+		else
+		{
+			if ( index > 2 )
 			{
-				if ( index > 2 )
-				{
-					//
-					offset_side = 56.0
-					offset_back = -28.0
-
-				}
+				//
+				offset_side = 56.0
+				offset_back = -28.0
 			}
 		}
+	}
 
 	#endif //
 
-	int countBack = (index + 1) / 2
+	int countBack = ( index + 1 ) / 2
 	vector offset = < offset_side, offset_back, 0 > * countBack
 
 	if ( index % 2 == 0 )
 		offset.x *= -1
 
 	vector point = OffsetPointRelativeToVector( mainPosition, offset, AnglesToForward( angles ) )
-	return point - <0, 0, 8>
+	return point - < 0, 0, 8 >
 }
-
 
 string function GetVictorySquadFormationActivity( int index, entity characterModel )
 {
 	#if(true)
-		if ( IsFallLTM() && IsShadowVictory() )
+	if ( IsFallLTM() && IsShadowVictory() )
+	{
+		bool animExists = characterModel.LookupSequence( "ACT_VICTORY_DANCE" ) != -1
+		if ( animExists )
+			return "ACT_VICTORY_DANCE"
+		else
 		{
-			bool animExists = characterModel.LookupSequence( "ACT_VICTORY_DANCE" ) != -1
-			if ( animExists )
-				return "ACT_VICTORY_DANCE"
-			else
-			{
-				Assert( characterModel.LookupSequence( "ACT_MP_MENU_LOBBY_SELECT_IDLE" ) != -1, "Unable to find victory idle for " + characterModel )
-				return "ACT_MP_MENU_LOBBY_SELECT_IDLE"
-			}
-
+			Assert( characterModel.LookupSequence( "ACT_MP_MENU_LOBBY_SELECT_IDLE" ) != -1, "Unable to find victory idle for " + characterModel )
+			return "ACT_MP_MENU_LOBBY_SELECT_IDLE"
 		}
+	}
 
 	#endif //
 
@@ -5195,24 +5119,20 @@ string function GetVictorySquadFormationActivity( int index, entity characterMod
 */
 }
 
-
 bool function HealthkitWheelToggleEnabled()
 {
 	return false
 }
-
 
 bool function HealthkitWheelUseOnRelease()
 {
 	return false && !HealthkitUseOnHold()
 }
 
-
 bool function HealthkitUseOnHold()
 {
 	return false && !HealthkitWheelToggleEnabled()
 }
-
 
 void function HealthkitButton_Down( entity player )
 {
@@ -5232,7 +5152,6 @@ void function HealthkitButton_Down( entity player )
 	CommsMenu_OpenMenuTo( player, eChatPage.INVENTORY_HEALTH, eCommsMenuStyle.INVENTORY_HEALTH_MENU, false )
 }
 
-
 void function HealthkitButton_Up( entity player )
 {
 	if ( !IsCommsMenuActive() || Flowstate_IsHaloMode() && Playlist() != ePlaylists.fs_haloMod_survival )
@@ -5250,30 +5169,26 @@ void function HealthkitButton_Up( entity player )
 	CommsMenu_Shutdown( true )
 }
 
-
 bool function OrdnanceWheelToggleEnabled()
 {
 	return false
 }
 
-
 bool function OrdnanceWheelUseOnRelease()
 {
-	if( Flowstate_IsHaloMode() )
+	if ( Flowstate_IsHaloMode() )
 		return false
-	
+
 	return true && !OrdnanceUseOnHold()
 }
 
-
 bool function OrdnanceUseOnHold()
 {
-	if( Flowstate_IsHaloMode() )
+	if ( Flowstate_IsHaloMode() )
 		return false
-	
+
 	return false && !OrdnanceWheelToggleEnabled()
 }
-
 
 void function OrdnanceMenu_Down( entity player )
 {
@@ -5282,8 +5197,7 @@ void function OrdnanceMenu_Down( entity player )
 
 	#if(false)
 
-
-#endif
+	#endif
 
 	if ( !CommsMenu_CanUseMenu( player ) )
 		return
@@ -5293,7 +5207,6 @@ void function OrdnanceMenu_Down( entity player )
 
 	CommsMenu_OpenMenuTo( player, eChatPage.ORDNANCE_LIST, eCommsMenuStyle.ORDNANCE_MENU, false )
 }
-
 
 void function OrdnanceMenu_Up( entity player )
 {
@@ -5307,7 +5220,6 @@ void function OrdnanceMenu_Up( entity player )
 
 	CommsMenu_Shutdown( true )
 }
-
 
 const float MINIMAP_SCALE_SPECTATE = 1.0
 void function OnFirstPersonSpectateStarted( entity player, entity currentTarget )
@@ -5325,7 +5237,7 @@ void function OnViewPlayerChanged( entity newViewPlayer )
 {
 	if ( IsValid( newViewPlayer ) && newViewPlayer.IsPlayer() )
 	{
-		bool isReady = ToEHI( newViewPlayer ) != EHI_null && IsLocalClientEHIValid();
+		bool isReady = ToEHI( newViewPlayer ) != EHI_null && IsLocalClientEHIValid()
 		if ( isReady )
 		{
 			thread InitSurvivalHealthBar()
@@ -5353,7 +5265,6 @@ void function OnLocalPlayerSpawned( entity localPlayer )
 	Minimap_SetSizeScale( 1.0 )
 }
 
-
 void function OnPlayerMatchStateChanged( entity player, int oldState, int newState )
 {
 	switch ( newState )
@@ -5373,14 +5284,12 @@ void function OnPlayerMatchStateChanged( entity player, int oldState, int newSta
 	Chroma_UpdateBackground()
 }
 
-
 void function UICallback_UpdateCharacterDetailsPanel( var ruiPanel )
 {
-	var rui              = Hud_GetRui( ruiPanel )
+	var rui = Hud_GetRui( ruiPanel )
 	ItemFlavor character = LoadoutSlot_GetItemFlavor( ToEHI( GetLocalClientPlayer() ), Loadout_CharacterClass() )
 	UpdateCharacterDetailsMenu( rui, character, true )
 }
-
 
 void function UICallback_OpenCharacterSelectNewMenu()
 {
@@ -5394,11 +5303,10 @@ void function UICallback_OpenCharacterSelectNewMenu()
 	}
 }
 
-
 void function UICallback_QueryPlayerCanBeRespawned()
 {
-	entity player             = GetLocalClientPlayer()
-	bool playerCanBeRespawned = (PlayerIsMarkedAsCanBeRespawned( player ) && (GetGameState() == eGameState.Playing))
+	entity player = GetLocalClientPlayer()
+	bool playerCanBeRespawned = ( PlayerIsMarkedAsCanBeRespawned( player ) && ( GetGameState() == eGameState.Playing ) )
 
 	bool penaltyMayBeActive
 	if ( IsRankedGame() )
@@ -5414,7 +5322,6 @@ void function UICallback_QueryPlayerCanBeRespawned()
 	RunUIScript( "ConfirmLeaveMatchDialog_SetPlayerCanBeRespawned", playerCanBeRespawned, penaltyMayBeActive )
 }
 
-
 void function ServerCallback_PromptWelcome()
 {
 	if ( ShouldMuteCommsActionForCooldown( GetLocalViewPlayer(), eCommsAction.REPLY_WELCOME, null ) )
@@ -5423,24 +5330,26 @@ void function ServerCallback_PromptWelcome()
 	AddPingBlockingFunction( "quickchat", CreateQuickchatFunction( eCommsAction.REPLY_WELCOME, null ), 6.0, Localize( "#PING_SAY_WELCOME" ) )
 }
 
-
 void function ServerCallback_PromptSayThanks( entity thankee )
 {
 	if ( ShouldMuteCommsActionForCooldown( GetLocalViewPlayer(), eCommsAction.REPLY_THANKS, null ) )
 		return
 
-	AddPingBlockingFunction( "quickchat", CreateQuickchatFunction( eCommsAction.REPLY_THANKS, thankee ), 6.0, Localize( "#PING_SAY_THANKS", thankee.GetPlayerName() ) )
+	AddPingBlockingFunction(
+		"quickchat",
+		CreateQuickchatFunction( eCommsAction.REPLY_THANKS, thankee ),
+		6.0,
+		Localize( "#PING_SAY_THANKS", thankee.GetPlayerName() )
+	)
 }
 
-
-void functionref(entity) function CreateQuickchatFunction( int commsAction, entity thankee )
+void functionref( entity ) function CreateQuickchatFunction( int commsAction, entity thankee )
 {
 	return void function( entity player ) : ( thankee, commsAction )
 	{
 		Quickchat( player, commsAction, thankee )
 	}
 }
-
 
 bool function CanReportPlayer( entity target )
 {
@@ -5453,19 +5362,19 @@ bool function CanReportPlayer( entity target )
 		return false
 
 	#if(CONSOLE_PROG)
-		reportStyle = minint( reportStyle, 1 )
+	reportStyle = minint( reportStyle, 1 )
 	#endif
 
 	switch ( reportStyle )
 	{
 		case 0: //
-		return false
+			return false
 
 		case 1: //
-		return target.GetHardware() == GetLocalClientPlayer().GetHardware()
+			return target.GetHardware() == GetLocalClientPlayer().GetHardware()
 
 		case 2: //
-		break
+			break
 
 		default:
 			return false
@@ -5473,7 +5382,6 @@ bool function CanReportPlayer( entity target )
 
 	return true
 }
-
 
 void function OnPlayerKilled( entity player )
 {
@@ -5484,19 +5392,17 @@ void function OnPlayerKilled( entity player )
 	}
 }
 
-
 void function UpdateInventoryCounter( entity player, string ref, bool isFull = false )
 {
 	var rui = file.inventoryCountRui
 
 	RuiSetGameTime( rui, "startTime", Time() )
-	RuiSetFloat2( rui, "offset", <0.0, 0.18, 0.0> )
+	RuiSetFloat2( rui, "offset", < 0.0, 0.18, 0.0 > )
 	RuiSetInt( rui, "maxCount", SURVIVAL_GetInventoryLimit( player ) )
 	RuiSetInt( rui, "currentCount", SURVIVAL_GetInventoryCount( player ) )
 	RuiSetInt( rui, "highlightCount", 0 ) //
 	RuiSetBool( rui, "isFull", isFull )
 }
-
 
 void function TryUpdateInventoryCounter( entity player, LootData data, int lootAction )
 {
@@ -5506,34 +5412,31 @@ void function TryUpdateInventoryCounter( entity player, LootData data, int lootA
 	}
 }
 
-
 void function PlayerHudSetWeaponInspect( bool inspect )
 {
 	RuiSetBool( file.pilotRui, "weaponInspect", inspect )
 	RuiSetBool( file.dpadMenuRui, "weaponInspect", inspect )
 }
 
-
 void function ServerCallback_NessyMessage( int state )
 {
-	switch( state )
+	switch ( state )
 	{
 		case 0:
 			Obituary_Print_Localized( Localize( "#NESSY_APPEARS" ) )
-		break
-		
+			break
+
 		case 1:
 			Obituary_Print_Localized( Localize( "#NESSY_SURFACES" ) )
-		break
-		
+			break
+
 		case 40:
-		//printt("Mantling, zipline use count reset.")
-		entity player = GetLocalClientPlayer()
-		player.p.ziplineUsages = 0
-		break
+			// printt("Mantling, zipline use count reset.")
+			entity player = GetLocalClientPlayer()
+			player.p.ziplineUsages = 0
+			break
 	}
 }
-
 
 void function ServerCallback_RefreshInventoryAndWeaponInfo()
 {
@@ -5541,18 +5444,15 @@ void function ServerCallback_RefreshInventoryAndWeaponInfo()
 	ClWeaponStatus_RefreshWeaponInfo()
 }
 
-
 void function UIToClient_ToggleMute()
 {
 	ToggleSquadMute()
 }
 
-
 void function ToggleSquadMute()
 {
 	SetSquadMuteState( !file.isSquadMuted )
 }
-
 
 void function SetSquadMuteState( bool isSquadMuted )
 {
@@ -5577,30 +5477,25 @@ void function SetSquadMuteState( bool isSquadMuted )
 		cb()
 }
 
-
 bool function IsSquadMuted()
 {
 	return file.isSquadMuted
 }
-
 
 bool function SquadMuteIntroEnabled()
 {
 	return IsFiringRangeGameMode() ? false : GetCurrentPlaylistVarBool( "squad_mute_intro_enable", true )
 }
 
-
 void function AddCallback_OnSquadMuteChanged( void functionref() cb )
 {
 	file.squadMuteChangeCallbacks.append( cb )
 }
 
-
 void function OnSquadMuteChanged()
 {
 	UpdateWaitingForPlayersMuteHint()
 }
-
 
 void function ServerCallback_RefreshDeathBoxHighlight()
 {
@@ -5612,24 +5507,20 @@ void function ServerCallback_RefreshDeathBoxHighlight()
 	}
 }
 
-
 bool function CircleAnnouncementsEnabled()
 {
 	return file.circleAnnouncementsEnabled
 }
-
 
 void function CircleAnnouncementsEnable( bool state )
 {
 	file.circleAnnouncementsEnabled = state
 }
 
-
 var function GetCompassRui()
 {
 	return file.compassRui
 }
-
 
 void function AddCallback_ShouldRunCharacterSelection( bool functionref() func )
 {
@@ -5638,6 +5529,6 @@ void function AddCallback_ShouldRunCharacterSelection( bool functionref() func )
 
 void function DEV_SendCheatsStateToUI()
 {
-	bool cheatsState = GetConVarBool( "sv_cheats" )	
-	RunUIScript("UpdateCheatsState", cheatsState)
+	bool cheatsState = GetConVarBool( "sv_cheats" )
+	RunUIScript( "UpdateCheatsState", cheatsState )
 }

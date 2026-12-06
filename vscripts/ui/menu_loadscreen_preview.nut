@@ -28,14 +28,12 @@ void function LoadscreenPreviewMenu_SetLoadscreenToPreview( ItemFlavor loadscree
 void function LoadscreenPreviewMenu_OnOpen()
 {
 	Assert( file.loadscreenToPreview != null )
-	RunClientScript( "UpdateLoadscreenPreviewMaterial", file.loadscreenElem, null, ItemFlavor_GetGUID( expect ItemFlavor(file.loadscreenToPreview) ) )
+	RunClientScript( "UpdateLoadscreenPreviewMaterial", file.loadscreenElem, null, ItemFlavor_GetGUID( expect ItemFlavor( file.loadscreenToPreview ) ) )
 }
-
 
 void function LoadscreenPreviewMenu_OnClose()
 {
 	file.loadscreenToPreview = null
 	RunClientScript( "UpdateLoadscreenPreviewMaterial", file.loadscreenElem, null, 0 )
 }
-
 

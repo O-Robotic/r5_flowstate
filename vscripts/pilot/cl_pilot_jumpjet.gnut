@@ -6,7 +6,7 @@ global function OnHumanMeleeTrails
 global function SetupPlayerJumpJetAnimEvents
 global function GetJumpJetFXData
 
-global function CodeCallback_PlayerDecoyStateChange //Client version is here as opposed to in the weapon file since most of the functionality deals with killing the jumpjet effects
+global function CodeCallback_PlayerDecoyStateChange // Client version is here as opposed to in the weapon file since most of the functionality deals with killing the jumpjet effects
 
 const STEALTH_TEAM_JUMPJET_ON = $"P_jump_jet_stealth"
 const STEALTH_TEAM_JUMPJET_DBL = $"P_jump_jet_stealth_DBL"
@@ -57,14 +57,15 @@ global struct JumpJetDataStruct
 	JumpJetFXNamesStruct enemyJumpJets
 }
 
-struct {
+struct
+{
 	JumpJetDataStruct jumpJetFXData
 	table<entity, array<int> > playerDecoyJumpJetFX
 } file
 
 void function ClPilotJumpjet_Init()
 {
-	//Jumpjets
+	// Jumpjets
 	PrecacheParticleSystem( PENEMY_JUMPJET_ON )
 	PrecacheParticleSystem( TEAM_JUMPJET_ON )
 	PrecacheParticleSystem( PENEMY_JUMPJET_RT )
@@ -74,7 +75,7 @@ void function ClPilotJumpjet_Init()
 	PrecacheParticleSystem( PENEMY_JUMPJET_WR )
 	PrecacheParticleSystem( TEAM_JUMPJET_WR )
 
-	//Class Jump Jets
+	// Class Jump Jets
 	PrecacheParticleSystem( TEAM_JUMPJET_ON_ENGINEER )
 	PrecacheParticleSystem( TEAM_JUMPJET_DBL_ENGINEER )
 	PrecacheParticleSystem( PENEMY_JUMPJET_ON_ENGINEER )
@@ -85,7 +86,7 @@ void function ClPilotJumpjet_Init()
 	PrecacheParticleSystem( PENEMY_JUMPJET_ON_SCOUT )
 	PrecacheParticleSystem( PENEMY_JUMPJET_WR_SCOUT )
 
-	//Stealth Jumpjets
+	// Stealth Jumpjets
 	PrecacheParticleSystem( STEALTH_PENEMY_JUMPJET_ON )
 	PrecacheParticleSystem( STEALTH_TEAM_JUMPJET_ON )
 	PrecacheParticleSystem( STEALTH_PENEMY_JUMPJET_DBL )
@@ -95,30 +96,30 @@ void function ClPilotJumpjet_Init()
 
 	CreateWallRunJumpJetData()
 
-	foreach ( key, value in eJumpJetType ) //Enums are really just a table<string, int> anyway
-		RegisterSignal( "eJumpJetType." +  key )
+	foreach ( key, value in eJumpJetType ) // Enums are really just a table<string, int> anyway
+		RegisterSignal( "eJumpJetType." + key )
 
 	AddOnDeathOrDestroyCallback( "player_decoy", CleanUpDecoyFXHandles )
 }
 
 void function CreateWallRunJumpJetData()
 {
-	//Structure is set up so that it's still easy to bring back mutiple pilot subclasses if need be.
+	// Structure is set up so that it's still easy to bring back mutiple pilot subclasses if need be.
 	file.jumpJetFXData.friendlyJumpJets.stealthJumpJets[ eJumpJetType.ON ] = STEALTH_TEAM_JUMPJET_ON
 	file.jumpJetFXData.friendlyJumpJets.stealthJumpJets[ eJumpJetType.DBL ] = STEALTH_TEAM_JUMPJET_DBL
 	file.jumpJetFXData.friendlyJumpJets.stealthJumpJets[ eJumpJetType.WR ] = STEALTH_TEAM_JUMPJET_WR
-	file.jumpJetFXData.friendlyJumpJets.regularJumpJets[ eJumpJetType.ON ]  = TEAM_JUMPJET_ON
+	file.jumpJetFXData.friendlyJumpJets.regularJumpJets[ eJumpJetType.ON ] = TEAM_JUMPJET_ON
 	file.jumpJetFXData.friendlyJumpJets.regularJumpJets[ eJumpJetType.DBL ] = TEAM_JUMPJET_DBL
-	file.jumpJetFXData.friendlyJumpJets.regularJumpJets[ eJumpJetType.WR ]  = TEAM_JUMPJET_WR
-	file.jumpJetFXData.friendlyJumpJets.regularJumpJets[ eJumpJetType.RT ]  = TEAM_JUMPJET_RT
+	file.jumpJetFXData.friendlyJumpJets.regularJumpJets[ eJumpJetType.WR ] = TEAM_JUMPJET_WR
+	file.jumpJetFXData.friendlyJumpJets.regularJumpJets[ eJumpJetType.RT ] = TEAM_JUMPJET_RT
 
-	file.jumpJetFXData.enemyJumpJets.stealthJumpJets[ eJumpJetType.ON ]  = STEALTH_PENEMY_JUMPJET_ON
+	file.jumpJetFXData.enemyJumpJets.stealthJumpJets[ eJumpJetType.ON ] = STEALTH_PENEMY_JUMPJET_ON
 	file.jumpJetFXData.enemyJumpJets.stealthJumpJets[ eJumpJetType.DBL ] = STEALTH_PENEMY_JUMPJET_DBL
-	file.jumpJetFXData.enemyJumpJets.stealthJumpJets[ eJumpJetType.WR ]  = STEALTH_PENEMY_JUMPJET_WR
-	file.jumpJetFXData.enemyJumpJets.regularJumpJets[ eJumpJetType.ON ]  = PENEMY_JUMPJET_ON_SCOUT
+	file.jumpJetFXData.enemyJumpJets.stealthJumpJets[ eJumpJetType.WR ] = STEALTH_PENEMY_JUMPJET_WR
+	file.jumpJetFXData.enemyJumpJets.regularJumpJets[ eJumpJetType.ON ] = PENEMY_JUMPJET_ON_SCOUT
 	file.jumpJetFXData.enemyJumpJets.regularJumpJets[ eJumpJetType.DBL ] = PENEMY_JUMPJET_DBL
-	file.jumpJetFXData.enemyJumpJets.regularJumpJets[ eJumpJetType.WR ]  = PENEMY_JUMPJET_WR_SCOUT
-	file.jumpJetFXData.enemyJumpJets.regularJumpJets[ eJumpJetType.RT ]  = PENEMY_JUMPJET_RT
+	file.jumpJetFXData.enemyJumpJets.regularJumpJets[ eJumpJetType.WR ] = PENEMY_JUMPJET_WR_SCOUT
+	file.jumpJetFXData.enemyJumpJets.regularJumpJets[ eJumpJetType.RT ] = PENEMY_JUMPJET_RT
 }
 
 int function GetJumpjetFXForPlayer( entity playerOrDecoy, int jumpjetType )
@@ -133,12 +134,12 @@ int function GetJumpjetFXForPlayer( entity playerOrDecoy, int jumpjetType )
 		namesStruct = dataStruct.friendlyJumpJets
 
 	asset[ 4 ] names = namesStruct.regularJumpJets
-	if ( ShouldDoStealthJumpJetFX( playerOrDecoy ) ) //Has to be here as opposed to in SetupPlayerAnimEvent because playerOrDecoys can switch classes/get the Stealth Movement Mod mid game
+	if ( ShouldDoStealthJumpJetFX( playerOrDecoy ) ) // Has to be here as opposed to in SetupPlayerAnimEvent because playerOrDecoys can switch classes/get the Stealth Movement Mod mid game
 		names = namesStruct.stealthJumpJets
 
 	asset fxString = names[ jumpjetType ]
 
-	int fxID = GetParticleSystemIndex( fxString ) //If there's no particle system associated with it, it'll return 0. Dealt with in PlayJumpJetFX
+	int fxID = GetParticleSystemIndex( fxString ) // If there's no particle system associated with it, it'll return 0. Dealt with in PlayJumpJetFX
 
 	return fxID
 }
@@ -165,8 +166,8 @@ array<int> function PlayJumpjetFX( entity playerOrDecoy, int jumpjetType, array<
 	foreach ( attachment in attachments )
 	{
 		int jumpJet = StartParticleEffectOnEntity( playerOrDecoy, fxID, FX_PATTACH_POINT_FOLLOW, playerOrDecoy.LookupAttachment( attachment ) )
-		//if ( jumpjetType != 1 )
-		//	printt( "jumpjet start " + jumpJet + " " + fxID + " " + attachment + " " + jumpjetType )
+		// if ( jumpjetType != 1 )
+		// 	printt( "jumpjet start " + jumpJet + " " + fxID + " " + attachment + " " + jumpjetType )
 		particleEffects.append( jumpJet )
 	}
 
@@ -213,7 +214,7 @@ void function OnHumanJumpJetOneSide( entity playerOrDecoy, string attachment )
 	int lightFX = PlayJumpjetLight( playerOrDecoy )
 	if ( lightFX != 0 )
 	{
-		//printt( "jumpjet light start " + lightFX + " " + attachment + " " )
+		// printt( "jumpjet light start " + lightFX + " " + attachment + " " )
 		particleEffects.append( lightFX )
 	}
 
@@ -258,18 +259,17 @@ void function CleanUpJumpJetParticleEffect( entity player, array<int> particleEf
 {
 	player.EndSignal( "OnDeath" )
 	player.EndSignal( "OnDestroy" )
-	player.Signal( stopSignalName ) //Kill previous thread. Ensures Jumpjet effects don't keep piling on to each other.
+	player.Signal( stopSignalName ) // Kill previous thread. Ensures Jumpjet effects don't keep piling on to each other.
 	player.EndSignal( stopSignalName )
 
-	OnThreadEnd
-	(
-		function() : ( player, particleEffects /*, stopSignalName*/ )
+	OnThreadEnd(
+		function() : ( player, particleEffects /* , stopSignalName */ )
 		{
 			bool playEndCap = !IsValid( player ) || !player.IsPhaseShifted()
 			foreach ( particle in particleEffects )
 			{
-				//string exists = ( EffectDoesExist( particle ) ? "exists" : "Not exists" )
-				//printt( "jumpjet stop " + particle + " " + stopSignalName + " " + exists )
+				// string exists = ( EffectDoesExist( particle ) ? "exists" : "Not exists" )
+				// printt( "jumpjet stop " + particle + " " + stopSignalName + " " + exists )
 
 				if ( EffectDoesExist( particle ) )
 					EffectStop( particle, false, playEndCap )
@@ -277,9 +277,9 @@ void function CleanUpJumpJetParticleEffect( entity player, array<int> particleEf
 		}
 	)
 
-	if ( player.IsWallRunning() ) //When wallrunning player.IsOnGround() is true
+	if ( player.IsWallRunning() ) // When wallrunning player.IsOnGround() is true
 	{
-		for ( ;; ) //Bad since we are polling, but clWaitTillAnimDone() doesn't seem to work :/
+		for ( ; ; ) // Bad since we are polling, but clWaitTillAnimDone() doesn't seem to work :/
 		{
 			WaitFrame()
 			if ( !player.IsWallRunning() || player.IsPhaseShifted() )
@@ -288,16 +288,16 @@ void function CleanUpJumpJetParticleEffect( entity player, array<int> particleEf
 	}
 	else
 	{
-		for ( ;; ) //Bad since we are polling, but clWaitTillAnimDone() doesn't seem to work :/
+		for ( ; ; ) // Bad since we are polling, but clWaitTillAnimDone() doesn't seem to work :/
 		{
 			WaitFrame()
-			if ( player.IsOnGround() || (player.GetParent() != null) || player.IsPhaseShifted() )
+			if ( player.IsOnGround() || ( player.GetParent() != null ) || player.IsPhaseShifted() )
 				break
 		}
 	}
 }
 
-void function OnHumanMeleeTrails( entity player ) //Decoy doesn't melee, so not adding it for now
+void function OnHumanMeleeTrails( entity player ) // Decoy doesn't melee, so not adding it for now
 {
 	int fxID
 	if ( IsFriendlyTeam( player.GetTeam(), GetLocalViewPlayer().GetTeam() ) )
@@ -320,8 +320,7 @@ void function CleanUpMeleeTrails( entity player, array<int> particleEffects )
 	player.EndSignal( "OnDeath" )
 	player.EndSignal( "OnDestroy" )
 
-	OnThreadEnd
-	(
+	OnThreadEnd(
 		function() : ( particleEffects )
 		{
 			foreach ( particle in particleEffects )
@@ -354,7 +353,7 @@ bool function ShouldDoJumpjetEffects( entity playerOrDecoy )
 	}
 
 	return true
-	*/
+*/
 }
 
 void function CleanUpDecoyFXHandles( entity decoy )
@@ -370,16 +369,16 @@ void function CleanUpDecoyFXHandles( entity decoy )
 
 void function CodeCallback_PlayerDecoyStateChange( entity decoy, int previousState, int currentState )
 {
-	//printt( "Current State: " + currentState + ", previous State: " + previousState )
+	// printt( "Current State: " + currentState + ", previous State: " + previousState )
 
 	if ( previousState == PLAYER_DECOY_STATE_NONE )
 	{
-		//printt( "Setting up player anim jump events for decoy: " + decoy )
+		// printt( "Setting up player anim jump events for decoy: " + decoy )
 
-		//Essentially this is "OnPlayerDecoyCreate_Init"
+		// Essentially this is "OnPlayerDecoyCreate_Init"
 		SetupPlayerJumpJetAnimEvents( decoy )
 		entity bossPlayer = decoy.GetBossPlayer()
-		if ( IsValid( bossPlayer ) ) //Could theoretically be not valid when the bossPlayer disconnects as another player connects in. In that case the decoy takes some time to clean up as it does the dissolve effect. Also the decoy by default has stealthpassive set to false anyway.
+		if ( IsValid( bossPlayer ) ) // Could theoretically be not valid when the bossPlayer disconnects as another player connects in. In that case the decoy takes some time to clean up as it does the dissolve effect. Also the decoy by default has stealthpassive set to false anyway.
 			decoy.decoy.decoyHasStealthPassive = PlayerHasStealthMovement( bossPlayer )
 	}
 	else if ( currentState != PLAYER_DECOY_STATE_AIRBORNE )
@@ -393,7 +392,7 @@ void function HandleFXCleanUp( entity playerOrDecoy, array<int> particleEffects,
 	if ( particleEffects.len() == 0 )
 		return
 
-	if ( playerOrDecoy.IsPlayer() ) //Players use a polling thread ( bad ), decoys use the CodeCallback_PlayerDecoyStateChange to clean it up
+	if ( playerOrDecoy.IsPlayer() ) // Players use a polling thread ( bad ), decoys use the CodeCallback_PlayerDecoyStateChange to clean it up
 		thread CleanUpJumpJetParticleEffect( playerOrDecoy, particleEffects, stopSignalName )
 	else
 		playerOrDecoy.decoy.particleIndexes.extend( particleEffects )

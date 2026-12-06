@@ -12,8 +12,8 @@ global function OnWeaponChargeEnd_battery_charger
 global function OnWeaponPrimaryAttack_battery_charger
 
 #if SERVER
-	//global function OnWeaponNpcPrimaryAttack_battery_charger
-	//global function OnWeaponNpcPreAttack_battery_charger
+	// global function OnWeaponNpcPrimaryAttack_battery_charger
+	// global function OnWeaponNpcPreAttack_battery_charger
 #endif //SERVER
 
 const DEBUG_DRAW = false
@@ -29,7 +29,7 @@ const SOUND_CHARGE_END_DRAINED = "Weapon_BatteryGun_Fire_EnergyDrained_1P"
 const BATTERY_CHARGER_SIGNAL_DEACTIVATED = "BatteryChargerDeactivated"
 const BATTERY_CHARGER_SIGNAL_CHARGEEND = "BatteryChargerChargeEnd"
 
-const MAX_BEAM_DISTANCE	= 1000
+const MAX_BEAM_DISTANCE = 1000
 
 const CHARGE_BEAM_EFFECT_ENT = $"P_wpn_charge_tool_beam"
 const CHARGE_BEAM_EFFECT_GEO = $"P_wpn_charge_tool_beam"
@@ -53,7 +53,7 @@ void function ProtoBatteryCharger_Init()
 	PrecacheParticleSystem( $"hud_ar_line" )
 
 	#if CLIENT
-		//AddDestroyCallback( CHARGE_TOOL, ClientDestroyCallback_BatteryCharger_Stop )
+		// AddDestroyCallback( CHARGE_TOOL, ClientDestroyCallback_BatteryCharger_Stop )
 	#endif
 
 	RegisterSignal( "BatteryChargerStopNPCChargeReset" )
@@ -65,14 +65,14 @@ void function ProtoBatteryCharger_Init()
 void function OnWeaponActivate_battery_charger( entity weapon )
 {
 	#if SERVER
-		//thread UpdateArcConnectorHints()
+		// thread UpdateArcConnectorHints()
 	#endif
 }
 
 void function OnWeaponDeactivate_battery_charger( entity weapon )
 {
 	#if SERVER
-		//thread UpdateArcConnectorHints( true )
+		// thread UpdateArcConnectorHints( true )
 	#endif
 	BatteryCharger_Stop( weapon )
 }
@@ -153,9 +153,7 @@ void function OnWeaponTossPrep_BatteryCharger( entity weapon, WeaponTossPrepPara
 
 var function OnWeaponTossReleaseAnimEvent_BatteryCharger( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
-
 }
-
 
 var function OnWeaponPrimaryAttack_battery_charger( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
@@ -170,19 +168,19 @@ var function OnWeaponPrimaryAttack_battery_charger( entity weapon, WeaponPrimary
 }
 
 #if SERVER
-var function OnWeaponNpcPrimaryAttack_battery_charger( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	thread NPCFireArcToolOnce( weapon, attackParams )
-	return 1
-}
+	var function OnWeaponNpcPrimaryAttack_battery_charger( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		thread NPCFireArcToolOnce( weapon, attackParams )
+		return 1
+	}
 
-void function NPCFireArcToolOnce( entity weapon, WeaponPrimaryAttackParams attackParams )
-{
-	thread ChargeBeamThink_BatteryCharger( weapon, attackParams, false )
-	wait 0.8
-	if ( IsValid( weapon ) )
-		ArcToolChargeEnd( weapon )
-}
+	void function NPCFireArcToolOnce( entity weapon, WeaponPrimaryAttackParams attackParams )
+	{
+		thread ChargeBeamThink_BatteryCharger( weapon, attackParams, false )
+		wait 0.8
+		if ( IsValid( weapon ) )
+			ArcToolChargeEnd( weapon )
+	}
 #endif
 
 void function BatteryCharger_Stop( weapon )
@@ -191,51 +189,51 @@ void function BatteryCharger_Stop( weapon )
 }
 
 #if SERVER
-void function OnWeaponNpcPreAttack_battery_charger( entity weapon )
-{
-	thread DoNPCPreAttackFX( weapon )
-}
+	void function OnWeaponNpcPreAttack_battery_charger( entity weapon )
+	{
+		thread DoNPCPreAttackFX( weapon )
+	}
 
-void function DoNPCPreAttackFX( entity weapon )
-{
-	weapon.EndSignal( "OnDestroy" )
-	entity weaponOwner = weapon.GetWeaponOwner()
-	weaponOwner.EndSignal( "OnDestroy" )
+	void function DoNPCPreAttackFX( entity weapon )
+	{
+		weapon.EndSignal( "OnDestroy" )
+		entity weaponOwner = weapon.GetWeaponOwner()
+		weaponOwner.EndSignal( "OnDestroy" )
 
-	thread BatteryChargerNPCChargeReset( weaponOwner, weapon )
-}
+		thread BatteryChargerNPCChargeReset( weaponOwner, weapon )
+	}
 
-void function BatteryChargerNPCChargeReset( entity weaponOwner, entity weapon )
-{
-	if ( !IsAlive( weaponOwner ) )
-		return
+	void function BatteryChargerNPCChargeReset( entity weaponOwner, entity weapon )
+	{
+		if ( !IsAlive( weaponOwner ) )
+			return
 
-	weaponOwner.EndSignal( "OnDeath" )
-	weaponOwner.EndSignal( "OnDestroy" )
-	weaponOwner.EndSignal( "BatteryChargerStopNPCChargeReset" )
-	thread StopNPCWeaponEffect( weaponOwner, weapon )
+		weaponOwner.EndSignal( "OnDeath" )
+		weaponOwner.EndSignal( "OnDestroy" )
+		weaponOwner.EndSignal( "BatteryChargerStopNPCChargeReset" )
+		thread StopNPCWeaponEffect( weaponOwner, weapon )
 
-	OnThreadEnd(
-		function() : ( weaponOwner )
-		{
-			if ( IsValid( weaponOwner ) )
+		OnThreadEnd(
+			function() : ( weaponOwner )
 			{
-				weaponOwner.Signal( "BatteryChargerSignalNPCChargeReset" )
+				if ( IsValid( weaponOwner ) )
+				{
+					weaponOwner.Signal( "BatteryChargerSignalNPCChargeReset" )
+				}
 			}
-		}
-	)
+		)
 
-	wait 1.5 //charge time for NPC
-}
+		wait 1.5 // charge time for NPC
+	}
 
-function StopNPCWeaponEffect( weaponOwner, weapon )
-{
-	WaitSignal( weaponOwner, "OnDeath", "BatteryChargerStopNPCChargeReset", "BatteryChargerSignalNPCChargeReset" )
+	function StopNPCWeaponEffect( weaponOwner, weapon )
+	{
+		WaitSignal( weaponOwner, "OnDeath", "BatteryChargerStopNPCChargeReset", "BatteryChargerSignalNPCChargeReset" )
 
-	if ( !IsValid( weapon ) )
-		return
-}
-/*
+		if ( !IsValid( weapon ) )
+			return
+	}
+	/*
 void function GunGetsSmallChargeFromSwitch( entity weapon )
 {
 	if ( !IsValid( weapon ) )
@@ -260,21 +258,21 @@ void function GunGetsSmallChargeFromSwitch( entity weapon )
 #endif // SERVER
 
 #if CLIENT
-void function ClientDestroyCallback_BatteryCharger_Stop( entity ent )
-{
-	BatteryCharger_Stop( ent )
-}
-
-// hacky (temp I hope) fix for starting and stopping an effect on the same frame not actually stopping the effect.
-void function HACK_EffectStopNextFrame( int handle, bool doRemoveAllParticlesNow, bool doPlayEndCap )
-{
-	WaitFrame()
-	if ( EffectDoesExist( handle ) )
+	void function ClientDestroyCallback_BatteryCharger_Stop( entity ent )
 	{
-		printt( "stop beem effect a frame later", handle )
-		EffectStop( handle, doRemoveAllParticlesNow, doPlayEndCap )
+		BatteryCharger_Stop( ent )
 	}
-}
+
+	// hacky (temp I hope) fix for starting and stopping an effect on the same frame not actually stopping the effect.
+	void function HACK_EffectStopNextFrame( int handle, bool doRemoveAllParticlesNow, bool doPlayEndCap )
+	{
+		WaitFrame()
+		if ( EffectDoesExist( handle ) )
+		{
+			printt( "stop beem effect a frame later", handle )
+			EffectStop( handle, doRemoveAllParticlesNow, doPlayEndCap )
+		}
+	}
 #endif // CLIENT
 
 void function ChargeBeamThink_BatteryCharger( entity weapon, WeaponPrimaryAttackParams attackParams, bool playerFired = true )
@@ -294,7 +292,7 @@ void function ChargeBeamThink_BatteryCharger( entity weapon, WeaponPrimaryAttack
 	)
 	EndSignal( weapon, BATTERY_CHARGER_SIGNAL_CHARGEEND )
 
-	//wait 0.15 // so a little charge doesn't play at start
+	// wait 0.15 // so a little charge doesn't play at start
 
 	weapon.StopWeaponSound( SOUND_CHARGE_END )
 	weapon.StopWeaponSound( SOUND_CHARGE_END_DRAINED )
@@ -308,17 +306,17 @@ void function ChargeBeamThink_BatteryCharger( entity weapon, WeaponPrimaryAttack
 	BeamTarget beamTarget = GetBeamTarget( weapon, attackParams )
 	asset lastEffectToPlay = beamTarget.effectToPlay
 
-#if SERVER
-	weapon.PlayWeaponEffect( beamTarget.effectToPlay, $"", "muzzle_flash" )
-#else
-	e.handle = weapon.PlayWeaponEffectReturnViewEffectHandle( beamTarget.effectToPlay, $"", "muzzle_flash" )
-	printt( "started first beem effect", e.handle, beamTarget.effectToPlay )
-#endif
+	#if SERVER
+		weapon.PlayWeaponEffect( beamTarget.effectToPlay, $"", "muzzle_flash" )
+	#else
+		e.handle = weapon.PlayWeaponEffectReturnViewEffectHandle( beamTarget.effectToPlay, $"", "muzzle_flash" )
+		printt( "started first beem effect", e.handle, beamTarget.effectToPlay )
+	#endif
 
 	float startTime = Time()
 
 	#if SERVER
-		//thread GunGetsSmallChargeFromSwitch( weapon )
+		// thread GunGetsSmallChargeFromSwitch( weapon )
 		table serverBeam = { cpEnd = null, beamSystem = null }
 		if ( SERVER_EFFECTS )
 		{
@@ -330,7 +328,7 @@ void function ChargeBeamThink_BatteryCharger( entity weapon, WeaponPrimaryAttack
 			serverBeam.beamSystem = CreateServerBeamWithControlPoint( weapon, beamTarget.effectToPlay, serverBeam.cpEnd )
 		}
 		OnThreadEnd(
-		function() : ( serverBeam )
+			function() : ( serverBeam )
 			{
 				if ( IsValid( serverBeam.beamSystem ) )
 					serverBeam.beamSystem.Destroy()
@@ -348,7 +346,7 @@ void function ChargeBeamThink_BatteryCharger( entity weapon, WeaponPrimaryAttack
 			attackParams.pos = weapon.GetAttackPosition()
 		}
 		beamTarget = GetBeamTarget( weapon, attackParams )
-		//beamTarget.hitPos
+		// beamTarget.hitPos
 
 		#if CLIENT
 			float chargeTimeRemaining = weapon.GetWeaponChargeTimeRemaining()
@@ -407,7 +405,18 @@ void function ChargeBeamThink_BatteryCharger( entity weapon, WeaponPrimaryAttack
 				if ( IsValid( beamTarget.target ) && beamTarget.target != weapon.GetWeaponOwner() )
 				{
 					entity owner = weapon.GetWeaponOwner()
-					beamTarget.target.TakeDamage( weapon.GetWeaponSettingInt( eWeaponVar.damage_far_value ), owner, owner, { origin = owner.GetOrigin(), force = <0,0,0>, scriptType = DF_INSTANT | DF_ELECTRICAL | DF_DISSOLVE, weapon = weapon, damageSourceId = eDamageSourceId.sp_weapon_arc_tool } )
+					beamTarget.target.TakeDamage(
+						weapon.GetWeaponSettingInt( eWeaponVar.damage_far_value ),
+						owner,
+						owner,
+						{
+							origin = owner.GetOrigin(),
+							force = < 0, 0, 0 >,
+							scriptType = DF_INSTANT | DF_ELECTRICAL | DF_DISSOLVE,
+							weapon = weapon,
+							damageSourceId = eDamageSourceId.sp_weapon_arc_tool
+						}
+					)
 				}
 			}
 
@@ -422,14 +431,14 @@ BeamTarget function GetBeamTarget( entity weapon, WeaponPrimaryAttackParams atta
 	vector weaponPos = attackParams.pos
 	vector weaponVec = attackParams.dir
 
-	//#########################################################
+	// #########################################################
 	// If smart ammo is targeting something return that target
-	//#########################################################
+	// #########################################################
 
 	if ( weapon.SmartAmmo_IsEnabled() )
 	{
-		array< SmartAmmoTarget > targets = weapon.SmartAmmo_GetTargets()
-		foreach( target in targets )
+		array<SmartAmmoTarget> targets = weapon.SmartAmmo_GetTargets()
+		foreach ( target in targets )
 		{
 			if ( target.fraction < 1 )
 				continue
@@ -441,31 +450,40 @@ BeamTarget function GetBeamTarget( entity weapon, WeaponPrimaryAttackParams atta
 			smartTarget.hitPos = target.ent.GetWorldSpaceCenter()
 			smartTarget.effectToPlay = CHARGE_BEAM_EFFECT_ENT
 
-			//DebugDrawLine( weapon.GetWeaponOwner().GetOrigin(), smartTarget.hitPos, 255, 0, 0, true, 0.1 )
+			// DebugDrawLine( weapon.GetWeaponOwner().GetOrigin(), smartTarget.hitPos, 255, 0, 0, true, 0.1 )
 
 			return smartTarget
 		}
 	}
 	else
 	{
-		//#####################################
+		// #####################################
 		// Get best entity in a cone from code
-		//#####################################
+		// #####################################
 
 		BeamTarget beamTargetConeCheck
-		entity owner 				= weapon.GetWeaponOwner()
-		float angleToAxis 			= owner.IsPlayer() ? 8.0 : 15.0
+		entity owner = weapon.GetWeaponOwner()
+		float angleToAxis = owner.IsPlayer() ? 8.0 : 15.0
 		array<entity> ignoredEntities = [ owner, weapon ]
-		int traceMask 			= TRACE_MASK_SHOT
-		int flags					= VIS_CONE_ENTS_IGNORE_VORTEX
-		entity antilagPlayer		= null
+		int traceMask = TRACE_MASK_SHOT
+		int flags = VIS_CONE_ENTS_IGNORE_VORTEX
+		entity antilagPlayer = null
 		if ( owner.IsPlayer() )
 			antilagPlayer = owner
 		int ownerTeam = owner.GetTeam()
 
-		array<VisibleEntityInCone> results = FindVisibleEntitiesInCone( weaponPos, weaponVec, MAX_BEAM_DISTANCE, angleToAxis, ignoredEntities, traceMask, flags, antilagPlayer )
+		array<VisibleEntityInCone> results = FindVisibleEntitiesInCone(
+			weaponPos,
+			weaponVec,
+			MAX_BEAM_DISTANCE,
+			angleToAxis,
+			ignoredEntities,
+			traceMask,
+			flags,
+			antilagPlayer
+		)
 		entity coneResultEntity
-		foreach( result in results )
+		foreach ( result in results )
 		{
 			entity visibleEnt = result.ent
 			if ( !IsValid( visibleEnt ) )
@@ -474,10 +492,10 @@ BeamTarget function GetBeamTarget( entity weapon, WeaponPrimaryAttackParams atta
 			if ( visibleEnt.IsPhaseShifted() )
 				continue
 
-		    #if SERVER
-			string classname = visibleEnt.GetClassName()
-			if ( ArcCannonTargetClassnames.find( classname ) == -1)
-				continue
+			#if SERVER
+				string classname = visibleEnt.GetClassName()
+				if ( ArcCannonTargetClassnames.find( classname ) == -1 )
+					continue
 			#endif
 
 			if ( "GetTeam" in visibleEnt )
@@ -499,16 +517,16 @@ BeamTarget function GetBeamTarget( entity weapon, WeaponPrimaryAttackParams atta
 
 	// If we didn't find an entity target then just do a trace forward
 	entity player = weapon.GetWeaponOwner()
-	vector traceStartPos = player.EyePosition() + <0,-25,0>
+	vector traceStartPos = player.EyePosition() + < 0, -25, 0 >
 	vector traceEndPos = traceStartPos + ( weaponVec * MAX_BEAM_DISTANCE )
-	TraceResults traceResults = TraceLineHighDetail( traceStartPos, traceEndPos, weapon, (TRACE_MASK_SHOT | TRACE_MASK_BLOCKLOS), TRACE_COLLISION_GROUP_NONE )
+	TraceResults traceResults = TraceLineHighDetail( traceStartPos, traceEndPos, weapon, ( TRACE_MASK_SHOT | TRACE_MASK_BLOCKLOS ), TRACE_COLLISION_GROUP_NONE )
 
-	//DebugDrawLine( traceStartPos, traceResults.endPos, 255, 255, 0, true, 0.1 )
+	// DebugDrawLine( traceStartPos, traceResults.endPos, 255, 255, 0, true, 0.1 )
 
 	BeamTarget beamTarget
 
 	beamTarget.target = null
-	if ( IsValid ( traceResults.hitEnt ) && traceResults.hitEnt != GetEntByIndex( 0 ) )
+	if ( IsValid( traceResults.hitEnt ) && traceResults.hitEnt != GetEntByIndex( 0 ) )
 		beamTarget.target = traceResults.hitEnt
 
 	beamTarget.hitPos = traceResults.endPos
@@ -523,19 +541,19 @@ BeamTarget function GetBeamTarget( entity weapon, WeaponPrimaryAttackParams atta
 }
 
 #if SERVER
-entity function CreateServerBeamWithControlPoint( entity weapon, asset effect, var controlPoint )
-{
-	entity beamSystem = CreateEntity( "info_particle_system" )
-	beamSystem.kv.cpoint1 = controlPoint.GetTargetName()
-	beamSystem.SetValueForEffectNameKey( effect )
-	beamSystem.kv.start_active = 0
-	beamSystem.SetOwner( weapon.GetWeaponOwner() )
-	beamSystem.kv.VisibilityFlags = (ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY)	// everyone but owner
-	beamSystem.SetParent( weapon.GetWeaponOwner().GetActiveWeapon(eActiveInventorySlot.mainHand), "muzzle_flash", false, 0.0 )
-	DispatchSpawn( beamSystem )
+	entity function CreateServerBeamWithControlPoint( entity weapon, asset effect, var controlPoint )
+	{
+		entity beamSystem = CreateEntity( "info_particle_system" )
+		beamSystem.kv.cpoint1 = controlPoint.GetTargetName()
+		beamSystem.SetValueForEffectNameKey( effect )
+		beamSystem.kv.start_active = 0
+		beamSystem.SetOwner( weapon.GetWeaponOwner() )
+		beamSystem.kv.VisibilityFlags = ( ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY ) // everyone but owner
+		beamSystem.SetParent( weapon.GetWeaponOwner().GetActiveWeapon( eActiveInventorySlot.mainHand ), "muzzle_flash", false, 0.0 )
+		DispatchSpawn( beamSystem )
 
-	beamSystem.Fire( "Start" )
+		beamSystem.Fire( "Start" )
 
-	return beamSystem
-}
+		return beamSystem
+	}
 #endif //SERVER

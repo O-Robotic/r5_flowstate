@@ -1,5 +1,5 @@
-//Bleed Out Mechanic Shared by several game modes.
-//S21 script implementation by CafeFPS - September 2024
+// Bleed Out Mechanic Shared by several game modes.
+// S21 script implementation by CafeFPS - September 2024
 
 global function Bleedout_Init
 global function Bleedout_SetPlayerBleedoutType
@@ -49,7 +49,7 @@ const string GUARDIAN_ANGEL_SOUND = "Survival_Gameplay_Revival_GoldBackpack_Star
 const string GUARDIAN_ANGEL_SUCCESS_SOUND = "Survival_Gameplay_Revival_GoldBackpack_End"
 
 #if DEVELOPER
-const bool DEBUG_DRAG_REVIVE_PLACEMENT = false
+	const bool DEBUG_DRAG_REVIVE_PLACEMENT = false
 #endif
 
 const bool USE_QUICK_TO_REVIVE = true
@@ -63,42 +63,41 @@ const int REVIVE_GUARDIAN_ANGEL_HEALTH_BONUS = 50
 
 struct BleedoutInfo
 {
-	float					bleedoutStartTime = -999.0
-	ScriptDamageInfoClone&	damageInfoClone
-	entity					attacker
-	entity					attackerWeaponEnt
-	ItemFlavor&				bleedoutAttackerDeathbox
+	float bleedoutStartTime = -999.0
+	ScriptDamageInfoClone& damageInfoClone
+	entity attacker
+	entity attackerWeaponEnt
+	ItemFlavor& bleedoutAttackerDeathbox
 }
 
 struct
 {
-	table<entity, bool>										isGivingFirstAid
-	table<entity, entity>									IsGettingFirstAidFrom
-	table<entity, entity>									playerBleedoutWaypoint
-	table<entity, BleedoutInfo>								playerBleedoutInfo
-	array< void functionref(entity, entity, var) >			Callbacks_OnPlayerStartBleedout
-	array< void functionref(entity) >						Callbacks_OnPlayerStopBleedout
-	array< void functionref(entity, entity, vector, bool) >	Callbacks_OnPlayerStartGiveFirstAid
-	                    
-	array< void functionref(entity, entity, vector, bool) >	Callbacks_OnPlayerStartGiveSelfRevive
-       
-	array< void functionref(entity, entity) >				Callbacks_OnPlayerFinishGiveFirstAid
-	array< void functionref(entity, entity) >				Callbacks_OnPlayerStartReceiveFirstAid
-	array< void functionref(entity, entity) >				Callbacks_OnPlayerFirstAidInterrupted
-	array< void functionref(entity, entity) >				Callbacks_OnPlayerGotFirstAid
-	array< void functionref(entity) >						Callbacks_CleanupUtilitySlot
-	int														firstAidAttemptID = 0 //The ID that identifies the first aid attempt. Used to distinguish between simultainous healing attempts on the client
+	table<entity, bool> isGivingFirstAid
+	table<entity, entity> IsGettingFirstAidFrom
+	table<entity, entity> playerBleedoutWaypoint
+	table<entity, BleedoutInfo> playerBleedoutInfo
+	array<void functionref( entity, entity, var )> Callbacks_OnPlayerStartBleedout
+	array<void functionref( entity )> Callbacks_OnPlayerStopBleedout
+	array<void functionref( entity, entity, vector, bool )> Callbacks_OnPlayerStartGiveFirstAid
+
+	array<void functionref( entity, entity, vector, bool )> Callbacks_OnPlayerStartGiveSelfRevive
+
+	array<void functionref( entity, entity )> Callbacks_OnPlayerFinishGiveFirstAid
+	array<void functionref( entity, entity )> Callbacks_OnPlayerStartReceiveFirstAid
+	array<void functionref( entity, entity )> Callbacks_OnPlayerFirstAidInterrupted
+	array<void functionref( entity, entity )> Callbacks_OnPlayerGotFirstAid
+	array<void functionref( entity )> Callbacks_CleanupUtilitySlot
+	int firstAidAttemptID = 0 // The ID that identifies the first aid attempt. Used to distinguish between simultainous healing attempts on the client
 } file
 
 bool function Bleedout_IsReviveButtonDown( entity player )
 {
-	bool inUse      = player.IsInputCommandHeld( IN_USE )
-	bool inUseAlt   = USE_ALT_TO_REVIVE && player.IsInputCommandHeld( IN_USE_ALT )
+	bool inUse = player.IsInputCommandHeld( IN_USE )
+	bool inUseAlt = USE_ALT_TO_REVIVE && player.IsInputCommandHeld( IN_USE_ALT )
 	bool inUseQuick = USE_QUICK_TO_REVIVE && player.IsInputCommandHeld( IN_USE_LONG )
 
 	return inUse || inUseAlt || inUseQuick
 }
-
 
 void function Bleedout_Init()
 {
@@ -122,13 +121,12 @@ void function Bleedout_Init()
 	PrecacheParticleSystem( FX_REVIVE_PROTOTYPE )
 }
 
-
 void function Bleedout_OnClientConnected( entity player )
 {
 	file.isGivingFirstAid[ player ] <- false
 	file.IsGettingFirstAidFrom[ player ] <- null
 
-	if( !(player in file.playerBleedoutInfo) )
+	if ( !( player in file.playerBleedoutInfo ) )
 		CreateBleedoutStructForPlayer( player )
 
 	Bleedout_SetPlayerBleedoutType( player, 0 )
@@ -152,78 +150,96 @@ void function Bleedout_OnClientDisconnected( entity player )
 		delete file.playerBleedoutInfo[ player ]
 }
 
-
 void function Bleedout_SetPlayerBleedoutType( entity player, int type )
 {
 	player.SetPlayerNetInt( "bleedoutType", type )
 }
 
-
-void function Bleedout_AddCallback_OnPlayerStartBleedout( void functionref(entity, entity, var) callbackFunc )
+void function Bleedout_AddCallback_OnPlayerStartBleedout( void functionref( entity, entity, var ) callbackFunc )
 {
-	Assert( !file.Callbacks_OnPlayerStartBleedout.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStartBleedout" )
+	Assert(
+		!file.Callbacks_OnPlayerStartBleedout.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStartBleedout"
+	)
 	file.Callbacks_OnPlayerStartBleedout.append( callbackFunc )
 }
 
-void function Bleedout_AddCallback_OnPlayerStopBleedout( void functionref(entity) callbackFunc )
+void function Bleedout_AddCallback_OnPlayerStopBleedout( void functionref( entity ) callbackFunc )
 {
-	Assert( !file.Callbacks_OnPlayerStopBleedout.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStopBleedout" )
+	Assert(
+		!file.Callbacks_OnPlayerStopBleedout.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStopBleedout"
+	)
 	file.Callbacks_OnPlayerStopBleedout.append( callbackFunc )
 }
 
-//Callbacks are run when player first starts giving first aid to another player.
-void function Bleedout_AddCallback_OnPlayerStartGiveFirstAid( void functionref(entity, entity, vector, bool) callbackFunc )
+// Callbacks are run when player first starts giving first aid to another player.
+void function Bleedout_AddCallback_OnPlayerStartGiveFirstAid( void functionref( entity, entity, vector, bool ) callbackFunc )
 {
-	Assert( !file.Callbacks_OnPlayerStartGiveFirstAid.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStartGiveFirstAid" )
+	Assert(
+		!file.Callbacks_OnPlayerStartGiveFirstAid.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStartGiveFirstAid"
+	)
 	file.Callbacks_OnPlayerStartGiveFirstAid.append( callbackFunc )
 }
 
-
-void function Bleedout_AddCallback_OnPlayerFinishGiveFirstAid( void functionref(entity, entity) callbackFunc )
+void function Bleedout_AddCallback_OnPlayerFinishGiveFirstAid( void functionref( entity, entity ) callbackFunc )
 {
-	Assert( !file.Callbacks_OnPlayerFinishGiveFirstAid.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerFinishGiveFirstAid" )
+	Assert(
+		!file.Callbacks_OnPlayerFinishGiveFirstAid.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerFinishGiveFirstAid"
+	)
 	file.Callbacks_OnPlayerFinishGiveFirstAid.append( callbackFunc )
 }
 
-                    
-void function Bleedout_AddCallback_OnPlayerStartGiveSelfRevive( void functionref(entity, entity, vector, bool) callbackFunc )
+void function Bleedout_AddCallback_OnPlayerStartGiveSelfRevive( void functionref( entity, entity, vector, bool ) callbackFunc )
 {
-	Assert( !file.Callbacks_OnPlayerStartGiveSelfRevive.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStartGiveSelfRevive" )
+	Assert(
+		!file.Callbacks_OnPlayerStartGiveSelfRevive.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStartGiveSelfRevive"
+	)
 	file.Callbacks_OnPlayerStartGiveSelfRevive.append( callbackFunc )
 }
-      
 
-void function Bleedout_AddCallback_OnPlayerStartReceiveFirstAid( void functionref(entity, entity) callbackFunc )
+void function Bleedout_AddCallback_OnPlayerStartReceiveFirstAid( void functionref( entity, entity ) callbackFunc )
 {
-	Assert( !file.Callbacks_OnPlayerStartReceiveFirstAid.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStartReceiveFirstAid" )
+	Assert(
+		!file.Callbacks_OnPlayerStartReceiveFirstAid.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerStartReceiveFirstAid"
+	)
 	file.Callbacks_OnPlayerStartReceiveFirstAid.append( callbackFunc )
 }
 
-
 void function Bleedout_AddCallback_OnPlayerFirstAidInterrupted( void functionref( entity, entity ) callbackFunc )
 {
-	Assert( !file.Callbacks_OnPlayerFirstAidInterrupted.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerFirstAidInterrupted" )
+	Assert(
+		!file.Callbacks_OnPlayerFirstAidInterrupted.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerFirstAidInterrupted"
+	)
 	file.Callbacks_OnPlayerFirstAidInterrupted.append( callbackFunc )
 }
 
-
-void function Bleedout_AddCallback_OnPlayerGotFirstAid( void functionref(entity, entity) callbackFunc )
+void function Bleedout_AddCallback_OnPlayerGotFirstAid( void functionref( entity, entity ) callbackFunc )
 {
-	Assert( !file.Callbacks_OnPlayerGotFirstAid.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerGotFirstAid" )
+	Assert(
+		!file.Callbacks_OnPlayerGotFirstAid.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_OnPlayerGotFirstAid"
+	)
 	file.Callbacks_OnPlayerGotFirstAid.append( callbackFunc )
 }
 
-
-void function Bleedout_AddCallback_CleanupUtilitySlot( void functionref(entity) callbackFunc )
+void function Bleedout_AddCallback_CleanupUtilitySlot( void functionref( entity ) callbackFunc )
 {
-	Assert( !file.Callbacks_CleanupUtilitySlot.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_CleanupUtilitySlot" )
+	Assert(
+		!file.Callbacks_CleanupUtilitySlot.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Bleedout_AddCallback_CleanupUtilitySlot"
+	)
 	file.Callbacks_CleanupUtilitySlot.append( callbackFunc )
 }
 
-
 void function Bleedout_StartPlayerBleedout( entity player, entity attacker, var damageInfo )
 {
-	//if the player is already bleeding don't restart bleeding logic.
+	// if the player is already bleeding don't restart bleeding logic.
 	if ( Bleedout_IsBleedingOut( player ) )
 		return
 
@@ -232,12 +248,12 @@ void function Bleedout_StartPlayerBleedout( entity player, entity attacker, var 
 	player.Signal( "BleedOut_StopBleeding" )
 	player.Signal( "BleedOut_OnStartDying" )
 
-	//thread BloodTrail( player )
+	// thread BloodTrail( player )
 	thread Bleedout_DeathProtection( player )
 	thread PlayerDying( player, attacker, damageInfo )
 	thread EnablePlayerRes( player )
 
-	//Start selfhealing thread if enabled.
+	// Start selfhealing thread if enabled.
 	thread EnablePlayerSelfRes( player )
 
 	// If we have enabled forced bleedout through playlist vars, show the prompt and start the thread here
@@ -268,11 +284,11 @@ void function SetCreditedKiller( entity victim, entity attacker, var damageInfo 
 
 void function Bleedout_DeathProtection( entity player )
 {
-	if (IsValid(player))
-		MakeInvincible(player)
+	if ( IsValid( player ) )
+		MakeInvincible( player )
 	wait 1.05
-	if (IsValid(player))
-		ClearInvincible(player)
+	if ( IsValid( player ) )
+		ClearInvincible( player )
 }
 
 void function PlayerDying( entity player, entity attacker, var damageInfo )
@@ -285,7 +301,7 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 	player.Signal( "ScriptAnimStop" ) // stop whatever you are doing
 
 	float bleedoutTime = Bleedout_GetBleedoutTime( player )
-	bool forceHolster  = Bleedout_GetForceWeaponHolster( player )
+	bool forceHolster = Bleedout_GetForceWeaponHolster( player )
 
 	array<int> ids = []
 	ids.append( StatusEffect_AddEndless( player, eStatusEffect.move_slow, 0.2 ) )
@@ -294,26 +310,26 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 
 	file.playerBleedoutInfo[ player ].bleedoutStartTime = Time()
 	file.playerBleedoutInfo[ player ].attacker = attacker
-	
-	if( damageInfo != null )
+
+	if ( damageInfo != null )
 		file.playerBleedoutInfo[ player ].damageInfoClone = CloneScriptDamageInfo( damageInfo ) // todo(dw): aaaaaaaaaaa
 
 	// Melee_StoreBleedoutAttackerForVictim( player, attacker ) // needed to get cosmetic deathbox info
 
 	entity weapon
-	
-	if( damageInfo != null )
+
+	if ( damageInfo != null )
 		weapon = DamageInfo_GetWeapon( damageInfo )
-	
-	if( IsValid( weapon ) )
+
+	if ( IsValid( weapon ) )
 		file.playerBleedoutInfo[ player ].attackerWeaponEnt = weapon
 
-	float bleedoutEndTime = (Time() + bleedoutTime)
-	
-    #if DEVELOPER
-	Warning( "Player bleedout ending in " + bleedoutTime )
-	#endif	
-	
+	float bleedoutEndTime = ( Time() + bleedoutTime )
+
+	#if DEVELOPER
+		Warning( "Player bleedout ending in " + bleedoutTime )
+	#endif
+
 	player.SetPlayerNetTime( "bleedoutEndTime", bleedoutEndTime )
 	file.playerBleedoutWaypoint[ player ] <- CreateWaypoint_Bleedout( player, bleedoutEndTime )
 
@@ -322,8 +338,8 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 	player.Zipline_Stop()
 	player.Zipline_Disallow()
 	player.ClearTraverse()
-	DisableMantle(player)
-	
+	DisableMantle( player )
+
 	foreach ( callbackFunc in file.Callbacks_CleanupUtilitySlot )
 	{
 		callbackFunc( player )
@@ -332,7 +348,7 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 	entity utilityWeapon = player.GetNormalWeapon( KNOCKDOWN_SHIELD_SLOT )
 	Assert( utilityWeapon == null, format( "%s has not been cleared from the utility slot when going into bleedout!", utilityWeapon.GetWeaponClassName() ) )
 
-	int forceCrouchHandle = 0//player.PushForcedStance( FORCE_STANCE_CROUCH )
+	int forceCrouchHandle = 0 // player.PushForcedStance( FORCE_STANCE_CROUCH )
 	player.ForceCrouch()
 	player.SetOneHandedWeaponUsageOn()
 
@@ -345,11 +361,7 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 		entity aw = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
 		if ( IsValid( aw ) )
 		{
-			array<int> slots = [ WEAPON_INVENTORY_SLOT_PRIMARY_0,
-				WEAPON_INVENTORY_SLOT_PRIMARY_1,
-				WEAPON_INVENTORY_SLOT_PRIMARY_2,
-				WEAPON_INVENTORY_SLOT_ANTI_TITAN,
-			]
+			array<int> slots = [ WEAPON_INVENTORY_SLOT_PRIMARY_0, WEAPON_INVENTORY_SLOT_PRIMARY_1, WEAPON_INVENTORY_SLOT_PRIMARY_2, WEAPON_INVENTORY_SLOT_ANTI_TITAN ]
 
 			foreach ( slot in slots )
 			{
@@ -367,19 +379,19 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 		if ( Inventory_GetPlayerEquipment( player, equipSlot ) == "" )
 		{
 			Inventory_SetPlayerEquipment( player, KNOCKDOWN_SHIELD_BASIC, equipSlot )
-			incapShield = player.GiveWeapon( "mp_weapon_incap_shield", KNOCKDOWN_SHIELD_SLOT, ["incap_lvl_0"] )
+			incapShield = player.GiveWeapon( "mp_weapon_incap_shield", KNOCKDOWN_SHIELD_SLOT, [ "incap_lvl_0" ] )
 		}
 		else
 		{
 			incapShield = player.GiveWeapon( "mp_weapon_incap_shield", KNOCKDOWN_SHIELD_SLOT )
 		}
-		
-		if( IsValid( incapShield ) )
+
+		if ( IsValid( incapShield ) )
 			incapShield.SetScriptInt0( IncapShield_GetMaxShieldHealthFromTier( shieldTier ) )
-		
+
 		player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, KNOCKDOWN_SHIELD_SLOT )
 
-		//Cafe
+		// Cafe
 		LockWeaponsAndMelee( player )
 		DisableAllWeaponsExceptHandsOrIncap( player )
 	}
@@ -394,17 +406,17 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 
 				SetPlayerNotBleedingOut( player )
 
-                #if DEVELOPER
-				Warning( "Player exit from bleedout state " + player )
+				#if DEVELOPER
+					Warning( "Player exit from bleedout state " + player )
 				#endif
-				
+
 				// player.RemoveForcedStance( forceCrouchHandle )
 				player.UnforceCrouch()
-				
+
 				player.SetOneHandedWeaponUsageOff()
 				player.Zipline_Allow()
-				EnableMantle(player)
-				//Remote_CallFunction_NonReplay( player, "ServerCallback_BLEEDOUT_PlayerRevivedDOF" )
+				EnableMantle( player )
+				// Remote_CallFunction_NonReplay( player, "ServerCallback_BLEEDOUT_PlayerRevivedDOF" )
 
 				// player.ClearTargetingCapacityOverride()
 
@@ -413,7 +425,7 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 
 				if ( forceHolster )
 				{
-					//Cafe
+					// Cafe
 					UnlockWeaponsAndMelee( player )
 					EnableAllWeaponsExceptHandsOrIncap( player )
 
@@ -424,11 +436,10 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 						player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, WEAPON_INVENTORY_SLOT_PRIMARY_2 )
 					}
 					else
-          
 					if ( lastActiveSlot != WEAPON_INVENTORY_SLOT_PRIMARY_0 && lastActiveSlot != WEAPON_INVENTORY_SLOT_PRIMARY_1 )
 					{
 						bool setActiveWeaponSuccess = false
-						
+
 						if ( IsValid( player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_PRIMARY_0 ) ) )
 						{
 							player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, WEAPON_INVENTORY_SLOT_PRIMARY_0 )
@@ -442,7 +453,7 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 						else if ( lastActiveSlot == WEAPON_INVENTORY_SLOT_ANTI_TITAN )
 						{
 							entity grenadeWeapon = player.GetNormalWeapon( WEAPON_INVENTORY_SLOT_ANTI_TITAN )
-							
+
 							if ( IsValid( grenadeWeapon ) )
 							{
 								string grenadeWeaponName = grenadeWeapon.GetWeaponClassName()
@@ -454,7 +465,7 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 								}
 							}
 						}
-						
+
 						if ( !setActiveWeaponSuccess )
 						{
 							player.SetActiveWeaponBySlot( eActiveInventorySlot.mainHand, WEAPON_INVENTORY_SLOT_PRIMARY_2 )
@@ -467,7 +478,7 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 
 					player.DeployWeapon()
 				}
-				
+
 				if ( Inventory_GetPlayerEquipment( player, equipSlot ) == KNOCKDOWN_SHIELD_BASIC )
 					Inventory_SetPlayerEquipment( player, "", equipSlot )
 
@@ -510,8 +521,8 @@ void function PlayerDying( entity player, entity attacker, var damageInfo )
 	if ( bleedoutTime > 0 )
 	{
 		float timePassed = Time() - startTime
-		float timeLeft   = bleedoutTime - timePassed
-        
+		float timeLeft = bleedoutTime - timePassed
+
 		if ( timeLeft > 0 )
 			wait timeLeft
 	}
@@ -545,8 +556,8 @@ void function BleedoutState_BleedoutTransitionAnimThink( entity player )
 
 	PlayFirstPersonAnimation( player, "ptpov_downed_transition" )
 
-	//For reference: Below is the proxy model animation
-	//PlayFirstAndThirdPersonAnimation( player, "mp_ptpov_downed_pain_trans_short", "ACT_TRANSITION_TO_DOWNED_FROM_STANDING" )
+	// For reference: Below is the proxy model animation
+	// PlayFirstAndThirdPersonAnimation( player, "mp_ptpov_downed_pain_trans_short", "ACT_TRANSITION_TO_DOWNED_FROM_STANDING" )
 
 	while ( true )
 	{
@@ -567,15 +578,14 @@ void function SetPlayerNotBleedingOut( entity player )
 	if ( IsAlive( player ) )
 		player.SetUseDoomedAnims( false )
 
-	if( !(player in file.playerBleedoutInfo) ) //Safety check. Cafe. Shouldn't happen, but just in case.
+	if ( !( player in file.playerBleedoutInfo ) ) // Safety check. Cafe. Shouldn't happen, but just in case.
 		CreateBleedoutStructForPlayer( player )
-		
+
 	// file.playerBleedoutInfo[ player ].damageSourceId = -1
 	// file.playerBleedoutInfo[ player ].bleedoutStartTime = -999.0
 	file.playerBleedoutInfo[ player ].attacker = null
 	file.playerBleedoutInfo[ player ].attackerWeaponEnt = null
 }
-
 
 void function EnablePlayerRes( entity player )
 {
@@ -587,7 +597,7 @@ void function EnablePlayerRes( entity player )
 	if ( Playlist() != ePlaylists.survival_firingrange && Gamemode() == eGamemodes.SURVIVAL && !IsDevGamemode() ) // && !GameModeVariant_IsActive( eGameModeVariants.SURVIVAL_FIRING_RANGE ) )
 		SetPlayerEliminated( player )
 
-	//Wait until player is done playing their bleedout entrance animations before setting usable
+	// Wait until player is done playing their bleedout entrance animations before setting usable
 	while ( IsPlayingFirstAndThirdPersonAnimation( player ) )
 	{
 		WaitFrame()
@@ -620,7 +630,7 @@ void function EnablePlayerRes( entity player )
 
 	while ( true )
 	{
-		table inputTable  = player.WaitSignal( "OnPlayerUseLong" )
+		table inputTable = player.WaitSignal( "OnPlayerUseLong" )
 		entity playerUser = expect entity( inputTable.player )
 
 		if ( !IsValid( playerUser ) || !playerUser.IsPlayer() )
@@ -632,13 +642,12 @@ void function EnablePlayerRes( entity player )
 		player.SetUsePrompts( "", "" )
 		// player.UnsetUsable()
 
-		//Player can only res other players if they are not bleeding out themselves.
-		if ( ( Bleedout_IsReviverFriendlyToVictim( playerUser, player ) || canRecruitPlayer) &&
-				!Bleedout_IsBleedingOut( playerUser ) &&
-						(!Bleedout_IsPlayerGettingFirstAid( player ) || IsPlayerSelfHealing( player )) &&
-				Bleedout_PlayerCanRes( playerUser ) &&
-				Bleedout_PlayerCanBeRessed( player )
-				)
+		// Player can only res other players if they are not bleeding out themselves.
+		if (
+			( Bleedout_IsReviverFriendlyToVictim( playerUser, player ) || canRecruitPlayer ) && !Bleedout_IsBleedingOut( playerUser ) &&
+			( !Bleedout_IsPlayerGettingFirstAid( player ) || IsPlayerSelfHealing( player ) ) && Bleedout_PlayerCanRes( playerUser ) &&
+			Bleedout_PlayerCanBeRessed( player )
+		)
 		{
 			thread Bleedout_PlayerAttemptRes( playerUser, player )
 		}
@@ -648,7 +657,6 @@ void function EnablePlayerRes( entity player )
 		}
 	}
 }
-
 
 void function EnablePlayerSelfRes( entity player )
 {
@@ -660,10 +668,9 @@ void function EnablePlayerSelfRes( entity player )
 
 	while ( true )
 	{
-		if ( Bleedout_GetSelfResEnabled( player )
-		&& Bleedout_IsReviveButtonDown( player )
-		&& !Bleedout_IsPlayerGettingFirstAid( player )
-		&& Bleedout_PlayerInValidSeldResState( player )
+		if (
+			Bleedout_GetSelfResEnabled( player ) && Bleedout_IsReviveButtonDown( player ) && !Bleedout_IsPlayerGettingFirstAid( player ) &&
+			Bleedout_PlayerInValidSeldResState( player )
 		)
 		{
 			MessageToPlayer( player, eEventNotifications.Clear )
@@ -673,7 +680,6 @@ void function EnablePlayerSelfRes( entity player )
 		WaitFrame()
 	}
 }
-
 
 void function CreateSelfReviveWaypoint( entity target )
 {
@@ -685,7 +691,6 @@ void function CreateSelfReviveWaypoint( entity target )
 
 	file.playerBleedoutWaypoint[ target ] <- CreateWaypoint_SelfRevive( target, Time() + REVIVE_PASSIVE_SELF_REVIVE )
 }
-
 
 void function RemoveSelfReviveWaypoint( entity target )
 {
@@ -701,7 +706,6 @@ void function RemoveSelfReviveWaypoint( entity target )
 	float bleedoutEndTime = target.GetPlayerNetTime( "bleedoutEndTime" )
 	file.playerBleedoutWaypoint[ target ] <- CreateWaypoint_Bleedout( target, bleedoutEndTime )
 }
-
 
 void function AnimEvent_MarkForRevive( entity target )
 {
@@ -723,7 +727,7 @@ void function ReviveThread_Reviver( entity reviver, entity target, string revive
 		reviveAnim = "shadow_revive_summon_healthy"
 
 	if ( Bleedout_IsPlayerSelfReviving( target ) )
-		reviveAnim = format( "mp_pt_%s%s", GetGlobalSettingsString( target.GetPlayerSettings(), "bodyModelRigWeight" ), ("_self_revive_stand") )
+		reviveAnim = format( "mp_pt_%s%s", GetGlobalSettingsString( target.GetPlayerSettings(), "bodyModelRigWeight" ), ( "_self_revive_stand" ) )
 
 	reviver.EndSignal( "OnAnimationInterrupted" )
 	reviver.EndSignal( "OnDeath" )
@@ -765,12 +769,12 @@ void function ReviveThread_Reviver( entity reviver, entity target, string revive
 	// Cancel the banner pickup anim if they start a revive
 	// if ( CanInterruptBannerPickupEarly( reviver ) )
 	// {
-		// StopPlayingAnimation( reviver )
+	// StopPlayingAnimation( reviver )
 	// }
 
 	float duration
 
-	if( ReviveThread_ShouldReviverUseReviveSequence( reviver, target ) )
+	if ( ReviveThread_ShouldReviverUseReviveSequence( reviver, target ) )
 	{
 		CreatePlayAnimationEntityBlocker( reviver, false )
 
@@ -780,7 +784,7 @@ void function ReviveThread_Reviver( entity reviver, entity target, string revive
 		reviverSequence.thirdPersonAnim = reviveAnim
 		reviverSequence.firstPersonAnim = ""
 		reviverSequence.useAnimatedRefAttachment = true
-		reviverSequence.thirdPersonCameraAttachments = ["VDU"]
+		reviverSequence.thirdPersonCameraAttachments = [ "VDU" ]
 		reviverSequence.thirdPersonCameraVisibilityChecks = true
 		thread FirstPersonSequence( reviverSequence, reviver, target )
 
@@ -792,7 +796,6 @@ void function ReviveThread_Reviver( entity reviver, entity target, string revive
 
 void function ReviveThread_Target( table resultTable, entity reviver, entity target, vector targetStartAngles, string reviveAnim, bool endReviveInCrouch, bool autoRevive = false )
 {
-
 	target.EndSignal( "OnAnimationInterrupted" )
 	target.EndSignal( "OnDeath" )
 	target.EndSignal( "ScriptAnimStop" )
@@ -829,11 +832,11 @@ void function ReviveThread_Target( table resultTable, entity reviver, entity tar
 				target.Anim_Stop()
 				target.ClearParent()
 
-				if( hasCameraControl )
+				if ( hasCameraControl )
 					target.ClearTrackEntitySettings()
 				else
 
-				target.SnapEyesToFeet()
+					target.SnapEyesToFeet()
 				ClearPlayerAnimViewEntity( target )
 
 				if ( resultTable.successfullyRevived )
@@ -844,12 +847,10 @@ void function ReviveThread_Target( table resultTable, entity reviver, entity tar
 						thread SetPlayerStanding( target )
 
 					BleedoutState_SetPlayerBleedoutState( target, BS_NOT_BLEEDING_OUT )
-
 					// if ( IsAlive( target ) )
-						// LiveAPI_SendTwoPlayerEvent( eLiveAPI_EventTypes.playerRevive, reviver, target )
-
+					// LiveAPI_SendTwoPlayerEvent( eLiveAPI_EventTypes.playerRevive, reviver, target )
 					// if ( autoRevive )
-						// StatsHook_MedicDeployableDrone_OnAllyRevive( reviver )
+					// StatsHook_MedicDeployableDrone_OnAllyRevive( reviver )
 				}
 				else
 				{
@@ -867,7 +868,7 @@ void function ReviveThread_Target( table resultTable, entity reviver, entity tar
 	targetSequence.attachment = "ref"
 	targetSequence.thirdPersonAnim = GetReviveAnimation_Victim( reviver, target, endReviveInCrouch )
 	targetSequence.firstPersonAnim = ""
-	targetSequence.thirdPersonCameraAttachments = ["VDU"]
+	targetSequence.thirdPersonCameraAttachments = [ "VDU" ]
 	targetSequence.enablePlanting = true
 	targetSequence.playerPushable = true
 	targetSequence.noParent = true
@@ -885,7 +886,6 @@ void function ReviveThread_Target( table resultTable, entity reviver, entity tar
 	WaitForever()
 }
 
-
 vector function ReviveThread_GetReviveAnimAngles( entity reviver, entity target )
 {
 	vector reviveAnimAngles
@@ -898,7 +898,6 @@ vector function ReviveThread_GetReviveAnimAngles( entity reviver, entity target 
 	return reviveAnimAngles
 }
 
-
 bool function ReviveThread_ShouldEndInCrouch( entity reviver, entity target )
 {
 	if ( !Bleedout_IsPlayerSelfReviving( target ) && reviver.IsCrouched() )
@@ -906,12 +905,12 @@ bool function ReviveThread_ShouldEndInCrouch( entity reviver, entity target )
 
 	// Try to stand in all other cases..
 	// Get end position of animation, and see if target will end up colliding with something if standing...
-	string anim     = GetReviveAnimation_Victim( reviver, target, false )
-	int animID      = target.LookupSequence( anim )
+	string anim = GetReviveAnimation_Victim( reviver, target, false )
+	int animID = target.LookupSequence( anim )
 	vector startPos = target.Anim_GetStartForRefEntity( anim, target, "" ).origin
 
-	int tagID              = target.LookupAttachment( "REF" )
-	vector attachAngles    = target.GetAttachmentAngles( tagID )
+	int tagID = target.LookupAttachment( "REF" )
+	vector attachAngles = target.GetAttachmentAngles( tagID )
 	vector animMotionDelta = target.GetAnimDeltas( animID, 0, 1 )
 	animMotionDelta = VectorRotate( animMotionDelta, attachAngles )
 	vector endPos = startPos + animMotionDelta
@@ -921,11 +920,19 @@ bool function ReviveThread_ShouldEndInCrouch( entity reviver, entity target )
 
 	array<entity> ignoreEnts
 	if ( reviver == target )
-		ignoreEnts = [target]
+		ignoreEnts = [ target ]
 	else
-		ignoreEnts = [reviver, target]
+		ignoreEnts = [ reviver, target ]
 
-	TraceResults result = TraceHull( endPos + <0, 0, 16>, endPos + <0, 0, standingHullMax.z>, <-8, -8, -8>, <8, 8, 8>, ignoreEnts, TRACE_MASK_PLAYERSOLID_BRUSHONLY, TRACE_COLLISION_GROUP_PLAYER )
+	TraceResults result = TraceHull(
+		endPos + < 0, 0, 16 >,
+		endPos + < 0, 0, standingHullMax.z >,
+		< -8, -8, -8 >,
+		< 8, 8, 8 >,
+		ignoreEnts,
+		TRACE_MASK_PLAYERSOLID_BRUSHONLY,
+		TRACE_COLLISION_GROUP_PLAYER
+	)
 
 	if ( result.fraction == 1.0 )
 		return false
@@ -933,11 +940,10 @@ bool function ReviveThread_ShouldEndInCrouch( entity reviver, entity target )
 	return true
 }
 
-
 string function GetReviveAnimation_Reviver( entity reviver, bool endCrouched )
 {
-	float heatShieldReviveTime = GetCurrentPlaylistVarFloat( "heatshield_revive_time", VOID_RING_REVIVE_TIME)
-	bool canVRFastRevive = GetCurrentPlaylistVarBool( "heatshield_allow_fast_revive", VOID_RING_CAN_FAST_REVIVE)
+	float heatShieldReviveTime = GetCurrentPlaylistVarFloat( "heatshield_revive_time", VOID_RING_REVIVE_TIME )
+	bool canVRFastRevive = GetCurrentPlaylistVarBool( "heatshield_allow_fast_revive", VOID_RING_CAN_FAST_REVIVE )
 
 	if ( PlayerHasPassive( reviver, ePassives.PAS_BATTERY_POWERED ) && !Flowstate_IsHaloMode() )
 	{
@@ -945,7 +951,8 @@ string function GetReviveAnimation_Reviver( entity reviver, bool endCrouched )
 			return "Pilot_doomed_revive_crouch_shock_healthy"
 		else
 			return "Pilot_doomed_revive_shock_healthy"
-	} else if ( GibraltarIsInDome( reviver ) && GetCurrentPlaylistVarInt( "gibraltar_fast_revive", 1 ) == 1 && !Flowstate_IsHaloMode() )
+	}
+	else if ( GibraltarIsInDome( reviver ) && GetCurrentPlaylistVarInt( "gibraltar_fast_revive", 1 ) == 1 && !Flowstate_IsHaloMode() )
 	{
 		if ( endCrouched )
 			return "Pilot_doomed_revive_crouch_slap_healthy"
@@ -959,41 +966,42 @@ string function GetReviveAnimation_Reviver( entity reviver, bool endCrouched )
 	return "Pilot_doomed_revive_healthy"
 }
 
-
 string function GetReviveAnimation_Victim( entity reviver, entity victim, bool endCrouched )
 {
-	float heatShieldReviveTime 		= GetCurrentPlaylistVarFloat( "heatshield_revive_time", VOID_RING_REVIVE_TIME)
-	float heatShieldSelfReviveTime 	= GetCurrentPlaylistVarFloat( "heatshield_self_revive_time", VOID_RING_SELF_REVIVE_TIME)
-	bool canVRFastRevive 			= GetCurrentPlaylistVarBool( "heatshield_allow_fast_revive", VOID_RING_CAN_FAST_REVIVE)
-
+	float heatShieldReviveTime = GetCurrentPlaylistVarFloat( "heatshield_revive_time", VOID_RING_REVIVE_TIME )
+	float heatShieldSelfReviveTime = GetCurrentPlaylistVarFloat( "heatshield_self_revive_time", VOID_RING_SELF_REVIVE_TIME )
+	bool canVRFastRevive = GetCurrentPlaylistVarBool( "heatshield_allow_fast_revive", VOID_RING_CAN_FAST_REVIVE )
 
 	if ( Bleedout_IsPlayerSelfReviving( victim ) )
 	{
 		ItemFlavor victimCharacter = LoadoutSlot_GetItemFlavor( victim, Loadout_CharacterClass() )
-		asset setFile              = CharacterClass_GetSetFile( victimCharacter )
+		asset setFile = CharacterClass_GetSetFile( victimCharacter )
 		Assert( setFile == victim.GetPlayerSettings(), "Revive victim animation expected " + string( setFile ) + " but got " + string( victim.GetPlayerSettings() ) )
 
-		setFile              = victim.GetPlayerSettings()
+		setFile = victim.GetPlayerSettings()
 		string rigWeight = GetGlobalSettingsString( setFile, "bodyModelRigWeight" )
 
-		return format( "mp_pt_%s%s", rigWeight, (endCrouched ? "_self_revive_crouch" : "_self_revive_stand") )
+		return format( "mp_pt_%s%s", rigWeight, ( endCrouched ? "_self_revive_crouch" : "_self_revive_stand" ) )
 	}
 	else if ( IsPlayerShadowZombie( reviver ) )
 	{
 		return "shadow_revive_summon_injured"
-	}else if ( PlayerHasPassive( reviver, ePassives.PAS_MEDIC ) )
+	}
+	else if ( PlayerHasPassive( reviver, ePassives.PAS_MEDIC ) )
 	{
 		if ( endCrouched )
 			return "Pilot_doomed_revive_crouch_drone_injured"
 		else
 			return "Pilot_doomed_revive_drone_injured"
-	}else if ( PlayerHasPassive( reviver, ePassives.PAS_BATTERY_POWERED ) )
+	}
+	else if ( PlayerHasPassive( reviver, ePassives.PAS_BATTERY_POWERED ) )
 	{
 		if ( endCrouched )
 			return "Pilot_doomed_revive_crouch_shock_injured"
 		else
 			return "Pilot_doomed_revive_shock_injured"
-	}else if ( GibraltarIsInDome( reviver ) && GetCurrentPlaylistVarInt( "gibraltar_fast_revive", 1 ) == 1 )
+	}
+	else if ( GibraltarIsInDome( reviver ) && GetCurrentPlaylistVarInt( "gibraltar_fast_revive", 1 ) == 1 )
 	{
 		if ( endCrouched )
 			return "Pilot_doomed_revive_crouch_slap_injured"
@@ -1007,7 +1015,6 @@ string function GetReviveAnimation_Victim( entity reviver, entity victim, bool e
 	return "Pilot_doomed_revive_injured"
 }
 
-
 void function SetPlayerCrouched( entity player )
 {
 	player.EndSignal( "OnDeath" )
@@ -1016,19 +1023,19 @@ void function SetPlayerCrouched( entity player )
 	// int handle = player.PushForcedStance( FORCE_STANCE_CROUCH )
 	player.ForceCrouch()
 
-	OnThreadEnd( function() : ( player ) //, handle )
+	OnThreadEnd(
+		function() : ( player ) // , handle )
 		{
 			if ( IsValid( player ) )
 			{
 				player.UnforceCrouch()
 				// player.RemoveForcedStance( handle )
-			}	
+			}
 		}
 	)
 
 	WaitFrame()
 }
-
 
 void function SetPlayerStanding( entity player )
 {
@@ -1037,13 +1044,14 @@ void function SetPlayerStanding( entity player )
 	// int handle = player.PushForcedStance( FORCE_STANCE_STAND )
 	player.ForceStand()
 
-	OnThreadEnd( function() : ( player ) //, handle )
+	OnThreadEnd(
+		function() : ( player ) // , handle )
 		{
 			if ( IsValid( player ) )
 			{
 				// player.RemoveForcedStance( handle )
 				player.UnforceStand()
-			}	
+			}
 		}
 	)
 
@@ -1052,10 +1060,10 @@ void function SetPlayerStanding( entity player )
 
 bool function Bleedout_IsPressToRevive( entity reviver, entity target )
 {
-	if( Bleedout_IsPlayerSelfReviving( target ) )
+	if ( Bleedout_IsPlayerSelfReviving( target ) )
 		return false
 
-	if( PassiveMedic_ShouldDoCombatRevive( reviver ) )
+	if ( PassiveMedic_ShouldDoCombatRevive( reviver ) )
 		return true
 
 	return false
@@ -1070,8 +1078,8 @@ void function Bleedout_PlayerAttemptRes( entity reviver, entity target )
 
 	file.IsGettingFirstAidFrom[ target ] = reviver
 
-	bool pressToRevive        = Bleedout_IsPressToRevive( reviver, target )
-	bool doAutoRevive 		  = false
+	bool pressToRevive = Bleedout_IsPressToRevive( reviver, target )
+	bool doAutoRevive = false
 
 	doAutoRevive = ( !Bleedout_IsPlayerSelfReviving( target ) && PassiveMedic_ShouldDoCombatRevive( reviver ) )
 
@@ -1101,30 +1109,30 @@ void function Bleedout_PlayerAttemptRes( entity reviver, entity target )
 	reviveAnimAngles = ReviveThread_GetReviveAnimAngles( reviver, target )
 
 	bool endReviveInCrouch = ReviveThread_ShouldEndInCrouch( reviver, target )
-	string targetAnim      = GetReviveAnimation_Victim( reviver, target, endReviveInCrouch )
+	string targetAnim = GetReviveAnimation_Victim( reviver, target, endReviveInCrouch )
 
 	target.Signal( "BleedOut_OnReviveStart" )
 	target.SetPlayerNetBool( "isReceivingFirstAid", true )
 
-	//animate the characters
+	// animate the characters
 	vector targetStartAngles = target.GetAngles()
 	target.SetAngles( reviveAnimAngles )
 
+	{
+		if ( !Bleedout_IsPlayerSelfReviving( target ) && !doAutoRevive )
 		{
-			if ( !Bleedout_IsPlayerSelfReviving( target ) && !doAutoRevive )
-			{
-				string reviverAnim     = GetReviveAnimation_Reviver( reviver, endReviveInCrouch )
-				thread ReviveThread_Reviver( reviver, target, reviverAnim, endReviveInCrouch )
-			}
+			string reviverAnim = GetReviveAnimation_Reviver( reviver, endReviveInCrouch )
+			thread ReviveThread_Reviver( reviver, target, reviverAnim, endReviveInCrouch )
 		}
+	}
 
 	table resultTable = {}
 	resultTable.successfullyRevived <- false
 
 	thread ReviveThread_Target( resultTable, reviver, target, targetStartAngles, targetAnim, endReviveInCrouch, doAutoRevive )
 
-	//We always use the first aid time of the player who is healing.
-	float firstAidTime        = Bleedout_DetermineFirstAidTime( target, reviver )
+	// We always use the first aid time of the player who is healing.
+	float firstAidTime = Bleedout_DetermineFirstAidTime( target, reviver )
 	float firstAidHealPercent = Bleedout_GetFirstAidHealPercent( reviver )
 
 	float endTime = Time() + firstAidTime
@@ -1144,7 +1152,8 @@ void function Bleedout_PlayerAttemptRes( entity reviver, entity target )
 	{
 		if ( GibraltarIsInDome( reviver ) && GetCurrentPlaylistVarInt( "gibraltar_fast_revive", 1 ) == 1 )
 			PlayBattleChatterLineToSpeakerAndOtherPlayer( reviver, target, "bc_gibDomeRevivingPlayer" )
-	} else
+	}
+	else
 	{
 		target.SetPlayerNetInt( "reviveType", eReviveTypes.SELF )
 		EmitSoundOnEntityOnlyToPlayer( target, target, "Survival_Gameplay_Revival_Loop" )
@@ -1163,7 +1172,7 @@ void function Bleedout_PlayerAttemptRes( entity reviver, entity target )
 					Embark_Allow( reviver )
 				}
 
-				foreach( effect in reviverStatusEffects )
+				foreach ( effect in reviverStatusEffects )
 				{
 					StatusEffect_Stop( reviver, effect )
 				}
@@ -1187,11 +1196,11 @@ void function Bleedout_PlayerAttemptRes( entity reviver, entity target )
 				target.SetPlayerNetTime( "reviveEndTime", 0.0 )
 				target.SetPlayerNetInt( "reviveType", eReviveTypes.FRIENDLY )
 				target.SetPlayerNetBool( "isReceivingFirstAid", false )
-				
-					{
-						if ( reviver != target )
-							DeployAndEnableWeapons( target )
-					}
+
+				{
+					if ( reviver != target )
+						DeployAndEnableWeapons( target )
+				}
 
 				if ( Bleedout_IsBleedingOut( target ) )
 				{
@@ -1204,11 +1213,10 @@ void function Bleedout_PlayerAttemptRes( entity reviver, entity target )
 					if ( PlayerHasPassive( target, ePassives.PAS_SELF_REVIVE ) )
 					{
 						{
-							if( Bleedout_ShouldSelfReviveGiveIncapShield( target ) )
+							if ( Bleedout_ShouldSelfReviveGiveIncapShield( target ) )
 								SURVIVAL_GivePlayerEquipment( target, "incapshield_pickup_lv3" )
 
 							PlayBattleChatterLineToSpeakerAndTeam( target, "bc_reviveSelf" )
-
 							// StatsHook_OnPlayerSelfRevived( target )
 						}
 					}
@@ -1217,7 +1225,7 @@ void function Bleedout_PlayerAttemptRes( entity reviver, entity target )
 		}
 	)
 
-	//Do not run this callback if player is self healing.
+	// Do not run this callback if player is self healing.
 	if ( !Bleedout_IsPlayerSelfReviving( target ) )
 	{
 		foreach ( callbackFunc in file.Callbacks_OnPlayerStartGiveFirstAid )
@@ -1232,7 +1240,7 @@ void function Bleedout_PlayerAttemptRes( entity reviver, entity target )
 			callbackFunc( reviver, target, reviveAnimAngles, endReviveInCrouch )
 		}
 	}
-    
+
 	foreach ( callbackFunc in file.Callbacks_OnPlayerStartReceiveFirstAid )
 		callbackFunc( target, reviver )
 
@@ -1247,7 +1255,7 @@ void function Bleedout_PlayerAttemptRes( entity reviver, entity target )
 
 	ClearPlayerEliminated( target )
 
-	//Do not run this callback if player is self healing.
+	// Do not run this callback if player is self healing.
 	if ( !Bleedout_IsPlayerSelfReviving( target ) )
 	{
 		foreach ( callbackFunc in file.Callbacks_OnPlayerFinishGiveFirstAid )
@@ -1275,7 +1283,7 @@ bool function Bleedout_ShouldSelfReviveGiveIncapShield( entity player )
 	if ( Bleedout_GetIsInfiniteSelfResEnabled() )
 		return false
 
-	if( Bleedout_CanSelfResFromUpgrade( player ) )
+	if ( Bleedout_CanSelfResFromUpgrade( player ) )
 		return false
 	return true
 }
@@ -1283,7 +1291,7 @@ bool function Bleedout_ShouldSelfReviveGiveIncapShield( entity player )
 float function Bleedout_DetermineFirstAidTime( entity target, entity reviver )
 {
 	bool isPlayerSelfReviving = Bleedout_IsPlayerSelfReviving( target )
-	float firstAidTime =isPlayerSelfReviving ? Bleedout_GetFirstAidTimeSelf( reviver ) : Bleedout_GetFirstAidTime( reviver )
+	float firstAidTime = isPlayerSelfReviving ? Bleedout_GetFirstAidTimeSelf( reviver ) : Bleedout_GetFirstAidTime( reviver )
 	if ( isPlayerSelfReviving )
 	{
 		bool hasSelfRevive = false
@@ -1305,7 +1313,6 @@ float function Bleedout_DetermineFirstAidTime( entity target, entity reviver )
 
 	return firstAidTime
 }
-
 
 float function Bleedout_SetRevivedPlayerHealth( entity reviver, entity target )
 {
@@ -1333,9 +1340,14 @@ float function Bleedout_SetRevivedPlayerShields( entity reviver, entity target )
 	if ( reviver.HasPassive( ePassives.PAS_GUARDIAN_ANGEL ) )
 		shieldsToGive = maxint( REVIVE_GUARDIAN_ANGEL_SHIELD_BONUS, target.GetShieldHealth() )
 
-	if( reviver.HasPassive( ePassives.PAS_GUARDIAN_ANGEL ) )
+	if ( reviver.HasPassive( ePassives.PAS_GUARDIAN_ANGEL ) )
 	{
-		entity shieldFX = StartParticleEffectOnEntity_ReturnEntity( target, GetParticleSystemIndex( FX_REVIVE_PROTOTYPE_END ), FX_PATTACH_POINT_FOLLOW, target.LookupAttachment( "CHESTFOCUS" ) )
+		entity shieldFX = StartParticleEffectOnEntity_ReturnEntity(
+			target,
+			GetParticleSystemIndex( FX_REVIVE_PROTOTYPE_END ),
+			FX_PATTACH_POINT_FOLLOW,
+			target.LookupAttachment( "CHESTFOCUS" )
+		)
 		shieldFX.kv.VisibilityFlags = ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY
 		shieldFX.SetOwner( target )
 		EffectSetControlPointVector( shieldFX, 1, GetFXRarityColorForTier( EquipmentSlot_GetEquipmentTier( target, "armor" ) ) )
@@ -1348,7 +1360,6 @@ bool function Bleedout_IsReceivingFirstAid( entity player )
 {
 	return player.GetPlayerNetBool( "isReceivingFirstAid" )
 }
-
 
 void function BloodTrail( entity player )
 {
@@ -1381,39 +1392,36 @@ void function Bleedout_PlayerDiesFromBleedout( entity teamPlayer )
 		PlayerDiesFromBleedout_Internal( teamPlayer, file.playerBleedoutInfo[ teamPlayer ].attacker )
 }
 
-
 void function PlayerDiesFromBleedout_Internal( entity player, entity attacker )
 {
 	if ( IsValid( attacker ) && ( attacker.IsPlayer() || attacker.IsNPC() ) )
 	{
 		player.Die( attacker, attacker, { damageSourceId = eDamageSourceId.bleedout } )
-		//player.BecomeRagdoll( <0,0,0>, false )
+		// player.BecomeRagdoll( <0,0,0>, false )
 		#if DEVELOPER
-		Warning( "PlayerDiesFromBleedout " + player + " - Valid Attacker." )
+			Warning( "PlayerDiesFromBleedout " + player + " - Valid Attacker." )
 		#endif
-
 	}
 	else
 	{
 		player.Die( svGlobal.worldspawn, svGlobal.worldspawn, { damageSourceId = eDamageSourceId.bleedout } )
-		//player.BecomeRagdoll( <0,0,0>, false )
+		// player.BecomeRagdoll( <0,0,0>, false )
 		#if DEVELOPER
-		Warning( "PlayerDiesFromBleedout " + player + " - Attacker set to world." )
+			Warning( "PlayerDiesFromBleedout " + player + " - Attacker set to world." )
 		#endif
-
 	}
 }
 
-//This function checks to see if all players on a team are dead or bleeding out.
-//If all the players are dead/bleeding out, it kills the surviving team players.
-//UNLESS any player on the team can self revive.
+// This function checks to see if all players on a team are dead or bleeding out.
+// If all the players are dead/bleeding out, it kills the surviving team players.
+// UNLESS any player on the team can self revive.
 void function CheckForTeamBleedout( int team )
 {
 	if ( Flag( "BleedoutDebug" ) )
 		return
 
 	// if ( GameModeVariant_IsActive( eGameModeVariants.SURVIVAL_RECRUIT ) )
-		// return
+	// return
 
 	array<entity> teamPlayers = GetPlayerArrayOfTeam( team )
 	foreach ( entity teamPlayer in teamPlayers )
@@ -1421,11 +1429,14 @@ void function CheckForTeamBleedout( int team )
 		if ( IsAlive( teamPlayer ) && !Bleedout_IsBleedingOut( teamPlayer ) )
 			return
 
-		if ( IsAlive( teamPlayer ) && Bleedout_IsBleedingOut( teamPlayer ) && ( Bleedout_GetSelfResEnabled( teamPlayer ) || !Bleedout_IsPlayerGettingFirstAid( teamPlayer ) ) )
+		if (
+			IsAlive( teamPlayer ) && Bleedout_IsBleedingOut( teamPlayer ) &&
+			( Bleedout_GetSelfResEnabled( teamPlayer ) || !Bleedout_IsPlayerGettingFirstAid( teamPlayer ) )
+		)
 			return
 	}
 
-	//All players on team are bleeding out
+	// All players on team are bleeding out
 	foreach ( entity teamPlayer in teamPlayers )
 	{
 		if ( IsAlive( teamPlayer ) )
@@ -1444,7 +1455,7 @@ bool function Bleedout_AnyOtherSquadmatesAliveAndNotBleedingOut( entity player )
 		if ( !IsAlive( teamPlayer ) )
 			continue
 
-		if ( Bleedout_IsBleedingOut( teamPlayer ) && (!Bleedout_IsPlayerGettingFirstAid( teamPlayer ) || Bleedout_GetRevivingPlayer( teamPlayer ) == player ) )
+		if ( Bleedout_IsBleedingOut( teamPlayer ) && ( !Bleedout_IsPlayerGettingFirstAid( teamPlayer ) || Bleedout_GetRevivingPlayer( teamPlayer ) == player ) )
 			continue
 
 		return true
@@ -1455,7 +1466,7 @@ bool function Bleedout_AnyOtherSquadmatesAliveAndNotBleedingOut( entity player )
 
 bool function Bleedout_CanTeammatesSelfRevive( entity player )
 {
-	int team                  = player.GetTeam()
+	int team = player.GetTeam()
 	array<entity> teamPlayers = GetPlayerArrayOfTeam( team )
 	foreach ( entity teamPlayer in teamPlayers )
 	{
@@ -1468,11 +1479,11 @@ bool function Bleedout_CanTeammatesSelfRevive( entity player )
 
 bool function Bleedout_ShouldAIMissBleedingPlayer( entity player )
 {
-	//If the player is not bleeding
+	// If the player is not bleeding
 	if ( !Bleedout_IsBleedingOut( player ) )
 		return false
 
-	//If the bleedout settings don't affect AI accuracy.
+	// If the bleedout settings don't affect AI accuracy.
 	if ( !Bleedout_ShouldAIMissPlayer( player ) )
 		return false
 
@@ -1484,15 +1495,14 @@ bool function Bleedout_IsPlayerGettingFirstAid( entity player )
 	return file.IsGettingFirstAidFrom[ player ] != null
 }
 
-
 bool function IsPlayerSelfHealing( entity player )
 {
 	return file.IsGettingFirstAidFrom[ player ] == player
 }
 
-//////////////
-//Utilities
-//////////////
+// ////////////
+// Utilities
+// ////////////
 
 void function SetBodyGroupVisibilityForDragRevive( entity useTarget, bool visible )
 {
@@ -1502,31 +1512,31 @@ void function SetBodyGroupVisibilityForDragRevive( entity useTarget, bool visibl
 		string characterName = ItemFlavor_GetHumanReadableRef( useTargetCharacter ).tolower()
 		string bodyGroup = ""
 
-		switch( characterName )
+		switch ( characterName )
 		{
 			// case "character_ash":
-				// bodyGroup = "sword_grp"
-				// break
+			// bodyGroup = "sword_grp"
+			// break
 
 			// case "character_fuse":
-				// bodyGroup = "launcher"
-				// break
+			// bodyGroup = "launcher"
+			// break
 
 			// case "character_newcastle":
-				// bodyGroup = "Shield"
-				// break
+			// bodyGroup = "Shield"
+			// break
 
 			case "character_rampart":
 				bodyGroup = "turret"
 				break
-
-			// case "character_valkyrie":
+				// case "character_valkyrie":
 				// bodyGroup = "jetpack"
 				// break
 
 			case "character_wattson":
 				bodyGroup = "trophy"
 				break
+
 			default:
 				break
 		}
@@ -1564,29 +1574,33 @@ void function Bleedout_TrackContinuousUse( entity player, entity useTarget, floa
 	table result = {}
 	result.success <- false
 
-	//FX_REVIVE_PROTOTYPE
+	// FX_REVIVE_PROTOTYPE
 	entity reviveFX
 	if ( player.HasPassive( ePassives.PAS_GUARDIAN_ANGEL ) ) // || GameModeVariant_IsActive( eGameModeVariants.SURVIVAL_STRIKEOUT )
 	{
 		int armorTier = EquipmentSlot_GetEquipmentTier( useTarget, "armor" )
 		vector fxColor = ( armorTier > 0 ) ? GetFXRarityColorForTier( armorTier ) : HEALTH_RGB
-		reviveFX = StartParticleEffectOnEntity_ReturnEntity( useTarget, GetParticleSystemIndex( FX_REVIVE_PROTOTYPE ),
-			FX_PATTACH_POINT_FOLLOW, useTarget.LookupAttachment( "CHESTFOCUS" ) )
+		reviveFX =
+			StartParticleEffectOnEntity_ReturnEntity(
+				useTarget,
+				GetParticleSystemIndex( FX_REVIVE_PROTOTYPE ),
+				FX_PATTACH_POINT_FOLLOW,
+				useTarget.LookupAttachment( "CHESTFOCUS" )
+			)
 		EffectSetControlPointVector( reviveFX, 1, fxColor )
 		reviveFX.kv.VisibilityFlags = ENTITY_VISIBLE_TO_EVERYONE
 		EmitSoundOnEntity( useTarget, GUARDIAN_ANGEL_SOUND )
 	}
 
-	OnThreadEnd
-	(
+	OnThreadEnd(
 		function() : ( player, useTarget, result, reviveFX )
 		{
 			if ( !result.success )
 			{
 				if ( IsValid( useTarget ) )
 					useTarget.Signal( "ReviveInterrupted" )
-				//if ( IsValid( player ) )
-				//	player.Signal( "OnContinousUseStopped" )
+				// if ( IsValid( player ) )
+				// 	player.Signal( "OnContinousUseStopped" )
 			}
 			if ( IsValid( reviveFX ) )
 				EffectStop( reviveFX )
@@ -1602,10 +1616,11 @@ void function Bleedout_TrackContinuousUse( entity player, entity useTarget, floa
 	table<entity, vector> lastTargetPos
 	float startTime = Time()
 
-
-	while ( Time() < startTime + useTime && ( pressToRevive || (Bleedout_IsReviveButtonDown( player ) && Bleedout_CheckPlayerUseTargetDist( player, useTarget ) )))
+	while (
+		Time() < startTime + useTime && ( pressToRevive || ( Bleedout_IsReviveButtonDown( player ) && Bleedout_CheckPlayerUseTargetDist( player, useTarget ) ) )
+	)
 	{
-		if ( IsValid ( reviveFX ) )
+		if ( IsValid( reviveFX ) )
 		{
 			if ( useTarget.IsCloaked( true ) )
 				reviveFX.kv.VisibilityFlags = ENTITY_VISIBLE_TO_NOBODY
@@ -1616,10 +1631,9 @@ void function Bleedout_TrackContinuousUse( entity player, entity useTarget, floa
 		WaitFrame()
 	}
 
-	if ( ( pressToRevive || (Bleedout_IsReviveButtonDown( player ) && Bleedout_CheckPlayerUseTargetDist( player, useTarget ) && Time() >= startTime + useTime) ) )
+	if ( ( pressToRevive || ( Bleedout_IsReviveButtonDown( player ) && Bleedout_CheckPlayerUseTargetDist( player, useTarget ) && Time() >= startTime + useTime ) ) )
 		result.success = true
 }
-
 
 float function Bleedout_GetBleedoutStartTime( entity player )
 {
@@ -1629,10 +1643,10 @@ float function Bleedout_GetBleedoutStartTime( entity player )
 entity function Bleedout_GetBleedoutWaypoint( entity player )
 {
 	entity wp
-	if( player in file.playerBleedoutWaypoint )
+	if ( player in file.playerBleedoutWaypoint )
 	{
-		entity bleedoutWP = file.playerBleedoutWaypoint[player]
-		if( IsValid( bleedoutWP ) )
+		entity bleedoutWP = file.playerBleedoutWaypoint[ player ]
+		if ( IsValid( bleedoutWP ) )
 			wp = bleedoutWP
 	}
 	return wp
@@ -1642,7 +1656,6 @@ bool function Bleedout_IsPlayerGivingFirstAid( entity player )
 {
 	return file.isGivingFirstAid[ player ]
 }
-
 
 bool function Bleedout_IsPlayerSelfReviving( entity player )
 {
@@ -1654,12 +1667,10 @@ ScriptDamageInfoClone function Bleedout_GetBleedoutDamageInfo( entity player )
 	return file.playerBleedoutInfo[ player ].damageInfoClone
 }
 
-
 int function Bleedout_GetBleedoutDamageSourceId( entity player )
 {
 	return file.playerBleedoutInfo[ player ].damageInfoClone.damageSourceIdentifier
 }
-
 
 entity function Bleedout_GetBleedoutAttackerWeaponEnt( entity player )
 {
@@ -1704,12 +1715,15 @@ void function EnablePlayerForceBleedout_Thread( entity player, int inputOptionA 
 	player.EndSignal( "BleedOut_OnRevive" )
 	player.EndSignal( "BleedOut_StopBleeding" )
 
-	OnThreadEnd( void function() : ( player ) {
-		if ( IsValid( player ) )
+	OnThreadEnd(
+		void function() : ( player )
 		{
-			StopSoundOnEntity( player, "survival_titan_linking_loop" )
+			if ( IsValid( player ) )
+			{
+				StopSoundOnEntity( player, "survival_titan_linking_loop" )
+			}
 		}
-	} )
+	)
 
 	// Let's not release immediately if a player was downed while holding crouch/slide
 	while ( true )
@@ -1723,14 +1737,14 @@ void function EnablePlayerForceBleedout_Thread( entity player, int inputOptionA 
 	}
 
 	bool bHeld = false
-	float buttonHoldTime =  GetCurrentPlaylistVarFloat( "bleedout_force_bleedout_time", 0.5 )
+	float buttonHoldTime = GetCurrentPlaylistVarFloat( "bleedout_force_bleedout_time", 0.5 )
 
 	float lastframe = Time()
 	while ( true )
 	{
-		if ( IsForceBleedoutButtonDown( player, inputOptionA, inputOptionB )
-		&& !Bleedout_IsPlayerGettingFirstAid( player )
-		&& Bleedout_PlayerInValidSeldResState( player )
+		if (
+			IsForceBleedoutButtonDown( player, inputOptionA, inputOptionB ) && !Bleedout_IsPlayerGettingFirstAid( player ) &&
+			Bleedout_PlayerInValidSeldResState( player )
 		)
 		{
 			if ( !bHeld )
@@ -1744,7 +1758,9 @@ void function EnablePlayerForceBleedout_Thread( entity player, int inputOptionA 
 			{
 				break
 			}
-		} else if ( bHeld ) {
+		}
+		else if ( bHeld )
+		{
 			StopSoundOnEntity( player, "survival_titan_linking_loop" )
 			bHeld = false
 		}

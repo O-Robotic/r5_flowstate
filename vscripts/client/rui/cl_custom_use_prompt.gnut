@@ -19,11 +19,10 @@ struct
 	entity focusedEnt
 } file
 
-
 void function ClCustomUsePrompt_Init()
 {
 	file.rui = CreateFullscreenRui( $"ui/custom_hint_display.rpak", 1 )
-	RuiSetVisible ( file.rui, false )
+	RuiSetVisible( file.rui, false )
 
 	file.focusedEnt = null
 }
@@ -44,9 +43,9 @@ void function CustomUsePrompt_ClearForAny()
 	RuiSetVisible( file.rui, false )
 	RuiSetString( file.rui, "hintText", "" )
 	RuiSetString( file.rui, "additionalText", "" )
-	RuiSetImage( file.rui, "hintImage", $""  )
+	RuiSetImage( file.rui, "hintImage", $"" )
 	RuiSetBool( file.rui, "showSourcePos", false )
-	RuiSetFloat3( file.rui, "sourceWorldPos", <0, 0, 0> )
+	RuiSetFloat3( file.rui, "sourceWorldPos", < 0, 0, 0 > )
 	file.focusedEnt = null
 }
 
@@ -57,9 +56,9 @@ void function CustomUsePrompt_ClearForEntity( entity ent )
 		RuiSetVisible( file.rui, false )
 		RuiSetString( file.rui, "hintText", "" )
 		RuiSetString( file.rui, "additionalText", "" )
-		RuiSetImage( file.rui, "hintImage", $""  )
+		RuiSetImage( file.rui, "hintImage", $"" )
 		RuiSetBool( file.rui, "showSourcePos", false )
-		RuiSetFloat3( file.rui, "sourceWorldPos", <0, 0, 0> )
+		RuiSetFloat3( file.rui, "sourceWorldPos", < 0, 0, 0 > )
 		file.focusedEnt = null
 	}
 }

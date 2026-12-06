@@ -8,7 +8,7 @@ global function SURVIVAL_SetAirburstHeight
 global function SURVIVAL_SetMapDelta
 global function GiveBasicSurvivalItems
 
-//updated
+// updated
 global function SetPlayerPlaneViewMode
 global function ClearPlayerPlaneViewMode
 global function Survival_PutPlayersInPlane
@@ -20,30 +20,29 @@ global function Survival_AddCallback_OnPlayerLaunchedFromPlane
 global function Survival_AddCallback_OnPlayerPutInPlane
 
 #if DEVELOPER
-global function PlaneTestForPlayer
-global function PlaneTest
-global function PlaneTest_threaded_simulated
+	global function PlaneTestForPlayer
+	global function PlaneTest
+	global function PlaneTest_threaded_simulated
 #endif
 
 const float MAX_DELTA = 5200.0
 
-struct 
+struct
 {
 	float planeHeight = 0.0
 	float airburstHeight = 0.0
 
-	vector mapCenter = <0, 0, 0>
-    float maxDelta = MAX_DELTA
+	vector mapCenter = < 0, 0, 0 >
+	float maxDelta = MAX_DELTA
 
 	table<entity, bool> eligibleForJumpmasterTable = {}
 
-	//updated
+	// updated
 	bool staticJumpPoint = false
-	array< void functionref(entity) > Callbacks_OnPlayerLaunchedFromPlane
-	array< void functionref(entity) > Callbacks_OnPlayerPutInPlane
-	
+	array<void functionref( entity )> Callbacks_OnPlayerLaunchedFromPlane
+	array<void functionref( entity )> Callbacks_OnPlayerPutInPlane
+
 	bool bGiveBasicSurvivalItems
-	
 } file
 
 void function SurvivalShip_Init()
@@ -51,7 +50,7 @@ void function SurvivalShip_Init()
 	RegisterSignal( "DevPlaneTest" )
 	RegisterSignal( "NoLongerJumpMaster" )
 	RegisterSignal( "ClearedPlayerPlaneViewMode" )
-	
+
 	file.bGiveBasicSurvivalItems = GetCurrentPlaylistVarBool( "give_basic_survival_items", true )
 
 	AddClientCommandCallback( "Sur_MakeEligibleForJumpMaster", ClientCommand_MakeEligibleForJumpMaster )
@@ -82,11 +81,11 @@ bool function ClientCommand_MakeEligibleForJumpMaster( entity player, array<stri
 
 	// if ( bool( player.GetPersistentVar( "lastGameWasJumpMaster" ) ) )
 	// {
-		// player.p.jumpMasterOrder = JUMPMASTER_ORDER_WAS_PREV_JUMPMASTER
+	// player.p.jumpMasterOrder = JUMPMASTER_ORDER_WAS_PREV_JUMPMASTER
 	// }
 	// else
 	// {
-		player.p.jumpMasterOrder = JUMPMASTER_ORDER_FULLY_ELIGIBLE
+	player.p.jumpMasterOrder = JUMPMASTER_ORDER_FULLY_ELIGIBLE
 	// }
 	return true
 }
@@ -107,14 +106,14 @@ void function SetPlayerPlaneViewMode( entity player )
 	player.NotSolid()
 	player.ForceStand()
 
-	if( player.IsPlayer() )
+	if ( player.IsPlayer() )
 	{
 		AddButtonPressedPlayerInputCallback( player, IN_USE, Input_JumpFromPlane )
 		AddButtonPressedPlayerInputCallback( player, IN_USE_AND_RELOAD, Input_JumpFromPlane )
 		AddButtonPressedPlayerInputCallback( player, IN_ATTACK, Input_JumpFromPlane )
 	}
 
-	player.SetHealth( player.GetMaxHealth() ) //Fix for Octane's self-damage in the training area.
+	player.SetHealth( player.GetMaxHealth() ) // Fix for Octane's self-damage in the training area.
 	ResetPlayerInventory( player )
 
 	player.RemoveFromAllRealms()
@@ -151,23 +150,22 @@ void function TurnOffAimassistForPlaneView( entity player )
 {
 	thread function() : ( player )
 	{
-		if( !IsValid( player ) )
-			return 
-			
+		if ( !IsValid( player ) )
+			return
+
 		player.SetAimAssistAllowed( false )
 
-		OnThreadEnd
-		( 
+		OnThreadEnd(
 			function() : ( player )
 			{
 				if ( IsValid( player ) )
 					player.SetAimAssistAllowed( true )
-			} 
+			}
 		)
 
 		player.EndSignal( "ClearedPlayerPlaneViewMode" )
 		player.EndSignal( "OnDeath" )
-		wait 45.0	// to be paranoid
+		wait 45.0 // to be paranoid
 	}()
 }
 
@@ -179,7 +177,7 @@ void function SetPlayerStartingViewAnglesForPlane( entity player )
 		return
 
 	vector angles = plane.GetAngles()
-	player.SnapEyeAngles( <30, angles.y, 0> )
+	player.SnapEyeAngles( < 30, angles.y, 0 > )
 	player.SnapFeetToEyes()
 }
 
@@ -201,9 +199,9 @@ void function ClearPlayerPlaneViewMode( entity player )
 	player.Minimap_AlwaysShow( player.GetTeam(), null )
 	// if( player in file.planeForcedStance )
 	// {
-		// int handle = file.planeForcedStance[ player ]
-		// player.RemoveForcedStance( handle )
-		// delete file.planeForcedStance[ player ]
+	// int handle = file.planeForcedStance[ player ]
+	// player.RemoveForcedStance( handle )
+	// delete file.planeForcedStance[ player ]
 	// }
 	player.UnhidePlayer()
 	player.Solid()
@@ -212,7 +210,7 @@ void function ClearPlayerPlaneViewMode( entity player )
 	player.AddToAllRealms()
 	// PutPlayerInDefaultRealms( player )
 
-	if( player.IsPlayer() )
+	if ( player.IsPlayer() )
 	{
 		RemoveButtonPressedPlayerInputCallback( player, IN_USE, Input_JumpFromPlane )
 		RemoveButtonPressedPlayerInputCallback( player, IN_USE_AND_RELOAD, Input_JumpFromPlane )
@@ -225,13 +223,12 @@ void function ClearPlayerPlaneViewMode( entity player )
 	// TakePlayerSettingsMods( player, [ "disable_targetinfo" ] )
 
 	Signal( player, "ClearedPlayerPlaneViewMode" )
-
 	// if( Playlist() == ePlaylists.fs_haloMod_survival )
 	// {
-		// GiveLoadoutRelatedWeapons_HaloMod( player )
+	// GiveLoadoutRelatedWeapons_HaloMod( player )
 	// } else if( !IsDevGamemode() )
 	// {
-		// GiveLoadoutRelatedWeapons( player )
+	// GiveLoadoutRelatedWeapons( player )
 	// }
 }
 
@@ -252,7 +249,7 @@ array<entity> function GetPlayersJumpingWithJumpmaster( entity jumpMaster )
 	array<entity> teammates = GetPlayerArrayOfTeam_Alive( jumpMaster.GetTeam() )
 	Assert( teammates.len() > 0 )
 
-	foreach( entity player in teammates )
+	foreach ( entity player in teammates )
 	{
 		if ( !player.GetPlayerNetBool( "playerInPlane" ) )
 			continue
@@ -283,12 +280,13 @@ void function JumpFromPlane( entity player, bool forcedOut = false )
 		return
 	if ( !player.GetPlayerNetBool( "playerInPlane" ) )
 		return
-	if ( (!player.GetPlayerNetBool( "isJumpmaster" ) && player.GetPlayerNetBool( "isJumpingWithSquad" )) && !forcedOut )
+	if ( ( !player.GetPlayerNetBool( "isJumpmaster" ) && player.GetPlayerNetBool( "isJumpingWithSquad" ) ) && !forcedOut )
 		return
 
-	Assert( fabs( player.GetOrigin().x ) < 1<<16 && fabs( player.GetOrigin().y ) < 1<<16, "Player is jumping way outside regular bounds." )
+	Assert( fabs( player.GetOrigin().x ) < 1 << 16 && fabs( player.GetOrigin().y ) < 1 << 16, "Player is jumping way outside regular bounds." )
 
-	// Fix for some cases where skydive boundary volumes are too close to the playable space, and users are able to jump from the plane while inside the virtual wall. We fixed the volumes in the bsp but this is a fallback
+	// Fix for some cases where skydive boundary volumes are too close to the playable space, and users are able to
+	// jump from the plane while inside the virtual wall. We fixed the volumes in the bsp but this is a fallback
 	if ( !forcedOut && IsPointInsideSkydiveBoundary( player.GetOrigin() ) )
 		return
 
@@ -307,10 +305,10 @@ void function JumpFromPlane( entity player, bool forcedOut = false )
 	{
 		entity plane = Sur_GetPlaneEnt()
 
-		vector viewAngles = !file.staticJumpPoint ? plane.GetAngles() + <45,180,0> : plane.GetAngles()
+		vector viewAngles = !file.staticJumpPoint ? plane.GetAngles() + < 45, 180, 0 > : plane.GetAngles()
 		driverViewVector = AnglesToForward( viewAngles )
 		player.SnapEyeAngles( viewAngles )
-		
+
 		if ( !player.GetPlayerNetBool( "isJumpmaster" ) )
 		{
 			thread PlayerSkyDive( player, driverViewVector, [], player )
@@ -322,7 +320,7 @@ void function JumpFromPlane( entity player, bool forcedOut = false )
 
 	foreach ( callbackFunc in file.Callbacks_OnPlayerLaunchedFromPlane )
 	{
-		foreach( guy in jumpingPlayers )
+		foreach ( guy in jumpingPlayers )
 			callbackFunc( guy )
 	}
 
@@ -335,50 +333,50 @@ void function JumpFromPlane( entity player, bool forcedOut = false )
 
 void function SURVIVAL_SetMapDelta( float maxDelta )
 {
-    file.maxDelta = maxDelta
+	file.maxDelta = maxDelta
 }
 
 void function GiveBasicSurvivalItems( entity player )
 {
-	if( !IsValid( player ) || !file.bGiveBasicSurvivalItems )
+	if ( !IsValid( player ) || !file.bGiveBasicSurvivalItems )
 		return
 
-	//add white shield, white knockdown shield, white helmet, two syringes and two cells
-	Inventory_SetPlayerEquipment( player, "armor_pickup_lv1", "armor")
-	Inventory_SetPlayerEquipment( player, "helmet_pickup_lv1", "helmet")
-	Inventory_SetPlayerEquipment( player, "incapshield_pickup_lv1", "incapshield")
-	
-	array<string> loot = ["health_pickup_combo_small", "health_pickup_health_small"]
-	foreach(item in loot)
-		SURVIVAL_AddToPlayerInventory(player, item, 2)
-			
-	player.SetShieldHealthMax(50)
-	player.SetShieldHealth(50)
-	
+	// add white shield, white knockdown shield, white helmet, two syringes and two cells
+	Inventory_SetPlayerEquipment( player, "armor_pickup_lv1", "armor" )
+	Inventory_SetPlayerEquipment( player, "helmet_pickup_lv1", "helmet" )
+	Inventory_SetPlayerEquipment( player, "incapshield_pickup_lv1", "incapshield" )
+
+	array<string> loot = [ "health_pickup_combo_small", "health_pickup_health_small" ]
+	foreach ( item in loot )
+		SURVIVAL_AddToPlayerInventory( player, item, 2 )
+
+	player.SetShieldHealthMax( 50 )
+	player.SetShieldHealth( 50 )
+
 	Survival_SetInventoryEnabled( player, true )
 
-	//ItemFlavor playerCharacter = LoadoutSlot_GetItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
-	
+	// ItemFlavor playerCharacter = LoadoutSlot_GetItemFlavor( ToEHI( player ), Loadout_CharacterClass() )
+
 	// todo: find why it's not playing fx on cockpit
 	// BroadcastItemPickup( player, "armor_pickup_lv1", eLootAction.EQUIP )
 
-	if( Playlist() == ePlaylists.fs_haloMod_survival )
+	if ( Playlist() == ePlaylists.fs_haloMod_survival )
 	{
 		GiveLoadoutRelatedWeapons_HaloMod( player )
-	} 
+	}
 	else
 	{
 		GiveLoadoutRelatedWeapons( player )
 	}
-	
-	if( player.p.respawnPodLanded )
+
+	if ( player.p.respawnPodLanded )
 		return
-	
-	if( Playlist() == ePlaylists.fs_ltm_mortalevoshields )
+
+	if ( Playlist() == ePlaylists.fs_ltm_mortalevoshields )
 	{
-		Message(player, "MORTAL EVOSHIELDS", "Kill enemies to evolve your shields infinitely.", 8) // todo move this to localization. Cafe
-	} 
-	else if( Playlist() == ePlaylists.fs_haloMod_survival && GetCurrentPlaylistVarBool( "is_hiswattson_event", false ) )
+		Message( player, "MORTAL EVOSHIELDS", "Kill enemies to evolve your shields infinitely.", 8 ) // todo move this to localization. Cafe
+	}
+	else if ( Playlist() == ePlaylists.fs_haloMod_survival && GetCurrentPlaylistVarBool( "is_hiswattson_event", false ) )
 	{
 		Remote_CallFunction_ByRef( player, "HaloBrIntroSequence" )
 	}
@@ -433,7 +431,7 @@ bool function ClientCommand_RelinquishJumpMaster( entity player, array<string> a
 
 	// Update the relinquishing players eligible time to be last in line
 	int highestOrder = -1
-	foreach( entity teammate in teammates )
+	foreach ( entity teammate in teammates )
 	{
 		if ( !teammate.GetPlayerNetBool( "playerInPlane" ) )
 			continue
@@ -450,7 +448,7 @@ bool function ClientCommand_RelinquishJumpMaster( entity player, array<string> a
 	// Assign new jumpmaster
 	entity newJumpmaster = GetNextJumpmaster( player.GetTeam(), mustBeAlive )
 
-	if( !IsValid( newJumpmaster ) )
+	if ( !IsValid( newJumpmaster ) )
 		return true
 
 	printt( player, "relinquished jumpmaster to ", newJumpmaster )
@@ -460,7 +458,7 @@ bool function ClientCommand_RelinquishJumpMaster( entity player, array<string> a
 	MessageToTeam( player.GetTeam(), eEventNotifications.SURVIVAL_RelinquishedJumpmaster, null, player, newJumpmaster.GetEncodedEHandle() )
 
 	PlayBattleChatterLineToPlayer( "bc_imJumpmaster", player, newJumpmaster )
-	
+
 	return true
 }
 
@@ -488,7 +486,7 @@ bool function ClientCommand_ReturnToSquad( entity player, array<string> args )
 		return true
 
 	player.SetPlayerNetBool( "isJumpingWithSquad", true )
-	//Remote_CallFunction_NonReplay( player, "ServerCallback_ClearHints" )
+	// Remote_CallFunction_NonReplay( player, "ServerCallback_ClearHints" )
 
 	MessageToTeam( player.GetTeam(), eEventNotifications.SURVIVAL_RejoinedSquad, null, player )
 	return true
@@ -505,17 +503,16 @@ void function Survival_PutPlayersInPlane( array<int> inputTeams = [] )
 		if ( teammates.len() == 0 )
 			continue
 
-		foreach( entity player in teammates )
+		foreach ( entity player in teammates )
 		{
 			Survival_PutPlayerInPlane( player )
 		}
 
 		entity jumpMaster = GetNextJumpmaster( team )
 		SetJumpmaster( team, jumpMaster )
-
 		// if ( IsValid( jumpMaster ) )
 		// {
-			// jumpMaster.SetPersistentVar( "lastGameWasJumpMaster", true )
+		// jumpMaster.SetPersistentVar( "lastGameWasJumpMaster", true )
 		// }
 	}
 }
@@ -533,13 +530,13 @@ void function Survival_PutPlayerInPlane( entity player )
 	if ( !player.IsNoclipping() )
 		player.SetParent( plane, "", true )
 
-	player.p.skydiveDecoysFired = 0  //Resetting mirage's decoy count so we can keep using it with PlaneTest()
+	player.p.skydiveDecoysFired = 0 // Resetting mirage's decoy count so we can keep using it with PlaneTest()
 
 	// player.SetPersistentVar( "lastGameWasJumpMaster", false )
 	player.SetPlayerNetBool( "isJumpmaster", false )
 	GradeFlagsClear( player, eTargetGrade.JUMPMASTER )
-	
-	if( GetPlayerArrayOfTeam_Alive( player.GetTeam() ).len() > 1 )
+
+	if ( GetPlayerArrayOfTeam_Alive( player.GetTeam() ).len() > 1 )
 		player.SetPlayerNetBool( "isJumpingWithSquad", true )
 	else
 		player.SetPlayerNetBool( "isJumpingWithSquad", false )
@@ -556,11 +553,11 @@ void function Survival_PutPlayerInPlane( entity player )
 
 void function KickEveryoneOutOfPlane( entity plane )
 {
-	array< entity > playerArray = GetPlayerArray()
-	playerArray.sort(SortJumpmastersToTop) //Array sorts jumpmasters first because if they aren't first some people get randomly launched solo when forced out of dropship
+	array<entity> playerArray = GetPlayerArray()
+	playerArray.sort( SortJumpmastersToTop ) // Array sorts jumpmasters first because if they aren't first some people get randomly launched solo when forced out of dropship
 
 	// Anyone still attached to the plane is kicked out
-	foreach( entity player in  playerArray)
+	foreach ( entity player in playerArray )
 	{
 		if ( !IsValid( player ) )
 			continue
@@ -575,12 +572,12 @@ entity function GetNextJumpmaster( int team, bool mustBeAlive = true )
 {
 	entity jumpMaster
 
-	array<entity> teammates = mustBeAlive? GetPlayerArrayOfTeam_Alive( team ) : GetPlayerArrayOfTeam( team )
+	array<entity> teammates = mustBeAlive ? GetPlayerArrayOfTeam_Alive( team ) : GetPlayerArrayOfTeam( team )
 	if ( teammates.len() == 0 )
 		return jumpMaster
 
 	array<entity> potentialJumpmasters
-	foreach( entity player in teammates )
+	foreach ( entity player in teammates )
 	{
 		if ( !player.GetPlayerNetBool( "playerInPlane" ) )
 			continue
@@ -588,7 +585,7 @@ entity function GetNextJumpmaster( int team, bool mustBeAlive = true )
 		if ( !player.GetPlayerNetBool( "isJumpingWithSquad" ) )
 			continue
 
-		if( !player.hasConnected ) // do not give jumpmaster to someone disconnected
+		if ( !player.hasConnected ) // do not give jumpmaster to someone disconnected
 			continue
 
 		potentialJumpmasters.append( player )
@@ -603,7 +600,7 @@ entity function GetNextJumpmaster( int team, bool mustBeAlive = true )
 	bool hasLeveledPlayers = false
 
 	int lowestOrder = 99999
-	foreach( entity player in potentialJumpmasters )
+	foreach ( entity player in potentialJumpmasters )
 	{
 		if ( player.p.jumpMasterOrder < lowestOrder )
 		{
@@ -617,7 +614,7 @@ entity function GetNextJumpmaster( int team, bool mustBeAlive = true )
 		// try to make the jumpmaster a player before making it a bot
 		if ( jumpMaster.p.IsBot )
 		{
-			foreach( entity player in potentialJumpmasters )
+			foreach ( entity player in potentialJumpmasters )
 			{
 				if ( player == jumpMaster )
 					continue
@@ -645,7 +642,7 @@ void function SetJumpmaster( int team, entity player, bool mustBeAlive = true )
 
 	// Make sure nobody else on the team is jumpmaster anymore
 	array<entity> teammates = mustBeAlive ? GetPlayerArrayOfTeam_Alive( team ) : GetPlayerArrayOfTeam( team )
-	foreach( entity teammate in teammates )
+	foreach ( entity teammate in teammates )
 	{
 		if ( teammate == player )
 			continue
@@ -657,7 +654,7 @@ void function SetJumpmaster( int team, entity player, bool mustBeAlive = true )
 	player.SetPlayerNetBool( "isJumpmaster", true )
 	GradeFlagsSet( player, eTargetGrade.JUMPMASTER )
 	#if DEVELOPER
-	printt("SET JUMPMASTER", player )
+		printt( "SET JUMPMASTER", player )
 	#endif
 
 	thread JumpMasterDeathRelinquish( player )
@@ -695,21 +692,23 @@ void function JumpMasterDeathRelinquish( entity player )
 	MessageToTeam( team, eEventNotifications.SURVIVAL_NewJumpmaster, null, newJumpmaster )
 }
 
-
-int function SortJumpmastersToTop(entity a, entity b)
+int function SortJumpmastersToTop( entity a, entity b )
 {
-	if ( ( !IsValid(a) || !a.GetPlayerNetBool("isJumpmaster") ) && ( IsValid( b ) && b.GetPlayerNetBool("isJumpmaster") ) )
+	if ( ( !IsValid( a ) || !a.GetPlayerNetBool( "isJumpmaster" ) ) && ( IsValid( b ) && b.GetPlayerNetBool( "isJumpmaster" ) ) )
 		return 1
 
-	if ( ( IsValid(a) && a.GetPlayerNetBool("isJumpmaster") ) && ( !IsValid( b ) || !b.GetPlayerNetBool("isJumpmaster") ) )
+	if ( ( IsValid( a ) && a.GetPlayerNetBool( "isJumpmaster" ) ) && ( !IsValid( b ) || !b.GetPlayerNetBool( "isJumpmaster" ) ) )
 		return -1
 
 	return 0
 }
 
-void function Survival_AddCallback_OnPlayerLaunchedFromPlane( void functionref(entity) callbackFunc )
+void function Survival_AddCallback_OnPlayerLaunchedFromPlane( void functionref( entity ) callbackFunc )
 {
-	Assert( !file.Callbacks_OnPlayerLaunchedFromPlane.contains( callbackFunc ), "Already added " + string( callbackFunc ) + " with Survival_AddCallback_OnPlayerLaunchedFromPlane" )
+	Assert(
+		!file.Callbacks_OnPlayerLaunchedFromPlane.contains( callbackFunc ),
+		"Already added " + string( callbackFunc ) + " with Survival_AddCallback_OnPlayerLaunchedFromPlane"
+	)
 	file.Callbacks_OnPlayerLaunchedFromPlane.append( callbackFunc )
 }
 
@@ -721,83 +720,83 @@ void function Survival_AddCallback_OnPlayerPutInPlane( void functionref( entity 
 }
 
 #if DEVELOPER
-void function PlaneTestForPlayer( entity player )
-{
-	thread PlaneTestForPlayer_threaded( player)
-}
+	void function PlaneTestForPlayer( entity player )
+	{
+		thread PlaneTestForPlayer_threaded( player )
+	}
 
-void function PlaneTestForPlayer_threaded( entity player )
-{
-	Signal( svGlobal.levelEnt, "DevPlaneTest" )
-	WaitFrame()
+	void function PlaneTestForPlayer_threaded( entity player )
+	{
+		Signal( svGlobal.levelEnt, "DevPlaneTest" )
+		WaitFrame()
 
-	SetPlayerIntroDropSettings( player )
-
-	FlagClear( "PlaneStartMoving" )
-	FlagClear( "PlaneDoorOpen" )
-	FlagClear( "PlaneAtLaunchPoint" )
-
-	player.ClearParent()
-	ClearPlayerPlaneViewMode( player )
-	player.p.survivalLandedOnGround = false
-
-	thread Survival_RunPlaneLogic_Thread( Survival_GenerateSingleRandomPlanePath, Survival_RunSinglePlanePath_Thread, true )
-	Survival_PutPlayerInPlane( player )
-
-	FlagSet( "PlaneStartMoving" )
-}
-
-void function PlaneTest()
-{
-	thread PlaneTest_threaded()
-}
-
-void function PlaneTest_threaded()
-{
-	Signal( svGlobal.levelEnt, "DevPlaneTest" )
-	WaitFrame()
-
-	foreach( entity player in GetPlayerArray() )
 		SetPlayerIntroDropSettings( player )
 
-	FlagClear( "PlaneStartMoving" )
-	FlagClear( "PlaneDoorOpen" )
-	FlagClear( "PlaneAtLaunchPoint" )
+		FlagClear( "PlaneStartMoving" )
+		FlagClear( "PlaneDoorOpen" )
+		FlagClear( "PlaneAtLaunchPoint" )
 
-	foreach( entity player in GetPlayerArray() )
-	{
 		player.ClearParent()
 		ClearPlayerPlaneViewMode( player )
 		player.p.survivalLandedOnGround = false
+
+		thread Survival_RunPlaneLogic_Thread( Survival_GenerateSingleRandomPlanePath, Survival_RunSinglePlanePath_Thread, true )
+		Survival_PutPlayerInPlane( player )
+
+		FlagSet( "PlaneStartMoving" )
 	}
 
-	thread Survival_RunPlaneLogic_Thread( Survival_GenerateSingleRandomPlanePath, Survival_RunSinglePlanePath_Thread, true )
-	Survival_PutPlayersInPlane()
-
-	FlagSet( "PlaneStartMoving" )
-}
-
-void function PlaneTest_threaded_simulated()
-{
-	Signal( svGlobal.levelEnt, "DevPlaneTest" )
-	WaitFrame()
-
-	foreach( entity player in GetPlayerArray() )
-		SetPlayerIntroDropSettings( player )
-
-	FlagClear( "PlaneStartMoving" )
-	FlagClear( "PlaneDoorOpen" )
-	FlagClear( "PlaneAtLaunchPoint" )
-
-	foreach( entity player in GetPlayerArray() )
+	void function PlaneTest()
 	{
-		player.ClearParent()
-		ClearPlayerPlaneViewMode( player )
-		player.p.survivalLandedOnGround = false
+		thread PlaneTest_threaded()
 	}
 
-	Survival_PutPlayersInPlane()
+	void function PlaneTest_threaded()
+	{
+		Signal( svGlobal.levelEnt, "DevPlaneTest" )
+		WaitFrame()
 
-	FlagSet( "PlaneStartMoving" )
-}
+		foreach ( entity player in GetPlayerArray() )
+			SetPlayerIntroDropSettings( player )
+
+		FlagClear( "PlaneStartMoving" )
+		FlagClear( "PlaneDoorOpen" )
+		FlagClear( "PlaneAtLaunchPoint" )
+
+		foreach ( entity player in GetPlayerArray() )
+		{
+			player.ClearParent()
+			ClearPlayerPlaneViewMode( player )
+			player.p.survivalLandedOnGround = false
+		}
+
+		thread Survival_RunPlaneLogic_Thread( Survival_GenerateSingleRandomPlanePath, Survival_RunSinglePlanePath_Thread, true )
+		Survival_PutPlayersInPlane()
+
+		FlagSet( "PlaneStartMoving" )
+	}
+
+	void function PlaneTest_threaded_simulated()
+	{
+		Signal( svGlobal.levelEnt, "DevPlaneTest" )
+		WaitFrame()
+
+		foreach ( entity player in GetPlayerArray() )
+			SetPlayerIntroDropSettings( player )
+
+		FlagClear( "PlaneStartMoving" )
+		FlagClear( "PlaneDoorOpen" )
+		FlagClear( "PlaneAtLaunchPoint" )
+
+		foreach ( entity player in GetPlayerArray() )
+		{
+			player.ClearParent()
+			ClearPlayerPlaneViewMode( player )
+			player.p.survivalLandedOnGround = false
+		}
+
+		Survival_PutPlayersInPlane()
+
+		FlagSet( "PlaneStartMoving" )
+	}
 #endif //DEVELOPER

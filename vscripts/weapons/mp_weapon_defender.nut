@@ -4,10 +4,8 @@ global function OnWeaponReload_weapon_defender_railgun
 global function OnWeaponPrimaryAttack_weapon_defender_railgun
 global function OnWeaponChargeBegin_weapon_defender_railgun
 
-
 const asset DEFENDER_FX_RELOAD_1P = $"P_wpn_defender_reload_FP"
 const asset DEFENDER_FX_RELOAD_3P = $"P_wpn_defender_reload"
-
 
 void function MpWeaponDefender_Init()
 {
@@ -17,7 +15,6 @@ void function MpWeaponDefender_Init()
 
 void function OnWeaponActivate_weapon_defender_railgun( entity weapon )
 {
-
 }
 
 void function OnWeaponReload_weapon_defender_railgun( entity weapon, int milestoneIndex )
@@ -43,7 +40,6 @@ bool function OnWeaponChargeBegin_weapon_defender_railgun( entity weapon )
 
 	return true
 }
-
 
 int function FireDefender( entity weapon, WeaponPrimaryAttackParams attackParams )
 {

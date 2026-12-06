@@ -4,16 +4,16 @@ globalize_all_functions
 
 const DEV_DRAWALLTRIGGERS = 0
 
-global const TRIG_FLAG_NONE				= 0
-global const TRIG_FLAG_PLAYERONLY		= 0x0001
-global const TRIG_FLAG_NPCONLY			= 0x0002
-global const TRIG_FLAG_NOCONTEXTBUSY	= 0x0004
-global const TRIG_FLAG_ONCE				= 0x0008
-global const TRIG_FLAG_EXCLUSIVE		= 0x0010 // can only be triggered by entities passed in at creation
-global const TRIG_FLAG_DEVDRAW			= 0x0020
-global const TRIG_FLAG_START_DISABLED	= 0x0040
-global const TRIG_FLAG_NO_PHASE_SHIFT	= 0x0080
-global const float MAP_EXTENTS = 128*128
+global const TRIG_FLAG_NONE = 0
+global const TRIG_FLAG_PLAYERONLY = 0x1
+global const TRIG_FLAG_NPCONLY = 0x2
+global const TRIG_FLAG_NOCONTEXTBUSY = 0x4
+global const TRIG_FLAG_ONCE = 0x8
+global const TRIG_FLAG_EXCLUSIVE = 0x10 // can only be triggered by entities passed in at creation
+global const TRIG_FLAG_DEVDRAW = 0x20
+global const TRIG_FLAG_START_DISABLED = 0x40
+global const TRIG_FLAG_NO_PHASE_SHIFT = 0x80
+global const float MAP_EXTENTS = 128 * 128
 
 /*
 const TRIG_FLAG_	= 0x0080
@@ -43,38 +43,38 @@ global struct LineSegment
 
 global struct FirstPersonSequenceStruct
 {
-	string firstPersonAnim                      = ""
-	string thirdPersonAnim                      = ""
-	string firstPersonAnimIdle                  = ""
-	string thirdPersonAnimIdle                  = ""
-	string relativeAnim                         = ""
-	string attachment                           = ""
-	bool teleport                               = false
-	bool noParent                               = false
-	float blendTime                             = CALCULATE_SEQUENCE_BLEND_TIME
-	float thirdPersonBlendInTime                = -1.0
-	float firstPersonBlendInTime                = -1.0
-	float firstPersonBlendOutTime               = -1.0
-	float thirdPersonBlendOutTime               = -1.0
-	bool noViewLerp                             = false
-	bool hideProxy                              = false
+	string firstPersonAnim = ""
+	string thirdPersonAnim = ""
+	string firstPersonAnimIdle = ""
+	string thirdPersonAnimIdle = ""
+	string relativeAnim = ""
+	string attachment = ""
+	bool teleport = false
+	bool noParent = false
+	float blendTime = CALCULATE_SEQUENCE_BLEND_TIME
+	float thirdPersonBlendInTime = -1.0
+	float firstPersonBlendInTime = -1.0
+	float firstPersonBlendOutTime = -1.0
+	float thirdPersonBlendOutTime = -1.0
+	bool noViewLerp = false
+	bool hideProxy = false
 	void functionref( entity ) viewConeFunction = null
-	vector ornull origin                        = null
-	vector ornull angles                        = null
-	bool enablePlanting                         = false
-	float setStartTime                          = -1 // Set what time (in seconds since the beginning of Time()) the animation will start in.
-	float setInitialTime                        = 0.0 // Set the starting point of the animation in seconds. 0 = beginning of the animation.
-	bool useAnimatedRefAttachment               = false //Position entity using ref every frame instead of using root motion
-	bool renderWithViewModels                   = false
-	bool gravity                                = false // force gravity command on sequence
-	bool playerPushable                         = false
-	array<string> thirdPersonCameraAttachments  = []
-	bool thirdPersonCameraVisibilityChecks      = false
-	entity thirdPersonCameraEntity              = null
-	bool snapPlayerFeetToEyes                   = true
-	bool prediction                             = false
-	bool setVelocityOnEnd                       = false
-	bool snapForLocalPlayer                     = false
+	vector ornull origin = null
+	vector ornull angles = null
+	bool enablePlanting = false
+	float setStartTime = -1 // Set what time (in seconds since the beginning of Time()) the animation will start in.
+	float setInitialTime = 0.0 // Set the starting point of the animation in seconds. 0 = beginning of the animation.
+	bool useAnimatedRefAttachment = false // Position entity using ref every frame instead of using root motion
+	bool renderWithViewModels = false
+	bool gravity = false // force gravity command on sequence
+	bool playerPushable = false
+	array<string> thirdPersonCameraAttachments = []
+	bool thirdPersonCameraVisibilityChecks = false
+	entity thirdPersonCameraEntity = null
+	bool snapPlayerFeetToEyes = true
+	bool prediction = false
+	bool setVelocityOnEnd = false
+	bool snapForLocalPlayer = false
 }
 
 global struct FrontRightDotProductsStruct
@@ -92,10 +92,10 @@ global struct RaySphereIntersectStruct
 
 global enum eGradeFlags
 {
-	IS_OPEN = (1 << 0),
-	IS_BUSY = (1 << 1),
-	IS_OPEN_SECRET = (1 << 2),
-	IS_LOCKED = (1 << 3),
+	IS_OPEN = ( 1 << 0 ),
+	IS_BUSY = ( 1 << 1 ),
+	IS_OPEN_SECRET = ( 1 << 2 ),
+	IS_LOCKED = ( 1 << 3 ),
 }
 
 struct RefEntAreaData
@@ -106,14 +106,13 @@ struct RefEntAreaData
 
 struct
 {
-	array<entity>                 invalidEntsForPlacingPermanentsOnto
+	array<entity> invalidEntsForPlacingPermanentsOnto
 	table<entity, RefEntAreaData> invalidAreasRelativeToEntForPlacingPermanentsOnto
-	//int functionref()            getNumTeamsRemainingCallback
-	//float functionref()			 getDeathCamTimeOverride
-	//float functionref()			 getDeathCamSpectateTimeOverride
-	array<string>				 nonInstalledModsTracked
-
-	//UpdraftTriggerSettings&      updraftSettings = { ... }
+	// int functionref()            getNumTeamsRemainingCallback
+	// float functionref()			 getDeathCamTimeOverride
+	// float functionref()			 getDeathCamSpectateTimeOverride
+	array<string> nonInstalledModsTracked
+	// UpdraftTriggerSettings&      updraftSettings = { ... }
 } file
 
 void function Utility_Shared_Init()
@@ -127,11 +126,9 @@ void function Utility_Shared_Init()
 	RegisterSignal( "FadeModelIntensityOverTime" )
 	RegisterSignal( "FadeModelColorOverTime" )
 	RegisterSignal( "FadeModelAlphaOverTime" )
-
 	#document( "IsAlive", "Returns true if the given ent is not null, and is alive." )
 	#document( "ArrayWithin", "Remove ents from array that are out of range" )
 }
-
 
 void function InitWeaponScripts()
 {
@@ -146,13 +143,13 @@ void function InitWeaponScripts()
 	Grenade_FileInit()
 	Vortex_Init()
 
-	//	#if SERVER
-	//		PrecacheProjectileEntity( "grenade_frag" )
-	//		PrecacheProjectileEntity( "crossbow_bolt" )
-	//	#endif
+	// 	#if SERVER
+	// 		PrecacheProjectileEntity( "grenade_frag" )
+	// 		PrecacheProjectileEntity( "crossbow_bolt" )
+	// 	#endif
 
 	MpWeaponDoubletake_Init()
-	//MpWeaponGrenadeGravity_Init()
+	// MpWeaponGrenadeGravity_Init()
 	MpAbilityShifter_Init()
 	MpWeaponDefender_Init()
 	MpWeaponDmr_Init()
@@ -173,7 +170,7 @@ void function InitWeaponScripts()
 	MpWeaponLifelineBatonPrimary_Init()
 	MpWeaponDeployableCover_Init()
 	MeleeShadowsquadHands_Init()
-	
+
 	#if DEVELOPER
 		MpWeaponShadowsquadHandsPrimary_Init()
 		MDLSpawner_Init()
@@ -201,8 +198,8 @@ void function InitWeaponScripts()
 	MpWeaponBasicBolt_Init()
 
 	WeaponMastiff_Init()
-	
-	//(cafe) S0 Dev Protos
+
+	// (cafe) S0 Dev Protos
 	MpWeaponGroundSlam_Init()
 	Haunt_Init()
 	MpAbilityLootCompass_Init()
@@ -217,8 +214,8 @@ void function InitWeaponScripts()
 	MpWeaponDebrisTrap_Init()
 	MpWeaponCoverWall_Init()
 	ShPassiveShotgunKick_Init()
-	
-	//(cafe) Custom Stuff
+
+	// (cafe) Custom Stuff
 	// LobaTacticalTranslocation_LevelInit()
 	// MpAbilityAshDash_Init()
 	MpUltimatePhaseChamber_Init()
@@ -227,20 +224,18 @@ void function InitWeaponScripts()
 	MpWeaponFlameThrower_Init()
 	ChargePylons_Init()
 	MpWeaponRingFlare_Init()
-	if( Playlist() != ePlaylists.fs_1v1 && Playlist() != ePlaylists.fs_lgduels_1v1  && Playlist() != ePlaylists.fs_scenarios )
+	if ( Playlist() != ePlaylists.fs_1v1 && Playlist() != ePlaylists.fs_lgduels_1v1 && Playlist() != ePlaylists.fs_scenarios )
 		MpWeaponEmoteProjector_Init()
 	MpSpaceElevatorAbility_Init()
 	if ( Playlist() != ePlaylists.fs_infected )
-		Clickweapon_Init() //Lightning Gun
-	
-	//(kral) wip abilities
-	ShLobaPassiveEyeForQuality_LevelInit()				// Loba Passive
+		Clickweapon_Init() // Lightning Gun
 
+	// (kral) wip abilities
+	ShLobaPassiveEyeForQuality_LevelInit() // Loba Passive
 	#if SERVER
-		//BallLightning_Init()
+		// BallLightning_Init()
 	#endif
 }
-
 
 void function TableDump( table Table, int depth = 0 )
 {
@@ -274,12 +269,12 @@ void function TableDump( table Table, int depth = 0 )
 entity function GetClosest( array<entity> entArray, vector origin, float maxdist = -1.0 )
 {
 	entity bestEnt
-	float bestDistSqr = (999999.0 * 999999.0)
+	float bestDistSqr = ( 999999.0 * 999999.0 )
 
 	for ( int i = 0; i < entArray.len(); i++ )
 	{
 		entity ent = entArray[ i ]
-		float newDistSqr = DistanceSqr( ent.GetOrigin(),  origin )
+		float newDistSqr = DistanceSqr( ent.GetOrigin(), origin )
 
 		if ( newDistSqr < bestDistSqr )
 		{
@@ -300,11 +295,11 @@ entity function GetClosest( array<entity> entArray, vector origin, float maxdist
 int function GetClosestVectorIndex( array<vector> vecArray, vector origin, bool is2D = false, float maxdist = -1.0 )
 {
 	int bestIndex = -1
-	float bestDistSqr = (999999.0 * 999999.0)
+	float bestDistSqr = ( 999999.0 * 999999.0 )
 
 	for ( int idx = 0; idx < vecArray.len(); idx++ )
 	{
-		float distSqr = is2D ? Distance2DSqr( vecArray[idx], origin ) : DistanceSqr( vecArray[idx], origin )
+		float distSqr = is2D ? Distance2DSqr( vecArray[ idx ], origin ) : DistanceSqr( vecArray[ idx ], origin )
 		if ( distSqr < bestDistSqr )
 		{
 			bestIndex = idx
@@ -432,7 +427,7 @@ entity function GetFarthest( array<entity> entArray, vector origin )
 {
 	Assert( entArray.len() > 0, "Empty array!" )
 
-	entity bestEnt = entArray[0]
+	entity bestEnt = entArray[ 0 ]
 	float bestDistSqr = DistanceSqr( bestEnt.GetOrigin(), origin )
 
 	for ( int i = 1; i < entArray.len(); i++ )
@@ -450,17 +445,16 @@ entity function GetFarthest( array<entity> entArray, vector origin )
 	return bestEnt
 }
 
-
 vector function GetFarthestVector( array<vector> vecArray, vector origin )
 {
 	Assert( vecArray.len() > 0, "Empty array!" )
 
-	vector bestPos    = vecArray[0]
+	vector bestPos = vecArray[ 0 ]
 	float bestDistSqr = DistanceSqr( bestPos, origin )
 
 	for ( int i = 1; i < vecArray.len(); i++ )
 	{
-		vector newVec    = vecArray[ i ]
+		vector newVec = vecArray[ i ]
 		float newDistSqr = DistanceSqr( newVec, origin )
 
 		if ( newDistSqr > bestDistSqr )
@@ -472,7 +466,6 @@ vector function GetFarthestVector( array<vector> vecArray, vector origin )
 
 	return bestPos
 }
-
 
 int function GetClosestIndex( array<entity> Array, vector origin )
 {
@@ -507,12 +500,12 @@ table function StringToColors( string colorString, string delimiter = " " )
 	Assert( tokens.len() >= 3 )
 
 	table Table = {}
-	Table.r <- int( tokens[0] )
-	Table.g <- int( tokens[1] )
-	Table.b <- int( tokens[2] )
+	Table.r <- int( tokens[ 0 ] )
+	Table.g <- int( tokens[ 1 ] )
+	Table.b <- int( tokens[ 2 ] )
 
 	if ( tokens.len() == 4 )
-		Table.a <- int( tokens[3] )
+		Table.a <- int( tokens[ 3 ] )
 	else
 		Table.a <- 255
 
@@ -543,7 +536,7 @@ float function EvaluatePolynomial( float x, array<float> coefficientArray )
 	float sum = 0.0
 
 	for ( int i = 0; i < coefficientArray.len() - 1; ++i )
-		sum += coefficientArray[ i ] * pow( x, coefficientArray.len() -1 - i )
+		sum += coefficientArray[ i ] * pow( x, coefficientArray.len() - 1 - i )
 
 	if ( coefficientArray.len() >= 1 )
 		sum += coefficientArray[ coefficientArray.len() - 1 ]
@@ -556,7 +549,7 @@ table function ArrayValuesToTableKeys( arr )
 	Assert( type( arr ) == "array", "Not an array" )
 
 	table resultTable
-	for ( int i = 0; i < arr.len(); ++ i)
+	for ( int i = 0; i < arr.len(); ++i )
 	{
 		resultTable[ arr[ i ] ] <- 1
 	}
@@ -597,7 +590,7 @@ int function RandomWeightedIndex( array Array )
 	int count = Array.len()
 	Assert( count != 0, "Array is empty" )
 
-	int sum = int( ( count * ( count + 1 ) ) / 2.0 )		// ( n * ( n + 1 ) ) / 2
+	int sum = int( ( count * ( count + 1 ) ) / 2.0 ) // ( n * ( n + 1 ) ) / 2
 	int randInt = RandomInt( sum )
 	for ( int i = 0; i < count; i++ )
 	{
@@ -636,10 +629,10 @@ void function FighterExplodes( entity ship )
 	vector angles = ship.GetAngles()
 	EmitSoundAtPosition( TEAM_UNASSIGNED, origin, "AngelCity_Scr_RedeyeWeaponExplos" )
 	#if SERVER
-		//PlayFX( FX_HORNET_DEATH, origin )
+		// PlayFX( FX_HORNET_DEATH, origin )
 	#else
-		//int fxid = GetParticleSystemIndex( FX_HORNET_DEATH )
-		//StartParticleEffectInWorld( fxid, origin, angles )
+		// int fxid = GetParticleSystemIndex( FX_HORNET_DEATH )
+		// StartParticleEffectInWorld( fxid, origin, angles )
 	#endif
 }
 
@@ -706,10 +699,10 @@ array<int> function GetAllValidConnectedPlayerTeams()
 	array<int> teams
 	foreach ( player in GetPlayerArray() )
 	{
-	#if SERVER
-		if ( IsDisconnected( player ) )
-			continue
-	#endif
+		#if SERVER
+			if ( IsDisconnected( player ) )
+				continue
+		#endif
 
 		int t = player.GetTeam()
 		if ( !teams.contains( t ) )
@@ -735,7 +728,6 @@ int function GetOtherTeam( int team )
 	Warning( "Used GetOtherTeam() with less than 2 teams" )
 	return TEAM_UNASSIGNED
 }
-
 
 bool function ArePlayersAllies( entity playerA, entity playerB )
 {
@@ -789,7 +781,7 @@ bool function IsPlayerOnTeam( entity player, int teamNum )
 	Assert( IsValid( player ) )
 
 	array<entity> teamPlayerArray = GetPlayerArrayOfTeam( teamNum )
-	return teamPlayerArray.contains(player)
+	return teamPlayerArray.contains( player )
 }
 
 float function VectorDot_PlayerToOrigin( entity player, vector targetOrigin )
@@ -817,7 +809,7 @@ float function VectorDot_DirectionToOrigin( entity player, vector direction, vec
 void function WaitUntilWithinDistance( entity player, entity titan, float dist )
 {
 	float distSqr = dist * dist
-	for ( ;; )
+	for ( ; ; )
 	{
 		if ( !IsAlive( titan ) )
 			return
@@ -834,7 +826,7 @@ void function WaitUntilWithinDistance( entity player, entity titan, float dist )
 void function WaitUntilBeyondDistance( entity player, entity titan, float dist )
 {
 	float distSqr = dist * dist
-	for ( ;; )
+	for ( ; ; )
 	{
 		if ( !IsAlive( titan ) )
 			return
@@ -853,12 +845,11 @@ bool function IsModelViewer()
 	return GetMapName() == "mp_model_viewer"
 }
 
-
-//----------------------------------//
-//	Tweening functions				//
+// ----------------------------------//
+// 	Tweening functions				//
 // Pass in a fraction 0.0 - 1.0		//
 // Get a fraction back 0.0 - 1.0	//
-//----------------------------------//
+// ----------------------------------//
 
 // simple linear tweening - no easing, no acceleration
 float function Tween_Linear( float frac )
@@ -871,7 +862,7 @@ float function Tween_Linear( float frac )
 float function Tween_QuadEaseOut( float frac )
 {
 	Assert( frac >= 0.0 && frac <= 1.0 )
-	return -1.0 * frac*(frac-2)
+	return -1.0 * frac * ( frac - 2 )
 }
 
 // exponential easing out - decelerating to zero velocity
@@ -894,7 +885,7 @@ float function Tween_QuadEaseInOut( float frac )
 	if ( frac < 1 )
 		return 0.5 * frac * frac
 	frac--
-	return -0.5 * frac*(frac-2) + 0.5
+	return -0.5 * frac * ( frac - 2 ) + 0.5
 }
 
 float function Tween_ExpoEaseIn( float frac )
@@ -959,7 +950,7 @@ bool function ControlPanel_CanUseFunction( entity playerUser, entity controlPane
 {
 	if ( Bleedout_IsBleedingOut( playerUser ) )
 		return false
-		
+
 	if ( !IsValid( playerUser ) )
 		return false
 
@@ -1031,24 +1022,23 @@ FrontRightDotProductsStruct function GetFrontRightDots( entity baseEnt, entity r
 
 		vector targetOrg = relativeEnt.GetOrigin()
 		vector vecToEnt = ( targetOrg - origin )
-		//		printt( "vecToEnt ", vecToEnt )
+		// 		printt( "vecToEnt ", vecToEnt )
 		vecToEnt.z = 0
 
 		vecToEnt.Norm()
-
 
 		FrontRightDotProductsStruct result
 		result.forwardDot = DotProduct( vecToEnt, forward )
 		result.rightDot = DotProduct( vecToEnt, right )
 
 		// red: forward for incoming ent
-		//DebugDrawLine( origin, origin + vecToEnt * 150, 255, 0, 0, true, 5 )
+		// DebugDrawLine( origin, origin + vecToEnt * 150, 255, 0, 0, true, 5 )
 
 		// green: tag forward
-		//DebugDrawLine( origin, origin + forward * 150, 0, 255, 0, true, 5 )
+		// DebugDrawLine( origin, origin + forward * 150, 0, 255, 0, true, 5 )
 
 		// blue: tag right
-		//DebugDrawLine( origin, origin + right * 150, 0, 0, 255, true, 5 )
+		// DebugDrawLine( origin, origin + right * 150, 0, 0, 255, true, 5 )
 		return result
 	}
 
@@ -1073,7 +1063,7 @@ array<vector> function GetAllPointsOnBezier( array<vector> points, int numSegmen
 	if ( debugDrawTime )
 	{
 		for ( int i = 0; i < points.len() - 1; i++ )
-			DebugDrawLine( points[i], points[i + 1], 150, 150, 150, true, debugDrawTime )
+			DebugDrawLine( points[ i ], points[ i + 1 ], 150, 150, 150, true, debugDrawTime )
 	}
 
 	for ( int i = 0; i < numSegments; i++ )
@@ -1085,7 +1075,7 @@ array<vector> function GetAllPointsOnBezier( array<vector> points, int numSegmen
 	if ( debugDrawTime )
 	{
 		for ( int i = 0; i < curvePoints.len() - 1; i++ )
-			DebugDrawLine( curvePoints[i], curvePoints[i + 1], 200, 0, 0, true, debugDrawTime )
+			DebugDrawLine( curvePoints[ i ], curvePoints[ i + 1 ], 200, 0, 0, true, debugDrawTime )
 	}
 
 	return curvePoints
@@ -1096,14 +1086,14 @@ vector function GetSinglePointOnBezier( array<vector> points, float t )
 	// evaluate a point on a bezier-curve. t goes from 0 to 1.0
 
 	array<vector> lastPoints = clone points
-	for ( ;; )
+	for ( ; ; )
 	{
 		array<vector> newPoints = []
 		for ( int i = 0; i < lastPoints.len() - 1; i++ )
-			newPoints.append( lastPoints[i] + ( lastPoints[i+1] - lastPoints[i] ) * t )
+			newPoints.append( lastPoints[ i ] + ( lastPoints[ i + 1 ] - lastPoints[ i ] ) * t )
 
 		if ( newPoints.len() == 1 )
-			return newPoints[0]
+			return newPoints[ 0 ]
 
 		lastPoints = newPoints
 	}
@@ -1111,21 +1101,21 @@ vector function GetSinglePointOnBezier( array<vector> points, float t )
 	unreachable
 }
 
-array< vector > function GetBezierOfPath( array< vector > path, int numSegments, float debugTime = 0.0 )
+array<vector> function GetBezierOfPath( array<vector> path, int numSegments, float debugTime = 0.0 )
 {
 	Assert( path.len() >= 3 )
 	int numNodesInPath = path.len()
-	int idx_cur        = 0
-	array< vector > nodeTangents
-	array< vector > bezierPath
+	int idx_cur = 0
+	array<vector> nodeTangents
+	array<vector> bezierPath
 
 	for ( ; idx_cur < numNodesInPath - 1; idx_cur++ )
 	{
-		int idx_next   = (idx_cur + 1) % numNodesInPath
-		int idx_next_2 = (idx_cur + 2) % numNodesInPath
+		int idx_next = ( idx_cur + 1 ) % numNodesInPath
+		int idx_next_2 = ( idx_cur + 2 ) % numNodesInPath
 
 		// Up until second to last, get tangent of next node
-		if ( idx_next < (numNodesInPath - 1) )
+		if ( idx_next < ( numNodesInPath - 1 ) )
 		{
 			nodeTangents.append( GetBezierNodeTangent( path[ idx_next ], path[ idx_cur ], path[ idx_next_2 ] ) )
 
@@ -1149,40 +1139,47 @@ array< vector > function GetBezierOfPath( array< vector > path, int numSegments,
 			nodeTangents.append( lastTangent )
 		}
 
-		array< vector > bezierPoints = GetAllPointsOnBezier( [ path[ idx_cur ], path[ idx_cur ] - nodeTangents[ idx_cur ], path[ idx_next ] + nodeTangents[ idx_next ], path[ idx_next ] ], numSegments, debugTime )
+		array<vector> bezierPoints = GetAllPointsOnBezier(
+			[ path[ idx_cur ], path[ idx_cur ] - nodeTangents[ idx_cur ], path[ idx_next ] + nodeTangents[ idx_next ], path[ idx_next ] ],
+			numSegments,
+			debugTime
+		)
 
 		// This set of points includes the start and end point. Remove the end point, so that when it's all stitched together there are no duplicates.
 		vector endPoint = bezierPoints.pop()
 		bezierPath.extend( bezierPoints )
 
 		// If it's the end of the path, leave on the end node.
-		if ( idx_cur >= (numNodesInPath - 2) )
+		if ( idx_cur >= ( numNodesInPath - 2 ) )
 			bezierPath.append( endPoint )
 	}
 
 	return bezierPath
 }
 
-array< vector > function GetBezierOfPathLoop( array< vector > path, int numSegments )
+array<vector> function GetBezierOfPathLoop( array<vector> path, int numSegments )
 {
 	int numNodesInPath = path.len()
-	int idx_cur        = 0
-	array< vector > nodeTangents
-	array< vector > bezierPath
+	int idx_cur = 0
+	array<vector> nodeTangents
+	array<vector> bezierPath
 
-	nodeTangents.append( GetBezierNodeTangent( path[ 0 ], path[ (numNodesInPath - 1) ], path[ 1 ] ) )
+	nodeTangents.append( GetBezierNodeTangent( path[ 0 ], path[ ( numNodesInPath - 1 ) ], path[ 1 ] ) )
 	for ( ; idx_cur < numNodesInPath; idx_cur++ )
 	{
-		int idx_next   = (idx_cur + 1) % numNodesInPath
-		int idx_next_2 = (idx_cur + 2) % numNodesInPath
+		int idx_next = ( idx_cur + 1 ) % numNodesInPath
+		int idx_next_2 = ( idx_cur + 2 ) % numNodesInPath
 
 		//
-		if ( idx_cur < (numNodesInPath - 1) )
+		if ( idx_cur < ( numNodesInPath - 1 ) )
 		{
 			nodeTangents.append( GetBezierNodeTangent( path[ idx_next ], path[ idx_cur ], path[ idx_next_2 ] ) )
 		}
 
-		array< vector > bezierPoints = GetAllPointsOnBezier( [ path[ idx_cur ], path[ idx_cur ] - nodeTangents[ idx_cur ], path[ idx_next ] + nodeTangents[ idx_next ], path[ idx_next ] ], numSegments )
+		array<vector> bezierPoints = GetAllPointsOnBezier(
+			[ path[ idx_cur ], path[ idx_cur ] - nodeTangents[ idx_cur ], path[ idx_next ] + nodeTangents[ idx_next ], path[ idx_next ] ],
+			numSegments
+		)
 		//
 		bezierPoints.pop()
 		bezierPath.extend( bezierPoints )
@@ -1195,13 +1192,13 @@ array< vector > function GetBezierOfPathLoop( array< vector > path, int numSegme
 //
 vector function GetBezierNodeTangent( vector nodePos, vector predecessorPos, vector successorPos )
 {
-	vector preToNode       = nodePos - predecessorPos
+	vector preToNode = nodePos - predecessorPos
 	vector nodeToSuccessor = successorPos - nodePos
 
-	float preToNodeLen       = Distance( nodePos, predecessorPos )
+	float preToNodeLen = Distance( nodePos, predecessorPos )
 	float nodeToSuccessorLen = Distance( successorPos, nodePos )
 
-	vector preToNodeNorm       = preToNode / preToNodeLen
+	vector preToNodeNorm = preToNode / preToNodeLen
 	vector nodeToSuccessorNorm = nodeToSuccessor / nodeToSuccessorLen
 
 	float angleToBisect = acos( DotProduct( preToNodeNorm, nodeToSuccessorNorm ) )
@@ -1221,7 +1218,6 @@ vector function GetBezierNodeTangent( vector nodePos, vector predecessorPos, vec
 	//
 	return tangentDir * tangentDist
 }
-
 
 bool function GetDoomedState( entity ent )
 {
@@ -1254,7 +1250,6 @@ bool function CoreAvailableDuringDoomState()
 	return true
 }
 
-
 bool function HasAntiTitanWeapon( entity guy )
 {
 	foreach ( weapon in guy.GetMainWeapons() )
@@ -1264,7 +1259,6 @@ bool function HasAntiTitanWeapon( entity guy )
 	}
 	return false
 }
-
 
 float function GetTitanCoreActiveTime( entity player )
 {
@@ -1280,7 +1274,6 @@ float function GetTitanCoreActiveTime( entity player )
 	return GetTitanCoreDurationFromWeapon( weapon )
 }
 
-
 float function GetTitanCoreChargeTime( entity player )
 {
 	entity weapon = player.GetOffhandWeapon( OFFHAND_EQUIPMENT )
@@ -1295,18 +1288,15 @@ float function GetTitanCoreChargeTime( entity player )
 	return GetTitanCoreChargeTimeFromWeapon( weapon )
 }
 
-
 float function GetTitanCoreChargeTimeFromWeapon( entity weapon )
 {
 	return expect float( weapon.GetWeaponInfoFileKeyField( "chargeup_time" ) )
 }
 
-
 float function GetTitanCoreBuildTimeFromWeapon( entity weapon )
 {
 	return weapon.GetWeaponSettingFloat( eWeaponVar.core_build_time )
 }
-
 
 float function GetTitanCoreDurationFromWeapon( entity weapon )
 {
@@ -1316,7 +1306,6 @@ float function GetTitanCoreDurationFromWeapon( entity weapon )
 
 	return coreDuration
 }
-
 
 float function GetCoreBuildTime( entity titan )
 {
@@ -1329,11 +1318,10 @@ float function GetCoreBuildTime( entity titan )
 
 	if ( !IsValid( coreWeapon ) )
 	{
-		//printt( "WARNING: tried to set build timer, but core weapon was invalid." )
-		//printt( "titan is alive? " + IsAlive( titan ) )
+		// printt( "WARNING: tried to set build timer, but core weapon was invalid." )
+		// printt( "titan is alive? " + IsAlive( titan ) )
 		return 200.0 // default
 	}
-
 
 	return GetTitanCoreBuildTimeFromWeapon( coreWeapon )
 }
@@ -1413,7 +1401,7 @@ entity function GetOffhand( entity ent, string classname )
 
 bool function IsCloaked( entity ent )
 {
-	return ent.IsCloaked( true ) //pass true to ignore flicker time -
+	return ent.IsCloaked( true ) // pass true to ignore flicker time -
 }
 
 float function TimeSpentInCurrentState()
@@ -1760,13 +1748,17 @@ array<ArrayDistanceEntry> function ArrayDistance2DResultsVector( array<vector> v
 	return allResults
 }
 
-GravityLandData function GetGravityLandData( vector startPos, vector parentVelocity, vector objectVelocity, float timeLimit, bool bDrawPath = false, float bDrawPathDuration = 0.0, array pathColor = [ 255, 255, 0 ] )
+GravityLandData function GetGravityLandData( vector startPos, vector parentVelocity, vector objectVelocity, float timeLimit, bool bDrawPath = false, float bDrawPathDuration = 0.0, array pathColor = [
+	255,
+	255,
+	0
+] )
 {
 	GravityLandData returnData
 
 	Assert( timeLimit > 0 )
 
-	//float MAX_TIME_ELAPSE = 6.0
+	// float MAX_TIME_ELAPSE = 6.0
 	float timeElapsePerTrace = 0.1
 
 	float sv_gravity = 750.0
@@ -1787,7 +1779,7 @@ GravityLandData function GetGravityLandData( vector startPos, vector parentVeloc
 		traceEnd += objectVelocity * timeElapsePerTrace
 		returnData.points.append( traceEnd )
 		if ( bDrawPath )
-			DebugDrawLine( traceStart, traceEnd, pathColor[0], pathColor[1], pathColor[2], false, bDrawPathDuration )
+			DebugDrawLine( traceStart, traceEnd, pathColor[ 0 ], pathColor[ 1 ], pathColor[ 2 ], false, bDrawPathDuration )
 
 		traceFrac = TraceLineSimple( traceStart, traceEnd, null )
 		traceCount++
@@ -1805,14 +1797,14 @@ GravityLandData function GetGravityLandData( vector startPos, vector parentVeloc
 
 float function GetPulseFrac( rate = 1, startTime = 0 )
 {
-	return (1 - cos( ( Time() - startTime ) * (rate * (2*PI)) )) / 2
+	return ( 1 - cos( ( Time() - startTime ) * ( rate * ( 2 * PI ) ) ) ) / 2
 }
 
 bool function IsPetTitan( entity titan )
 {
 	Assert( titan.IsTitan() )
 
-	return titan.GetTitanSoul().GetBossPlayer()	!= null
+	return titan.GetTitanSoul().GetBossPlayer() != null
 }
 
 vector function StringToVector( string vecString, string delimiter = " " )
@@ -1821,16 +1813,15 @@ vector function StringToVector( string vecString, string delimiter = " " )
 
 	Assert( tokens.len() >= 3 )
 
-	return <float( tokens[0] ), float( tokens[1] ), float( tokens[2] )>
+	return < float( tokens[ 0 ] ), float( tokens[ 1 ] ), float( tokens[ 2 ] ) >
 }
-
 
 float function GetShieldHealthFrac( entity ent )
 {
 	if ( !IsAlive( ent ) )
 		return 0.0
 
-	int shieldHealth    = ent.GetShieldHealth()
+	int shieldHealth = ent.GetShieldHealth()
 	int shieldMaxHealth = ent.GetShieldHealthMax()
 
 	if ( shieldMaxHealth == 0 )
@@ -1839,13 +1830,12 @@ float function GetShieldHealthFrac( entity ent )
 	return float( shieldHealth ) / float( shieldMaxHealth )
 }
 
-
 float function GetShieldHealthFracBeforeDamage( entity ent, int damage )
 {
 	if ( !IsAlive( ent ) )
 		return 0.0
 
-	int shieldHealth    = ent.GetShieldHealth() + damage
+	int shieldHealth = ent.GetShieldHealth() + damage
 	int shieldMaxHealth = ent.GetShieldHealthMax()
 
 	Assert( shieldHealth <= shieldMaxHealth )
@@ -1858,7 +1848,6 @@ float function GetShieldHealthFracBeforeDamage( entity ent, int damage )
 	return float( shieldHealth ) / float( shieldMaxHealth )
 }
 
-
 vector function HackGetDeltaToRef( vector origin, vector angles, entity ent, string anim )
 {
 	AnimRefPoint animStartPos = ent.Anim_GetStartForRefPoint( anim, origin, angles )
@@ -1867,20 +1856,19 @@ vector function HackGetDeltaToRef( vector origin, vector angles, entity ent, str
 	return origin + delta
 }
 
-
 vector function HackGetDeltaToRefOnPlane( vector origin, vector angles, entity ent, string anim, vector up )
 {
 	AnimRefPoint animStartPos = ent.Anim_GetStartForRefPoint( anim, origin, angles )
 
-	vector delta 		= origin - animStartPos.origin
-	vector nDelta 		= Normalize( delta )
-	vector xProd 		= CrossProduct( nDelta, up )
-	vector G 			= CrossProduct( up, xProd )
-	vector planarDelta 	= G * DotProduct( delta, G )
-	vector P 			= origin + planarDelta
+	vector delta = origin - animStartPos.origin
+	vector nDelta = Normalize( delta )
+	vector xProd = CrossProduct( nDelta, up )
+	vector G = CrossProduct( up, xProd )
+	vector planarDelta = G * DotProduct( delta, G )
+	vector P = origin + planarDelta
 
-	//DebugDrawLine( origin + delta, origin, 255, 0, 0, true, 1.0 )
-	//DebugDrawLine( P, origin, 0,255, 100, true, 1.0 )
+	// DebugDrawLine( origin + delta, origin, 255, 0, 0, true, 1.0 )
+	// DebugDrawLine( P, origin, 0,255, 100, true, 1.0 )
 
 	return P
 }
@@ -1899,7 +1887,7 @@ Point function HackGetPointToRef( vector origin, vector angles, entity ent, stri
 TraceResults function GetViewTrace( entity ent )
 {
 	vector traceStart = ent.EyePosition()
-	vector traceEnd = traceStart + (ent.GetPlayerOrNPCViewVector() * 56756) // longest possible trace given our map size limits
+	vector traceEnd = traceStart + ( ent.GetPlayerOrNPCViewVector() * 56756 ) // longest possible trace given our map size limits
 	array<entity> ignoreEnts = [ ent ]
 
 	return TraceLine( traceStart, traceEnd, ignoreEnts, TRACE_MASK_SHOT, TRACE_COLLISION_GROUP_NONE )
@@ -1951,13 +1939,13 @@ array<entity> function GetSortedPlayers( IntFromEntityCompare compareFunc, int t
 // Sorts by kills and resolves ties in this order: kills, deaths, damage
 int function CompareKills( entity a, entity b )
 {
-	if( !IsValid( a ) || !IsValid( b ) )
+	if ( !IsValid( a ) || !IsValid( b ) )
 		return 0
-	
+
 	int aVal
 	int bVal
-	
-	if( Playlist() == ePlaylists.fs_scenarios )
+
+	if ( Playlist() == ePlaylists.fs_scenarios )
 	{
 		aVal = a.GetPlayerNetInt( "FS_Scenarios_PlayerScore" )
 		bVal = b.GetPlayerNetInt( "FS_Scenarios_PlayerScore" )
@@ -1974,11 +1962,11 @@ int function CompareKills( entity a, entity b )
 			return 1
 		else if ( aVal < bVal )
 			return -1
-		
+
 		return 0
 	}
 
-	if( Gamemode() == eGamemodes.fs_snd )
+	if ( Gamemode() == eGamemodes.fs_snd )
 	{
 		aVal = a.GetPlayerNetInt( "defused" )
 		bVal = b.GetPlayerNetInt( "defused" )
@@ -1995,11 +1983,11 @@ int function CompareKills( entity a, entity b )
 			return 1
 		else if ( aVal < bVal )
 			return -1
-		
+
 		return 0
 	}
 
-	if( Gamemode() == eGamemodes.CUSTOM_CTF )
+	if ( Gamemode() == eGamemodes.CUSTOM_CTF )
 	{
 		aVal = a.GetPlayerNetInt( "captures" )
 		bVal = b.GetPlayerNetInt( "captures" )
@@ -2016,11 +2004,11 @@ int function CompareKills( entity a, entity b )
 			return 1
 		else if ( aVal < bVal )
 			return -1
-		
+
 		return 0
 	}
 
-	if( Playlist() == ePlaylists.fs_dm_oddball || Playlist() == ePlaylists.fs_haloMod_oddball )
+	if ( Playlist() == ePlaylists.fs_dm_oddball || Playlist() == ePlaylists.fs_haloMod_oddball )
 	{
 		aVal = a.GetPlayerNetInt( "oddball_ballHeldTime" )
 		bVal = b.GetPlayerNetInt( "oddball_ballHeldTime" )
@@ -2044,7 +2032,7 @@ int function CompareKills( entity a, entity b )
 	else if ( aVal < bVal )
 		return -1
 
-	if( Playlist() == ePlaylists.fs_dm_oddball || Playlist() == ePlaylists.fs_haloMod_oddball )
+	if ( Playlist() == ePlaylists.fs_dm_oddball || Playlist() == ePlaylists.fs_haloMod_oddball )
 	{
 		aVal = a.GetPlayerNetInt( "kills" )
 		bVal = b.GetPlayerNetInt( "kills" )
@@ -2063,17 +2051,17 @@ int function CompareKills( entity a, entity b )
 	// bVal = b.GetPlayerGameStat( PGS_TITAN_KILLS )
 
 	// if ( aVal < bVal )
-		// return 1
+	// return 1
 	// else if ( aVal > bVal )
-		// return -1
+	// return -1
 
 	// aVal = a.GetPlayerGameStat( PGS_ASSISTS )
 	// bVal = b.GetPlayerGameStat( PGS_ASSISTS )
 
 	// if ( aVal < bVal )
-		// return 1
+	// return 1
 	// else if ( aVal > bVal )
-		// return -1
+	// return -1
 
 	return 0
 }
@@ -2496,7 +2484,7 @@ int function CompareTeamScore( int teamA, int teamB )
 	else if ( aVal > bVal )
 		return -1
 
-	//If scores are the same, tie break by numerical value of the team.
+	// If scores are the same, tie break by numerical value of the team.
 	if ( teamA < teamB )
 		return 1
 	else
@@ -2517,7 +2505,7 @@ int function GameScore_GetScore( int team )
 
 bool function TitanEjectIsDisabled()
 {
-	return (GetGlobalNetBool( "titanEjectEnabled" ) == false)
+	return ( GetGlobalNetBool( "titanEjectEnabled" ) == false )
 }
 
 bool function IsHitEffectiveVsTitan( entity victim, int damageType )
@@ -2616,7 +2604,7 @@ array<vector> function VectorArrayWithin( array<vector> Array, vector origin, fl
 
 string function GetTitanChassis( entity titan )
 {
-	if ( !("titanChassis" in titan.s ) )
+	if ( !( "titanChassis" in titan.s ) )
 	{
 		Assert( HasSoul( titan ) )
 
@@ -2630,8 +2618,8 @@ string function GetTitanChassis( entity titan )
 vector function ClampVectorToCube( vector vecStart, vector vec, vector cubeOrigin, float cubeSize )
 {
 	float halfCubeSize = cubeSize * 0.5
-	vector cubeMins = <-halfCubeSize, -halfCubeSize, -halfCubeSize>
-	vector cubeMaxs = <halfCubeSize, halfCubeSize, halfCubeSize>
+	vector cubeMins = < -halfCubeSize, -halfCubeSize, -halfCubeSize >
+	vector cubeMaxs = < halfCubeSize, halfCubeSize, halfCubeSize >
 
 	return ClampVectorToBox( vecStart, vec, cubeOrigin, cubeMins, cubeMaxs )
 }
@@ -2653,7 +2641,7 @@ vector function ClampVectorToBox( vector vecStart, vector vec, vector cubeOrigin
 
 vector function ClampAnglesToAngles( vector angles, vector anglesMin, vector anglesMax )
 {
-	vector clampedAngles = <0, 0, 0>
+	vector clampedAngles = < 0, 0, 0 >
 
 	clampedAngles.x = GraphCapped( angles.x, anglesMin.x, anglesMax.x, anglesMin.x, anglesMax.x )
 	clampedAngles.y = GraphCapped( angles.y, anglesMin.y, anglesMax.y, anglesMin.y, anglesMax.y )
@@ -2731,7 +2719,6 @@ float function AngleDiff( float ang, float targetAng )
 	return delta
 }
 
-
 float function ClampAngle( float ang )
 {
 	while ( ang > 360 )
@@ -2758,13 +2745,13 @@ vector function ClampAngles( vector ang )
 
 vector function ShortestRotation( vector ang, vector targetAng )
 {
-	return <AngleDiff( ang.x, targetAng.x ), AngleDiff( ang.y, targetAng.y ), AngleDiff( ang.z, targetAng.z )>
+	return < AngleDiff( ang.x, targetAng.x ), AngleDiff( ang.y, targetAng.y ), AngleDiff( ang.z, targetAng.z ) >
 }
 
 vector function GetAverageOriginOfEnts( array<entity> ents )
 {
 	Assert( ents.len() > 0, "Can not get average origin of empty ent array." )
-	vector averageOrigin = <0,0,0>
+	vector averageOrigin = < 0, 0, 0 >
 	int originCount = 0
 
 	foreach ( entity ent in ents )
@@ -2803,7 +2790,7 @@ int function GetWinningTeam()
 		else
 			currentScore = GameRules_GetTeamScore( playerTeam )
 
-		if ( currentScore == maxScore) //Treat multiple teams as having the same score as no team winning
+		if ( currentScore == maxScore ) // Treat multiple teams as having the same score as no team winning
 			winningTeam = TEAM_UNASSIGNED
 
 		if ( currentScore > maxScore )
@@ -2829,7 +2816,7 @@ vector function SkyboxToWorldPosition( vector positionInSkybox, float skyboxScal
 	Assert( skyboxScale > 0 )
 	Assert( "skyboxCamOrigin" in level )
 
-	vector position = <0,0,0>
+	vector position = < 0, 0, 0 >
 	vector skyOrigin = expect vector( level.skyboxCamOrigin )
 
 	#if CLIENT
@@ -2841,13 +2828,13 @@ vector function SkyboxToWorldPosition( vector positionInSkybox, float skyboxScal
 			Assert( localViewPlayer )
 			vector localViewPlayerOrg = localViewPlayer.GetOrigin()
 
-			position = localViewPlayerOrg + ClampVectorToCube( localViewPlayerOrg, position - localViewPlayerOrg, <0,0,0>, 32000.0 )
+			position = localViewPlayerOrg + ClampVectorToCube( localViewPlayerOrg, position - localViewPlayerOrg, < 0, 0, 0 >, 32000.0 )
 		}
 	#else
 		position = ( positionInSkybox - skyOrigin ) * ( 1.0 / skyboxScale )
 
 		if ( clamp )
-			position = ClampVectorToCube( <0,0,0>, position, <0,0,0>, 32000.0 )
+			position = ClampVectorToCube( < 0, 0, 0 >, position, < 0, 0, 0 >, 32000.0 )
 	#endif // CLIENT
 
 	return position
@@ -2891,12 +2878,10 @@ bool function IsMatchOver()
 	return false
 }
 
-
 bool function IsRoundBased()
 {
 	return expect bool( level.nv.roundBased )
 }
-
 
 int function GetRoundsPlayed()
 {
@@ -2915,7 +2900,7 @@ void function __WarpInEffectShared( vector origin, vector angles, string sfx, fl
 	if ( preWaitOverride >= 0.0 )
 		wait preWaitOverride
 	else
-		wait preWait  //this needs to go and the const for warpin fx time needs to change - but not this game - the intro system is too dependent on it
+		wait preWait // this needs to go and the const for warpin fx time needs to change - but not this game - the intro system is too dependent on it
 
 	#if CLIENT
 		int fxIndex = GetParticleSystemIndex( FX_GUNSHIP_CRASH_EXPLOSION_ENTRANCE )
@@ -2927,7 +2912,7 @@ void function __WarpInEffectShared( vector origin, vector angles, string sfx, fl
 		if ( IsValid( vehicle ) )
 		{
 			fx.RemoveFromAllRealms()
-			fx.AddToOtherEntitysRealms( expect entity ( vehicle ) )
+			fx.AddToOtherEntitysRealms( expect entity( vehicle ) )
 		}
 	#endif //
 
@@ -2949,7 +2934,7 @@ void function __WarpInDropPodEffectShared( vector origin, vector angles, string 
 	if ( preWaitOverride >= 0.0 )
 		wait preWaitOverride
 	else
-		wait preWait  //this needs to go and the const for warpin fx time needs to change - but not this game - the intro system is too dependent on it
+		wait preWait // this needs to go and the const for warpin fx time needs to change - but not this game - the intro system is too dependent on it
 
 	#if CLIENT
 		int fxIndex = GetParticleSystemIndex( FX_GUNSHIP_CRASH_EXPLOSION )
@@ -2961,7 +2946,7 @@ void function __WarpInDropPodEffectShared( vector origin, vector angles, string 
 		if ( IsValid( vehicle ) )
 		{
 			fx.RemoveFromAllRealms()
-			fx.AddToOtherEntitysRealms( expect entity ( vehicle ) )
+			fx.AddToOtherEntitysRealms( expect entity( vehicle ) )
 		}
 	#endif //
 
@@ -2973,7 +2958,7 @@ void function __WarpInDropPodEffectShared( vector origin, vector angles, string 
 
 void function __WarpOutEffectShared( entity dropship )
 {
-	int attach    = dropship.LookupAttachment( "origin" )
+	int attach = dropship.LookupAttachment( "origin" )
 	vector origin = dropship.GetAttachmentOrigin( attach )
 	vector angles = dropship.GetAttachmentAngles( attach )
 
@@ -2994,13 +2979,12 @@ void function __WarpOutEffectShared( entity dropship )
 	EmitSoundAtPosition( TEAM_UNASSIGNED, origin, "dropship_warpout" )
 }
 
-
 bool function IsSwitchSidesBased()
 {
-	return (level.nv.switchedSides != null)
+	return ( level.nv.switchedSides != null )
 }
 
-int function HasSwitchedSides() //This returns an int instead of a bool! Should rewrite
+int function HasSwitchedSides() // This returns an int instead of a bool! Should rewrite
 {
 	return expect int( level.nv.switchedSides )
 }
@@ -3011,9 +2995,9 @@ bool function IsFirstRoundAfterSwitchingSides()
 		return false
 
 	if ( IsRoundBased() )
-		return  level.nv.switchedSides > 0 && GetRoundsPlayed() == level.nv.switchedSides
+		return level.nv.switchedSides > 0 && GetRoundsPlayed() == level.nv.switchedSides
 	else
-		return  level.nv.switchedSides > 0
+		return level.nv.switchedSides > 0
 
 	unreachable
 }
@@ -3033,25 +3017,25 @@ void function CamBlendFov( entity cam, float oldFov, float newFov, float transTi
 	{
 		float interp = Interpolate( startTime, endTime - startTime, transAccel, transDecel )
 		cam.SetFOV( GraphCapped( interp, 0.0, 1.0, oldFov, newFov ) )
-		wait( 0.0 )
+		wait ( 0.0 )
 		currentTime = Time()
 	}
 }
 
-void function CamFollowEnt( entity cam, entity ent, float duration, vector offset = <0,0,0>, string attachment = "", bool isInSkybox = false )
+void function CamFollowEnt( entity cam, entity ent, float duration, vector offset = < 0, 0, 0 >, string attachment = "", bool isInSkybox = false )
 {
 	if ( !IsValid( cam ) )
 		return
 
 	cam.EndSignal( "OnDestroy" )
 
-	vector camOrg = <0,0,0>
+	vector camOrg = < 0, 0, 0 >
 
-	vector targetPos = <0,0,0>
+	vector targetPos = < 0, 0, 0 >
 	float currentTime = Time()
 	float startTime = currentTime
 	float endTime = startTime + duration
-	vector diff = <0,0,0>
+	vector diff = < 0, 0, 0 >
 	int attachID = ent.LookupAttachment( attachment )
 
 	while ( endTime > currentTime )
@@ -3069,7 +3053,7 @@ void function CamFollowEnt( entity cam, entity ent, float duration, vector offse
 
 		cam.SetAngles( VectorToAngles( diff ) )
 
-		wait( 0.0 )
+		wait ( 0.0 )
 
 		currentTime = Time()
 	}
@@ -3085,7 +3069,7 @@ void function CamFacePos( entity cam, vector pos, float duration )
 	float currentTime = Time()
 	float startTime = currentTime
 	float endTime = startTime + duration
-	vector diff = <0,0,0>
+	vector diff = < 0, 0, 0 >
 
 	while ( endTime > currentTime )
 	{
@@ -3093,7 +3077,7 @@ void function CamFacePos( entity cam, vector pos, float duration )
 
 		cam.SetAngles( VectorToAngles( diff ) )
 
-		wait( 0.0 )
+		wait ( 0.0 )
 
 		currentTime = Time()
 	}
@@ -3123,7 +3107,7 @@ void function CamBlendFromFollowToAng( entity cam, entity ent, vector endAng, fl
 
 		cam.SetAngles( newAngs )
 
-		wait( 0.0 )
+		wait ( 0.0 )
 
 		currentTime = Time()
 	}
@@ -3149,7 +3133,7 @@ void function CamBlendFromPosToPos( entity cam, vector startPos, vector endPos, 
 
 		cam.SetOrigin( newAngs )
 
-		wait( 0.0 )
+		wait ( 0.0 )
 
 		currentTime = Time()
 	}
@@ -3174,7 +3158,7 @@ void function CamBlendFromAngToAng( entity cam, vector startAng, vector endAng, 
 
 		cam.SetAngles( newAngs )
 
-		wait( 0.0 )
+		wait ( 0.0 )
 
 		currentTime = Time()
 	}
@@ -3196,7 +3180,7 @@ bool function HasBitMask( int bitsExisting, int bitsToCheck )
 	return bitsCommon == bitsToCheck
 }
 
-float function GetDeathCamLength( )
+float function GetDeathCamLength()
 {
 	if ( GetGameState() < eGameState.Playing )
 		return DEATHCAM_TIME_SHORT
@@ -3239,21 +3223,21 @@ bool function EntHasModelSet( entity ent )
 }
 
 #if SERVER
-void function AddCallback_OnUseEntity_ServerOnly( entity ent, void functionref( entity, entity, int ) callbackFunc )
-{
-	//ent.SetPredictedUse( false )
-	ent.e.onUseEntityCallbacks.append( callbackFunc )
-}
+	void function AddCallback_OnUseEntity_ServerOnly( entity ent, void functionref( entity, entity, int ) callbackFunc )
+	{
+		// ent.SetPredictedUse( false )
+		ent.e.onUseEntityCallbacks.append( callbackFunc )
+	}
 #endif
 
 #if SERVER
-void function RemoveCallback_OnUseEntity_ServerOnly( entity ent, void functionref( entity, entity, int ) callbackFunc )
-{
-	int ornull funcPos = ent.e.onUseEntityCallbacks.find( callbackFunc )
-	Assert( funcPos != -1, "Cannot remove " + string( callbackFunc ) + " that was not added to entity" )
-	ent.e.onUseEntityCallbacks.remove( expect int( funcPos ) )
+	void function RemoveCallback_OnUseEntity_ServerOnly( entity ent, void functionref( entity, entity, int ) callbackFunc )
+	{
+		int ornull funcPos = ent.e.onUseEntityCallbacks.find( callbackFunc )
+		Assert( funcPos != -1, "Cannot remove " + string( callbackFunc ) + " that was not added to entity" )
+		ent.e.onUseEntityCallbacks.remove( expect int( funcPos ) )
 		ent.SetPredictedUse( true )
-}
+	}
 #endif
 
 void function AddCallback_OnUseEntity_ClientServer( entity ent, void functionref( entity, entity, int ) callbackFunc )
@@ -3334,52 +3318,50 @@ bool function PointIsWithinBounds( vector point, vector mins, vector maxs )
 	Assert( mins.y < maxs.y )
 	Assert( mins.z < maxs.z )
 
-	return ( ( point.z >= mins.z && point.z <= maxs.z ) &&
-					( point.x >= mins.x && point.x <= maxs.x ) &&
-					( point.y >= mins.y && point.y <= maxs.y ) )
+	return ( ( point.z >= mins.z && point.z <= maxs.z ) && ( point.x >= mins.x && point.x <= maxs.x ) && ( point.y >= mins.y && point.y <= maxs.y ) )
 }
 
 vector ornull function IntersectRayAABB( vector rayStartIn, vector rayDirIn, vector minsIn, vector maxsIn )
 {
-	float[3] rayStart
-	rayStart[0] = rayStartIn.x
-	rayStart[1] = rayStartIn.y
-	rayStart[2] = rayStartIn.z
-	float[3] rayDir
-	rayDir[0] = rayDirIn.x
-	rayDir[1] = rayDirIn.y
-	rayDir[2] = rayDirIn.z
-	float[3] mins
-	mins[0] = minsIn.x
-	mins[1] = minsIn.y
-	mins[2] = minsIn.z
-	float[3] maxs
-	maxs[0] = maxsIn.x
-	maxs[1] = maxsIn.y
-	maxs[2] = maxsIn.z
+	float[ 3 ] rayStart
+	rayStart[ 0 ] = rayStartIn.x
+	rayStart[ 1 ] = rayStartIn.y
+	rayStart[ 2 ] = rayStartIn.z
+	float[ 3 ] rayDir
+	rayDir[ 0 ] = rayDirIn.x
+	rayDir[ 1 ] = rayDirIn.y
+	rayDir[ 2 ] = rayDirIn.z
+	float[ 3 ] mins
+	mins[ 0 ] = minsIn.x
+	mins[ 1 ] = minsIn.y
+	mins[ 2 ] = minsIn.z
+	float[ 3 ] maxs
+	maxs[ 0 ] = maxsIn.x
+	maxs[ 1 ] = maxsIn.y
+	maxs[ 2 ] = maxsIn.z
 
-	float[3] hit
+	float[ 3 ] hit
 	bool inside = true
-	float[3] quadrant
-	float[3] candidatePlane
-	float[3] maxT
-	for ( int dim = 0; dim < 3; dim ++ )
+	float[ 3 ] quadrant
+	float[ 3 ] candidatePlane
+	float[ 3 ] maxT
+	for ( int dim = 0; dim < 3; dim++ )
 	{
-		if ( rayStart[dim] < mins[dim] )
+		if ( rayStart[ dim ] < mins[ dim ] )
 		{
-			quadrant[dim] = -1
-			candidatePlane[dim] = mins[dim]
+			quadrant[ dim ] = -1
+			candidatePlane[ dim ] = mins[ dim ]
 			inside = false
 		}
-		else if ( rayStart[dim] > maxs[dim] )
+		else if ( rayStart[ dim ] > maxs[ dim ] )
 		{
-			quadrant[dim] = 1
-			candidatePlane[dim] = maxs[dim]
+			quadrant[ dim ] = 1
+			candidatePlane[ dim ] = maxs[ dim ]
 			inside = false
 		}
 		else
 		{
-			quadrant[dim] = 0
+			quadrant[ dim ] = 0
 		}
 	}
 
@@ -3388,48 +3370,47 @@ vector ornull function IntersectRayAABB( vector rayStartIn, vector rayDirIn, vec
 		return rayStartIn
 	}
 
-	for ( int dim = 0; dim < 3; dim ++ )
+	for ( int dim = 0; dim < 3; dim++ )
 	{
-		if ( quadrant[dim] != 0 && (rayDir[dim] < -0.00001 || rayDir[dim] > 0.00001) )
+		if ( quadrant[ dim ] != 0 && ( rayDir[ dim ] < -0.00001 || rayDir[ dim ] > 0.00001 ) )
 		{
-			maxT[dim] = (candidatePlane[dim] - rayStart[dim]) / rayDir[dim]
+			maxT[ dim ] = ( candidatePlane[ dim ] - rayStart[ dim ] ) / rayDir[ dim ]
 		}
 		else
 		{
-			maxT[dim] = -1.0
+			maxT[ dim ] = -1.0
 		}
 	}
 
 	int whichPlane = 0
-	for ( int dim = 0; dim < 3; dim ++ )
+	for ( int dim = 0; dim < 3; dim++ )
 	{
-		if ( maxT[whichPlane] < maxT[dim] )
+		if ( maxT[ whichPlane ] < maxT[ dim ] )
 			whichPlane = dim
 	}
 
-	if ( maxT[whichPlane] < 0.0 )
+	if ( maxT[ whichPlane ] < 0.0 )
 		return null
 
-	for ( int dim = 0; dim < 3; dim ++ )
+	for ( int dim = 0; dim < 3; dim++ )
 	{
 		if ( whichPlane != dim )
 		{
-			hit[dim] = rayStart[dim] + maxT[whichPlane] * rayDir[dim]
-			if ( hit[dim] < mins[dim] || hit[dim] > maxs[dim] )
+			hit[ dim ] = rayStart[ dim ] + maxT[ whichPlane ] * rayDir[ dim ]
+			if ( hit[ dim ] < mins[ dim ] || hit[ dim ] > maxs[ dim ] )
 				return null
 		}
 		else
 		{
-			hit[dim] = candidatePlane[dim]
+			hit[ dim ] = candidatePlane[ dim ]
 		}
 	}
-	return <hit[0], hit[1], hit[2]>
+	return < hit[ 0 ], hit[ 1 ], hit[ 2 ] >
 }
-
 
 int function GetSpStartIndex()
 {
-	//HACK -> this should use some other code driven thing, not GetBugReproNum
+	// HACK -> this should use some other code driven thing, not GetBugReproNum
 	int index = GetBugReproNum()
 
 	if ( index < 0 )
@@ -3513,7 +3494,6 @@ entity function InflictorOwner( entity inflictor )
 	return inflictor
 }
 
-
 bool function IsPlayerControlledSpectre( entity ent )
 {
 	return ent.GetNetworkedClassName() == "npc_spectre" && ent.GetBossPlayer() != null
@@ -3536,7 +3516,10 @@ bool function TitanShieldRegenEnabled()
 
 bool function DoomStateDisabled()
 {
-	return ( GetCurrentPlaylistVarString( "titan_doomstate_variation", "default" ) == "disabled" || GetCurrentPlaylistVarString( "titan_doomstate_variation", "default" ) == "lastsegment" )
+	return (
+		GetCurrentPlaylistVarString( "titan_doomstate_variation", "default" ) == "disabled" ||
+			GetCurrentPlaylistVarString( "titan_doomstate_variation", "default" ) == "lastsegment"
+	)
 }
 
 bool function NoWeaponDoomState()
@@ -3593,28 +3576,28 @@ string function GetPlayerVoice( entity player )
 void function SetTeam( entity ent, int team )
 {
 	int oldTeam = ent.GetTeam()
-	
+
 	#if DEVELOPER
-	if( ent.IsPlayer() )
-		printw( "TEAMING - ASSIGNING TEAM TO PLAYER", ent, "NEW", team, "OLD", oldTeam )
+		if ( ent.IsPlayer() )
+			printw( "TEAMING - ASSIGNING TEAM TO PLAYER", ent, "NEW", team, "OLD", oldTeam )
 	#endif
-	
+
 	ent.Code_SetTeam( team )
 
 	#if SERVER
-		if( ent.IsPlayer() )
+		if ( ent.IsPlayer() )
 		{
-			if( team != oldTeam )
+			if ( team != oldTeam )
 				AssignTeamIndexToPlayer( ent )
-			
+
 			foreach ( player in GetPlayerArrayOfTeam( oldTeam ) )
 			{
-				if( IsValid( player ) && player.p.isConnected )
+				if ( IsValid( player ) && player.p.isConnected )
 					Remote_CallFunction_ByRef( player, "UpdateRUITest" )
 			}
 			foreach ( player in GetPlayerArrayOfTeam( team ) )
 			{
-				if( IsValid( player ) && player.p.isConnected )
+				if ( IsValid( player ) && player.p.isConnected )
 					Remote_CallFunction_ByRef( player, "UpdateRUITest" )
 			}
 		}
@@ -3725,7 +3708,7 @@ vector function GetMedianOriginOfEntities( array<entity> ents )
 vector function GetMedianOrigin( array<vector> origins )
 {
 	if ( origins.len() == 1 )
-		return origins[0]
+		return origins[ 0 ]
 
 	vector median
 
@@ -3788,7 +3771,7 @@ float function GetFractionAlongPath( array<entity> nodes, vector p )
 	float closestDist = 9999
 	for ( int i = 0; i < nodes.len() - 1; i++ )
 	{
-		float dist = GetDistanceSqrFromLineSegment( nodes[i].GetOrigin(), nodes[i + 1].GetOrigin(), p )
+		float dist = GetDistanceSqrFromLineSegment( nodes[ i ].GetOrigin(), nodes[ i + 1 ].GetOrigin(), p )
 		if ( closestSegment < 0 || dist < closestDist )
 		{
 			closestSegment = i
@@ -3802,14 +3785,14 @@ float function GetFractionAlongPath( array<entity> nodes, vector p )
 	float distTraveled = 0.0
 	for ( int i = 0; i < closestSegment; i++ )
 	{
-		//DebugDrawLine( nodes[i].GetOrigin(), nodes[i + 1].GetOrigin(), 255, 255, 0, true, 0.1 )
-		distTraveled += Distance( nodes[i].GetOrigin(), nodes[i+1].GetOrigin() )
+		// DebugDrawLine( nodes[i].GetOrigin(), nodes[i + 1].GetOrigin(), 255, 255, 0, true, 0.1 )
+		distTraveled += Distance( nodes[ i ].GetOrigin(), nodes[ i + 1 ].GetOrigin() )
 	}
 
 	// Add the distance traveled on current segment
-	vector closestPointOnSegment = GetClosestPointOnLineSegment( nodes[closestSegment].GetOrigin(), nodes[closestSegment + 1].GetOrigin(), p )
-	//DebugDrawLine( nodes[closestSegment].GetOrigin(), closestPointOnSegment, 255, 255, 0, true, 0.1 )
-	distTraveled += Distance( nodes[closestSegment].GetOrigin(), closestPointOnSegment )
+	vector closestPointOnSegment = GetClosestPointOnLineSegment( nodes[ closestSegment ].GetOrigin(), nodes[ closestSegment + 1 ].GetOrigin(), p )
+	// DebugDrawLine( nodes[closestSegment].GetOrigin(), closestPointOnSegment, 255, 255, 0, true, 0.1 )
+	distTraveled += Distance( nodes[ closestSegment ].GetOrigin(), closestPointOnSegment )
 
 	return clamp( distTraveled / totalDistance, 0.0, 1.0 )
 }
@@ -3820,40 +3803,38 @@ float function GetPathDistance( array<entity> nodes )
 	for ( int i = 0; i < nodes.len() - 1; i++ )
 	{
 		//
-		totalDist += Distance( nodes[i].GetOrigin(), nodes[i + 1].GetOrigin() )
+		totalDist += Distance( nodes[ i ].GetOrigin(), nodes[ i + 1 ].GetOrigin() )
 	}
 	//
 
 	return totalDist
 }
 
-
 float function GetPathDistance_VectorArray( array<vector> nodes, bool isLoopingPath )
 {
 	float totalDist = 0.0
-	int end_iter    = nodes.len()
-	int numNodes    = end_iter
+	int end_iter = nodes.len()
+	int numNodes = end_iter
 
 	if ( !isLoopingPath )
 		end_iter -= 1
 
 	for ( int i = 0; i < end_iter; i++ )
 	{
-		int idx_next = (i + 1) % numNodes
-		totalDist += Distance( nodes[i], nodes[idx_next] )
+		int idx_next = ( i + 1 ) % numNodes
+		totalDist += Distance( nodes[ i ], nodes[ idx_next ] )
 	}
-	//DebugDrawSphere( nodes[nodes.len() -1].GetOrigin(), 16.0, 255, 0, 0, true, 0.1 )
+	// DebugDrawSphere( nodes[nodes.len() -1].GetOrigin(), 16.0, 255, 0, 0, true, 0.1 )
 
 	return totalDist
 }
-
 
 array<float> function GetPathDistancesFromIdxArray_VectorArray( array<vector> nodes, array<int> distanceIdxArray, bool isLoopingPath )
 {
 	float totalDist = 0.0
 	array<float> results
-	int end_iter    = nodes.len()
-	int numNodes    = end_iter
+	int end_iter = nodes.len()
+	int numNodes = end_iter
 
 	int idx_curDistanceIdx
 	int numRequestedDistances = distanceIdxArray.len()
@@ -3869,12 +3850,11 @@ array<float> function GetPathDistancesFromIdxArray_VectorArray( array<vector> no
 				break
 		}
 
-		int idx_next = (i + 1) % numNodes
-		totalDist += Distance( nodes[i], nodes[idx_next] )
+		int idx_next = ( i + 1 ) % numNodes
+		totalDist += Distance( nodes[ i ], nodes[ idx_next ] )
 	}
 	return results
 }
-
 
 void function WaittillAnimDone( entity animatingEnt )
 {
@@ -3897,7 +3877,7 @@ array<entity> function GetEntityLinkChain( entity startNode )
 	nodes.append( startNode )
 	while ( true )
 	{
-		entity nextNode = nodes[nodes.len() - 1].GetLinkEnt()
+		entity nextNode = nodes[ nodes.len() - 1 ].GetLinkEnt()
 		if ( !IsValid( nextNode ) )
 			break
 		nodes.append( nextNode )
@@ -3912,7 +3892,7 @@ array<entity> function GetEntityLinkLoop( entity startNode )
 	nodes.append( startNode )
 	while ( true )
 	{
-		entity nextNode = nodes[nodes.len() - 1].GetLinkEnt()
+		entity nextNode = nodes[ nodes.len() - 1 ].GetLinkEnt()
 		if ( !IsValid( nextNode ) || nextNode == startNode )
 			break
 		nodes.append( nextNode )
@@ -3933,22 +3913,22 @@ vector function GetPointOnPathForFraction( array<entity> nodes, float frac )
 
 	float totalPathDist = GetPathDistance( nodes )
 	float distRemaining = totalPathDist * frac
-	vector point = nodes[0].GetOrigin()
+	vector point = nodes[ 0 ].GetOrigin()
 
 	for ( int i = 0; i < nodes.len() - 1; i++ )
 	{
-		float segmentDist = Distance( nodes[i].GetOrigin(), nodes[i+1].GetOrigin() )
+		float segmentDist = Distance( nodes[ i ].GetOrigin(), nodes[ i + 1 ].GetOrigin() )
 		if ( segmentDist <= distRemaining )
 		{
 			// Add the whole segment
 			distRemaining -= segmentDist
-			point = nodes[i+1].GetOrigin()
+			point = nodes[ i + 1 ].GetOrigin()
 		}
 		else
 		{
 			// Fraction ends somewhere in this segment
-			vector dirVec = Normalize( nodes[i+1].GetOrigin() - nodes[i].GetOrigin() )
-			point = nodes[i].GetOrigin() + ( dirVec * distRemaining )
+			vector dirVec = Normalize( nodes[ i + 1 ].GetOrigin() - nodes[ i ].GetOrigin() )
+			point = nodes[ i ].GetOrigin() + ( dirVec * distRemaining )
 			distRemaining = 0
 		}
 		if ( distRemaining <= 0 )
@@ -3957,8 +3937,8 @@ vector function GetPointOnPathForFraction( array<entity> nodes, float frac )
 
 	if ( frac > 1.0 && distRemaining > 0 )
 	{
-		vector dirVec = Normalize( nodes[nodes.len() - 1].GetOrigin() - nodes[nodes.len() - 2].GetOrigin() )
-		point = nodes[nodes.len() - 1].GetOrigin() + ( dirVec * distRemaining )
+		vector dirVec = Normalize( nodes[ nodes.len() - 1 ].GetOrigin() - nodes[ nodes.len() - 2 ].GetOrigin() )
+		point = nodes[ nodes.len() - 1 ].GetOrigin() + ( dirVec * distRemaining )
 	}
 
 	return point
@@ -3969,22 +3949,22 @@ vector function GetPointOnPathForFraction_VectorArray( array<vector> nodes, floa
 
 	float totalPathDist = GetPathDistance_VectorArray( nodes, false )
 	float distRemaining = totalPathDist * frac
-	vector point        = nodes[0]
+	vector point = nodes[ 0 ]
 
 	for ( int i = 0; i < nodes.len() - 1; i++ )
 	{
-		float segmentDist = Distance( nodes[i], nodes[i + 1] )
+		float segmentDist = Distance( nodes[ i ], nodes[ i + 1 ] )
 		if ( segmentDist <= distRemaining )
 		{
 			//
 			distRemaining -= segmentDist
-			point = nodes[i + 1]
+			point = nodes[ i + 1 ]
 		}
 		else
 		{
 			//
-			vector dirVec = Normalize( nodes[i + 1] - nodes[i] )
-			point = nodes[i] + (dirVec * distRemaining)
+			vector dirVec = Normalize( nodes[ i + 1 ] - nodes[ i ] )
+			point = nodes[ i ] + ( dirVec * distRemaining )
 			distRemaining = 0
 		}
 		if ( distRemaining <= 0 )
@@ -3993,8 +3973,8 @@ vector function GetPointOnPathForFraction_VectorArray( array<vector> nodes, floa
 
 	if ( frac > 1.0 && distRemaining > 0 )
 	{
-		vector dirVec = Normalize( nodes[nodes.len() - 1] - nodes[nodes.len() - 2] )
-		point = nodes[nodes.len() - 1] + (dirVec * distRemaining)
+		vector dirVec = Normalize( nodes[ nodes.len() - 1 ] - nodes[ nodes.len() - 2 ] )
+		point = nodes[ nodes.len() - 1 ] + ( dirVec * distRemaining )
 	}
 
 	return point
@@ -4004,11 +3984,10 @@ vector function GetPointOnPathForFraction_VectorArray( array<vector> nodes, floa
 //
 array<vector> function GetPointsOnLoopingPathForFraction_Simple( array<vector> path, array<float> fracArray )
 {
-	float totalDist  = GetPathDistance_VectorArray( path, true )
+	float totalDist = GetPathDistance_VectorArray( path, true )
 	int numPathNodes = path.len()
 	return GetPointsOnLoopingPathForFraction( path, totalDist, numPathNodes, fracArray )
 }
-
 
 array<vector> function GetPointsOnLoopingPathForFraction( array<vector> path, float totalPathDist, int numPathNodes, array<float> fracArray )
 {
@@ -4017,9 +3996,9 @@ array<vector> function GetPointsOnLoopingPathForFraction( array<vector> path, fl
 
 	array<vector> results
 	float totalDistTraveled = 0
-	float curDistRemaining  = totalPathDist * fracArray[ 0 ]
-	int numRemainingFracs   = fracArray.len()
-	int frac_idx            = 0
+	float curDistRemaining = totalPathDist * fracArray[ 0 ]
+	int numRemainingFracs = fracArray.len()
+	int frac_idx = 0
 
 	for ( int path_idx = 0; path_idx < numPathNodes; path_idx++ )
 	{
@@ -4027,16 +4006,16 @@ array<vector> function GetPointsOnLoopingPathForFraction( array<vector> path, fl
 		Assert( fracArray[ frac_idx ] >= 0 )
 
 		//
-		int path_idx_next      = (path_idx + 1) % numPathNodes
+		int path_idx_next = ( path_idx + 1 ) % numPathNodes
 		bool fracFoundThisLoop = false
 
-		float segmentDist = Distance( path[path_idx], path[path_idx_next] )
+		float segmentDist = Distance( path[ path_idx ], path[ path_idx_next ] )
 		if ( segmentDist <= curDistRemaining )
 		{
 			if ( segmentDist == curDistRemaining )
 			{
 				fracFoundThisLoop = true
-				results.append( path[path_idx_next] )
+				results.append( path[ path_idx_next ] )
 			}
 			else
 			{
@@ -4048,8 +4027,8 @@ array<vector> function GetPointsOnLoopingPathForFraction( array<vector> path, fl
 		else
 		{
 			//
-			vector dirVec = Normalize( path[path_idx_next] - path[path_idx] )
-			results.append( path[path_idx] + (dirVec * curDistRemaining) )
+			vector dirVec = Normalize( path[ path_idx_next ] - path[ path_idx ] )
+			results.append( path[ path_idx ] + ( dirVec * curDistRemaining ) )
 
 			fracFoundThisLoop = true
 		}
@@ -4062,27 +4041,26 @@ array<vector> function GetPointsOnLoopingPathForFraction( array<vector> path, fl
 			if ( numRemainingFracs <= 0 )
 				break
 			else
-				curDistRemaining = (totalPathDist * fracArray[ frac_idx ]) - totalDistTraveled
+				curDistRemaining = ( totalPathDist * fracArray[ frac_idx ] ) - totalDistTraveled
 		}
 	}
 
 	return results
 }
 
-
 array<vector> function GetPointsOnCircle( vector origin, vector angles, float radius, int segments = 16 )
 {
 	vector start
 	vector end
 
-	float degrees                = 360.0 / float( segments )
+	float degrees = 360.0 / float( segments )
 	array<vector> pointsOnCircle = []
 
 	for ( int i = 0; i < segments; i++ )
 	{
-		vector angles2 = AnglesCompose( angles, <0, degrees * i, 0> )
+		vector angles2 = AnglesCompose( angles, < 0, degrees * i, 0 > )
 		vector forward = AnglesToForward( angles2 )
-		end = origin + (forward * radius)
+		end = origin + ( forward * radius )
 
 		pointsOnCircle.append( end )
 
@@ -4092,25 +4070,25 @@ array<vector> function GetPointsOnCircle( vector origin, vector angles, float ra
 	return pointsOnCircle
 }
 #if SERVER
-void function Embark_Allow( entity player )
-{
-	player.SetTitanEmbarkEnabled( true )
-}
+	void function Embark_Allow( entity player )
+	{
+		player.SetTitanEmbarkEnabled( true )
+	}
 
-void function Embark_Disallow( entity player )
-{
-	player.SetTitanEmbarkEnabled( false )
-}
+	void function Embark_Disallow( entity player )
+	{
+		player.SetTitanEmbarkEnabled( false )
+	}
 
-void function Disembark_Allow( entity player )
-{
-	player.SetTitanDisembarkEnabled( true )
-}
+	void function Disembark_Allow( entity player )
+	{
+		player.SetTitanDisembarkEnabled( true )
+	}
 
-void function Disembark_Disallow( entity player )
-{
-	player.SetTitanDisembarkEnabled( false )
-}
+	void function Disembark_Disallow( entity player )
+	{
+		player.SetTitanDisembarkEnabled( false )
+	}
 #endif
 
 bool function CanEmbark( entity player )
@@ -4130,7 +4108,7 @@ string function GetDroneType( entity npc )
 
 vector function FlattenVector( vector vec )
 {
-	return <vec.x, vec.y, 0>
+	return < vec.x, vec.y, 0 >
 }
 
 float function Round( float num, float decimalPoints )
@@ -4138,22 +4116,21 @@ float function Round( float num, float decimalPoints )
 	float retVal = num
 	if ( decimalPoints >= 0 )
 	{
-		float factor = pow(10, decimalPoints)
+		float factor = pow( 10, decimalPoints )
 		retVal *= factor
 		retVal = floor( retVal + 0.5 )
 		retVal /= factor
-
 	}
 	return retVal
 }
 
 vector function FlattenVec( vector vec )
 {
-	return <vec.x, vec.y, 0>
+	return < vec.x, vec.y, 0 >
 }
 vector function FlattenAngles( vector angles )
 {
-	return <0, angles.y, 0>
+	return < 0, angles.y, 0 >
 }
 
 bool function IsDropship( entity ent )
@@ -4289,15 +4266,15 @@ bool function IsShieldDrone( entity ent )
 }
 
 #if SERVER
-bool function IsTick( entity ent )
-{
-	return (ent.IsNPC() && (ent.GetAIClass() == AIC_FRAG_DRONE))
-}
+	bool function IsTick( entity ent )
+	{
+		return ( ent.IsNPC() && ( ent.GetAIClass() == AIC_FRAG_DRONE ) )
+	}
 
-bool function IsNPCTitan( entity ent )
-{
-	return ent.IsNPC() && ent.IsTitan()
-}
+	bool function IsNPCTitan( entity ent )
+	{
+		return ent.IsNPC() && ent.IsTitan()
+	}
 #endif
 
 RaySphereIntersectStruct function IntersectRayWithSphere( vector rayStart, vector rayEnd, vector sphereOrigin, float sphereRadius )
@@ -4328,8 +4305,8 @@ RaySphereIntersectStruct function IntersectRayWithSphere( vector rayStart, vecto
 
 	discrim = sqrt( discrim )
 	float oo2a = 0.5 / a
-	intersection.enterFrac = ( - b - discrim ) * oo2a
-	intersection.leaveFrac = ( - b + discrim ) * oo2a
+	intersection.enterFrac = ( -b - discrim ) * oo2a
+	intersection.leaveFrac = ( -b + discrim ) * oo2a
 
 	if ( ( intersection.enterFrac > 1.0 ) || ( intersection.leaveFrac < 0.0 ) )
 	{
@@ -4403,8 +4380,8 @@ void function PrintFirstPersonSequenceStruct( FirstPersonSequenceStruct fpsStruc
 
 void function WaitSignalOrTimeout( entity ent, float timeout, string signal1, string signal2 = "", string signal3 = "", string signal4 = "" )
 {
-	//Assert( IsValid( ent ) )
-	if( !IsValid( ent ) )
+	// Assert( IsValid( ent ) )
+	if ( !IsValid( ent ) )
 		return
 
 	ent.EndSignal( signal1 )
@@ -4414,15 +4391,14 @@ void function WaitSignalOrTimeout( entity ent, float timeout, string signal1, st
 
 	if ( signal3 != "" )
 		ent.EndSignal( signal3 )
-		
+
 	if ( signal4 != "" )
 		ent.EndSignal( signal4 )
 
-	wait( timeout )
-	
+	wait ( timeout )
 	#if DEVELOPER
-		//Warning("WARNING: Timeout reached for signals: " + format("%s, %s, %s, %s, func: %s", signal1, signal2, signal3, signal4, FUNC_NAME( 3 ) ) )
-	#endif 
+		// Warning("WARNING: Timeout reached for signals: " + format("%s, %s, %s, %s, func: %s", signal1, signal2, signal3, signal4, FUNC_NAME( 3 ) ) )
+	#endif
 }
 
 void function AddWaitMultipleSignal( table signalTable, string signalToWait, string signalToReturn )
@@ -4452,7 +4428,7 @@ void function AddWaitMultipleSignal_Entity( entity signalEnt, string signalToWai
 	Signal( signalEnt, signalToReturn, { addWaitSignal = signalToWait } )
 }
 
-string function GetWaitMultipleSignal_Entity( entity signalEnt, array<string> signalsToWait, string signalToReturn,  )
+string function GetWaitMultipleSignal_Entity( entity signalEnt, array<string> signalsToWait, string signalToReturn, )
 {
 	foreach ( string signalToWait in signalsToWait )
 		thread AddWaitMultipleSignal_Entity( signalEnt, signalToWait, signalToReturn )
@@ -4469,10 +4445,10 @@ LineSegment function GetShortestLineSegmentConnectingLineSegments( vector p1, ve
 	// except it handles the case of zero-length input segments
 	// and the "start" component of the output segment will always be on the segment p1-to-p2 (and "end" will be on p3-to-p4)
 
-	//vector p1 = line1Point1
-	//vector p2 = line1Point2
-	//vector p3 = line2Point1
-	//vector p4 = line2Point2
+	// vector p1 = line1Point1
+	// vector p2 = line1Point2
+	// vector p3 = line2Point1
+	// vector p4 = line2Point2
 	vector p13 = p1 - p3
 	vector p21 = p2 - p1
 	vector p43 = p4 - p3
@@ -4516,11 +4492,11 @@ LineSegment function GetShortestLineSegmentConnectingLineSegments( vector p1, ve
 	float numer = d1343 * d4321 - d1321 * d4343
 
 	float mua = numer / denom
-	float mub = (d1343 + d4321 * (mua)) / d4343
+	float mub = ( d1343 + d4321 * ( mua ) ) / d4343
 
 	LineSegment out
-	out.start = <p1.x + mua * p21.x, p1.y + mua * p21.y, p1.z + mua * p21.z>
-	out.end = <p3.x + mub * p43.x, p3.y + mub * p43.y, p3.z + mub * p43.z>
+	out.start = < p1.x + mua * p21.x, p1.y + mua * p21.y, p1.z + mua * p21.z >
+	out.end = < p3.x + mub * p43.x, p3.y + mub * p43.y, p3.z + mub * p43.z >
 	return out
 }
 
@@ -4595,27 +4571,27 @@ vector function GetRelativeDelta( vector origin, entity ref, string attachment =
 	if ( attachment != "" )
 	{
 		int attachID = ref.LookupAttachment( attachment )
-		pos 	= ref.GetAttachmentOrigin( attachID )
+		pos = ref.GetAttachmentOrigin( attachID )
 		vector angles = ref.GetAttachmentAngles( attachID )
-		right 	= AnglesToRight( angles )
+		right = AnglesToRight( angles )
 		forward = AnglesToForward( angles )
-		up 		= AnglesToUp( angles )
+		up = AnglesToUp( angles )
 	}
 	else
 	{
-		pos 	= ref.GetOrigin()
-		right 	= ref.GetRightVector()
+		pos = ref.GetOrigin()
+		right = ref.GetRightVector()
 		forward = ref.GetForwardVector()
-		up 		= ref.GetUpVector()
+		up = ref.GetUpVector()
 	}
 
-	vector x = GetClosestPointOnLineSegment( pos + right * -16384, 		pos + right * 16384, origin )
-	vector y = GetClosestPointOnLineSegment( pos + forward * -16384, 	pos + forward * 16384, origin )
-	vector z = GetClosestPointOnLineSegment( pos + up * -16384, 		pos + up * 16384, origin )
+	vector x = GetClosestPointOnLineSegment( pos + right * -16384, pos + right * 16384, origin )
+	vector y = GetClosestPointOnLineSegment( pos + forward * -16384, pos + forward * 16384, origin )
+	vector z = GetClosestPointOnLineSegment( pos + up * -16384, pos + up * 16384, origin )
 
-	float distx = Distance(pos, x)
-	float disty = Distance(pos, y)
-	float distz = Distance(pos, z)
+	float distx = Distance( pos, x )
+	float disty = Distance( pos, y )
+	float distz = Distance( pos, z )
 
 	if ( DotProduct( x - pos, right ) < 0 )
 		distx *= -1
@@ -4624,7 +4600,7 @@ vector function GetRelativeDelta( vector origin, entity ref, string attachment =
 	if ( DotProduct( z - pos, up ) < 0 )
 		distz *= -1
 
-	return <distx, disty, distz>
+	return < distx, disty, distz >
 }
 
 vector function OffsetPointRelativeToVector( vector point, vector offset, vector forward )
@@ -4636,40 +4612,40 @@ vector function OffsetPointRelativeToVector( vector point, vector offset, vector
 }
 
 #if SERVER
-float function GetRoundTimeLimit_ForGameMode()
-{
-#if DEVELOPER
-	if ( level.devForcedTimeLimit )
+	float function GetRoundTimeLimit_ForGameMode()
 	{
-		//Make it needed to be called multiple times for RoundBasedGameModes
-		level.devForcedTimeLimit = 0
-		return 0.1
+		#if DEVELOPER
+			if ( level.devForcedTimeLimit )
+			{
+				// Make it needed to be called multiple times for RoundBasedGameModes
+				level.devForcedTimeLimit = 0
+				return 0.1
+			}
+		#endif
+
+		if ( GameState_GetTimeLimitOverride() >= 0 )
+			return GameState_GetTimeLimitOverride()
+
+		if ( !GameMode_IsDefined( GAMETYPE ) )
+			return GetCurrentPlaylistVarFloat( "roundtimelimit", 10.0 )
+		else
+			return GameMode_GetRoundTimeLimit( GAMETYPE )
+
+		unreachable
 	}
-#endif
-
-	if ( GameState_GetTimeLimitOverride() >= 0 )
-		return GameState_GetTimeLimitOverride()
-
-	if ( !GameMode_IsDefined( GAMETYPE ) )
-		return GetCurrentPlaylistVarFloat( "roundtimelimit", 10.0 )
-	else
-		return GameMode_GetRoundTimeLimit( GAMETYPE )
-
-	unreachable
-}
 #endif // SERVER
 
 bool function HasIronRules()
 {
-	bool result = (GetCurrentPlaylistVarInt( "iron_rules", 0 ) != 0)
+	bool result = ( GetCurrentPlaylistVarInt( "iron_rules", 0 ) != 0 )
 	return result
 }
 
 vector function GetWorldOriginFromRelativeDelta( vector delta, entity ref )
 {
-	vector right 	= ref.GetRightVector() 	* delta.x
-	vector forward 	= ref.GetForwardVector() 	* delta.y
-	vector up 		= ref.GetUpVector() 		* delta.z
+	vector right = ref.GetRightVector() * delta.x
+	vector forward = ref.GetForwardVector() * delta.y
+	vector up = ref.GetUpVector() * delta.z
 
 	return ref.GetOrigin() + right + forward + up
 }
@@ -4733,13 +4709,12 @@ void function DebugDrawLineFromEntToPos( entity ent, vector pos, int r, int g, i
 {
 	EndSignal( ent, "OnDestroy" )
 	float endTime = Time() + duration
-	while( Time() <= endTime )
+	while ( Time() <= endTime )
 	{
 		DebugDrawLine( ent.GetOrigin(), pos, r, g, b, throughGeo, 0.1 )
 		wait 0.05
 	}
 }
-
 
 bool function PlayerIsInADS( entity player )
 {
@@ -4754,73 +4729,70 @@ bool function PlayerIsInADS( entity player )
 	return activeWeapon.IsWeaponAdsButtonPressed() || activeWeapon.IsWeaponInAds()
 }
 
-//bool function PlayerIsInMeleeBlockingADS( entity player )
-//{
-//	entity activeWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
+// bool function PlayerIsInMeleeBlockingADS( entity player )
+// {
+// 	entity activeWeapon = player.GetActiveWeapon( eActiveInventorySlot.mainHand )
 //
-//	if ( !IsValid( activeWeapon ) )
-//		return false
+// 	if ( !IsValid( activeWeapon ) )
+// 		return false
 //
-//	if ( activeWeapon.GetWeaponSettingBool( eWeaponVar.attack_button_presses_melee ) )
-//		return false
+// 	if ( activeWeapon.GetWeaponSettingBool( eWeaponVar.attack_button_presses_melee ) )
+// 		return false
 //
-//	return activeWeapon.IsWeaponAdsButtonPressed() || activeWeapon.IsWeaponInAds()
-//}
+// 	return activeWeapon.IsWeaponAdsButtonPressed() || activeWeapon.IsWeaponInAds()
+// }
 
-
-//////
+// ////
 // eGradeFlags
 
 #if SERVER
-void function GradeFlagsChange( entity ent, int gradeFlags, bool value )
-{
-	if( !IsValid( ent ) )
-		return
+	void function GradeFlagsChange( entity ent, int gradeFlags, bool value )
+	{
+		if ( !IsValid( ent ) )
+			return
 
-	ent.SetGrade( value ? (ent.GetGrade() | gradeFlags) : (ent.GetGrade() & ~gradeFlags) )
-}
-void function GradeFlagsSet( entity ent, int gradeFlags )
-{
-	if( !IsValid( ent ) )
-		return
+		ent.SetGrade( value ? ( ent.GetGrade() | gradeFlags ) : ( ent.GetGrade() & ~gradeFlags ) )
+	}
+	void function GradeFlagsSet( entity ent, int gradeFlags )
+	{
+		if ( !IsValid( ent ) )
+			return
 
-	ent.SetGrade( ent.GetGrade() | gradeFlags )
-}
-void function GradeFlagsClear( entity ent, int gradeFlags )
-{
-	if( !IsValid( ent ) )
-		return
+		ent.SetGrade( ent.GetGrade() | gradeFlags )
+	}
+	void function GradeFlagsClear( entity ent, int gradeFlags )
+	{
+		if ( !IsValid( ent ) )
+			return
 
-	ent.SetGrade( ent.GetGrade() & ~gradeFlags )
-}
+		ent.SetGrade( ent.GetGrade() & ~gradeFlags )
+	}
 #endif // SERVER
 
 bool function GradeFlagsHas( entity ent, int gradeFlags )
 {
-	if( !IsValid( ent ) )
+	if ( !IsValid( ent ) )
 		return false
 
-	return ((ent.GetGrade() & gradeFlags) != 0)
+	return ( ( ent.GetGrade() & gradeFlags ) != 0 )
 }
 
-
-
-//string function GetInstalledSight( entity weapon )
-//{
-//	array<string> mods
-//	if ( weapon.GetNetworkedClassName() == "prop_survival" )
-//		mods = weapon.GetWeaponMods()
-//	else
-//		mods = weapon.GetMods()
+// string function GetInstalledSight( entity weapon )
+// {
+// 	array<string> mods
+// 	if ( weapon.GetNetworkedClassName() == "prop_survival" )
+// 		mods = weapon.GetWeaponMods()
+// 	else
+// 		mods = weapon.GetMods()
 //
-//	foreach ( string mod in mods )
-//	{
-//		if ( SURVIVAL_Loot_IsRefValid( mod ) && SURVIVAL_Loot_GetLootDataByRef( mod ).attachmentStyle == "sight" )
-//			return mod
-//	}
+// 	foreach ( string mod in mods )
+// 	{
+// 		if ( SURVIVAL_Loot_IsRefValid( mod ) && SURVIVAL_Loot_GetLootDataByRef( mod ).attachmentStyle == "sight" )
+// 			return mod
+// 	}
 //
-//	return ""
-//}
+// 	return ""
+// }
 array<string> function GetValidLootModsInstalled( entity weapon )
 {
 	string weaponName = GetWeaponClassName( weapon )
@@ -4836,7 +4808,7 @@ array<string> function GetValidLootModsInstalled( entity weapon )
 
 	foreach ( mod in mods )
 	{
-		if ( SURVIVAL_Loot_IsRefValid( mod ) )                                         
+		if ( SURVIVAL_Loot_IsRefValid( mod ) )
 			validMods.append( mod )
 	}
 
@@ -4858,8 +4830,8 @@ array<string> function GetValidModsInstalled( entity weapon )
 
 	foreach ( mod in mods )
 	{
-		if ( SURVIVAL_Loot_IsRefValid( mod ) ) //CanAttachToWeapon( mod, weaponName ) )
-			validMods.append(mod)
+		if ( SURVIVAL_Loot_IsRefValid( mod ) ) // CanAttachToWeapon( mod, weaponName ) )
+			validMods.append( mod )
 	}
 
 	return validMods
@@ -4940,7 +4912,7 @@ array<string> function GetWeaponMods( entity weaponOrProp )
 LineSegment function ClampLineSegmentToWorldBounds2D( vector p0, vector p1, float padding = 0 )
 {
 	float max = MAX_WORLD_COORD - 2 - padding
-	LineSegment lineSegment = ClampLineSegmentToRectangle2D( p0, p1, <-max,-max,0>, <max,max,0> )
+	LineSegment lineSegment = ClampLineSegmentToRectangle2D( p0, p1, < -max, -max, 0 >, < max, max, 0 > )
 
 	lineSegment.start = < lineSegment.start.x, lineSegment.start.y, p0.z >
 	lineSegment.end = < lineSegment.end.x, lineSegment.end.y, p1.z >
@@ -4951,47 +4923,47 @@ LineSegment function ClampLineSegmentToWorldBounds2D( vector p0, vector p1, floa
 LineSegment function ClampLineSegmentToRectangle2D( vector p0, vector p1, vector rectP0, vector rectP1 )
 {
 	vector topLeft = rectP0
-	vector bottomLeft = <rectP0.x, rectP1.y, 0>
-	vector topRight = <rectP1.x, rectP0.y, 0>
+	vector bottomLeft = < rectP0.x, rectP1.y, 0 >
+	vector topRight = < rectP1.x, rectP0.y, 0 >
 	vector bottomRight = rectP1
 
-	vector newP0 = <p0.x, p0.y, 0>
-	vector newP1 = <p1.x, p1.y, 0>
+	vector newP0 = < p0.x, p0.y, 0 >
+	vector newP1 = < p1.x, p1.y, 0 >
 
 	// LEFT
-	if (Do2DLinesIntersect(p0, p1, topLeft, bottomLeft))
+	if ( Do2DLinesIntersect( p0, p1, topLeft, bottomLeft ) )
 	{
-		if (p0.x < topLeft.x)
-			newP0 = Get2DLineIntersection(p0, p1, topLeft, bottomLeft)
-		if (p1.x < topLeft.x)
-			newP1 = Get2DLineIntersection(p0, p1, topLeft, bottomLeft)
+		if ( p0.x < topLeft.x )
+			newP0 = Get2DLineIntersection( p0, p1, topLeft, bottomLeft )
+		if ( p1.x < topLeft.x )
+			newP1 = Get2DLineIntersection( p0, p1, topLeft, bottomLeft )
 	}
 
 	// RIGHT
-	if (Do2DLinesIntersect(p0, p1, topRight, bottomRight))
+	if ( Do2DLinesIntersect( p0, p1, topRight, bottomRight ) )
 	{
-		if (p0.x > bottomRight.x)
-			newP0 = Get2DLineIntersection(p0, p1, topRight, bottomRight)
-		if (p1.x > bottomRight.x)
-			newP1 = Get2DLineIntersection(p0, p1, topRight, bottomRight)
+		if ( p0.x > bottomRight.x )
+			newP0 = Get2DLineIntersection( p0, p1, topRight, bottomRight )
+		if ( p1.x > bottomRight.x )
+			newP1 = Get2DLineIntersection( p0, p1, topRight, bottomRight )
 	}
 
 	// TOP
-	if (Do2DLinesIntersect(p0, p1, topLeft, topRight))
+	if ( Do2DLinesIntersect( p0, p1, topLeft, topRight ) )
 	{
-		if (p0.y < topLeft.y)
-			newP0 = Get2DLineIntersection(p0, p1, topLeft, topRight)
-		if (p1.y < topLeft.y)
-			newP1 = Get2DLineIntersection(p0, p1, topLeft, topRight)
+		if ( p0.y < topLeft.y )
+			newP0 = Get2DLineIntersection( p0, p1, topLeft, topRight )
+		if ( p1.y < topLeft.y )
+			newP1 = Get2DLineIntersection( p0, p1, topLeft, topRight )
 	}
 
 	// BOTTOM
-	if (Do2DLinesIntersect(p0, p1, bottomLeft, bottomRight))
+	if ( Do2DLinesIntersect( p0, p1, bottomLeft, bottomRight ) )
 	{
-		if (p0.y > bottomRight.y)
-			newP0 = Get2DLineIntersection(p0, p1, bottomLeft, bottomRight)
-		if (p1.y > bottomRight.y)
-			newP1 = Get2DLineIntersection(p0, p1, bottomLeft, bottomRight)
+		if ( p0.y > bottomRight.y )
+			newP0 = Get2DLineIntersection( p0, p1, bottomLeft, bottomRight )
+		if ( p1.y > bottomRight.y )
+			newP1 = Get2DLineIntersection( p0, p1, bottomLeft, bottomRight )
 	}
 
 	LineSegment lineSegment
@@ -5003,27 +4975,27 @@ LineSegment function ClampLineSegmentToRectangle2D( vector p0, vector p1, vector
 
 bool function Do2DLinesIntersect( vector A, vector B, vector C, vector D )
 {
-	float ax = B.x - A.x	// direction of line a
-	float ay = B.y - A.y	// ax and ay as above
+	float ax = B.x - A.x // direction of line a
+	float ay = B.y - A.y // ax and ay as above
 
-	float bx = C.x - D.x	// direction of line b, reversed
-	float by = C.y - D.y	// really -by and -by as above
+	float bx = C.x - D.x // direction of line b, reversed
+	float by = C.y - D.y // really -by and -by as above
 
-	float dx = C.x - A.x	// right-hand side
+	float dx = C.x - A.x // right-hand side
 	float dy = C.y - A.y
 
 	float det = ax * by - ay * bx
 
-	if (fabs(det) < 0.001)
+	if ( fabs( det ) < 0.001 )
 		return false
 
-	if (ax * dy - ay * dx == 0)
+	if ( ax * dy - ay * dx == 0 )
 		return false
 
-	float r = (dx * by - dy * bx) / det
-	float s = (ax * dy - ay * dx) / det
+	float r = ( dx * by - dy * bx ) / det
+	float s = ( ax * dy - ay * dx ) / det
 
-	return !(r < 0 || r > 1 || s < 0 || s > 1)
+	return !( r < 0 || r > 1 || s < 0 || s > 1 )
 }
 
 vector function Get2DLineIntersection( vector A, vector B, vector C, vector D )
@@ -5032,23 +5004,33 @@ vector function Get2DLineIntersection( vector A, vector B, vector C, vector D )
 	float dx1 = B.x - A.x
 	float dy2 = D.y - C.y
 	float dx2 = D.x - C.x
-	float x   = ((C.y - A.y) * dx1 * dx2 + dy1 * dx2 * A.x - dy2 * dx1 * C.x) / (dy1 * dx2 - dy2 * dx1)
-	float y   = A.y + (fabs( 0.0 - dx1 ) > 0.00001 ? (dy1 / dx1) * (x - A.x) : 0.0)
-	vector p  = <x, y, 0>
+	float x = ( ( C.y - A.y ) * dx1 * dx2 + dy1 * dx2 * A.x - dy2 * dx1 * C.x ) / ( dy1 * dx2 - dy2 * dx1 )
+	float y = A.y + ( fabs( 0.0 - dx1 ) > 0.00001 ? ( dy1 / dx1 ) * ( x - A.x ) : 0.0 )
+	vector p = < x, y, 0 >
 	return p
 }
 
 int function GetSlotForWeapon( entity player, entity weapon )
 {
-	array<int> slots = [ WEAPON_INVENTORY_SLOT_PRIMARY_0, WEAPON_INVENTORY_SLOT_PRIMARY_1, WEAPON_INVENTORY_SLOT_PRIMARY_2, WEAPON_INVENTORY_SLOT_PRIMARY_3, WEAPON_INVENTORY_SLOT_ANTI_TITAN, WEAPON_INVENTORY_SLOT_DUALPRIMARY_0, WEAPON_INVENTORY_SLOT_DUALPRIMARY_1, WEAPON_INVENTORY_SLOT_DUALPRIMARY_2, WEAPON_INVENTORY_SLOT_DUALPRIMARY_3 ]
+	array<int> slots = [
+		WEAPON_INVENTORY_SLOT_PRIMARY_0,
+		WEAPON_INVENTORY_SLOT_PRIMARY_1,
+		WEAPON_INVENTORY_SLOT_PRIMARY_2,
+		WEAPON_INVENTORY_SLOT_PRIMARY_3,
+		WEAPON_INVENTORY_SLOT_ANTI_TITAN,
+		WEAPON_INVENTORY_SLOT_DUALPRIMARY_0,
+		WEAPON_INVENTORY_SLOT_DUALPRIMARY_1,
+		WEAPON_INVENTORY_SLOT_DUALPRIMARY_2,
+		WEAPON_INVENTORY_SLOT_DUALPRIMARY_3
+	]
 
 	foreach ( slot in slots )
 	{
 		#if DEVELOPER
-		entity weaponx = player.GetNormalWeapon( slot )
-		if( !IsValid( weaponx ) )
-			continue
-		// printt( "Debug weapons in slots: ", slot, weaponx.GetWeaponClassName() )
+			entity weaponx = player.GetNormalWeapon( slot )
+			if ( !IsValid( weaponx ) )
+				continue
+			// printt( "Debug weapons in slots: ", slot, weaponx.GetWeaponClassName() )
 		#endif
 		if ( player.GetNormalWeapon( slot ) == weapon )
 			return slot
@@ -5084,7 +5066,7 @@ bool function CanAttachToWeapon( string attachment, string weaponName )
 
 	AttachmentData aData = GetAttachmentData( attachment )
 
-	return (aData.compatibleWeapons.contains( weaponName ))
+	return ( aData.compatibleWeapons.contains( weaponName ) )
 }
 
 string function GetBaseWeaponRef( string weaponRef )
@@ -5092,7 +5074,9 @@ string function GetBaseWeaponRef( string weaponRef )
 	if ( SURVIVAL_Loot_IsRefValid( weaponRef ) )
 	{
 		LootData weaponData = SURVIVAL_Loot_GetLootDataByRef( weaponRef )
-		return weaponData.baseWeapon != "" ? weaponData.baseWeapon : weaponRef //small safety check, but baseWeapon is typically not blank
+		return weaponData.baseWeapon != ""
+			? weaponData.baseWeapon
+			: weaponRef // small safety check, but baseWeapon is typically not blank
 	}
 	return weaponRef
 }
@@ -5151,8 +5135,8 @@ string function GetAttachmentPointStyle( string attachmentPoint, string weaponNa
 				return "mag_shotgun"
 			if ( weaponData.ammoType == SNIPER_AMMO )
 				return "mag_sniper"
-            // if ( weaponData.ref == "mp_weapon_car" )
-                // return "mag_car"
+			// if ( weaponData.ref == "mp_weapon_car" )
+			// return "mag_car"
 
 			break
 
@@ -5207,7 +5191,7 @@ array<string> function GetAttachmentsForPoint( string attachmentPoint, string we
 				if ( !CanAttachToWeapon( attachmentData.ref, weaponName ) )
 					continue
 
-				if ( attachmentData.lootTags.contains ( "FakeHopup" ) )
+				if ( attachmentData.lootTags.contains( "FakeHopup" ) )
 					continue
 
 				attachmentRefs.append( attachmentData.ref )
@@ -5240,7 +5224,6 @@ bool function HasWeapon( entity ent, string weaponClassName, array<string> mods 
 
 	return false
 }
-
 
 bool function WeaponHasSameMods( entity weapon, array<string> mods = [] )
 {
@@ -5277,7 +5260,6 @@ bool function TeamHasBots( int team )
 	return false
 }
 
-
 array<int> function GetTeamsForPlayers( array<entity> playersToUse )
 {
 	array<int> results
@@ -5291,12 +5273,10 @@ array<int> function GetTeamsForPlayers( array<entity> playersToUse )
 	return results
 }
 
-
 int function GetNumTeamsRemaining()
 {
 	return GetTeamsForPlayers( GetPlayerArray_AliveConnected() ).len()
 }
-
 
 int function GetNumTeamsExisting()
 {
@@ -5307,7 +5287,7 @@ array<entity> function GetFriendlySquadArrayForPlayer( entity player )
 {
 	int team = player.GetTeam()
 	if ( IsTeamRabid( team ) )
-		return [player]
+		return [ player ]
 
 	return GetPlayerArrayOfTeam( team )
 }
@@ -5321,20 +5301,20 @@ array<entity> function GetFriendlySquadArrayForPlayer_AliveConnected( entity pla
 
 		#if SERVER
 
-		// if (teamsWithPlayersAlive.len() == 0)
-		// {
-		// 	teamsWithPlayersAlive.append( team )
-		// 	continue
-		// }
+			// if (teamsWithPlayersAlive.len() == 0)
+			// {
+			// 	teamsWithPlayersAlive.append( team )
+			// 	continue
+			// }
 
-		// foreach (trackedTeam in teamsWithPlayersAlive)
-		// {
-		// 	if (team == trackedTeam)
-		// 		teamFound = true
-		// }
+			// foreach (trackedTeam in teamsWithPlayersAlive)
+			// {
+			// 	if (team == trackedTeam)
+			// 		teamFound = true
+			// }
 
 		#endif
-		return [player]
+		return [ player ]
 	}
 
 	return GetPlayerArrayOfTeam_AliveConnected( team )
@@ -5358,7 +5338,7 @@ array<entity> function GetPlayerArray_AliveConnected()
 array<entity> function GetFilteredArray_Connected( array<entity> playerArray )
 {
 	array<entity> results
-	foreach( player in playerArray )
+	foreach ( player in playerArray )
 	{
 		#if SERVER
 			if ( IsDisconnected( player ) )
@@ -5372,7 +5352,7 @@ array<entity> function GetFilteredArray_Connected( array<entity> playerArray )
 
 void function DebugTeamsForPlayers()
 {
-	foreach( player in GetPlayerArray() )
+	foreach ( player in GetPlayerArray() )
 	{
 		printw( player, player.GetTeam() )
 	}
@@ -5382,7 +5362,7 @@ array<entity> function GetPlayerArray_ConnectedNotSpectatorTeam()
 {
 	array<entity> results
 	array<entity> playerArray = GetPlayerArray()
-	foreach( player in playerArray )
+	foreach ( player in playerArray )
 	{
 		#if SERVER
 			if ( IsDisconnected( player ) )
@@ -5402,7 +5382,7 @@ entity function GetJumpmasterForTeam( int team )
 	entity jumpMaster
 
 	array<entity> teammates = GetPlayerArrayOfTeam_Alive( team )
-	foreach( entity player in teammates )
+	foreach ( entity player in teammates )
 	{
 		if ( !player.GetPlayerNetBool( "playerInPlane" ) )
 			continue
@@ -5417,9 +5397,9 @@ entity function GetJumpmasterForTeam( int team )
 	return jumpMaster
 }
 
-int function GetNumPlayersJumpingWithSquad( int team, bool mustBeAlive = true  )
+int function GetNumPlayersJumpingWithSquad( int team, bool mustBeAlive = true )
 {
-	int count               = 0
+	int count = 0
 	array<entity> teammates = mustBeAlive ? GetPlayerArrayOfTeam_Alive( team ) : GetPlayerArrayOfTeam( team )
 	foreach ( entity player in teammates )
 	{
@@ -5435,15 +5415,13 @@ int function GetNumPlayersJumpingWithSquad( int team, bool mustBeAlive = true  )
 	return count
 }
 
-
 void function DeleteAllByScriptName( string scriptName, string scriptGroup = "" )
 {
-	array <entity> ents = GetEntArrayByScriptName( scriptName )
-	foreach( ent in ents )
+	array<entity> ents = GetEntArrayByScriptName( scriptName )
+	foreach ( ent in ents )
 	{
 		if ( !IsValid( ent ) )
 			continue
-
 
 		if ( scriptGroup != "" )
 		{
@@ -5458,12 +5436,11 @@ void function DeleteAllByScriptName( string scriptName, string scriptGroup = "" 
 	}
 }
 
-
 void function DeleteAllByScriptNameWithLinkedEnts( string scriptName )
 {
 	//
-	array <entity> ents = GetEntArrayByScriptName( scriptName )
-	foreach( ent in ents )
+	array<entity> ents = GetEntArrayByScriptName( scriptName )
+	foreach ( ent in ents )
 	{
 		DeleteAllLinkedEnts( ent )
 		if ( IsValid( ent ) )
@@ -5471,17 +5448,15 @@ void function DeleteAllByScriptNameWithLinkedEnts( string scriptName )
 	}
 }
 
-
 void function DeleteAllLinkedEnts( entity ent )
 {
-	array <entity> linkedEnts = ent.GetLinkEntArray()
-	foreach( linkedEnt in linkedEnts )
+	array<entity> linkedEnts = ent.GetLinkEntArray()
+	foreach ( linkedEnt in linkedEnts )
 	{
 		if ( IsValid( linkedEnt ) )
 			linkedEnt.Destroy()
 	}
 }
-
 
 void function PROTO_FadeModelIntensityOverTime( entity model, float duration = 1, float startIntensity = 1, float endIntensity = 10 )
 {
@@ -5490,26 +5465,26 @@ void function PROTO_FadeModelIntensityOverTime( entity model, float duration = 1
 	Signal( model, "FadeModelIntensityOverTime" )
 	EndSignal( model, "FadeModelIntensityOverTime" )
 
-	float startTime       = Time()
-	float endTime         = startTime + duration
+	float startTime = Time()
+	float endTime = startTime + duration
 	float intensityResult = startIntensity
 
 	while ( Time() <= endTime )
 	{
 		intensityResult = GraphCapped( Time(), startTime, endTime, startIntensity, endIntensity )
 		model.kv.intensity = intensityResult
-		//printt ("Model: " + model + " Time: " + Time() + " Intensity: " + intensityResult + " startIntensity:" + startIntensity + " endIntensity:" + endIntensity + " startTime: " + startTime + " EndTime: " + endTime)
-		//printt ( "Model intensity value: " + intensityResult )
+		// printt ("Model: " + model + " Time: " + Time() + " Intensity: " + intensityResult + " startIntensity:" +
+		// startIntensity + " endIntensity:" + endIntensity + " startTime: " + startTime + " EndTime: " + endTime)
+		// printt ( "Model intensity value: " + intensityResult )
 		WaitFrame()
 	}
 
 	if ( intensityResult != endIntensity )
 	{
 		model.kv.intensity = endIntensity
-		//printt( "Set intensity value: " + endIntensity )
+		// printt( "Set intensity value: " + endIntensity )
 	}
 }
-
 
 void function PROTO_FadeModelColorOverTime( entity model, float duration, vector startColor = < 255, 255, 255 >, vector endColor = < 0, 0, 0 > )
 {
@@ -5519,7 +5494,7 @@ void function PROTO_FadeModelColorOverTime( entity model, float duration, vector
 	EndSignal( model, "FadeModelColorOverTime" )
 
 	float startTime = Time()
-	float endTime   = startTime + duration
+	float endTime = startTime + duration
 
 	while ( Time() <= endTime )
 	{
@@ -5527,7 +5502,7 @@ void function PROTO_FadeModelColorOverTime( entity model, float duration, vector
 		string colorString = colorResult.x + " " + colorResult.y + " " + colorResult.z
 		model.kv.rendercolor = colorString
 		model.kv.renderamt = 255
-		//printt ( "model color value: " + colorResult )
+		// printt ( "model color value: " + colorResult )
 		WaitFrame()
 	}
 
@@ -5535,8 +5510,8 @@ void function PROTO_FadeModelColorOverTime( entity model, float duration, vector
 	if ( model.kv.rendercolor != endColorString )
 	{
 		model.kv.rendercolor = endColorString
-		//printt ( "model color value: " + model.kv.rendercolor )
-		//printt( "set color value: " + endColorString )
+		// printt ( "model color value: " + model.kv.rendercolor )
+		// printt( "set color value: " + endColorString )
 	}
 }
 void function PROTO_FadeModelAlphaOverTime( entity ent, float duration, int startAlpha = 255, int endAlpha = 0 )
@@ -5546,19 +5521,22 @@ void function PROTO_FadeModelAlphaOverTime( entity ent, float duration, int star
 	Signal( ent, "FadeModelAlphaOverTime" )
 	EndSignal( ent, "FadeModelAlphaOverTime" )
 
-	OnThreadEnd( void function() : ( ent, endAlpha ) {
-		if ( !IsValid( ent ) )
-			return
+	OnThreadEnd(
+		void function() : ( ent, endAlpha )
+		{
+			if ( !IsValid( ent ) )
+				return
 
-		ent.kv.renderamt = endAlpha
-		if ( endAlpha >= 255 )
-			ent.kv.rendermode = 0
-	} )
+			ent.kv.renderamt = endAlpha
+			if ( endAlpha >= 255 )
+				ent.kv.rendermode = 0
+		}
+	)
 
 	ent.kv.rendermode = 4
 
 	float startTime = Time()
-	float endTime   = startTime + duration
+	float endTime = startTime + duration
 	while ( Time() <= endTime )
 	{
 		ent.kv.renderamt = GraphCapped( Time(), startTime, endTime, startAlpha, endAlpha )
@@ -5566,83 +5544,84 @@ void function PROTO_FadeModelAlphaOverTime( entity ent, float duration, int star
 	}
 }
 
-
 #if CLIENT
-void function PROTO_FadeAlphaOverTimeOnEntityAndChildren( entity parentEnt, float duration, int startAlpha, int endAlpha, float delay )
-{
-	EndSignal( parentEnt, "OnDestroy" )
-
-	Signal( parentEnt, "FadeModelAlphaOverTime" )
-	EndSignal( parentEnt, "FadeModelAlphaOverTime" )
-
-	//parentEnt.Hide()
-	parentEnt.kv.rendermode = 4
-	parentEnt.kv.renderamt = startAlpha
-
-	WaitFrame() // todo(dw): aaaaahhh
-
-	array<entity> hierachy = GetEntityAndImmediateChildren( parentEnt )
-	foreach ( entity hierachyEnt in hierachy )
+	void function PROTO_FadeAlphaOverTimeOnEntityAndChildren( entity parentEnt, float duration, int startAlpha, int endAlpha, float delay )
 	{
-		hierachyEnt.kv.rendermode = 4
-		hierachyEnt.kv.renderamt = startAlpha
-		//hierachyEnt.Hide()
-	}
+		EndSignal( parentEnt, "OnDestroy" )
 
-	wait delay
+		Signal( parentEnt, "FadeModelAlphaOverTime" )
+		EndSignal( parentEnt, "FadeModelAlphaOverTime" )
 
-	OnThreadEnd( void function() : ( endAlpha, hierachy ) {
+		// parentEnt.Hide()
+		parentEnt.kv.rendermode = 4
+		parentEnt.kv.renderamt = startAlpha
+
+		WaitFrame() // todo(dw): aaaaahhh
+
+		array<entity> hierachy = GetEntityAndImmediateChildren( parentEnt )
 		foreach ( entity hierachyEnt in hierachy )
 		{
-			if ( !IsValid( hierachyEnt ) )
-				continue
-
-			hierachyEnt.kv.renderamt = endAlpha
-			if ( endAlpha >= 255 )
-				hierachyEnt.kv.rendermode = 0
+			hierachyEnt.kv.rendermode = 4
+			hierachyEnt.kv.renderamt = startAlpha
+			// hierachyEnt.Hide()
 		}
-	} )
 
-	WaitFrame()
-	//foreach ( entity hierachyEnt in hierachy )
-	//{
-	//	if ( !IsValid( hierachyEnt ) )
-	//		continue
-	//
-	//	hierachyEnt.Show()
-	//}
+		wait delay
 
-	foreach ( entity hierachyEnt in hierachy )
-	{
-		if ( !IsValid( hierachyEnt ) )
-			continue
+		OnThreadEnd(
+			void function() : ( endAlpha, hierachy )
+			{
+				foreach ( entity hierachyEnt in hierachy )
+				{
+					if ( !IsValid( hierachyEnt ) )
+						continue
 
-		hierachyEnt.kv.rendermode = 4
-		hierachyEnt.kv.renderamt = startAlpha
-	}
+					hierachyEnt.kv.renderamt = endAlpha
+					if ( endAlpha >= 255 )
+						hierachyEnt.kv.rendermode = 0
+				}
+			}
+		)
 
-	float startTime = Time()
-	float endTime   = startTime + duration
-	while ( Time() <= endTime )
-	{
-		foreach ( entity hierachyEnt in hierachy )
-		{
-			if ( !IsValid( hierachyEnt ) )
-				continue
-
-			hierachyEnt.kv.renderamt = GraphCapped( Time(), startTime, endTime, startAlpha, endAlpha )
-		}
 		WaitFrame()
-	}
-}
-#endif
+		// foreach ( entity hierachyEnt in hierachy )
+		// {
+		// 	if ( !IsValid( hierachyEnt ) )
+		// 		continue
+		//
+		// 	hierachyEnt.Show()
+		// }
 
+		foreach ( entity hierachyEnt in hierachy )
+		{
+			if ( !IsValid( hierachyEnt ) )
+				continue
+
+			hierachyEnt.kv.rendermode = 4
+			hierachyEnt.kv.renderamt = startAlpha
+		}
+
+		float startTime = Time()
+		float endTime = startTime + duration
+		while ( Time() <= endTime )
+		{
+			foreach ( entity hierachyEnt in hierachy )
+			{
+				if ( !IsValid( hierachyEnt ) )
+					continue
+
+				hierachyEnt.kv.renderamt = GraphCapped( Time(), startTime, endTime, startAlpha, endAlpha )
+			}
+			WaitFrame()
+		}
+	}
+#endif
 
 array<entity> function GetEntityAndImmediateChildren( entity parentEnt )
 {
 	array<entity> out = []
 	#if SERVER
-	Assert( false, "NYI" ) // todo(dw)
+		Assert( false, "NYI" ) // todo(dw)
 	#elseif CLIENT
 		Assert( parentEnt.GetCodeClassName() == "dynamicprop" )
 
@@ -5652,17 +5631,16 @@ array<entity> function GetEntityAndImmediateChildren( entity parentEnt )
 	return out
 }
 
-
 array<entity> function GetEntityAndAllChildren( entity parentEnt )
 {
 	array<entity> entList = [ parentEnt ]
 	#if SERVER
-	Assert( false, "NYI" ) // todo(dw)
+		Assert( false, "NYI" ) // todo(dw)
 	#elseif CLIENT
 		int entIdx = 0
 		while ( entIdx < entList.len() )
 		{
-			entity ent = entList[entIdx]
+			entity ent = entList[ entIdx ]
 			Assert( ent.GetCodeClassName() == "dynamicprop" )
 
 			if ( IsValid( ent ) )
@@ -5672,7 +5650,6 @@ array<entity> function GetEntityAndAllChildren( entity parentEnt )
 	#endif
 	return entList
 }
-
 
 void function KnockBackPlayer( entity player, vector pushDir, float scale, float time )
 {
@@ -5687,9 +5664,8 @@ bool function PlayersInSameParty( entity player1, entity player2 )
 	if ( player2.GetPartyLeaderClientIndex() < 0 )
 		return false
 
-	return (player1.GetPartyLeaderClientIndex() == player2.GetPartyLeaderClientIndex())
+	return ( player1.GetPartyLeaderClientIndex() == player2.GetPartyLeaderClientIndex() )
 }
-
 
 Point function CreatePoint( vector origin, vector angles )
 {
@@ -5698,7 +5674,6 @@ Point function CreatePoint( vector origin, vector angles )
 	data.angles = angles
 	return data
 }
-
 
 bool function IsFallLTM()
 {
@@ -5718,13 +5693,13 @@ bool function UseFallBanners()
 table<int, array<entity> > function ArrangePlayersByTeam( array<entity> players )
 {
 	table<int, array<entity> > out = {}
-	foreach( entity player in players )
+	foreach ( entity player in players )
 	{
 		int team = player.GetTeam()
 		if ( team in out )
-			out[team].append( player )
+			out[ team ].append( player )
 		else
-			out[team] <- [ player ]
+			out[ team ] <- [ player ]
 	}
 	return out
 }
@@ -5737,11 +5712,11 @@ void function GivePlayerSettingsMods( entity player, array<string> additionalMod
 	#endif
 
 	int oldMaxHealth = player.GetMaxHealth()
-	int oldHealth    = player.GetHealth()
+	int oldHealth = player.GetHealth()
 
-#if CLIENT
-	if ( InPrediction() )
-#endif
+	#if CLIENT
+		if ( InPrediction() )
+	#endif
 	{
 		#if CLIENT
 			Assert( additionalMods.len() == 1 )
@@ -5750,21 +5725,21 @@ void function GivePlayerSettingsMods( entity player, array<string> additionalMod
 		// check if we can add these mods, in dev we assert to force a fix, but if a rare case (usually involving spectators) gets through
 		// we skip the bad mods
 		array<string> modsToAdd
-		foreach( mod in additionalMods ) // only need to check new ones
+		foreach ( mod in additionalMods ) // only need to check new ones
 		{
 			bool isModAvailable = player.IsClassModAvailableForPlayerSetting( string( player.GetPlayerSettings() ), mod )
 			Assert( isModAvailable, "Undefined mod '" + mod + "' requested for player class '" + player.GetPlayerClass() + "'" )
 
-			if( isModAvailable )
+			if ( isModAvailable )
 				modsToAdd.append( mod )
 		}
-		if( modsToAdd.len() > 0 )
+		if ( modsToAdd.len() > 0 )
 		{
-			//if ( additionalMods.len() == 1 )
+			// if ( additionalMods.len() == 1 )
 			{
-				//player.AddPlayerClassMod( additionalMods[ 0 ] )
+				// player.AddPlayerClassMod( additionalMods[ 0 ] )
 			}
-			//else
+			// else
 			{
 				#if SERVER
 
@@ -5782,7 +5757,7 @@ void function GivePlayerSettingsMods( entity player, array<string> additionalMod
 			player.SetMaxHealth( oldMaxHealth )
 			player.SetHealth( oldHealth )
 		}
-		//ApplyAppropriateCharacterSkin( player )//come back to this later (kral)
+		// ApplyAppropriateCharacterSkin( player )//come back to this later (kral)
 	#endif
 }
 
@@ -5790,11 +5765,11 @@ void function TakePlayerSettingsMods( entity player, array<string> modsToTake, b
 {
 	array<string> mods = player.GetPlayerSettingsMods()
 	int oldMaxHealth = player.GetMaxHealth()
-	int oldHealth    = player.GetHealth()
+	int oldHealth = player.GetHealth()
 
-#if CLIENT
-	if ( InPrediction() )
-#endif
+	#if CLIENT
+		if ( InPrediction() )
+	#endif
 	{
 		#if CLIENT
 			Assert( modsToTake.len() == 1 )
@@ -5814,18 +5789,18 @@ void function TakePlayerSettingsMods( entity player, array<string> modsToTake, b
 		}
 	}
 
-
 	#if SERVER
 		if ( IsAlive( player ) && isHealthReset )
 		{
 			player.SetMaxHealth( oldMaxHealth )
 			player.SetHealth( oldHealth )
 		}
-		//ApplyAppropriateCharacterSkin( player )
+		// ApplyAppropriateCharacterSkin( player )
 	#endif
 }
 
-void function WaitForGameState(int state) {
+void function WaitForGameState( int state )
+{
 	while ( GetGameState() != state )
 	{
 		WaitFrame()
@@ -5838,31 +5813,27 @@ void function AddEntToInvalidEntsForPlacingPermanentsOnto( entity ent )
 	file.invalidEntsForPlacingPermanentsOnto.append( ent )
 }
 
-
 void function RemoveEntFromInvalidEntsForPlacingPermanentsOnto( entity ent )
 {
 	Assert( file.invalidEntsForPlacingPermanentsOnto.contains( ent ) )
 	file.invalidEntsForPlacingPermanentsOnto.removebyvalue( ent )
 }
 
-
 bool function IsEntInvalidForPlacingPermanentOnto( entity ent )
 {
 	return file.invalidEntsForPlacingPermanentsOnto.contains( ent )
 }
 
-
 void function AddRefEntAreaToInvalidOriginsForPlacingPermanentsOnto( entity refEnt, vector areaMin, vector areaMax )
 {
-	Assert( !(refEnt in file.invalidAreasRelativeToEntForPlacingPermanentsOnto) )
+	Assert( !( refEnt in file.invalidAreasRelativeToEntForPlacingPermanentsOnto ) )
 
 	RefEntAreaData data
 	data.areaMin = areaMin
 	data.areaMax = areaMax
 
-	file.invalidAreasRelativeToEntForPlacingPermanentsOnto[refEnt] <- data
+	file.invalidAreasRelativeToEntForPlacingPermanentsOnto[ refEnt ] <- data
 }
-
 
 void function RemoveRefEntAreaFromInvalidOriginsForPlacingPermanentsOnto( entity refEnt )
 {
@@ -5876,7 +5847,6 @@ void function RemoveRefEntAreaFromInvalidOriginsForPlacingPermanentsOnto( entity
 	}
 }
 
-
 bool function IsOriginInvalidForPlacingPermanentOnto( vector origin )
 {
 	foreach ( entity refEnt, RefEntAreaData data in file.invalidAreasRelativeToEntForPlacingPermanentsOnto )
@@ -5886,27 +5856,28 @@ bool function IsOriginInvalidForPlacingPermanentOnto( vector origin )
 
 		vector localPos = WorldPosToLocalPos_NoEnt( origin, refEnt.GetOrigin(), refEnt.GetAngles() )
 
-		if ( localPos.x > data.areaMin.x && localPos.x < data.areaMax.x
-		&& localPos.y > data.areaMin.y && localPos.y < data.areaMax.y
-		&& localPos.z > data.areaMin.z && localPos.z < data.areaMax.z )
+		if (
+			localPos.x > data.areaMin.x && localPos.x < data.areaMax.x && localPos.y > data.areaMin.y && localPos.y < data.areaMax.y && localPos.z > data.areaMin.z &&
+			localPos.z < data.areaMax.z
+		)
 			return true
 	}
 
 	return false
 }
 
-//~mkos
-void function DEV_PrintClientCommands( table< string, void functionref( entity, array< string > ) > callbackTable )
+// ~mkos
+void function DEV_PrintClientCommands( table<string, void functionref( entity, array<string> )> callbackTable )
 {
 	string data = "\n\n ------ CLIENTCOMMAND CALLBACK TABLE ------ \n\n"
 	int idx = 0
-	
+
 	foreach ( string command, ref in callbackTable )
 	{
-		data += idx.tostring() + " = Command: [ " + command + " ]  callbackFunc: [ " + string( ref ) + " ] \n";
+		data += idx.tostring() + " = Command: [ " + command + " ]  callbackFunc: [ " + string( ref ) + " ] \n"
 		idx++
 	}
-	
+
 	printt( data )
 }
 
@@ -5914,17 +5885,17 @@ void function DEV_PrintClientCommands( table< string, void functionref( entity, 
 	void function printm( ... )
 	{
 		#if !MULTIPLAYER_DEBUG_PRINTS
-			return 
+			return
 		#endif
-		
+
 		if ( vargc <= 0 )
 			return
 
-		local msg = vargv[0]
-		
+		local msg = vargv[ 0 ]
+
 		for ( int i = 1; i < vargc; i++ )
-			msg = (msg + " " + vargv[i])
-			
+			msg = ( msg + " " + vargv[ i ] )
+
 		CenterPrintAll( msg )
 	}
 #endif
@@ -5934,14 +5905,13 @@ vector function GetSmoothedPoint( vector v0, vector v1, vector v2, vector v3, fl
 	float x = HermiteInterpolate( v0.x, v1.x, v2.x, v3.x, mu, tension, bias )
 	float y = HermiteInterpolate( v0.y, v1.y, v2.y, v3.y, mu, tension, bias )
 	float z = HermiteInterpolate( v0.z, v1.z, v2.z, v3.z, mu, tension, bias )
-	return <x,y,z>
+	return < x, y, z >
 }
-
 
 float function HermiteInterpolate( float y0, float y1, float y2, float y3, float mu, float tension, float bias ) // TODO:JL seems silly that this should be globalized
 {
-	//Tension: 1 is high, 0 normal, -1 is low
-	//Bias: 0 is even, positive is towards first segment, negative towards the other
+	// Tension: 1 is high, 0 normal, -1 is low
+	// Bias: 0 is even, positive is towards first segment, negative towards the other
 
 	Assert( mu >= 0.0 && mu <= 1.0 )
 
@@ -5956,16 +5926,16 @@ float function HermiteInterpolate( float y0, float y1, float y2, float y3, float
 
 	mu2 = mu * mu
 	mu3 = mu2 * mu
-	m0  = (y1-y0)*(1+bias)*(1-tension)/2.0
-	m0 += (y2-y1)*(1-bias)*(1-tension)/2.0
-	m1  = (y2-y1)*(1+bias)*(1-tension)/2.0
-	m1 += (y3-y2)*(1-bias)*(1-tension)/2.0
-	a0 =  2.0*mu3 - 3.0*mu2 + 1.0
-	a1 =    mu3 - 2.0*mu2 + mu
-	a2 =    mu3 -   mu2
-	a3 = -2.0*mu3 + 3.0*mu2
+	m0 = ( y1 - y0 ) * ( 1 + bias ) * ( 1 - tension ) / 2.0
+	m0 += ( y2 - y1 ) * ( 1 - bias ) * ( 1 - tension ) / 2.0
+	m1 = ( y2 - y1 ) * ( 1 + bias ) * ( 1 - tension ) / 2.0
+	m1 += ( y3 - y2 ) * ( 1 - bias ) * ( 1 - tension ) / 2.0
+	a0 = 2.0 * mu3 - 3.0 * mu2 + 1.0
+	a1 = mu3 - 2.0 * mu2 + mu
+	a2 = mu3 - mu2
+	a3 = -2.0 * mu3 + 3.0 * mu2
 
-	return(a0*y1+a1*m0+a2*m1+a3*y2)
+	return ( a0 * y1 + a1 * m0 + a2 * m1 + a3 * y2 )
 }
 
 bool function Tracker_IsStatsReadyFor( entity player )
@@ -5986,195 +5956,194 @@ vector function MapAngleToRadius( float angle, float radius )
 	return offset
 }
 
-
 #if DEVELOPER && CLIENT
 	void function DEV_GenerateBackendDamageSourceNames()
 	{
 		// table<string, string> serverOutput =
 		// {
 		// 	//uses DEV_PrintBackendNames() output pasted here
-			
+
 		// }
 
-		 table< string, string > serverOutput = {
-[ "damagedef_unknown" ] = "Unknown",
-[ "damagedef_unknownBugIt" ] = "UNKNOWN! BUG IT!",
-[ "damagedef_suicide" ] = "#DEATH_SUICIDE",
-[ "damagedef_DocDrone" ] = "DRONE",
-[ "mp_weapon_hemlok" ] = "#WPN_HEMLOK_SHORT",
-[ "mp_weapon_lmg" ] = "#WPN_LMG_SHORT",
-[ "mp_weapon_rspn101" ] = "#WPN_RSPN101_SHORT",
-[ "mp_weapon_vinson" ] = "#WPN_VINSON_SHORT",
-[ "mp_weapon_lstar" ] = "#WPN_LSTAR_SHORT",
-[ "mp_weapon_g2" ] = "#WPN_G2_SHORT",
-[ "mp_weapon_r97" ] = "#WPN_R97_SHORT",
-[ "mp_weapon_dmr" ] = "#WPN_DMR_SHORT",
-[ "mp_weapon_wingman" ] = "#WPN_WINGMAN_SHORT",
-[ "mp_weapon_semipistol" ] = "#WPN_P2011_SHORT",
-[ "mp_weapon_autopistol" ] = "#WPN_RE45_AUTOPISTOL_SHORT",
-[ "mp_weapon_sniper" ] = "#WPN_SNIPER_SHORT",
-[ "mp_weapon_sentinel" ] = "#WPN_SENTINEL_SHORT",
-[ "mp_weapon_shotgun" ] = "#WPN_SHOTGUN_SHORT",
-[ "mp_weapon_mastiff" ] = "#WPN_MASTIFF_SHORT",
-[ "mp_weapon_frag_grenade" ] = "#WPN_FRAG_GRENADE_SHORT",
-[ "mp_weapon_grenade_emp" ] = "#WPN_ARC_STAR_SHORT",
-[ "mp_weapon_thermite_grenade" ] = "#WPN_THERMITE_GRENADE_SHORT",
-[ "mp_weapon_shotgun_pistol" ] = "#WPN_SHOTGUN_PISTOL_SHORT",
-[ "mp_weapon_doubletake" ] = "#WPN_DOUBLETAKE_SHORT",
-[ "mp_weapon_alternator_smg" ] = "#WPN_ALTERNATOR_SMG_SHORT",
-[ "mp_weapon_esaw" ] = "#WPN_ESAW_SHORT",
-[ "mp_weapon_pdw" ] = "#WPN_PDW_SHORT",
-[ "mp_weapon_energy_ar" ] = "#WPN_ENERGY_AR_SHORT",
-[ "mp_weapon_volt_smg" ] = "#WPN_VOLT_SMG_SHORT",
-[ "mp_weapon_defender" ] = "#WPN_CHARGE_RIFLE_SHORT",
-[ "mp_ability_mobile_respawn_beacon" ] = "#SURVIVAL_PICKUP_MOBILE_RESPAWN",
-[ "mp_weapon_energy_shotgun_crate" ] = "#WPN_ENERGY_SHOTGUN_SHORT",
-[ "mp_weapon_doubletake_crate" ] = "#WPN_DOUBLETAKE_SHORT",
-[ "mp_weapon_car_r2" ] = "Car SMG",
-[ "mp_weapon_3030" ] = "30-30 Repeater",
-[ "mp_weapon_mgl" ] = "MGL Mag Launcher",
-[ "mp_weapon_dragon_lmg" ] = "Rampage LMG",
-[ "mp_weapon_throwingknife" ] = "Throwing Knife",
-[ "mp_weapon_softball" ] = "Softball",
-[ "mp_weapon_wingman_n" ] = "Wingman Elite",
-[ "mp_weapon_satchel" ] = "Satchel",
-[ "mp_extreme_environment" ] = "#DAMAGE_EXTREME_ENVIRONMENT",
-[ "mp_weapon_epg" ] = "EPG",
-[ "mp_weapon_smr" ] = "Sidewinder SMR",
-[ "mp_weapon_rocket_launcher" ] = "Archer",
-[ "mp_weapon_grenade_electric_smoke" ] = "Electric Smoke",
-[ "mp_weapon_grenade_gravity" ] = "Gravity Star",
-[ "mp_weapon_rspn101_og" ] = "R101",
-[ "sp_weapon_arc_tool" ] = "Arc Tool",
-[ "mp_weapon_pulse_lmg" ] = "EM-4 Cold War",
-[ "mp_weapon_mounted_turret_weapon" ] = "#WPN_MOUNTED_TURRET_WEAPON_SHORT",
-[ "mp_titanweapon_flightcore_rockets" ] = "#flightcore_rocket",
-[ "melee_pilot_emptyhanded" ] = "#DEATH_MELEE",
-[ "melee_pilot_arena" ] = "#DEATH_MELEE",
-[ "melee_pilot_sword" ] = "#DEATH_SWORD",
-[ "melee_titan_punch" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_ion" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_tone" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_legion" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_scorch" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_northstar" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_fighter" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_vanguard" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_stealth" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_rocket" ] = "#DEATH_TITAN_MELEE",
-[ "melee_titan_punch_drone" ] = "#DEATH_TITAN_MELEE",
-[ "melee_boxing_ring" ] = "Boxing Hands",
-[ "mp_weapon_melee_boxing_ring" ] = "Boxing Hands",
-[ "melee_data_knife" ] = "Dataknife",
-[ "mp_weapon_data_knife_primary" ] = "Dataknife",
-[ "melee_wraith_kunai" ] = "#DEATH_MELEE_WRAITH_KUNAI",
-[ "mp_weapon_wraith_kunai_primary" ] = "#DEATH_MELEE_WRAITH_KUNAI",
-[ "melee_bolo_sword" ] = "Bolo Sword Melee",
-[ "mp_weapon_bolo_sword_primary" ] = "Bolo Sword Melee",
-[ "melee_bloodhound_axe" ] = "#DEATH_MELEE_BLOODHOUND_AXE",
-[ "mp_weapon_bloodhound_axe_primary" ] = "#DEATH_MELEE_BLOODHOUND_AXE",
-[ "melee_lifeline_baton" ] = "#DEATH_MELEE_LIFELINE_BATON",
-[ "mp_weapon_lifeline_baton_primary" ] = "#DEATH_MELEE_LIFELINE_BATON",
-[ "melee_shadowsquad_hands" ] = "#DEATH_MELEE_SHADOWSQUAD_HANDS",
-[ "mp_weapon_shadow_squad_hands_primary" ] = "#DEATH_MELEE_SHADOWSQUAD_HANDS",
-[ "mp_weapon_tesla_trap" ] = "#DEATH_TESLA_TRAP",
-[ "mp_weapon_yh803" ] = "#WPN_LIGHT_TURRET",
-[ "mp_weapon_yh803_bullet" ] = "#WPN_LIGHT_TURRET",
-[ "mp_weapon_yh803_bullet_overcharged" ] = "#WPN_LIGHT_TURRET",
-[ "mp_weapon_mega_turret" ] = "#WPN_MEGA_TURRET",
-[ "mp_weapon_mega_turret_aa" ] = "#WPN_MEGA_TURRET",
-[ "mp_turretweapon_rockets" ] = "#WPN_ROCKET_TURRET",
-[ "mp_turretweapon_blaster" ] = "#WPN_BLASTER_TURRET",
-[ "mp_turretweapon_plasma" ] = "#WPN_PLASMA_TURRET",
-[ "mp_turretweapon_sentry" ] = "#WPN_SENTRY_TURRET",
-[ "mp_weapon_mobile_hmg" ] = "Sheila",
-[ "mp_weapon_smart_pistol" ] = "Smart Pistol",
-[ "mp_ability_octane_stim" ] = "#WPN_OCTANE_STIM_SHORT",
-[ "mp_ability_crypto_drone_emp" ] = "#WPN_DRONE_EMP",
-[ "mp_ability_crypto_drone_emp_trap" ] = "#WPN_DRONE_EMP",
-[ "mp_weapon_super_spectre" ] = "#WPN_SUPERSPECTRE_ROCKETS",
-[ "mp_weapon_dronebeam" ] = "#WPN_DRONERBEAM",
-[ "mp_weapon_dronerocket" ] = "#WPN_DRONEROCKET",
-[ "mp_weapon_droneplasma" ] = "#WPN_DRONEPLASMA",
-[ "mp_weapon_turretplasma" ] = "#WPN_TURRETPLASMA",
-[ "mp_weapon_turretrockets" ] = "#WPN_TURRETROCKETS",
-[ "mp_weapon_turretplasma_mega" ] = "#WPN_TURRETPLASMA_MEGA",
-[ "mp_weapon_gunship_launcher" ] = "#WPN_GUNSHIP_LAUNCHER",
-[ "mp_weapon_gunship_turret" ] = "#WPN_GUNSHIP_MISSILE",
-[ "rodeo" ] = "#DEATH_TITAN_RODEO",
-[ "rodeo_forced_titan_eject" ] = "#DEATH_TITAN_RODEO",
-[ "rodeo_execution" ] = "#DEATH_RODEO_EXECUTION",
-[ "human_melee" ] = "#DEATH_HUMAN_MELEE",
-[ "auto_titan_melee" ] = "#DEATH_AUTO_TITAN_MELEE",
-[ "berserker_melee" ] = "#DEATH_BERSERKER_MELEE",
-[ "mind_crime" ] = "Mind Crime",
-[ "charge_ball" ] = "Charge Ball",
-[ "grunt_melee" ] = "#DEATH_GRUNT_MELEE",
-[ "spectre_melee" ] = "#DEATH_SPECTRE_MELEE",
-[ "prowler_melee" ] = "#DEATH_PROWLER_MELEE",
-[ "spider_melee" ] = "#DEATH_SPIDER_MELEE",
-[ "super_spectre_melee" ] = "#DEATH_SUPER_SPECTRE",
-[ "titan_execution" ] = "#DEATH_TITAN_EXECUTION",
-[ "human_execution" ] = "#DEATH_HUMAN_EXECUTION",
-[ "eviscerate" ] = "#DEATH_EVISCERATE",
-[ "wall_smash" ] = "#DEATH_WALL_SMASH",
-[ "ai_turret" ] = "#DEATH_TURRET",
-[ "team_switch" ] = "#DEATH_TEAM_CHANGE",
-[ "rocket" ] = "#DEATH_ROCKET",
-[ "titan_explosion" ] = "#DEATH_TITAN_EXPLOSION",
-[ "flash_surge" ] = "#DEATH_FLASH_SURGE",
-[ "sticky_time_bomb" ] = "#DEATH_STICKY_TIME_BOMB",
-[ "vortex_grenade" ] = "#DEATH_VORTEX_GRENADE",
-[ "droppod_impact" ] = "#DEATH_DROPPOD_CRUSH",
-[ "ai_turret_explosion" ] = "#DEATH_TURRET_EXPLOSION",
-[ "rodeo_trap" ] = "#DEATH_RODEO_TRAP",
-[ "round_end" ] = "#DEATH_ROUND_END",
-[ "bubble_shield" ] = "#DEATH_BUBBLE_SHIELD",
-[ "evac_dropship_explosion" ] = "#DEATH_EVAC_DROPSHIP_EXPLOSION",
-[ "sticky_explosive" ] = "#DEATH_STICKY_EXPLOSIVE",
-[ "titan_grapple" ] = "#DEATH_TITAN_GRAPPLE",
-[ "fall" ] = "#DEATH_FALL",
-[ "splat" ] = "#DEATH_SPLAT",
-[ "burn" ] = "#DEATH_BURN",
-[ "outOfBounds" ] = "#DEATH_OUT_OF_BOUNDS",
-[ "deathField" ] = "#DEATH_DEATH_FIELD",
-[ "indoor_inferno" ] = "#DEATH_INDOOR_INFERNO",
-[ "submerged" ] = "#DEATH_SUBMERGED",
-[ "switchback_trap" ] = "#DEATH_ELECTROCUTION",
-[ "floor_is_lava" ] = "#DEATH_ELECTROCUTION",
-[ "suicideSpectreAoE" ] = "#DEATH_SUICIDE_SPECTRE",
-[ "titanEmpField" ] = "#DEATH_TITAN_EMP_FIELD",
-[ "stuck" ] = "NPC got Stuck (Don't Bug it!)",
-[ "deadly_fog" ] = "#DEATH_DEADLY_FOG",
-[ "weapon_cubemap" ] = "Cubemap",
-[ "mp_weapon_zipline" ] = "Zipline",
-[ "at_turret_override" ] = "AT Turret",
-[ "rodeo_battery_removal" ] = "#DEATH_RODEO_BATTERY_REMOVAL",
-[ "phase_shift" ] = "#WPN_SHIFTER",
-[ "gamemode_bomb_detonation" ] = "Bomb Detonation",
-[ "nuclear_turret" ] = "#DEATH_NUCLEAR_TURRET",
-[ "mp_titanability_slow_trap" ] = "#DEATH_SLOW_TRAP",
-[ "mp_weapon_arc_trap" ] = "#WPN_ARC_TRAP",
-[ "mp_weapon_arc_launcher" ] = "#WPN_ARC_LAUNCHER",
-[ "mp_weapon_flamethrower" ] = "Flame Thrower",
-[ "core_overload" ] = "#DEATH_CORE_OVERLOAD",
-[ "mp_ability_consumable" ] = "CONSUMABLE_PROTO",
-[ "snd_bomb" ] = "Bomb",
-[ "bleedout" ] = "#DEATH_BLEEDOUT",
-[ "mp_weapon_energy_shotgun" ] = "#WPN_ENERGY_SHOTGUN_SHORT",
-[ "nextbot" ] = "Nextbot",
-[ "mp_weapon_oddball_primary" ] = "Ball",
-[ "melee_oddball" ] = "Ball",
-[ "mp_weapon_flagpole_primary" ] = "Ball",
-[ "melee_flagpole" ] = "Ball",
-[ "mp_weapon_lightninggun" ] = "Lightning Gun",
-[ "mp_weapon_titan_sword" ] = "Sword",
-[ "mp_weapon_titan_sword_slam" ] = "Sword",
-[ "melee_titan_sword" ] = "Sword",
-} 
-	
+		table<string, string> serverOutput = {
+			["damagedef_unknown"] = "Unknown",
+			["damagedef_unknownBugIt"] = "UNKNOWN! BUG IT!",
+			["damagedef_suicide"] = "#DEATH_SUICIDE",
+			["damagedef_DocDrone"] = "DRONE",
+			["mp_weapon_hemlok"] = "#WPN_HEMLOK_SHORT",
+			["mp_weapon_lmg"] = "#WPN_LMG_SHORT",
+			["mp_weapon_rspn101"] = "#WPN_RSPN101_SHORT",
+			["mp_weapon_vinson"] = "#WPN_VINSON_SHORT",
+			["mp_weapon_lstar"] = "#WPN_LSTAR_SHORT",
+			["mp_weapon_g2"] = "#WPN_G2_SHORT",
+			["mp_weapon_r97"] = "#WPN_R97_SHORT",
+			["mp_weapon_dmr"] = "#WPN_DMR_SHORT",
+			["mp_weapon_wingman"] = "#WPN_WINGMAN_SHORT",
+			["mp_weapon_semipistol"] = "#WPN_P2011_SHORT",
+			["mp_weapon_autopistol"] = "#WPN_RE45_AUTOPISTOL_SHORT",
+			["mp_weapon_sniper"] = "#WPN_SNIPER_SHORT",
+			["mp_weapon_sentinel"] = "#WPN_SENTINEL_SHORT",
+			["mp_weapon_shotgun"] = "#WPN_SHOTGUN_SHORT",
+			["mp_weapon_mastiff"] = "#WPN_MASTIFF_SHORT",
+			["mp_weapon_frag_grenade"] = "#WPN_FRAG_GRENADE_SHORT",
+			["mp_weapon_grenade_emp"] = "#WPN_ARC_STAR_SHORT",
+			["mp_weapon_thermite_grenade"] = "#WPN_THERMITE_GRENADE_SHORT",
+			["mp_weapon_shotgun_pistol"] = "#WPN_SHOTGUN_PISTOL_SHORT",
+			["mp_weapon_doubletake"] = "#WPN_DOUBLETAKE_SHORT",
+			["mp_weapon_alternator_smg"] = "#WPN_ALTERNATOR_SMG_SHORT",
+			["mp_weapon_esaw"] = "#WPN_ESAW_SHORT",
+			["mp_weapon_pdw"] = "#WPN_PDW_SHORT",
+			["mp_weapon_energy_ar"] = "#WPN_ENERGY_AR_SHORT",
+			["mp_weapon_volt_smg"] = "#WPN_VOLT_SMG_SHORT",
+			["mp_weapon_defender"] = "#WPN_CHARGE_RIFLE_SHORT",
+			["mp_ability_mobile_respawn_beacon"] = "#SURVIVAL_PICKUP_MOBILE_RESPAWN",
+			["mp_weapon_energy_shotgun_crate"] = "#WPN_ENERGY_SHOTGUN_SHORT",
+			["mp_weapon_doubletake_crate"] = "#WPN_DOUBLETAKE_SHORT",
+			["mp_weapon_car_r2"] = "Car SMG",
+			["mp_weapon_3030"] = "30-30 Repeater",
+			["mp_weapon_mgl"] = "MGL Mag Launcher",
+			["mp_weapon_dragon_lmg"] = "Rampage LMG",
+			["mp_weapon_throwingknife"] = "Throwing Knife",
+			["mp_weapon_softball"] = "Softball",
+			["mp_weapon_wingman_n"] = "Wingman Elite",
+			["mp_weapon_satchel"] = "Satchel",
+			["mp_extreme_environment"] = "#DAMAGE_EXTREME_ENVIRONMENT",
+			["mp_weapon_epg"] = "EPG",
+			["mp_weapon_smr"] = "Sidewinder SMR",
+			["mp_weapon_rocket_launcher"] = "Archer",
+			["mp_weapon_grenade_electric_smoke"] = "Electric Smoke",
+			["mp_weapon_grenade_gravity"] = "Gravity Star",
+			["mp_weapon_rspn101_og"] = "R101",
+			["sp_weapon_arc_tool"] = "Arc Tool",
+			["mp_weapon_pulse_lmg"] = "EM-4 Cold War",
+			["mp_weapon_mounted_turret_weapon"] = "#WPN_MOUNTED_TURRET_WEAPON_SHORT",
+			["mp_titanweapon_flightcore_rockets"] = "#flightcore_rocket",
+			["melee_pilot_emptyhanded"] = "#DEATH_MELEE",
+			["melee_pilot_arena"] = "#DEATH_MELEE",
+			["melee_pilot_sword"] = "#DEATH_SWORD",
+			["melee_titan_punch"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_ion"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_tone"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_legion"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_scorch"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_northstar"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_fighter"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_vanguard"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_stealth"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_rocket"] = "#DEATH_TITAN_MELEE",
+			["melee_titan_punch_drone"] = "#DEATH_TITAN_MELEE",
+			["melee_boxing_ring"] = "Boxing Hands",
+			["mp_weapon_melee_boxing_ring"] = "Boxing Hands",
+			["melee_data_knife"] = "Dataknife",
+			["mp_weapon_data_knife_primary"] = "Dataknife",
+			["melee_wraith_kunai"] = "#DEATH_MELEE_WRAITH_KUNAI",
+			["mp_weapon_wraith_kunai_primary"] = "#DEATH_MELEE_WRAITH_KUNAI",
+			["melee_bolo_sword"] = "Bolo Sword Melee",
+			["mp_weapon_bolo_sword_primary"] = "Bolo Sword Melee",
+			["melee_bloodhound_axe"] = "#DEATH_MELEE_BLOODHOUND_AXE",
+			["mp_weapon_bloodhound_axe_primary"] = "#DEATH_MELEE_BLOODHOUND_AXE",
+			["melee_lifeline_baton"] = "#DEATH_MELEE_LIFELINE_BATON",
+			["mp_weapon_lifeline_baton_primary"] = "#DEATH_MELEE_LIFELINE_BATON",
+			["melee_shadowsquad_hands"] = "#DEATH_MELEE_SHADOWSQUAD_HANDS",
+			["mp_weapon_shadow_squad_hands_primary"] = "#DEATH_MELEE_SHADOWSQUAD_HANDS",
+			["mp_weapon_tesla_trap"] = "#DEATH_TESLA_TRAP",
+			["mp_weapon_yh803"] = "#WPN_LIGHT_TURRET",
+			["mp_weapon_yh803_bullet"] = "#WPN_LIGHT_TURRET",
+			["mp_weapon_yh803_bullet_overcharged"] = "#WPN_LIGHT_TURRET",
+			["mp_weapon_mega_turret"] = "#WPN_MEGA_TURRET",
+			["mp_weapon_mega_turret_aa"] = "#WPN_MEGA_TURRET",
+			["mp_turretweapon_rockets"] = "#WPN_ROCKET_TURRET",
+			["mp_turretweapon_blaster"] = "#WPN_BLASTER_TURRET",
+			["mp_turretweapon_plasma"] = "#WPN_PLASMA_TURRET",
+			["mp_turretweapon_sentry"] = "#WPN_SENTRY_TURRET",
+			["mp_weapon_mobile_hmg"] = "Sheila",
+			["mp_weapon_smart_pistol"] = "Smart Pistol",
+			["mp_ability_octane_stim"] = "#WPN_OCTANE_STIM_SHORT",
+			["mp_ability_crypto_drone_emp"] = "#WPN_DRONE_EMP",
+			["mp_ability_crypto_drone_emp_trap"] = "#WPN_DRONE_EMP",
+			["mp_weapon_super_spectre"] = "#WPN_SUPERSPECTRE_ROCKETS",
+			["mp_weapon_dronebeam"] = "#WPN_DRONERBEAM",
+			["mp_weapon_dronerocket"] = "#WPN_DRONEROCKET",
+			["mp_weapon_droneplasma"] = "#WPN_DRONEPLASMA",
+			["mp_weapon_turretplasma"] = "#WPN_TURRETPLASMA",
+			["mp_weapon_turretrockets"] = "#WPN_TURRETROCKETS",
+			["mp_weapon_turretplasma_mega"] = "#WPN_TURRETPLASMA_MEGA",
+			["mp_weapon_gunship_launcher"] = "#WPN_GUNSHIP_LAUNCHER",
+			["mp_weapon_gunship_turret"] = "#WPN_GUNSHIP_MISSILE",
+			["rodeo"] = "#DEATH_TITAN_RODEO",
+			["rodeo_forced_titan_eject"] = "#DEATH_TITAN_RODEO",
+			["rodeo_execution"] = "#DEATH_RODEO_EXECUTION",
+			["human_melee"] = "#DEATH_HUMAN_MELEE",
+			["auto_titan_melee"] = "#DEATH_AUTO_TITAN_MELEE",
+			["berserker_melee"] = "#DEATH_BERSERKER_MELEE",
+			["mind_crime"] = "Mind Crime",
+			["charge_ball"] = "Charge Ball",
+			["grunt_melee"] = "#DEATH_GRUNT_MELEE",
+			["spectre_melee"] = "#DEATH_SPECTRE_MELEE",
+			["prowler_melee"] = "#DEATH_PROWLER_MELEE",
+			["spider_melee"] = "#DEATH_SPIDER_MELEE",
+			["super_spectre_melee"] = "#DEATH_SUPER_SPECTRE",
+			["titan_execution"] = "#DEATH_TITAN_EXECUTION",
+			["human_execution"] = "#DEATH_HUMAN_EXECUTION",
+			["eviscerate"] = "#DEATH_EVISCERATE",
+			["wall_smash"] = "#DEATH_WALL_SMASH",
+			["ai_turret"] = "#DEATH_TURRET",
+			["team_switch"] = "#DEATH_TEAM_CHANGE",
+			["rocket"] = "#DEATH_ROCKET",
+			["titan_explosion"] = "#DEATH_TITAN_EXPLOSION",
+			["flash_surge"] = "#DEATH_FLASH_SURGE",
+			["sticky_time_bomb"] = "#DEATH_STICKY_TIME_BOMB",
+			["vortex_grenade"] = "#DEATH_VORTEX_GRENADE",
+			["droppod_impact"] = "#DEATH_DROPPOD_CRUSH",
+			["ai_turret_explosion"] = "#DEATH_TURRET_EXPLOSION",
+			["rodeo_trap"] = "#DEATH_RODEO_TRAP",
+			["round_end"] = "#DEATH_ROUND_END",
+			["bubble_shield"] = "#DEATH_BUBBLE_SHIELD",
+			["evac_dropship_explosion"] = "#DEATH_EVAC_DROPSHIP_EXPLOSION",
+			["sticky_explosive"] = "#DEATH_STICKY_EXPLOSIVE",
+			["titan_grapple"] = "#DEATH_TITAN_GRAPPLE",
+			["fall"] = "#DEATH_FALL",
+			["splat"] = "#DEATH_SPLAT",
+			["burn"] = "#DEATH_BURN",
+			["outOfBounds"] = "#DEATH_OUT_OF_BOUNDS",
+			["deathField"] = "#DEATH_DEATH_FIELD",
+			["indoor_inferno"] = "#DEATH_INDOOR_INFERNO",
+			["submerged"] = "#DEATH_SUBMERGED",
+			["switchback_trap"] = "#DEATH_ELECTROCUTION",
+			["floor_is_lava"] = "#DEATH_ELECTROCUTION",
+			["suicideSpectreAoE"] = "#DEATH_SUICIDE_SPECTRE",
+			["titanEmpField"] = "#DEATH_TITAN_EMP_FIELD",
+			["stuck"] = "NPC got Stuck (Don't Bug it!)",
+			["deadly_fog"] = "#DEATH_DEADLY_FOG",
+			["weapon_cubemap"] = "Cubemap",
+			["mp_weapon_zipline"] = "Zipline",
+			["at_turret_override"] = "AT Turret",
+			["rodeo_battery_removal"] = "#DEATH_RODEO_BATTERY_REMOVAL",
+			["phase_shift"] = "#WPN_SHIFTER",
+			["gamemode_bomb_detonation"] = "Bomb Detonation",
+			["nuclear_turret"] = "#DEATH_NUCLEAR_TURRET",
+			["mp_titanability_slow_trap"] = "#DEATH_SLOW_TRAP",
+			["mp_weapon_arc_trap"] = "#WPN_ARC_TRAP",
+			["mp_weapon_arc_launcher"] = "#WPN_ARC_LAUNCHER",
+			["mp_weapon_flamethrower"] = "Flame Thrower",
+			["core_overload"] = "#DEATH_CORE_OVERLOAD",
+			["mp_ability_consumable"] = "CONSUMABLE_PROTO",
+			["snd_bomb"] = "Bomb",
+			["bleedout"] = "#DEATH_BLEEDOUT",
+			["mp_weapon_energy_shotgun"] = "#WPN_ENERGY_SHOTGUN_SHORT",
+			["nextbot"] = "Nextbot",
+			["mp_weapon_oddball_primary"] = "Ball",
+			["melee_oddball"] = "Ball",
+			["mp_weapon_flagpole_primary"] = "Ball",
+			["melee_flagpole"] = "Ball",
+			["mp_weapon_lightninggun"] = "Lightning Gun",
+			["mp_weapon_titan_sword"] = "Sword",
+			["mp_weapon_titan_sword_slam"] = "Sword",
+			["melee_titan_sword"] = "Sword",
+		}
+
 		string weaponNames = ""
-		foreach( string ref, string token in serverOutput )
+		foreach ( string ref, string token in serverOutput )
 			weaponNames += format( "%s=%s\n", ref, Localize( token ) )
 
 		string file = "weapons_names.txt"
@@ -6187,19 +6156,19 @@ vector function MapAngleToRadius( float angle, float radius )
 
 		printt( "Generated: ", directory + file )
 	}
-#endif 
+#endif
 
 // #if CLIENT
-	// void function TestFloatBits( float value )
-	// {
-		// printt( "Receieved Value in printt:", value )
-		// printf( "Accurately: %.8f", value )
-	// }
+// void function TestFloatBits( float value )
+// {
+// printt( "Receieved Value in printt:", value )
+// printf( "Accurately: %.8f", value )
+// }
 // #endif
 
 // #if CLIENT
-	// void function VeryLongFunctionNameVeryLongFunctionNameVeryLongFunctionNameVeryLongVeryLong( bool v, bool _ )
-	// {
-		// printt( "boom" )
-	// }
-// #endif 
+// void function VeryLongFunctionNameVeryLongFunctionNameVeryLongFunctionNameVeryLongVeryLong( bool v, bool _ )
+// {
+// printt( "boom" )
+// }
+// #endif

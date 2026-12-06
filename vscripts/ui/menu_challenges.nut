@@ -9,18 +9,18 @@ const int MAX_CHALLENGE_PER_PAGE = 9
 
 struct
 {
-	var                            menu
-	var                            decorationRui
-	var                            titleRui
-	var                            largeGroupButton0
-	var                            largeGroupButton1
-	var                            largeGroupButton2
-	var                            groupListPanel
-	var                            pinnedChallengeButton
-	var                            challengesListPanel
-	var 							lastClickedGroupButton
+	var menu
+	var decorationRui
+	var titleRui
+	var largeGroupButton0
+	var largeGroupButton1
+	var largeGroupButton2
+	var groupListPanel
+	var pinnedChallengeButton
+	var challengesListPanel
+	var lastClickedGroupButton
 	table<var, ChallengeGroupData> buttonGroupMap
-	ChallengeGroupData ornull      activeGroup = null
+	ChallengeGroupData ornull activeGroup = null
 } file
 
 void function InitAllChallengesMenu( var newMenuArg )
@@ -47,13 +47,11 @@ void function InitAllChallengesMenu( var newMenuArg )
 	AddMenuFooterOption( menu, LEFT, BUTTON_A, true, "#A_BUTTON_SELECT", "" )
 }
 
-
 void function AllChallengesMenu_OnOpen()
 {
 	RuiSetGameTime( file.decorationRui, "initTime", Time() )
 	RuiSetString( file.titleRui, "title", Localize( "#CHALLENGE_FULL_MENU_TITLE" ).toupper() )
 }
-
 
 void function AllChallengesMenu_OnShow()
 {
@@ -63,7 +61,6 @@ void function AllChallengesMenu_OnShow()
 	AllChallengesMenu_UpdateCategories( true )
 }
 
-
 void function AllChallengesMenu_OnClose()
 {
 	file.lastClickedGroupButton = null
@@ -71,13 +68,11 @@ void function AllChallengesMenu_OnClose()
 	AllChallengesMenu_UpdateActiveGroup()
 }
 
-
 void function AllChallengesMenu_OnNavigateBack()
 {
 	Assert( GetActiveMenu() == file.menu )
 	CloseActiveMenu()
 }
-
 
 void function AllChallengesMenu_UpdateCategories( bool isShown )
 {
@@ -98,22 +93,22 @@ void function AllChallengesMenu_UpdateCategories( bool isShown )
 		//
 
 		ItemFlavor currentSeason = GetLatestSeason( GetUnixTimestamp() )
-		int seasonStartUnixTime  = CalEvent_GetStartUnixTime( currentSeason )
-		int seasonEndUnixTime    = CalEvent_GetFinishUnixTime( currentSeason )
-		int weekCount            = (seasonEndUnixTime - seasonStartUnixTime) / SECONDS_PER_WEEK
-		int currentWeek          = GetCurrentBattlePassWeek()
+		int seasonStartUnixTime = CalEvent_GetStartUnixTime( currentSeason )
+		int seasonEndUnixTime = CalEvent_GetFinishUnixTime( currentSeason )
+		int weekCount = ( seasonEndUnixTime - seasonStartUnixTime ) / SECONDS_PER_WEEK
+		int currentWeek = GetCurrentBattlePassWeek()
 		Hud_InitGridButtonsDetailed( file.groupListPanel, weekCount, MAX_CHALLENGE_CATEGORIES_PER_PAGE, 1 )
 
 		AllChallengesMenu_UpdateDpadNav()
 
 		array<var> usedButtons
 
-		var dailyButton             = null
-		var weeklyRecurringButton   = null
-		var eventButton             = null
+		var dailyButton = null
+		var weeklyRecurringButton = null
+		var eventButton = null
 		ItemFlavor ornull eventFlav = null
-		int listButtonIdx           = 0
-		foreach( int groupIdx, ChallengeGroupData group in groupData )
+		int listButtonIdx = 0
+		foreach ( int groupIdx, ChallengeGroupData group in groupData )
 		{
 			var button
 			if ( group.timeSpanKind == eChallengeTimeSpanKind.DAILY )
@@ -137,9 +132,9 @@ void function AllChallengesMenu_UpdateCategories( bool isShown )
 				int remainingDuration = 0
 				if ( group.challenges.len() > 0 )
 				{
-					eventFlav = Challenge_GetSource( group.challenges[0] )
-					expect ItemFlavor(eventFlav)
-					Assert( ItemFlavor_GetType( eventFlav ) == eItemType.calevent_collection || ItemFlavor_GetType( eventFlav ) == eItemType.calevent_themedshop  )
+					eventFlav = Challenge_GetSource( group.challenges[ 0 ] )
+					expect ItemFlavor( eventFlav )
+					Assert( ItemFlavor_GetType( eventFlav ) == eItemType.calevent_collection || ItemFlavor_GetType( eventFlav ) == eItemType.calevent_themedshop )
 					remainingDuration = CalEvent_GetFinishUnixTime( eventFlav ) - GetUnixTimestamp()
 					group.groupName = Localize( ItemFlavor_GetShortName( eventFlav ) )
 				}
@@ -173,13 +168,13 @@ void function AllChallengesMenu_UpdateCategories( bool isShown )
 		}
 
 		int weekOffsetIndex = 0
-		for ( int i = listButtonIdx ; i < weekCount ; i++ )
+		for ( int i = listButtonIdx; i < weekCount; i++ )
 		{
 			var button = Hud_GetChild( groupScrollPanel, "GridButton" + i )
 			if ( usedButtons.contains( button ) )
 				continue
 
-			int revealDuration = (GetCurrentBattlePassWeekExpirationTime() - GetUnixTimestamp()) + (SECONDS_PER_WEEK * weekOffsetIndex)
+			int revealDuration = ( GetCurrentBattlePassWeekExpirationTime() - GetUnixTimestamp() ) + ( SECONDS_PER_WEEK * weekOffsetIndex )
 			weekOffsetIndex++
 
 			Hud_SetEnabled( button, false )
@@ -203,7 +198,6 @@ void function AllChallengesMenu_UpdateCategories( bool isShown )
 	}
 }
 
-
 void function GroupButton_OnClick( var button )
 {
 	//
@@ -215,21 +209,20 @@ void function GroupButton_OnClick( var button )
 	Hud_SetNew( button, false )
 }
 
-
 void function AllChallengesMenu_UpdateActiveGroup()
 {
 	//
-	foreach( var button, ChallengeGroupData buttonGroup in file.buttonGroupMap )
+	foreach ( var button, ChallengeGroupData buttonGroup in file.buttonGroupMap )
 		Hud_SetSelected( button, buttonGroup == file.activeGroup )
 
 	if ( file.activeGroup == null )
 		return
 
-	ChallengeGroupData group = expect ChallengeGroupData(file.activeGroup)
+	ChallengeGroupData group = expect ChallengeGroupData( file.activeGroup )
 
-	var challengesScrollPanel  = Hud_GetChild( file.challengesListPanel, "ScrollPanel" )
+	var challengesScrollPanel = Hud_GetChild( file.challengesListPanel, "ScrollPanel" )
 	int numChallengesToDisplay = 0
-	foreach( ItemFlavor challenge in group.challenges )
+	foreach ( ItemFlavor challenge in group.challenges )
 	{
 		if ( !Challenge_IsPinned( challenge ) )
 			numChallengesToDisplay++
@@ -239,10 +232,10 @@ void function AllChallengesMenu_UpdateActiveGroup()
 	array<ItemFlavor> pinnedChallenges = GetPinnedChallenges()
 	Hud_SetVisible( file.pinnedChallengeButton, pinnedChallenges.len() > 0 )
 	if ( pinnedChallenges.len() > 0 )
-		PutChallengeOnFullChallengeWidget( file.pinnedChallengeButton, pinnedChallenges[0], true )
+		PutChallengeOnFullChallengeWidget( file.pinnedChallengeButton, pinnedChallenges[ 0 ], true )
 
 	int buttonIndex = 0
-	foreach( ItemFlavor challenge in group.challenges )
+	foreach ( ItemFlavor challenge in group.challenges )
 	{
 		Newness_IfNecessaryMarkItemFlavorAsNoLongerNewAndInformServer( challenge )
 
@@ -268,19 +261,19 @@ void function PutChallengeOnFullChallengeWidget( var button, ItemFlavor challeng
 	int displayTier = Challenge_GetCurrentTier( GetUIPlayer(), challenge )
 	if ( Challenge_IsComplete( GetUIPlayer(), challenge ) )
 		displayTier -= 1
-	int challengeGoal     = Challenge_GetGoalVal( challenge, displayTier )
+	int challengeGoal = Challenge_GetGoalVal( challenge, displayTier )
 	int challengeProgress = Challenge_GetProgressValue( GetUIPlayer(), challenge, displayTier )
 
-	int rewardBPLevels        = 0
-	int rewardXP              = 0
+	int rewardBPLevels = 0
+	int rewardXP = 0
 	bool rewardsForActiveTier = true
-	for ( int tier = displayTier ; tier < Challenge_GetTierCount( challenge ) ; tier++ )
+	for ( int tier = displayTier; tier < Challenge_GetTierCount( challenge ); tier++ )
 	{
 		rewardBPLevels = Challenge_GetBattlepassLevelsReward( challenge, tier )
 		rewardXP = Challenge_GetXPReward( challenge, tier )
 		if ( rewardBPLevels > 0 || rewardXP > 0 )
 		{
-			rewardsForActiveTier = (tier == displayTier)
+			rewardsForActiveTier = ( tier == displayTier )
 			break
 		}
 	}
@@ -289,7 +282,7 @@ void function PutChallengeOnFullChallengeWidget( var button, ItemFlavor challeng
 	HudElem_SetRuiArg( button, "challengeProgressStart", challengeProgress )
 	HudElem_SetRuiArg( button, "challengeProgressEnd", challengeProgress )
 	HudElem_SetRuiArg( button, "challengeGoal", challengeGoal )
-	HudElem_SetRuiArg( button, "tempHasWeirdReward", (rewardXP == 0 && rewardBPLevels == 0) )
+	HudElem_SetRuiArg( button, "tempHasWeirdReward", ( rewardXP == 0 && rewardBPLevels == 0 ) )
 	HudElem_SetRuiArg( button, "bpLevelsAwarded", rewardBPLevels )
 	HudElem_SetRuiArg( button, "challengePointsAwarded", rewardXP )
 	HudElem_SetRuiArg( button, "tierCount", Challenge_GetTierCount( challenge ) )
@@ -304,7 +297,7 @@ void function PutChallengeOnFullChallengeWidget( var button, ItemFlavor challeng
 	if ( Challenge_GetTimeSpan( challenge ) == eChallengeTimeSpanKind.DAILY && !Challenge_IsComplete( GetUIPlayer(), challenge ) )
 	{
 		HudElem_SetRuiArg( button, "canClickToReroll", true )
-		AddChallengeClickEventToButton( null,button, challenge, displayTier )
+		AddChallengeClickEventToButton( null, button, challenge, displayTier )
 	}
 }
 

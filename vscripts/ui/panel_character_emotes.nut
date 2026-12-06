@@ -17,11 +17,10 @@ struct
 	var headerRui
 
 	array<SectionDef> sections
-	int               activeSectionIndex = 0
-	int               propertyIndex = 0
+	int activeSectionIndex = 0
+	int propertyIndex = 0
 
 	ItemFlavor ornull lastNewnessCharacter
-
 	//
 	//
 	//
@@ -44,12 +43,12 @@ void function InitCharacterEmotesPanel( var panel )
 
 	int buttonNum = 0
 
-	for ( int i=0; i<MAX_QUIPS_EQUIPPED; i++ )
+	for ( int i = 0; i < MAX_QUIPS_EQUIPPED; i++ )
 	{
 		SectionDef section
 		section.button = Hud_GetChild( panel, "SectionButton" + buttonNum )
 		Hud_SetEnabled( section.button, false )
-		HudElem_SetRuiArg( section.button, "buttonText", Localize( "#QUIP_N", buttonNum+1 ) )
+		HudElem_SetRuiArg( section.button, "buttonText", Localize( "#QUIP_N", buttonNum + 1 ) )
 		section.panel = Hud_GetChild( panel, "QuipsPanel" )
 		section.index = buttonNum
 		file.sections.append( section )
@@ -85,13 +84,11 @@ void function SectionButton_Activate( var button )
 			file.activeSectionIndex = sectionIndex
 			SetEmotePropertyIndex( sectionDef.index )
 		}
-
 		//
 	}
 
 	ActivatePanel( panel )
 }
-
 
 void function ActivatePanel( var panel )
 {
@@ -100,7 +97,6 @@ void function ActivatePanel( var panel )
 	if ( panel )
 		ShowPanel( panel )
 }
-
 
 void function HideVisibleSectionPanels()
 {
@@ -115,7 +111,6 @@ void function HideVisibleSectionPanels()
 	}
 }
 
-
 void function EmotesPanel_OnShow( var panel )
 {
 	UI_SetPresentationType( ePresentationType.CHARACTER_QUIPS )
@@ -124,7 +119,7 @@ void function EmotesPanel_OnShow( var panel )
 
 	CharacterEmotesPanel_Update()
 
-	for ( int i=0; i<MAX_QUIPS_EQUIPPED; i++ )
+	for ( int i = 0; i < MAX_QUIPS_EQUIPPED; i++ )
 		AddCallback_ItemFlavorLoadoutSlotDidChange_SpecificPlayer( LocalClientEHI(), Loadout_CharacterQuip( GetTopLevelCustomizeContext(), i ), OnEmoteChanged )
 
 	RunClientScript( "SetHintTextOnHudElem", Hud_GetChild( panel, "HintMKB" ), "#HINT_QUIP_WHEEL_MKB" )
@@ -138,9 +133,9 @@ void function OnEmoteChanged( EHI playerEHI, ItemFlavor flavor )
 
 void function UpdateSectionTitles()
 {
-	for ( int i=0; i<MAX_QUIPS_EQUIPPED; i++ )
+	for ( int i = 0; i < MAX_QUIPS_EQUIPPED; i++ )
 	{
-		var button = file.sections[i].button
+		var button = file.sections[ i ].button
 
 		ItemFlavor character = GetTopLevelCustomizeContext()
 		LoadoutEntry entry = Loadout_CharacterQuip( character, i )
@@ -165,10 +160,9 @@ void function EmotesPanel_OnCustomizeContextChanged( var panel )
 	CharacterEmotesPanel_Update()
 }
 
-
 void function CharacterEmotesPanel_Update()
 {
-	SectionButton_Activate( file.sections[file.activeSectionIndex].button )
+	SectionButton_Activate( file.sections[ file.activeSectionIndex ].button )
 	UpdateNewnessCallbacks()
 	UpdateSectionTitles()
 	ItemFlavor character = GetTopLevelCustomizeContext()
@@ -176,28 +170,24 @@ void function CharacterEmotesPanel_Update()
 	RunClientScript( "UIToClient_PreviewCharacterSkin", ItemFlavor_GetGUID( characterSkin ), ItemFlavor_GetGUID( character ) )
 }
 
-
 void function EmotesPanel_OnHide( var panel )
 {
 	ClearNewnessCallbacks()
 	HideVisibleSectionPanels()
 
-	for ( int i=0; i<MAX_QUIPS_EQUIPPED; i++ )
+	for ( int i = 0; i < MAX_QUIPS_EQUIPPED; i++ )
 		RemoveCallback_ItemFlavorLoadoutSlotDidChange_SpecificPlayer( LocalClientEHI(), Loadout_CharacterQuip( GetTopLevelCustomizeContext(), i ), OnEmoteChanged )
 }
-
 
 void function SetEmotePropertyIndex( int propertyIndex )
 {
 	file.propertyIndex = propertyIndex
 }
 
-
 int function GetEmotePropertyIndex()
 {
 	return file.propertyIndex
 }
-
 
 void function UpdateNewnessCallbacks()
 {
@@ -210,7 +200,6 @@ void function UpdateNewnessCallbacks()
 	//
 	file.lastNewnessCharacter = character
 }
-
 
 void function ClearNewnessCallbacks()
 {

@@ -24,7 +24,7 @@ struct PlayerInfo
 struct
 {
 	table<EHI, PlayerInfo> teammates
-	table< var, NestedGladiatorCardHandle > elemToGladCardHandle
+	table<var, NestedGladiatorCardHandle> elemToGladCardHandle
 } file
 
 void function Cl_SquadDisplay_Init()
@@ -83,7 +83,6 @@ void function UICallback_DestroyAllClientGladCardData()
 	file.elemToGladCardHandle.clear()
 }
 
-
 void function UICallback_DestroyClientGladCardData( var elem )
 {
 	var rui = Hud_GetRui( elem )
@@ -110,10 +109,10 @@ void function UICallback_UpdateGladCardVisibility( var panel, var elem, int team
 			Hud_Hide( elem )
 
 		#if(true)
-			if ( IsFallLTM() )
-			{
-				Hud_Hide( elem )
-			}
+		if ( IsFallLTM() )
+		{
+			Hud_Hide( elem )
+		}
 		#endif
 	}
 }
@@ -129,11 +128,11 @@ PlayerInfo ornull function GetTeammateAtIndex( int teamMemberIndex )
 		int team = player.GetTeam()
 		table<EHI, PlayerInfo> teamMembers = file.teammates
 
-		int index = teamMemberIndex-1
+		int index = teamMemberIndex - 1
 		PlayerInfo teammateInfo
 
 		bool foundTeammate = false
-		int i=0
+		int i = 0
 		foreach ( info in teamMembers )
 		{
 			if ( index == i++ )
@@ -169,13 +168,13 @@ void function UICallback_PopulateClientGladCard( var panel, var elem, var muteBu
 		float scale = float( GetScreenSize().height ) / 1080.0
 		if ( muteButton != null )
 		{
-			int y = ranked ? Hud_GetBaseY( muteButton ) + int(70 * scale) : Hud_GetBaseY( muteButton )
+			int y = ranked ? Hud_GetBaseY( muteButton ) + int( 70 * scale ) : Hud_GetBaseY( muteButton )
 			Hud_SetY( muteButton, y )
 		}
 	}
 
 	SetIsVisible( disconnectedElem, false )
-	if (Hud_GetHudName( elem ) == "GCard0" && GetExpectedSquadSize( GetLocalClientPlayer() ) == 2 )
+	if ( Hud_GetHudName( elem ) == "GCard0" && GetExpectedSquadSize( GetLocalClientPlayer() ) == 2 )
 	{
 		Hud_SetX( elem, 201 )
 	}
@@ -185,11 +184,11 @@ void function UICallback_PopulateClientGladCard( var panel, var elem, var muteBu
 		PlayerInfo ornull teammateInfo = GetTeammateAtIndex( teamMemberIndex )
 
 		#if(true)
-			if ( IsFallLTM() )
-			{
-				if ( teammateInfo != null && expect PlayerInfo( teammateInfo ).ehi != GetLocalClientPlayer().GetEncodedEHandle() )
-					teammateInfo = null
-			}
+		if ( IsFallLTM() )
+		{
+			if ( teammateInfo != null && expect PlayerInfo( teammateInfo ).ehi != GetLocalClientPlayer().GetEncodedEHandle() )
+				teammateInfo = null
+		}
 		#endif
 
 		if ( teammateInfo != null )
@@ -240,7 +239,7 @@ void function UICallback_PopulateClientGladCard( var panel, var elem, var muteBu
 			SetIsVisible( mutePingButton, true )
 
 			#if(CONSOLE_PROG)
-				SetIsVisible( muteChatButton, false )
+			SetIsVisible( muteChatButton, false )
 			#else
 				SetIsVisible( muteChatButton, true )
 			#endif
@@ -256,8 +255,8 @@ void function UICallback_PopulateClientGladCard( var panel, var elem, var muteBu
 			if ( DeathScreenSummaryShouldFadeIn() )
 			{
 				FadeInButtonElement( muteButton, 1.5, 2.0 )
-				FadeInButtonElement( muteChatButton, 1.5, 2.0  )
-				FadeInButtonElement( reportButton, 1.5, 2.0  )
+				FadeInButtonElement( muteChatButton, 1.5, 2.0 )
+				FadeInButtonElement( reportButton, 1.5, 2.0 )
 			}
 
 			SetDefaultTooltipData( muteButton, isVoiceMuted ? "#UNMUTE" : "#MUTE" )
@@ -267,7 +266,15 @@ void function UICallback_PopulateClientGladCard( var panel, var elem, var muteBu
 			SetDefaultTooltipData( reportButton, "#REPORT_SQUAD_MATE" )
 
 			if ( overlayButton != null )
-				RunUIScript( "ClientCallback_UpdatePlayerOverlayButton", panel, overlayButton, GetPlayerName( ehi ), teammateInfo.uid, teammateInfo.hardware, teamMemberIndex )
+				RunUIScript(
+					"ClientCallback_UpdatePlayerOverlayButton",
+					panel,
+					overlayButton,
+					GetPlayerName( ehi ),
+					teammateInfo.uid,
+					teammateInfo.hardware,
+					teamMemberIndex
+				)
 		}
 		else
 		{
@@ -302,7 +309,7 @@ void function UICallback_PopulateClientGladCard( var panel, var elem, var muteBu
 	}
 
 	NestedGladiatorCardHandle nestedGCHandle
-	if (!( rui in file.elemToGladCardHandle ))
+	if ( !( rui in file.elemToGladCardHandle ) )
 	{
 		RuiDestroyNestedIfAlive( rui, "card" )
 		nestedGCHandle = CreateNestedGladiatorCard( rui, "card", eGladCardDisplaySituation.SQUAD_MANAGEMENT_PAGE_ANIMATED, displayType )
@@ -319,7 +326,6 @@ void function UICallback_PopulateClientGladCard( var panel, var elem, var muteBu
 	ChangeNestedGladiatorCardOwner( nestedGCHandle, ehi, Time(), eGladCardLifestateOverride.ALIVE )
 }
 
-
 void function FadeInButtonElement( var button, float fadeInTime, float fadeInDelay )
 {
 	if ( button == null )
@@ -335,7 +341,18 @@ void function FadeInButtonElement( var button, float fadeInTime, float fadeInDel
 void function UICallback_PlayerStatusUpdateThread( var panel, var elem, var muteButton, var mutePingButton, var muteChatButton, var reportButton, var inviteButton, var overlayButton, var disconnectedElem, int teamMemberIndex )
 {
 	//
-	thread _PlayerStatusUpdateThread( panel, elem, muteButton, mutePingButton, muteChatButton, reportButton, inviteButton, overlayButton, disconnectedElem, teamMemberIndex )
+	thread _PlayerStatusUpdateThread(
+		panel,
+		elem,
+		muteButton,
+		mutePingButton,
+		muteChatButton,
+		reportButton,
+		inviteButton,
+		overlayButton,
+		disconnectedElem,
+		teamMemberIndex
+	)
 }
 
 void function _PlayerStatusUpdateThread( var panel, var statsPanel, var muteButton, var mutePingButton, var muteChatButton, var reportButton, var inviteButton, var overlayButton, var disconnectedElem, int teamMemberIndex )
@@ -353,7 +370,7 @@ void function _PlayerStatusUpdateThread( var panel, var statsPanel, var muteButt
 		return
 	}
 
-	expect PlayerInfo(info)
+	expect PlayerInfo( info )
 
 	bool wasConnected = true
 	entity playerEnt = FromEHI( info.ehi )
@@ -390,7 +407,7 @@ void function UpdateMicStatus( entity player, var rui )
 
 	int prevMicStatus = -2
 
-	while( true )
+	while ( true )
 	{
 		int micStatus = GetPlayerMicStatus( player )
 		if ( micStatus != prevMicStatus )
@@ -487,7 +504,6 @@ void function UICallback_ToggleMute( var button )
 	}
 }
 
-
 void function UICallback_ToggleMutePing( var button )
 {
 	int index = int( Hud_GetScriptID( button ) )
@@ -496,15 +512,15 @@ void function UICallback_ToggleMutePing( var button )
 	int team = player.GetTeam()
 	table<EHI, PlayerInfo> teamMembers = file.teammates
 
-	index = index-1
+	index = index - 1
 	PlayerInfo teammateInfo
 
 	bool foundTeammate = false
-	int i=0
+	int i = 0
 	foreach ( info in teamMembers )
 	{
 		if ( index == i++ )
-	{
+		{
 			teammateInfo = info
 			foundTeammate = true
 			break
@@ -533,7 +549,6 @@ void function UICallback_ToggleMutePing( var button )
 	}
 }
 
-
 void function UICallback_ToggleMuteChat( var button )
 {
 	int index = int( Hud_GetScriptID( button ) )
@@ -542,15 +557,15 @@ void function UICallback_ToggleMuteChat( var button )
 	int team = player.GetTeam()
 	table<EHI, PlayerInfo> teamMembers = file.teammates
 
-	index = index-1
+	index = index - 1
 	PlayerInfo teammateInfo
 
 	bool foundTeammate = false
-	int i=0
+	int i = 0
 	foreach ( info in teamMembers )
 	{
 		if ( index == i++ )
-	{
+		{
 			teammateInfo = info
 			foundTeammate = true
 			break
@@ -581,7 +596,6 @@ void function UICallback_ToggleMuteChat( var button )
 	}
 }
 
-
 void function UICallback_InviteSquadMate( var button )
 {
 	int index = int( Hud_GetScriptID( button ) )
@@ -590,11 +604,11 @@ void function UICallback_InviteSquadMate( var button )
 	int team = player.GetTeam()
 	table<EHI, PlayerInfo> teamMembers = file.teammates
 
-	index = index-1
+	index = index - 1
 	PlayerInfo teammateInfo
 
 	bool foundTeammate = false
-	int i=0
+	int i = 0
 	foreach ( info in teamMembers )
 	{
 		if ( index == i++ )
@@ -621,15 +635,15 @@ void function UICallback_ReportSquadMate( var button )
 	int team = player.GetTeam()
 	table<EHI, PlayerInfo> teamMembers = file.teammates
 
-	index = index-1
+	index = index - 1
 	PlayerInfo teammateInfo
 
 	bool foundTeammate = false
-	int i=0
+	int i = 0
 	foreach ( info in teamMembers )
 	{
 		if ( index == i++ )
-	{
+		{
 			teammateInfo = info
 			foundTeammate = true
 			break
@@ -704,12 +718,12 @@ void function _PopulatePlayerStatsRui( var cardElem, int index, bool connected )
 
 	var rui = Hud_GetRui( cardElem )
 
-	for ( int i = 0; i<squadSummaryData.playerData.len(); i++ )
+	for ( int i = 0; i < squadSummaryData.playerData.len(); i++ )
 	{
 		//
-		if ( squadSummaryData.playerData[i].eHandle == eHandle )
+		if ( squadSummaryData.playerData[ i ].eHandle == eHandle )
 		{
-			PopulatePlayerStatsRui( rui, i, connected)
+			PopulatePlayerStatsRui( rui, i, connected )
 			break
 		}
 	}

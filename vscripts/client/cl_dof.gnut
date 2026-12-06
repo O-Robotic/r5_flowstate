@@ -11,9 +11,9 @@ struct WeaponDofDots
 	float peripheralDot_upBottom
 	float peripheralDot_upTop
 
-	float focusAreaDot_horizontal	= 0.09
-	float focusAreaDot_top			= 0.18
-	float focusAreaDot_bottom		= -0.06
+	float focusAreaDot_horizontal = 0.09
+	float focusAreaDot_top = 0.18
+	float focusAreaDot_bottom = -0.06
 }
 
 struct AdsVars
@@ -29,7 +29,7 @@ struct AdsVars
 	vector noTargetsForward
 	bool wasAimingAtTargets
 	bool everAimingAtTargets
-	WeaponDofDots &dofDots
+	WeaponDofDots& dofDots
 	bool weaponCanNotDof
 }
 
@@ -49,13 +49,13 @@ void function ClPlayerADSDofInit()
 	// these parameters controls the default zoomed blur settings, when you have no targets
 	file.defaultFar_minDist = 16000 // as big as line of sights get
 	file.defaultFar_maxDist = 128000 // then blur out
-	file.transitionToDefaultMultiplier = 0.990 // lower is faster
+	file.transitionToDefaultMultiplier = 0.99 // lower is faster
 }
 
 void function PlayerADSDof( entity player, int oldState, int newState )
 {
 	file.adsDoFThreadShouldBeRunning = true
-	//thread PlayerADSDof_Thread( player )
+	// thread PlayerADSDof_Thread( player )
 }
 
 void function ToggleDofDebug()
@@ -96,7 +96,7 @@ void function PlayerADSDof_Thread( entity player )
 	file.adsDoFThreadShouldBeRunning = true
 
 	OnThreadEnd(
-	function() : ()
+		function() : ()
 		{
 			file.adsDoFThreadShouldBeRunning = false
 			entity player = GetLocalClientPlayer()
@@ -107,7 +107,7 @@ void function PlayerADSDof_Thread( entity player )
 
 	AdsVars vars
 
-	for ( ;; )
+	for ( ; ; )
 	{
 		PlayerADSDofThink( player, vars )
 		WaitFrame()
@@ -166,9 +166,9 @@ void function PlayerADSDofThink( entity player, AdsVars vars )
 
 		WeaponDofDots dofDots
 		// define the screen bounds based on your fov
-		dofDots.peripheralDot_right 	= Graph( fov, 35, 55, 0.44, 0.72 )
-		dofDots.peripheralDot_upBottom 	= Graph( fov, 35, 55, -0.25, -0.37 )
-		dofDots.peripheralDot_upTop 	= Graph( fov, 35, 55, 0.30, 0.46 )
+		dofDots.peripheralDot_right = Graph( fov, 35, 55, 0.44, 0.72 )
+		dofDots.peripheralDot_upBottom = Graph( fov, 35, 55, -0.25, -0.37 )
+		dofDots.peripheralDot_upTop = Graph( fov, 35, 55, 0.3, 0.46 )
 
 		// define the bounds of the scope area
 		float dof_zoom_focusArea_Horizontal = weapon.GetWeaponSettingFloat( eWeaponVar.dof_zoom_focusArea_Horizontal )
@@ -196,10 +196,10 @@ void function PlayerADSDofThink( entity player, AdsVars vars )
 	TraceResults result = TraceLine( playerViewOrigin, playerViewOrigin + playerViewForward * 80000, null, TRACE_MASK_SOLID, TRACE_COLLISION_GROUP_NONE )
 	printt( "dist " + Distance( playerViewOrigin, result.endPos ) )
 	DebugDrawLine( playerViewOrigin, result.endPos, 255, 0, 0, true, 0.1 )
-	*/
+*/
 
 	AdsInternalVars adsInternalVars
-	//DebugDrawLine( playerViewOrigin, playerViewOrigin + playerViewForward * 8000, 0, 255, 0, true, 0.1 )
+	// DebugDrawLine( playerViewOrigin, playerViewOrigin + playerViewForward * 8000, 0, 255, 0, true, 0.1 )
 	array<entity> npcEnemies
 	array<entity> playerEnemies
 
@@ -234,7 +234,8 @@ void function PlayerADSDofThink( entity player, AdsVars vars )
 	if ( !vars.everAimingAtTargets )
 		return
 
-	//printt( "vars.dofTransitionMultiplier " + vars.dofTransitionMultiplier + ", CB " + vars.currentDist_min + " CE " + vars.currentDist_max + ", DB " + vars.desiredDist_min + " DE " + vars.desiredDist_max )
+	// printt( "vars.dofTransitionMultiplier " + vars.dofTransitionMultiplier + ", CB " + vars.currentDist_min
+	// + " CE " + vars.currentDist_max + ", DB " + vars.desiredDist_min + " DE " + vars.desiredDist_max )
 	DoF_SetFarDepth( vars.currentDist_min, vars.currentDist_max )
 }
 
@@ -262,7 +263,7 @@ void function SetDofTransitionParameters( AdsVars vars, float farDist_focusTarge
 		}
 
 		#if ALWAYS_FAST_DOF
-		vars.dofTransitionMultiplier = file.transitionToDefaultMultiplier
+			vars.dofTransitionMultiplier = file.transitionToDefaultMultiplier
 		#endif
 
 		vars.wasAimingAtTargets = false
@@ -281,7 +282,6 @@ void function SetDofTransitionParameters( AdsVars vars, float farDist_focusTarge
 		newMinDist = 400
 	vars.desiredDist_min = newMinDist
 
-
 	// define where the blur ends
 	float newFarDist = farDist_focusTarget * 1.75 // blend to this far out
 	if ( newFarDist < 800 )
@@ -293,7 +293,6 @@ void function SetDofTransitionParameters( AdsVars vars, float farDist_focusTarge
 		vars.farthestTargetVanishedTime = Time()
 	}
 	vars.desiredDist_max = newFarDist
-
 
 	if ( vars.currentDist_min < vars.desiredDist_min )
 	{
@@ -308,7 +307,7 @@ void function SetDofTransitionParameters( AdsVars vars, float farDist_focusTarge
 	}
 
 	#if ALWAYS_FAST_DOF
-	vars.dofTransitionMultiplier = DOF_FAST_ADJUST
+		vars.dofTransitionMultiplier = DOF_FAST_ADJUST
 	#endif
 
 	vars.wasAimingAtTargets = true
@@ -331,11 +330,11 @@ bool function GetPlayerTrace( entity enemy, vector playerViewOrigin, vector enem
 	expect TraceResults( trace )
 
 	#if DEVELOPER
-	if ( file.debugMode )
-	{
-		DebugDrawLine( playerViewOrigin, trace.endPos, 0, 255, 0, false, 0.1 )
-		DebugDrawLine( trace.endPos, enemyEyePosition, 255, 0, 0, false, 0.1 )
-	}
+		if ( file.debugMode )
+		{
+			DebugDrawLine( playerViewOrigin, trace.endPos, 0, 255, 0, false, 0.1 )
+			DebugDrawLine( trace.endPos, enemyEyePosition, 255, 0, 0, false, 0.1 )
+		}
 	#endif
 	return trace.fraction >= 1.0
 }
@@ -346,7 +345,7 @@ void function GetDesiredFarDistFromEnemies( AdsVars vars, AdsInternalVars adsInt
 	{
 		vector enemyOrigin
 		if ( IsWatchingReplay() )
-		 	enemyOrigin = enemy.GetWorldSpaceCenter() // prefer to use eye position but there is a bug in kill replay making all players return the same eye position
+			enemyOrigin = enemy.GetWorldSpaceCenter() // prefer to use eye position but there is a bug in kill replay making all players return the same eye position
 		else
 			enemyOrigin = enemy.EyePosition()
 
@@ -363,14 +362,14 @@ void function GetDesiredFarDistFromEnemies( AdsVars vars, AdsInternalVars adsInt
 		float upDot = DotProduct( playerViewUp, forwardDif ) / forwardDot
 		float rightDot = fabs( DotProduct( playerViewRight, forwardDif ) / forwardDot )
 
-		//string msg = format( "R:%.2f F:%.2f U:%.2f", rightDot, forwardDot, upDot )
-		//DebugDrawText( enemy.EyePosition(), msg, false, 0.05 )
+		// string msg = format( "R:%.2f F:%.2f U:%.2f", rightDot, forwardDot, upDot )
+		// DebugDrawText( enemy.EyePosition(), msg, false, 0.05 )
 
 		// is enemy outside the focus area? Note: Generic focus area should be replaced with per-scope settings
 		WeaponDofDots dofDots = vars.dofDots
 
 		#if ALWAYS_FAST_DOF
-		printt( "rightDot " + rightDot + " upDot " + upDot )
+			printt( "rightDot " + rightDot + " upDot " + upDot )
 		#endif
 
 		if ( rightDot >= dofDots.focusAreaDot_horizontal || upDot < dofDots.focusAreaDot_bottom || upDot > dofDots.focusAreaDot_top )
@@ -397,13 +396,13 @@ void function GetDesiredFarDistFromEnemies( AdsVars vars, AdsInternalVars adsInt
 			continue
 
 		#if DEVELOPER
-		if ( file.debugMode )
-		{
-			vector offset = <3,3,3>
-			DebugDrawLine( enemy.EyePosition() + offset, playerViewOrigin + offset, 255, 0, 0, true, 0.1 )
-			string msg = format( "R:%.2f F:%.2f U:%.2f", rightDot, forwardDot, upDot )
-			DebugDrawText( enemy.EyePosition(), msg, false, 0.05 )
-		}
+			if ( file.debugMode )
+			{
+				vector offset = < 3, 3, 3 >
+				DebugDrawLine( enemy.EyePosition() + offset, playerViewOrigin + offset, 255, 0, 0, true, 0.1 )
+				string msg = format( "R:%.2f F:%.2f U:%.2f", rightDot, forwardDot, upDot )
+				DebugDrawText( enemy.EyePosition(), msg, false, 0.05 )
+			}
 		#endif
 
 		adsInternalVars.farDist_focusTarget = dist

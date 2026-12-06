@@ -27,8 +27,8 @@ void function RefreshUIPlaylists()
 	foreach ( int id, string playlist in visiblePlaylists )
 	{
 		var button = Hud_GetChild( scrollPanel, "GridButton" + id )
-        var rui = Hud_GetRui( button )
-	    RuiSetString( rui, "buttonText", GetUIPlaylistName(playlist) )
+		var rui = Hud_GetRui( button )
+		RuiSetString( rui, "buttonText", GetUIPlaylistName( playlist ) )
 
 		// If the button has not already had its event handlers registered, add them!
 		if ( !( button in file.playlist_button_table ) )
@@ -40,26 +40,26 @@ void function RefreshUIPlaylists()
 
 			// Store the playlist name that corresponds with this button
 			// so that we can skip adding event handlers on future calls
-			file.playlist_button_table[ button ] <- playlist //(mk): This is fine, because playlists do not change depending on map.
+			file.playlist_button_table[ button ] <- playlist // (mk): This is fine, because playlists do not change depending on map.
 		}
 	}
 
-	Hud_SetHeight(Hud_GetChild(file.panel, "PanelBG"), Hud_GetHeight(file.listPanel) + 1)
+	Hud_SetHeight( Hud_GetChild( file.panel, "PanelBG" ), Hud_GetHeight( file.listPanel ) + 1 )
 }
 
 array<string> function GetVisiblePlaylists()
 {
 	array<string> visiblePlaylists
 
-	//Setup available playlists array
-	foreach( string playlist in GetAvailablePlaylists())
+	// Setup available playlists array
+	foreach ( string playlist in GetAvailablePlaylists() )
 	{
-		//Check playlist visibility
-		if(!GetPlaylistVarBool( playlist, "visible", false ))
+		// Check playlist visibility
+		if ( !GetPlaylistVarBool( playlist, "visible", false ) )
 			continue
 
-		//Add playlist to the array
-		visiblePlaylists.append(playlist)
+		// Add playlist to the array
+		visiblePlaylists.append( playlist )
 	}
 
 	return visiblePlaylists
@@ -67,17 +67,17 @@ array<string> function GetVisiblePlaylists()
 
 void function SelectServerPlaylist( var button )
 {
-	//Set selected server playlist
+	// Set selected server playlist
 	EmitUISound( "menu_accept" )
-	SetSelectedServerPlaylist(file.playlist_button_table[button])
+	SetSelectedServerPlaylist( file.playlist_button_table[ button ] )
 }
 
 void function OnPlaylistHover( var button )
 {
-	Hud_SetText(Hud_GetChild( file.menu, "PlaylistInfoEdit" ), GetUIPlaylistName( file.playlist_button_table[button] ) )
+	Hud_SetText( Hud_GetChild( file.menu, "PlaylistInfoEdit" ), GetUIPlaylistName( file.playlist_button_table[ button ] ) )
 }
 
 void function OnPlaylistUnHover( var button )
 {
-	Hud_SetText(Hud_GetChild( file.menu, "PlaylistInfoEdit" ), GetUIPlaylistName( ServerSettings.svPlaylist ) )
+	Hud_SetText( Hud_GetChild( file.menu, "PlaylistInfoEdit" ), GetUIPlaylistName( ServerSettings.svPlaylist ) )
 }

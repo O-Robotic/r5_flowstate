@@ -18,45 +18,44 @@ const string DEV_MENU_NAME = "[LEVEL]"
 
 struct DevMenuPage
 {
-	void functionref()      devMenuFunc
+	void functionref() devMenuFunc
 	void functionref( var ) devMenuFuncWithOpParm
-	var                     devMenuOpParm
+	var devMenuOpParm
 }
 
 struct DevCommand
 {
-	string                  label
-	string                  command
-	var                     opParm
+	string label
+	string command
+	var opParm
 	void functionref( var ) func
-	bool                    isAMenuCommand = false
+	bool isAMenuCommand = false
 }
-
 
 struct
 {
 	array<DevMenuPage> pageHistory = []
-	DevMenuPage &      currentPage
-	var                header
-	array<var>         buttons
-	array<table>       actionBlocks
-	array<DevCommand>  devCommands
-	DevCommand&        lastDevCommand
-	bool               lastDevCommandAssigned
-	string             lastDevCommandLabel
-	string             lastDevCommandLabelInProgress
-	bool               precachedWeapons
+	DevMenuPage& currentPage
+	var header
+	array<var> buttons
+	array<table> actionBlocks
+	array<DevCommand> devCommands
+	DevCommand& lastDevCommand
+	bool lastDevCommandAssigned
+	string lastDevCommandLabel
+	string lastDevCommandLabelInProgress
+	bool precachedWeapons
 
 	DevCommand& focusedCmd
-	bool        focusedCmdIsAssigned
+	bool focusedCmdIsAssigned
 
 	DevCommand boundCmd
-	bool       boundCmdIsAssigned
+	bool boundCmdIsAssigned
 
 	var footerHelpTxtLabel
 
-	bool                      initializingCodeDevMenu = false
-	string                    codeDevMenuPrefix = DEV_MENU_NAME + "/"
+	bool initializingCodeDevMenu = false
+	string codeDevMenuPrefix = DEV_MENU_NAME + "/"
 	table<string, DevCommand> codeDevMenuCommands
 
 	array<DevCommand> levelSpecificCommands = []
@@ -65,10 +64,9 @@ struct
 
 function Dummy_Untyped( param )
 {
-
 }
 
-void function UpdateCheatsState(bool cheatsState)
+void function UpdateCheatsState( bool cheatsState )
 {
 	file.cheatsState = cheatsState
 }
@@ -77,7 +75,6 @@ bool function GetCheatsState()
 {
 	return file.cheatsState
 }
-
 
 void function InitDevMenu( var newMenuArg )
 {
@@ -101,14 +98,13 @@ void function InitDevMenu( var newMenuArg )
 	AddMenuEventHandler( menu, eUIEvent.MENU_NAVIGATE_BACK, BackOnePage_Activate )
 	AddMenuFooterOption( menu, LEFT, BUTTON_Y, true, "%[Y_BUTTON|]% Repeat Last Dev Command:", "Repeat Last Dev Command:", RepeatLastCommand_Activate )
 	AddMenuFooterOption( menu, LEFT, BUTTON_BACK, true, "%[BACK|]% Bind Selection to Gamepad", "", BindCommandToGamepad_Activate )
-	file.footerHelpTxtLabel = GetElementsByClassname( menu, "FooterHelpTxt" )[0]
+	file.footerHelpTxtLabel = GetElementsByClassname( menu, "FooterHelpTxt" )[ 0 ]
 
 	RegisterSignal( "DEV_InitCodeDevMenu" )
 	AddUICallback_LevelLoadingFinished( DEV_InitCodeDevMenu )
 	AddUICallback_LevelShutdown( ClearCodeDevMenu )
-	//OnOpenDevMenu()
+	// OnOpenDevMenu()
 }
-
 
 void function AddLevelDevCommand( string label, string command )
 {
@@ -130,33 +126,28 @@ void function OnOpenDevMenu()
 	file.lastDevCommandLabelInProgress = ""
 
 	SetDevMenu_MP()
-
-	//DelayedFocusFirstButton()
+	// DelayedFocusFirstButton()
 }
 
-
-//void function DelayedFocusFirstButton()
-//{
-//	//Hud_SetFocused( file.buttons[0] )
-//	//Hud_SetSelected( file.buttons[0], true )
-//	//vector screenSize = <GetScreenSize().width, GetScreenSize().height, 0>
-//	vector buttonPos = <Hud_GetAbsX( file.buttons[0] ), Hud_GetAbsY( file.buttons[1] ), 0>
-//	buttonPos += 0.5 * <Hud_GetWidth( file.buttons[0] ), -1 * Hud_GetHeight( file.buttons[0] ), 0>
-//	WarpMouseCursorDEV( <buttonPos.x, buttonPos.y, 0> )
-//}
-
+// void function DelayedFocusFirstButton()
+// {
+// 	//Hud_SetFocused( file.buttons[0] )
+// 	//Hud_SetSelected( file.buttons[0], true )
+// 	//vector screenSize = <GetScreenSize().width, GetScreenSize().height, 0>
+// 	vector buttonPos = <Hud_GetAbsX( file.buttons[0] ), Hud_GetAbsY( file.buttons[1] ), 0>
+// 	buttonPos += 0.5 * <Hud_GetWidth( file.buttons[0] ), -1 * Hud_GetHeight( file.buttons[0] ), 0>
+// 	WarpMouseCursorDEV( <buttonPos.x, buttonPos.y, 0> )
+// }
 
 void function ServerCallback_OpenDevMenu()
 {
 	AdvanceMenu( GetMenu( "DevMenu" ) )
 }
 
-
 void function DEV_InitCodeDevMenu()
 {
 	thread DEV_InitCodeDevMenu_Internal()
 }
-
 
 void function DEV_InitCodeDevMenu_Internal()
 {
@@ -175,13 +166,11 @@ void function DEV_InitCodeDevMenu_Internal()
 	file.initializingCodeDevMenu = false
 }
 
-
 void function ClearCodeDevMenu()
 {
 	DevMenu_Alias_DEV( DEV_MENU_NAME, "" )
 	DevMenu_Rm_DEV( DEV_MENU_NAME )
 }
-
 
 void function UpdateDevMenuButtons()
 {
@@ -194,7 +183,7 @@ void function UpdateDevMenuButtons()
 	{
 		string titleText = file.lastDevCommandLabelInProgress
 		if ( titleText == "" )
-			titleText = ("Developer Menu    -    " + GetActiveLevel())
+			titleText = ( "Developer Menu    -    " + GetActiveLevel() )
 		Hud_SetText( file.header, titleText )
 	}
 
@@ -209,7 +198,7 @@ void function UpdateDevMenuButtons()
 
 		if ( buttonID < file.devCommands.len() )
 		{
-			RuiSetString( Hud_GetRui( button ), "buttonText", file.devCommands[buttonID].label )
+			RuiSetString( Hud_GetRui( button ), "buttonText", file.devCommands[ buttonID ].label )
 			Hud_SetEnabled( button, true )
 		}
 		else
@@ -237,7 +226,6 @@ void function SetDevMenu_MP()
 	UpdateDevMenuButtons()
 }
 
-
 void function ChangeToThisMenu( void functionref() menuFunc )
 {
 	if ( file.initializingCodeDevMenu )
@@ -251,7 +239,6 @@ void function ChangeToThisMenu( void functionref() menuFunc )
 	file.currentPage.devMenuOpParm = null
 	UpdateDevMenuButtons()
 }
-
 
 void function ChangeToThisMenu_WithOpParm( void functionref( var ) menuFuncWithOpParm, opParm = null )
 {
@@ -269,7 +256,7 @@ void function ChangeToThisMenu_WithOpParm( void functionref( var ) menuFuncWithO
 }
 
 const array<int> allowedWeaponChangeModes = [
-	
+
 	ePlaylists.fs_dm,
 	ePlaylists.fs_1v1,
 	ePlaylists.fs_lgduels_1v1,
@@ -278,10 +265,10 @@ const array<int> allowedWeaponChangeModes = [
 
 void function SetupDefaultDevCommandsMP()
 {
-	//Player is fully connected at this point, a check was made before
-	RunClientScript("DEV_SendCheatsStateToUI")
-	
-	if( allowedWeaponChangeModes.contains( Playlist() ) )
+	// Player is fully connected at this point, a check was made before
+	RunClientScript( "DEV_SendCheatsStateToUI" )
+
+	if ( allowedWeaponChangeModes.contains( Playlist() ) )
 	{
 		SetupDevMenu( "FSDM: Change Primary weapon", SetDevMenu_TDMPrimaryWeapons )
 		SetupDevMenu( "FSDM: Change Secondary weapon", SetDevMenu_TDMSecondaryWeapons )
@@ -289,14 +276,14 @@ void function SetupDefaultDevCommandsMP()
 		SetupDevCommand( "FSDM: Reset Saved Weapons", "resetguns" )
 	}
 
-	if( GetCheatsState() )
+	if ( GetCheatsState() )
 	{
 		SetupDevMenu( "Equip Legend Abilities", SetDevMenu_Abilities )
 		SetupDevMenu( "Equip Custom Abilities", SetDevMenu_CustomAbilities )
 		SetupDevMenu( "Equip Weapons", SetDevMenu_Weapons )
-		//if( Playlist() != ePlaylists.survival_firingrange ) 
-			//SetupDevMenu( "Equip Titanfall Weapons", SetDevMenu_R2Weapons )
-		
+		// if( Playlist() != ePlaylists.survival_firingrange )
+		// SetupDevMenu( "Equip Titanfall Weapons", SetDevMenu_R2Weapons )
+
 		if ( IsSurvivalMenuEnabled() )
 		{
 			SetupDevMenu( "Change Character", SetDevMenu_SurvivalCharacter )
@@ -310,21 +297,21 @@ void function SetupDefaultDevCommandsMP()
 			string itemsString = "ordnance ammo health custom_pickup data_knife"
 			SetupDevMenu( "Survival: Consumables", SetDevMenu_SurvivalLoot, itemsString )
 		}
-		
-		if( GetCurrentPlaylistVarBool( "custom_loot", true ) )
+
+		if ( GetCurrentPlaylistVarBool( "custom_loot", true ) )
 		{
 			SetupDevMenu( "Custom: Weapons (All)", SetDevMenu_SurvivalLoot, "weapon_custom" )
 			SetupDevMenu( "Custom: Attachments", SetDevMenu_SurvivalLoot, "attachment_custom" )
-			//SetupDevMenu( "Custom: Player Models", SetDevMenu_CustomPRModel )
-		} //TODO: CAFE NEEDS TO FIX MISSING OR BROKEN ASSETS - LorryLeKral
+			// SetupDevMenu( "Custom: Player Models", SetDevMenu_CustomPRModel )
+		} // TODO: CAFE NEEDS TO FIX MISSING OR BROKEN ASSETS - LorryLeKral
 
 		SetupDevMenu( "Respawn Player(s)", SetDevMenu_RespawnPlayers )
 		SetupDevMenu( "Equip Custom Heirlooms", SetDevMenu_CustomHeirlooms )
 		SetupDevCommand( "Recharge Abilities", "recharge" )
-		
+
 		SetupDevMenu( "Spawn NPC at Crosshair [Friendly]", SetDevMenu_AISpawnFriendly )
 		SetupDevMenu( "Spawn NPC at Crosshair [Enemy]", SetDevMenu_AISpawnEnemy )
-		
+
 		SetupDevCommand( "Toggle NoClip", "noclip" )
 		SetupDevCommand( "Toggle Skybox View", "script thread ToggleSkyboxView()" )
 		SetupDevCommand( "Toggle HUD", "ToggleHUD" )
@@ -338,10 +325,8 @@ void function SetupDefaultDevCommandsMP()
 		SetupDevCommand( "Toggle Third Person Mode", "ToggleThirdPerson" )
 
 		SetupDevMenu( "Prototypes", SetDevMenu_Prototypes )
-		
-		
-		
-		SetupDevMenu( "More...", SetDevMenu_MoreCommands ) //last
+
+		SetupDevMenu( "More...", SetDevMenu_MoreCommands ) // last
 	}
 	else
 	{
@@ -349,12 +334,10 @@ void function SetupDefaultDevCommandsMP()
 	}
 }
 
-
 void function SetDevMenu_LevelCommands( var _ )
 {
 	ChangeToThisMenu( SetupLevelDevCommands )
 }
-
 
 void function SetupLevelDevCommands()
 {
@@ -421,10 +404,10 @@ void function DEV_InitLoadoutDevSubMenu()
 {
 	file.initializingCodeDevMenu = true
 	string codeDevMenuPrefix = file.codeDevMenuPrefix
-	//file.codeDevMenuPrefix = "Alter Loadout"
-	//DevMenu_Alias_DEV( file.codeDevMenuPrefix, "" )
-	//DevMenu_Rm_DEV( file.codeDevMenuPrefix )
-	//file.codeDevMenuPrefix += "/"
+	// file.codeDevMenuPrefix = "Alter Loadout"
+	// DevMenu_Alias_DEV( file.codeDevMenuPrefix, "" )
+	// DevMenu_Rm_DEV( file.codeDevMenuPrefix )
+	// file.codeDevMenuPrefix += "/"
 	file.codeDevMenuPrefix += "Alter Loadout/"
 	DevMenu_Rm_DEV( file.codeDevMenuPrefix + "(Click to load this menu..)" )
 	thread ChangeToThisMenu( SetupAlterLoadout )
@@ -432,12 +415,11 @@ void function DEV_InitLoadoutDevSubMenu()
 	file.initializingCodeDevMenu = false
 }
 
-
 void function SetDevMenu_AlterLoadout( var _ )
 {
 	if ( file.initializingCodeDevMenu )
 	{
-		//return
+		// return
 		DevMenu_Alias_DEV( file.codeDevMenuPrefix + "(Click to load this menu..)", "script_ui DEV_InitLoadoutDevSubMenu()" )
 	}
 	else
@@ -446,41 +428,49 @@ void function SetDevMenu_AlterLoadout( var _ )
 	}
 }
 
-
 void function SetupAlterLoadout()
 {
 	array<string> categories = []
-	foreach( LoadoutEntry entry in GetAllLoadoutSlots() )
+	foreach ( LoadoutEntry entry in GetAllLoadoutSlots() )
 	{
 		if ( !categories.contains( entry.DEV_category ) )
 			categories.append( entry.DEV_category )
 	}
 	categories.sort()
-	foreach( string category in categories )
+	foreach ( string category in categories )
 	{
-		SetupDevMenu( category, void function( var unused ) : ( category ) {
-			thread ChangeToThisMenu( void function() : ( category ) {
-				SetupAlterLoadout_CategoryScreen( category )
-			} )
-		} )
+		SetupDevMenu(
+			category,
+			void function( var unused ) : ( category )
+			{
+				thread ChangeToThisMenu(
+					void function() : ( category )
+					{
+						SetupAlterLoadout_CategoryScreen( category )
+					}
+				)
+			}
+		)
 	}
 }
-
 
 void function SetupAlterLoadout_CategoryScreen( string category )
 {
 	array<LoadoutEntry> entries = clone GetAllLoadoutSlots()
-	entries.sort( int function( LoadoutEntry a, LoadoutEntry b ) {
-		if ( a.DEV_name < b.DEV_name )
-			return -1
-		if ( a.DEV_name > b.DEV_name )
-			return 1
-		return 0
-	} )
+	entries.sort(
+		int function( LoadoutEntry a, LoadoutEntry b )
+		{
+			if ( a.DEV_name < b.DEV_name )
+				return -1
+			if ( a.DEV_name > b.DEV_name )
+				return 1
+			return 0
+		}
+	)
 
 	array<string> charactersUsed = []
 
-	foreach( LoadoutEntry entry in  entries)
+	foreach ( LoadoutEntry entry in entries )
 	{
 		if ( entry.DEV_category != category )
 			continue
@@ -494,20 +484,34 @@ void function SetupAlterLoadout_CategoryScreen( string category )
 			if ( !charactersUsed.contains( character ) )
 			{
 				charactersUsed.append( character )
-				SetupDevMenu( character, void function( var unused ) : ( category, character ) {
-					thread ChangeToThisMenu( void function() : ( category, character ) {
-						SetupAlterLoadout_CategoryScreenForCharacter( category, character )
-					} )
-				} )
+				SetupDevMenu(
+					character,
+					void function( var unused ) : ( category, character )
+					{
+						thread ChangeToThisMenu(
+							void function() : ( category, character )
+							{
+								SetupAlterLoadout_CategoryScreenForCharacter( category, character )
+							}
+						)
+					}
+				)
 			}
 		}
 		else
 		{
-			SetupDevMenu( entry.DEV_name, void function( var unused ) : ( entry ) {
-				thread ChangeToThisMenu( void function() : ( entry ) {
-					SetupAlterLoadout_SlotScreen( entry )
-				} )
-			} )
+			SetupDevMenu(
+				entry.DEV_name,
+				void function( var unused ) : ( entry )
+				{
+					thread ChangeToThisMenu(
+						void function() : ( entry )
+						{
+							SetupAlterLoadout_SlotScreen( entry )
+						}
+					)
+				}
+			)
 		}
 	}
 }
@@ -515,17 +519,20 @@ void function SetupAlterLoadout_CategoryScreen( string category )
 void function SetupAlterLoadout_CategoryScreenForCharacter( string category, string character )
 {
 	array<LoadoutEntry> entries = clone GetAllLoadoutSlots()
-	entries.sort( int function( LoadoutEntry a, LoadoutEntry b ) {
-		if ( a.DEV_name < b.DEV_name )
-			return -1
-		if ( a.DEV_name > b.DEV_name )
-			return 1
-		return 0
-	} )
+	entries.sort(
+		int function( LoadoutEntry a, LoadoutEntry b )
+		{
+			if ( a.DEV_name < b.DEV_name )
+				return -1
+			if ( a.DEV_name > b.DEV_name )
+				return 1
+			return 0
+		}
+	)
 
-	array< LoadoutEntry > entriesToUse
+	array<LoadoutEntry> entriesToUse
 
-	foreach( LoadoutEntry entry in entries )
+	foreach ( LoadoutEntry entry in entries )
 	{
 		if ( entry.DEV_category != category )
 			continue
@@ -538,16 +545,22 @@ void function SetupAlterLoadout_CategoryScreenForCharacter( string category, str
 		entriesToUse.append( entry )
 	}
 
-
 	if ( entriesToUse.len() > 1 )
 	{
 		foreach ( LoadoutEntry entry in entriesToUse )
 		{
-			SetupDevMenu( entry.DEV_name, void function( var unused ) : ( entry ) {
-				thread ChangeToThisMenu( void function() : ( entry ) {
-					SetupAlterLoadout_SlotScreen( entry )
-				} )
-			} )
+			SetupDevMenu(
+				entry.DEV_name,
+				void function( var unused ) : ( entry )
+				{
+					thread ChangeToThisMenu(
+						void function() : ( entry )
+						{
+							SetupAlterLoadout_SlotScreen( entry )
+						}
+					)
+				}
+			)
 		}
 	}
 	else if ( entriesToUse.len() == 1 )
@@ -566,67 +579,68 @@ string function GetCharacterNameFromDEV_name( string DEV_name )
 void function SetupAlterLoadout_SlotScreen( LoadoutEntry entry )
 {
 	// todo(dw): 368482
-	//if ( entry.canBeEmpty )
-	//{
-	//	SetupDevFunc( "(empty)", void function( var unused ) : ( entry ) {
-	//		DEV_RequestSetItemFlavorLoadoutSlot( LocalClientEHI(), entry, null )
-	//	} )
-	//}
+	// if ( entry.canBeEmpty )
+	// {
+	// 	SetupDevFunc( "(empty)", void function( var unused ) : ( entry ) {
+	// 		DEV_RequestSetItemFlavorLoadoutSlot( LocalClientEHI(), entry, null )
+	// 	} )
+	// }
 
 	array<ItemFlavor> flavors = clone DEV_GetValidItemFlavorsForLoadoutSlotForDev( LocalClientEHI(), entry )
-	flavors.sort( int function( ItemFlavor a, ItemFlavor b ) {
-		string textA = Localize( ItemFlavor_GetLongName( a ) )
-		string textB = Localize( ItemFlavor_GetLongName( b ) )
+	flavors.sort(
+		int function( ItemFlavor a, ItemFlavor b )
+		{
+			string textA = Localize( ItemFlavor_GetLongName( a ) )
+			string textB = Localize( ItemFlavor_GetLongName( b ) )
 
-		//
-		if ( textA.slice( 0, 1 ) == "[" && textB.slice( 0, 1 ) != "[" )
-			return -1
+			//
+			if ( textA.slice( 0, 1 ) == "[" && textB.slice( 0, 1 ) != "[" )
+				return -1
 
-		if ( textA.slice( 0, 1 ) != "[" && textB.slice( 0, 1 ) == "[" )
-			return 1
+			if ( textA.slice( 0, 1 ) != "[" && textB.slice( 0, 1 ) == "[" )
+				return 1
 
-		if ( textA < textB )
-			return -1
+			if ( textA < textB )
+				return -1
 
-		if ( textA > textB )
-			return 1
+			if ( textA > textB )
+				return 1
 
-		return 0
-	} )
+			return 0
+		}
+	)
 
-	foreach( ItemFlavor flav in flavors )
+	foreach ( ItemFlavor flav in flavors )
 	{
-		SetupDevFunc( Localize( ItemFlavor_GetLongName( flav ) ), void function( var unused ) : ( entry, flav ) {
-			DEV_RequestSetItemFlavorLoadoutSlot( LocalClientEHI(), entry, flav )
-		} )
+		SetupDevFunc(
+			Localize( ItemFlavor_GetLongName( flav ) ),
+			void function( var unused ) : ( entry, flav )
+			{
+				DEV_RequestSetItemFlavorLoadoutSlot( LocalClientEHI(), entry, flav )
+			}
+		)
 	}
 }
-
 
 void function SetDevMenu_OverrideSpawnSurvivalCharacter( var _ )
 {
 	thread ChangeToThisMenu( SetupOverrideSpawnSurvivalCharacter )
 }
 
-
 void function SetDevMenu_Survival( var _ )
 {
 	thread ChangeToThisMenu( SetupSurvival )
 }
-
 
 void function SetDevMenu_SurvivalLoot( var categories )
 {
 	thread ChangeToThisMenu_WithOpParm( SetupSurvivalLoot, categories )
 }
 
-
 void function SetDevMenu_SurvivalIncapShieldBots( var _ )
 {
 	thread ChangeToThisMenu( SetupSurvivalIncapShieldBot )
 }
-
-
 
 void function ChangeToThisMenu_PrecacheWeapons( void functionref() menuFunc )
 {
@@ -645,7 +659,6 @@ void function ChangeToThisMenu_PrecacheWeapons( void functionref() menuFunc )
 	UpdateDevMenuButtons()
 }
 
-
 void function ChangeToThisMenu_PrecacheWeapons_WithOpParm( void functionref( var ) menuFuncWithOpParm, opParm = null )
 {
 	if ( file.initializingCodeDevMenu )
@@ -662,7 +675,6 @@ void function ChangeToThisMenu_PrecacheWeapons_WithOpParm( void functionref( var
 	file.currentPage.devMenuOpParm = opParm
 	UpdateDevMenuButtons()
 }
-
 
 void function PrecacheWeaponsIfNecessary()
 {
@@ -682,7 +694,6 @@ void function PrecacheWeaponsIfNecessary()
 
 	AdvanceMenu( GetMenu( "DevMenu" ) )
 }
-
 
 void function UpdatePrecachedSPWeapons()
 {
@@ -715,89 +726,90 @@ void function SetupRespawnPlayersDevMenu()
 void function SetupHeirloomsDevMenu()
 {
 	SetupDevCommand( "Default Melee", "giveheirloom -1" )
-	if ( IsKralStuffActive() ){
-	SetupDevCommand( "Bolo Sword", "giveheirloom 0" )
-	SetupDevCommand( "Diamond Sword", "giveheirloom 2" )
-	SetupDevCommand( "Mjolnir", "giveheirloom 3" )
-	SetupDevCommand( "Le Karambit", "giveheirloom 4" )}
+	if ( IsKralStuffActive() )
+	{
+		SetupDevCommand( "Bolo Sword", "giveheirloom 0" )
+		SetupDevCommand( "Diamond Sword", "giveheirloom 2" )
+		SetupDevCommand( "Mjolnir", "giveheirloom 3" )
+		SetupDevCommand( "Le Karambit", "giveheirloom 4" )
+	}
 	SetupDevCommand( "Dragonfly Knife", "giveheirloom 1" )
 }
 
 void function SetupTDMPrimaryWeapons()
 {
-	//Assault Rifles
+	// Assault Rifles
 	SetupDevCommand( "R-301", "tgive p mp_weapon_rspn101 optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 bullets_mag_l3" )
-	SetupDevCommand( "Flatline", "tgive p mp_weapon_vinson optic_cq_hcog_bruiser stock_tactical_l3 highcal_mag_l3")
+	SetupDevCommand( "Flatline", "tgive p mp_weapon_vinson optic_cq_hcog_bruiser stock_tactical_l3 highcal_mag_l3" )
 	SetupDevCommand( "Hemlok", "tgive p mp_weapon_hemlok optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 highcal_mag_l3" )
 	SetupDevCommand( "Havoc", "tgive p mp_weapon_energy_ar optic_cq_hcog_bruiser stock_tactical_l3 energy_mag_l1 hopup_turbocharger" )
-	//LMGs
+	// LMGs
 	SetupDevCommand( "Spitfire", "tgive p mp_weapon_lmg optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 highcal_mag_l2" )
 	SetupDevCommand( "Devotion", "tgive p mp_weapon_esaw optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 energy_mag_l1 hopup_turbocharger" )
 	SetupDevCommand( "L-STAR EMG", "tgive p mp_weapon_lstar energy_mag_l3 optic_cq_hcog_bruiser" )
-	//SMGs
+	// SMGs
 	SetupDevCommand( "R-99 SMG", "tgive p mp_weapon_r97 optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 bullets_mag_l3" )
 	SetupDevCommand( "Alternator SMG", "tgive p mp_weapon_alternator_smg optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 bullets_mag_l3" )
 	SetupDevCommand( "Prowler Burst SMG", "tgive p mp_weapon_pdw optic_cq_hcog_classic stock_tactical_l3 highcal_mag_l3" )
 	SetupDevCommand( "Volt SMG", "tgive p mp_weapon_volt_smg optic_cq_hcog_classic barrel_stabilizer_l3 stock_tactical_l3 energy_mag_l3" )
 	// SetupDevCommand( "CAR SMG", "tgive p mp_weapon_car optic_cq_hcog_classic barrel_stabilizer_l3 stock_tactical_l3 bullets_mag_l3" )
-	//Marksman Weapons
+	// Marksman Weapons
 	SetupDevCommand( "G7 Scout", "tgive p mp_weapon_g2 optic_ranged_hcog stock_sniper_l3 barrel_stabilizer_l3 bullets_mag_l3 hopup_double_tap" )
 	SetupDevCommand( "Triple Take", "tgive p mp_weapon_doubletake energy_mag_l3 optic_ranged_hcog stock_sniper_l3 hopup_energy_choke" )
-	//Pistols
+	// Pistols
 	SetupDevCommand( "RE-45", "tgive p mp_weapon_autopistol optic_cq_hcog_classic barrel_stabilizer_l3 bullets_mag_l3" )
 	SetupDevCommand( "P2020", "tgive p mp_weapon_semipistol optic_cq_hcog_classic bullets_mag_l3 hopup_unshielded_dmg" )
 	SetupDevCommand( "Wingman", "tgive p mp_weapon_wingman optic_cq_hcog_classic sniper_mag_l3" )
-	//Shotguns
+	// Shotguns
 	SetupDevCommand( "EVA-8", "tgive p mp_weapon_shotgun shotgun_bolt_l3 optic_cq_threat hopup_double_tap" )
 	SetupDevCommand( "Mozambique", "tgive p mp_weapon_shotgun_pistol shotgun_bolt_l3 optic_cq_threat hopup_unshielded_dmg" )
 	SetupDevCommand( "Peacekeeper", "tgive p mp_weapon_energy_shotgun shotgun_bolt_l3 optic_cq_threat hopup_energy_choke" )
-	SetupDevCommand( "Mastiff","tgive p mp_weapon_mastiff shotgun_bolt_l3")
-	//Sniper Rifles
+	SetupDevCommand( "Mastiff", "tgive p mp_weapon_mastiff shotgun_bolt_l3" )
+	// Sniper Rifles
 	SetupDevCommand( "Longbow", "tgive p mp_weapon_dmr optic_sniper_variable barrel_stabilizer_l3 stock_sniper_l3 sniper_mag_l3" )
 	SetupDevCommand( "Charge Rifle", "tgive p mp_weapon_defender optic_sniper_threat stock_sniper_l3" )
-	//SetupDevCommand( "Kraber", "tgive p mp_weapon_sniper" )
+	// SetupDevCommand( "Kraber", "tgive p mp_weapon_sniper" )
 }
 
 void function SetupTDMSecondaryWeapons()
 {
-	//Assault Rifles
+	// Assault Rifles
 	SetupDevCommand( "R-301", "tgive s mp_weapon_rspn101 optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 bullets_mag_l3" )
-	SetupDevCommand( "Flatline", "tgive s mp_weapon_vinson optic_cq_hcog_bruiser stock_tactical_l3 highcal_mag_l3")
+	SetupDevCommand( "Flatline", "tgive s mp_weapon_vinson optic_cq_hcog_bruiser stock_tactical_l3 highcal_mag_l3" )
 	SetupDevCommand( "Hemlok", "tgive s mp_weapon_hemlok optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 highcal_mag_l3" )
 	SetupDevCommand( "Havoc", "tgive s mp_weapon_energy_ar optic_cq_hcog_bruiser stock_tactical_l3 energy_mag_l1 hopup_turbocharger" )
-	//LMGs
+	// LMGs
 	SetupDevCommand( "Spitfire", "tgive s mp_weapon_lmg optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 highcal_mag_l2" )
 	SetupDevCommand( "Devotion", "tgive s mp_weapon_esaw optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 energy_mag_l1 hopup_turbocharger" )
 	SetupDevCommand( "L-STAR EMG", "tgive s mp_weapon_lstar energy_mag_l3 optic_cq_hcog_bruiser" )
-	//SMGs
+	// SMGs
 	SetupDevCommand( "R-99 SMG", "tgive s mp_weapon_r97 optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 bullets_mag_l3" )
 	SetupDevCommand( "Alternator SMG", "tgive s mp_weapon_alternator_smg optic_cq_hcog_bruiser stock_tactical_l3 barrel_stabilizer_l3 bullets_mag_l3" )
 	SetupDevCommand( "Prowler Burst SMG", "tgive s mp_weapon_pdw optic_cq_hcog_classic stock_tactical_l3 highcal_mag_l3" )
 	SetupDevCommand( "Volt SMG", "tgive s mp_weapon_volt_smg optic_cq_hcog_classic barrel_stabilizer_l3 stock_tactical_l3 energy_mag_l3" )
 	// SetupDevCommand( "CAR SMG", "tgive s mp_weapon_car optic_cq_hcog_classic barrel_stabilizer_l3 stock_tactical_l3 bullets_mag_l3" )
-	//Marksman Weapons
+	// Marksman Weapons
 	SetupDevCommand( "G7 Scout", "tgive s mp_weapon_g2 optic_ranged_hcog stock_sniper_l3 barrel_stabilizer_l3 bullets_mag_l3 hopup_double_tap" )
 	SetupDevCommand( "Triple Take", "tgive s mp_weapon_doubletake energy_mag_l3 optic_ranged_hcog stock_sniper_l3 hopup_energy_choke" )
-	//Pistols
+	// Pistols
 	SetupDevCommand( "RE-45", "tgive s mp_weapon_autopistol optic_cq_hcog_classic barrel_stabilizer_l3 bullets_mag_l3" )
 	SetupDevCommand( "P2020", "tgive s mp_weapon_semipistol optic_cq_hcog_classic bullets_mag_l3 hopup_unshielded_dmg" )
 	SetupDevCommand( "Wingman", "tgive s mp_weapon_wingman optic_cq_hcog_classic sniper_mag_l3" )
-	//Shotguns
+	// Shotguns
 	SetupDevCommand( "EVA-8", "tgive s mp_weapon_shotgun shotgun_bolt_l3 optic_cq_threat hopup_double_tap" )
 	SetupDevCommand( "Mozambique", "tgive s mp_weapon_shotgun_pistol shotgun_bolt_l3 optic_cq_threat hopup_unshielded_dmg" )
 	SetupDevCommand( "Peacekeeper", "tgive s mp_weapon_energy_shotgun shotgun_bolt_l3 optic_cq_threat hopup_energy_choke" )
-	SetupDevCommand( "Mastiff","tgive s mp_weapon_mastiff shotgun_bolt_l3")
-	//Sniper Rifles
+	SetupDevCommand( "Mastiff", "tgive s mp_weapon_mastiff shotgun_bolt_l3" )
+	// Sniper Rifles
 	SetupDevCommand( "Longbow", "tgive s mp_weapon_dmr optic_sniper_variable barrel_stabilizer_l3 stock_sniper_l3 highcal_mag_l3" )
 	SetupDevCommand( "Charge Rifle", "tgive s mp_weapon_defender optic_sniper_threat stock_sniper_l3" )
-	//SetupDevCommand( "Kraber", "tgive s mp_weapon_sniper" )
+	// SetupDevCommand( "Kraber", "tgive s mp_weapon_sniper" )
 }
 
 void function SetDevMenu_RespawnOverride( var _ )
 {
 	ChangeToThisMenu( SetupRespawnOverrideDevMenu )
 }
-
 
 void function SetupRespawnOverrideDevMenu()
 {
@@ -807,12 +819,10 @@ void function SetupRespawnOverrideDevMenu()
 	SetupDevCommand( "Override: Allow bot respawning", "set_respawn_override allowbots" )
 }
 
-
 void function SetDevMenu_ThreatTracker( var _ )
 {
 	ChangeToThisMenu( SetupThreatTrackerDevMenu )
 }
-
 
 void function SetupThreatTrackerDevMenu()
 {
@@ -827,12 +837,10 @@ void function SetupThreatTrackerDevMenu()
 	SetupDevCommand( "Console Debug Level 3", "script ThreatTracker_SetDebugLevel( 3 )" )
 }
 
-
 void function SetDevMenu_HighVisNPCTest( var _ )
 {
 	ChangeToThisMenu( SetupHighVisNPCTest )
 }
-
 
 void function SetupHighVisNPCTest()
 {
@@ -851,7 +859,7 @@ void function SetupPrototypesDevMenu()
 {
 	SetupDevCommand( "Toggle Akimbo With Current Weapon", "script DEV_ToggleAkimboWeapon(gp()[0])" )
 	SetupDevCommand( "Toggle Akimbo With Holstered Weapon", "script DEV_ToggleAkimboWeaponAlt(gp()[0])" )
-	//SetupDevCommand( "Give akimbo retail behavior test", "script GiveP2020AkimboTest()" )
+	// SetupDevCommand( "Give akimbo retail behavior test", "script GiveP2020AkimboTest()" )
 	SetupDevCommand( "Developer: Cubemap Viewer", "give weapon_cubemap" )
 	SetupDevCommand( "Change to Shadow", "script DEV_GiveShadowZombieAbilities( GP() )" )
 	SetupDevCommand( "Change back from Shadow to Legend", "script RemoveShadowZombieAbilities(gp()[0])" )
@@ -870,9 +878,8 @@ void function SetupMoreCommandsDevMenu()
 
 void function RunCodeDevCommandByAlias( string alias )
 {
-	RunDevCommand( file.codeDevMenuCommands[alias], false )
+	RunDevCommand( file.codeDevMenuCommands[ alias ], false )
 }
-
 
 void function SetupDevCommand( string label, string command )
 {
@@ -887,12 +894,11 @@ void function SetupDevCommand( string label, string command )
 	if ( file.initializingCodeDevMenu )
 	{
 		string codeDevMenuAlias = file.codeDevMenuPrefix + label
-		//string codeDevMenuCommand = format( "script_ui RunCodeDevCommandByAlias( \"%s\" )", codeDevMenuAlias )
-		//file.codeDevMenuCommands[codeDevMenuAlias] <- cmd
+		// string codeDevMenuCommand = format( "script_ui RunCodeDevCommandByAlias( \"%s\" )", codeDevMenuAlias )
+		// file.codeDevMenuCommands[codeDevMenuAlias] <- cmd
 		DevMenu_Alias_DEV( codeDevMenuAlias, command )
 	}
 }
-
 
 void function SetupDevFunc( string label, void functionref( var ) func, var opParm = null )
 {
@@ -904,18 +910,17 @@ void function SetupDevFunc( string label, void functionref( var ) func, var opPa
 	file.devCommands.append( cmd )
 	if ( file.initializingCodeDevMenu )
 	{
-		string codeDevMenuAlias   = file.codeDevMenuPrefix + label
+		string codeDevMenuAlias = file.codeDevMenuPrefix + label
 		string codeDevMenuCommand = format( "script_ui RunCodeDevCommandByAlias( \"%s\" )", codeDevMenuAlias )
-		file.codeDevMenuCommands[codeDevMenuAlias] <- cmd
+		file.codeDevMenuCommands[ codeDevMenuAlias ] <- cmd
 		DevMenu_Alias_DEV( codeDevMenuAlias, codeDevMenuCommand )
 	}
 }
 
-
 void function SetupDevMenu( string label, void functionref( var ) func, var opParm = null )
 {
 	DevCommand cmd
-	cmd.label = (label + "  ->")
+	cmd.label = ( label + "  ->" )
 	cmd.func = func
 	cmd.opParm = opParm
 	cmd.isAMenuCommand = true
@@ -931,7 +936,6 @@ void function SetupDevMenu( string label, void functionref( var ) func, var opPa
 	}
 }
 
-
 void function OnDevButton_Activate( var button )
 {
 	if ( level.ui.disableDev )
@@ -940,12 +944,11 @@ void function OnDevButton_Activate( var button )
 		return
 	}
 
-	int buttonID   = int( Hud_GetScriptID( button ) )
-	DevCommand cmd = file.devCommands[buttonID]
+	int buttonID = int( Hud_GetScriptID( button ) )
+	DevCommand cmd = file.devCommands[ buttonID ]
 
 	RunDevCommand( cmd, false )
 }
-
 
 void function OnDevButton_GetFocus( var button )
 {
@@ -955,18 +958,16 @@ void function OnDevButton_GetFocus( var button )
 	if ( buttonID >= file.devCommands.len() )
 		return
 
-	if ( file.devCommands[buttonID].isAMenuCommand )
+	if ( file.devCommands[ buttonID ].isAMenuCommand )
 		return
 
-	file.focusedCmd = file.devCommands[buttonID]
+	file.focusedCmd = file.devCommands[ buttonID ]
 	file.focusedCmdIsAssigned = true
 }
-
 
 void function OnDevButton_LoseFocus( var button )
 {
 }
-
 
 void function RunDevCommand( DevCommand cmd, bool isARepeat )
 {
@@ -994,7 +995,7 @@ void function RunDevCommand( DevCommand cmd, bool isARepeat )
 		}
 		else
 		{
-			//CloseAllMenus() // Temporarily disable dev menu closing itself - todo: revert this later, -lorrylekral
+			// CloseAllMenus() // Temporarily disable dev menu closing itself - todo: revert this later, -lorrylekral
 		}
 	}
 	else
@@ -1002,7 +1003,6 @@ void function RunDevCommand( DevCommand cmd, bool isARepeat )
 		cmd.func( cmd.opParm )
 	}
 }
-
 
 void function RepeatLastDevCommand( var _ )
 {
@@ -1012,12 +1012,10 @@ void function RepeatLastDevCommand( var _ )
 	RunDevCommand( file.lastDevCommand, true )
 }
 
-
 void function RepeatLastCommand_Activate( var button )
 {
 	RepeatLastDevCommand( null )
 }
-
 
 void function PushPageHistory()
 {
@@ -1025,7 +1023,6 @@ void function PushPageHistory()
 	if ( page.devMenuFunc != null || page.devMenuFuncWithOpParm != null )
 		file.pageHistory.push( clone page )
 }
-
 
 void function BackOnePage_Activate()
 {
@@ -1039,14 +1036,13 @@ void function BackOnePage_Activate()
 	UpdateDevMenuButtons()
 }
 
-
 void function RefreshRepeatLastDevCommandPrompts()
 {
 	string newText = ""
-	//if ( AreOnDefaultDevCommandMenu() )
+	// if ( AreOnDefaultDevCommandMenu() )
 	{
 		if ( file.lastDevCommandAssigned )
-			newText = file.lastDevCommandLabel    // file.lastDevCommand.label
+			newText = file.lastDevCommandLabel // file.lastDevCommand.label
 		else
 			newText = "<none>"
 	}
@@ -1057,7 +1053,6 @@ void function RefreshRepeatLastDevCommandPrompts()
 	Hud_SetText( file.footerHelpTxtLabel, newText )
 }
 
-
 bool function AreOnDefaultDevCommandMenu()
 {
 	if ( file.currentPage.devMenuFunc == SetupDefaultDevCommandsMP )
@@ -1065,7 +1060,6 @@ bool function AreOnDefaultDevCommandMenu()
 
 	return false
 }
-
 
 void function BindCommandToGamepad_Activate( var button )
 {
@@ -1094,14 +1088,13 @@ void function BindCommandToGamepad_Activate( var button )
 
 		string prompt = "Bound to gamepad BACK: " + fullName
 		printt( prompt )
-		//string cmdText = "script Dev_PrintMessage( gp()[0], \"" + prompt + "\" )"
-		//ClientCommand( cmdText )
+		// string cmdText = "script Dev_PrintMessage( gp()[0], \"" + prompt + "\" )"
+		// ClientCommand( cmdText )
 		EmitUISound( "wpn_pickup_titanweapon_1p" )
 	}
 
 	CloseAllMenus()
 }
-
 
 bool function BindCommandToGamepad_ShouldShow()
 {
@@ -1111,7 +1104,6 @@ bool function BindCommandToGamepad_ShouldShow()
 		return false
 	return true
 }
-
 
 void function DEV_ExecBoundDevMenuCommand()
 {
@@ -1123,21 +1115,28 @@ void function DEV_ExecBoundDevMenuCommand()
 
 void function SetupChangeSurvivalCharacterClass()
 {
-// TODO: FIX [Undefined variable "SetupDevFunc"] //done?
+	// TODO: FIX [Undefined variable "SetupDevFunc"] //done?
 	#if UI
 		array<ItemFlavor> characters = clone GetAllCharacters()
-		characters.sort( int function( ItemFlavor a, ItemFlavor b ) {
-			if ( Localize( ItemFlavor_GetLongName( a ) ) < Localize( ItemFlavor_GetLongName( b ) ) )
-				return -1
-			if ( Localize( ItemFlavor_GetLongName( a ) ) > Localize( ItemFlavor_GetLongName( b ) ) )
-				return 1
-			return 0
-		} )
-		foreach( ItemFlavor character in characters )
+		characters.sort(
+			int function( ItemFlavor a, ItemFlavor b )
+			{
+				if ( Localize( ItemFlavor_GetLongName( a ) ) < Localize( ItemFlavor_GetLongName( b ) ) )
+					return -1
+				if ( Localize( ItemFlavor_GetLongName( a ) ) > Localize( ItemFlavor_GetLongName( b ) ) )
+					return 1
+				return 0
+			}
+		)
+		foreach ( ItemFlavor character in characters )
 		{
-			SetupDevFunc( Localize( ItemFlavor_GetLongName( character ) ), void function( var unused ) : ( character ) {
-				DEV_RequestSetItemFlavorLoadoutSlot( LocalClientEHI(), Loadout_CharacterClass(), character )
-			} )
+			SetupDevFunc(
+				Localize( ItemFlavor_GetLongName( character ) ),
+				void function( var unused ) : ( character )
+				{
+					DEV_RequestSetItemFlavorLoadoutSlot( LocalClientEHI(), Loadout_CharacterClass(), character )
+				}
+			)
 		}
 	#endif
 }
@@ -1145,195 +1144,201 @@ void function SetupChangeSurvivalCharacterClass()
 void function SetupChangeCharacterModel()
 {
 	#if UI
-		SetupDevCommand( "TF2 Ash", "Flowstate_AssignCustomCharacterFromMenu 6")
-		SetupDevCommand( "TF2 Blisk", "Flowstate_AssignCustomCharacterFromMenu 1")
-		SetupDevCommand( "TF2 Jack Cooper", "Flowstate_AssignCustomCharacterFromMenu 8")
-		SetupDevCommand( "Ballistic", "Flowstate_AssignCustomCharacterFromMenu 12")
-		SetupDevCommand( "Fade", "Flowstate_AssignCustomCharacterFromMenu 2")
-		SetupDevCommand( "Rhapsody", "Flowstate_AssignCustomCharacterFromMenu 5")
-		SetupDevCommand( "Crewmate [3p only]", "Flowstate_AssignCustomCharacterFromMenu 3")
-		SetupDevCommand( "MRVN [3p only]", "Flowstate_AssignCustomCharacterFromMenu 13")
+		SetupDevCommand( "TF2 Ash", "Flowstate_AssignCustomCharacterFromMenu 6" )
+		SetupDevCommand( "TF2 Blisk", "Flowstate_AssignCustomCharacterFromMenu 1" )
+		SetupDevCommand( "TF2 Jack Cooper", "Flowstate_AssignCustomCharacterFromMenu 8" )
+		SetupDevCommand( "Ballistic", "Flowstate_AssignCustomCharacterFromMenu 12" )
+		SetupDevCommand( "Fade", "Flowstate_AssignCustomCharacterFromMenu 2" )
+		SetupDevCommand( "Rhapsody", "Flowstate_AssignCustomCharacterFromMenu 5" )
+		SetupDevCommand( "Crewmate [3p only]", "Flowstate_AssignCustomCharacterFromMenu 3" )
+		SetupDevCommand( "MRVN [3p only]", "Flowstate_AssignCustomCharacterFromMenu 13" )
 		SetupDevCommand( "Pete", "Flowstate_AssignCustomCharacterFromMenu 16" )
 	#endif
 }
 
-
 void function SetupOverrideSpawnSurvivalCharacter()
 {
 	#if(UI)
-		SetupDevCommand( "Random (default)", "dev_sur_force_spawn_character random" )
-		SetupDevCommand( "Shipping only", "dev_sur_force_spawn_character special" )
-		array<ItemFlavor> characters = clone GetAllCharacters()
-		characters.sort( int function( ItemFlavor a, ItemFlavor b ) {
+	SetupDevCommand( "Random (default)", "dev_sur_force_spawn_character random" )
+	SetupDevCommand( "Shipping only", "dev_sur_force_spawn_character special" )
+	array<ItemFlavor> characters = clone GetAllCharacters()
+	characters.sort(
+		int function( ItemFlavor a, ItemFlavor b )
+		{
 			if ( Localize( ItemFlavor_GetLongName( a ) ) < Localize( ItemFlavor_GetLongName( b ) ) )
 				return -1
 			if ( Localize( ItemFlavor_GetLongName( a ) ) > Localize( ItemFlavor_GetLongName( b ) ) )
 				return 1
 			return 0
-		} )
-		foreach( ItemFlavor characterClass in characters )
-		{
-			SetupDevCommand( Localize( ItemFlavor_GetLongName( characterClass ) ), "dev_sur_force_spawn_character " + ItemFlavor_GetHumanReadableRef( characterClass ) )
 		}
+	)
+	foreach ( ItemFlavor characterClass in characters )
+	{
+		SetupDevCommand( Localize( ItemFlavor_GetLongName( characterClass ) ), "dev_sur_force_spawn_character " + ItemFlavor_GetHumanReadableRef( characterClass ) )
+	}
 	#endif
 }
 
 void function SetupWeapons()
 {
 	#if UI
-	// Rifles
-	SetupDevCommand( "Rifle: Flatline", "give mp_weapon_vinson" )
-	SetupDevCommand( "Rifle: G7 Scout", "give mp_weapon_g2" )
-	SetupDevCommand( "Rifle: Havoc", "give mp_weapon_energy_ar" )
-	SetupDevCommand( "Rifle: Hemlok", "give mp_weapon_hemlok" )
-	SetupDevCommand( "Rifle: R-301", "give mp_weapon_rspn101" )
+		// Rifles
+		SetupDevCommand( "Rifle: Flatline", "give mp_weapon_vinson" )
+		SetupDevCommand( "Rifle: G7 Scout", "give mp_weapon_g2" )
+		SetupDevCommand( "Rifle: Havoc", "give mp_weapon_energy_ar" )
+		SetupDevCommand( "Rifle: Hemlok", "give mp_weapon_hemlok" )
+		SetupDevCommand( "Rifle: R-301", "give mp_weapon_rspn101" )
 
-	// SMGs
-	SetupDevCommand( "SMG: Alternator", "give mp_weapon_alternator_smg" )
-	SetupDevCommand( "SMG: Prowler", "give mp_weapon_pdw" )
-	SetupDevCommand( "SMG: R-99", "give mp_weapon_r97" )
-	SetupDevCommand( "SMG: Volt SMG", "give mp_weapon_volt_smg" )
+		// SMGs
+		SetupDevCommand( "SMG: Alternator", "give mp_weapon_alternator_smg" )
+		SetupDevCommand( "SMG: Prowler", "give mp_weapon_pdw" )
+		SetupDevCommand( "SMG: R-99", "give mp_weapon_r97" )
+		SetupDevCommand( "SMG: Volt SMG", "give mp_weapon_volt_smg" )
 
-	// LMGs
-	SetupDevCommand( "LMG: Devotion", "give mp_weapon_esaw" )
-	SetupDevCommand( "LMG: L-Star", "give mp_weapon_lstar" )
-	SetupDevCommand( "LMG: Spitfire", "give mp_weapon_lmg" )
+		// LMGs
+		SetupDevCommand( "LMG: Devotion", "give mp_weapon_esaw" )
+		SetupDevCommand( "LMG: L-Star", "give mp_weapon_lstar" )
+		SetupDevCommand( "LMG: Spitfire", "give mp_weapon_lmg" )
 
-	// Snipers
-	SetupDevCommand( "Sniper: Charge Rifle", "give mp_weapon_defender" )
-	SetupDevCommand( "Sniper: Kraber", "give mp_weapon_sniper" )
-	SetupDevCommand( "Sniper: Longbow", "give mp_weapon_dmr" )
-	SetupDevCommand( "Sniper: Triple Take", "give mp_weapon_doubletake" )
-	SetupDevCommand( "Sniper: Sentinel", "give mp_weapon_sentinel" )
+		// Snipers
+		SetupDevCommand( "Sniper: Charge Rifle", "give mp_weapon_defender" )
+		SetupDevCommand( "Sniper: Kraber", "give mp_weapon_sniper" )
+		SetupDevCommand( "Sniper: Longbow", "give mp_weapon_dmr" )
+		SetupDevCommand( "Sniper: Triple Take", "give mp_weapon_doubletake" )
+		SetupDevCommand( "Sniper: Sentinel", "give mp_weapon_sentinel" )
 
-	// Shotguns
-	SetupDevCommand( "Shotgun: EVA-8 Auto", "give mp_weapon_shotgun" )
-	SetupDevCommand( "Shotgun: Mastiff", "give mp_weapon_mastiff" )
-	SetupDevCommand( "Shotgun: Mozambique", "give mp_weapon_shotgun_pistol" )
-	SetupDevCommand( "Shotgun: Peacekeeper", "give mp_weapon_energy_shotgun" )
+		// Shotguns
+		SetupDevCommand( "Shotgun: EVA-8 Auto", "give mp_weapon_shotgun" )
+		SetupDevCommand( "Shotgun: Mastiff", "give mp_weapon_mastiff" )
+		SetupDevCommand( "Shotgun: Mozambique", "give mp_weapon_shotgun_pistol" )
+		SetupDevCommand( "Shotgun: Peacekeeper", "give mp_weapon_energy_shotgun" )
 
-	// Pistols
-	SetupDevCommand( "Pistol: P2020", "give mp_weapon_semipistol" )
-	SetupDevCommand( "Pistol: RE-45", "give mp_weapon_autopistol" )
-	SetupDevCommand( "Pistol: Wingman", "give mp_weapon_wingman" )
-	
-	// Custom
-	//SetupDevCommand( "Custom: Flame Thrower", "give mp_weapon_flamethrower" )
-	//SetupDevCommand( "Custom: Raygun ", "give mp_weapon_raygun" )
-	//SetupDevCommand( "Custom: Flowstate Sword", "playerRequestsSword")
+		// Pistols
+		SetupDevCommand( "Pistol: P2020", "give mp_weapon_semipistol" )
+		SetupDevCommand( "Pistol: RE-45", "give mp_weapon_autopistol" )
+		SetupDevCommand( "Pistol: Wingman", "give mp_weapon_wingman" )
+		// Custom
+		// SetupDevCommand( "Custom: Flame Thrower", "give mp_weapon_flamethrower" )
+		// SetupDevCommand( "Custom: Raygun ", "give mp_weapon_raygun" )
+		// SetupDevCommand( "Custom: Flowstate Sword", "playerRequestsSword")
 	#endif
 }
 
 void function SetupRetailWeapons()
 {
 	#if UI
-	// Marksman
-	SetupDevCommand( "Marksman Rifle: G7 Scout", "give mp_weapon_g2" )
-	SetupDevCommand( "Marksman: Triple Take", "give mp_weapon_doubletake" )
-	SetupDevCommand( "Marksman: 30-30 Repeater", "give mp_weapon_3030" )
-	SetupDevCommand( "", "give blank" )
+		// Marksman
+		SetupDevCommand( "Marksman Rifle: G7 Scout", "give mp_weapon_g2" )
+		SetupDevCommand( "Marksman: Triple Take", "give mp_weapon_doubletake" )
+		SetupDevCommand( "Marksman: 30-30 Repeater", "give mp_weapon_3030" )
+		SetupDevCommand( "", "give blank" )
 
-	// LMGs
-	SetupDevCommand( "Light Machine Gun: Devotion", "give mp_weapon_esaw" )
-	SetupDevCommand( "Light Machine Gun: L-Star", "give mp_weapon_lstar" )
-	SetupDevCommand( "Light Machine Gun: Spitfire", "give mp_weapon_lmg" )
-	SetupDevCommand( "", "give blank" )
+		// LMGs
+		SetupDevCommand( "Light Machine Gun: Devotion", "give mp_weapon_esaw" )
+		SetupDevCommand( "Light Machine Gun: L-Star", "give mp_weapon_lstar" )
+		SetupDevCommand( "Light Machine Gun: Spitfire", "give mp_weapon_lmg" )
+		SetupDevCommand( "", "give blank" )
 
-	// Snipers
-	SetupDevCommand( "Sniper: Charge Rifle", "give mp_weapon_defender" )
-	SetupDevCommand( "Sniper: Longbow", "give mp_weapon_dmr" )
-	SetupDevCommand( "Sniper: Sentinel", "give mp_weapon_sentinel" )
-	SetupDevCommand( "", "give blank" )
+		// Snipers
+		SetupDevCommand( "Sniper: Charge Rifle", "give mp_weapon_defender" )
+		SetupDevCommand( "Sniper: Longbow", "give mp_weapon_dmr" )
+		SetupDevCommand( "Sniper: Sentinel", "give mp_weapon_sentinel" )
+		SetupDevCommand( "", "give blank" )
 
-	// Pistols
-	SetupDevCommand( "Pistol: P2020", "give mp_weapon_semipistol" )
-	SetupDevCommand( "Pistol: RE-45", "give mp_weapon_autopistol" )
-	SetupDevCommand( "Pistol: Wingman", "give mp_weapon_wingman" )
-	
-	// SMGs
-	SetupDevCommand( "Submachine Gun: Alternator", "give mp_weapon_alternator_smg" )
-	SetupDevCommand( "Submachine Gun: Prowler", "give mp_weapon_pdw" )
-	SetupDevCommand( "Submachine Gun: R-99", "give mp_weapon_r97" )
-	SetupDevCommand( "Submachine Gun: Volt SMG", "give mp_weapon_volt_smg" )
-	SetupDevCommand( "", "give blank" )
+		// Pistols
+		SetupDevCommand( "Pistol: P2020", "give mp_weapon_semipistol" )
+		SetupDevCommand( "Pistol: RE-45", "give mp_weapon_autopistol" )
+		SetupDevCommand( "Pistol: Wingman", "give mp_weapon_wingman" )
 
-	// Rifles
-	SetupDevCommand( "Assault Rifle: Flatline", "give mp_weapon_vinson" )
-	SetupDevCommand( "Assault Rifle: Hemlok", "give mp_weapon_hemlok" )
-	SetupDevCommand( "Assault Rifle: R-301", "give mp_weapon_rspn101" )
-	SetupDevCommand( "Assault Rifle:  Havoc AR", "give mp_weapon_energy_ar" )
-	SetupDevCommand( "", "give blank" )
+		// SMGs
+		SetupDevCommand( "Submachine Gun: Alternator", "give mp_weapon_alternator_smg" )
+		SetupDevCommand( "Submachine Gun: Prowler", "give mp_weapon_pdw" )
+		SetupDevCommand( "Submachine Gun: R-99", "give mp_weapon_r97" )
+		SetupDevCommand( "Submachine Gun: Volt SMG", "give mp_weapon_volt_smg" )
+		SetupDevCommand( "", "give blank" )
 
-	// Shotguns
-	SetupDevCommand( "Shotgun: EVA-8 Auto", "give mp_weapon_shotgun" )
-	SetupDevCommand( "Shotgun: Mastiff", "give mp_weapon_mastiff" )
-	SetupDevCommand( "Shotgun: Mozambique", "give mp_weapon_shotgun_pistol" )
-	SetupDevCommand( "", "give blank" )
-	SetupDevCommand( "", "give blank" )
-	SetupDevCommand( "", "give blank" )
+		// Rifles
+		SetupDevCommand( "Assault Rifle: Flatline", "give mp_weapon_vinson" )
+		SetupDevCommand( "Assault Rifle: Hemlok", "give mp_weapon_hemlok" )
+		SetupDevCommand( "Assault Rifle: R-301", "give mp_weapon_rspn101" )
+		SetupDevCommand( "Assault Rifle:  Havoc AR", "give mp_weapon_energy_ar" )
+		SetupDevCommand( "", "give blank" )
 
+		// Shotguns
+		SetupDevCommand( "Shotgun: EVA-8 Auto", "give mp_weapon_shotgun" )
+		SetupDevCommand( "Shotgun: Mastiff", "give mp_weapon_mastiff" )
+		SetupDevCommand( "Shotgun: Mozambique", "give mp_weapon_shotgun_pistol" )
+		SetupDevCommand( "", "give blank" )
+		SetupDevCommand( "", "give blank" )
+		SetupDevCommand( "", "give blank" )
 
-	//Drop Weapons
-	SetupDevCommand( "Crate: Triple Take", "give mp_weapon_doubletake_crate crate optic_ranged_aog_variable" )
-	SetupDevCommand( "Crate: Peacekeeper", "give mp_weapon_energy_shotgun_crate crate optic_cq_hcog_classic shotgun_bolt_l4" )
-	SetupDevCommand( "Crate: Kraber", "give mp_weapon_sniper" )
-	//SetupDevCommand( "Crate: Bocek Bow", "give mp_weapon_bow" )
+		// Drop Weapons
+		SetupDevCommand( "Crate: Triple Take", "give mp_weapon_doubletake_crate crate optic_ranged_aog_variable" )
+		SetupDevCommand( "Crate: Peacekeeper", "give mp_weapon_energy_shotgun_crate crate optic_cq_hcog_classic shotgun_bolt_l4" )
+		SetupDevCommand( "Crate: Kraber", "give mp_weapon_sniper" )
+		// SetupDevCommand( "Crate: Bocek Bow", "give mp_weapon_bow" )
 	#endif
 }
 
 void function SetupTitanfallWeapons()
 {
 	#if UI
-	SetupDevCommand( "Titanfall 2: EPG", "give mp_weapon_epg" )
-	SetupDevCommand( "Titanfall 2: Sidewinder", "give mp_weapon_smr" )
-	SetupDevCommand( "Titanfall 2: Archer", "give mp_weapon_rocket_launcher" )
-	SetupDevCommand( "Titanfall 2: Softball", "give mp_weapon_softball" )
-	SetupDevCommand( "Titanfall 2: Car", "give mp_weapon_car_r2" )
-	SetupDevCommand( "Titanfall 2: MGL", "give mp_weapon_mgl" )
-	SetupDevCommand( "Titanfall 2: ColdWar", "give mp_weapon_pulse_lmg" )
-	SetupDevCommand( "Titanfall 2: Thunderbolt", "give mp_weapon_arc_launcher" )
-	SetupDevCommand( "Titanfall 2: Smart Pistol", "give mp_weapon_smart_pistol" )
-	SetupDevCommand( "Titanfall 2: Arc Tool", "give sp_weapon_arc_tool" )
-	SetupDevCommand( "Titanfall 2: Wingman Elite", "give mp_weapon_wingman_n" )
-	SetupDevCommand( "Titanfall 2: R101 Assault Rifle", "give mp_weapon_rspn101_og iron_sights" )
-	SetupDevCommand( "Titanfall 2: Proximity Mine", "give mp_weapon_proximity_mine" )
-	SetupDevCommand( " ", "give mp" )
-	SetupDevCommand( " ", "give mp" )
+		SetupDevCommand( "Titanfall 2: EPG", "give mp_weapon_epg" )
+		SetupDevCommand( "Titanfall 2: Sidewinder", "give mp_weapon_smr" )
+		SetupDevCommand( "Titanfall 2: Archer", "give mp_weapon_rocket_launcher" )
+		SetupDevCommand( "Titanfall 2: Softball", "give mp_weapon_softball" )
+		SetupDevCommand( "Titanfall 2: Car", "give mp_weapon_car_r2" )
+		SetupDevCommand( "Titanfall 2: MGL", "give mp_weapon_mgl" )
+		SetupDevCommand( "Titanfall 2: ColdWar", "give mp_weapon_pulse_lmg" )
+		SetupDevCommand( "Titanfall 2: Thunderbolt", "give mp_weapon_arc_launcher" )
+		SetupDevCommand( "Titanfall 2: Smart Pistol", "give mp_weapon_smart_pistol" )
+		SetupDevCommand( "Titanfall 2: Arc Tool", "give sp_weapon_arc_tool" )
+		SetupDevCommand( "Titanfall 2: Wingman Elite", "give mp_weapon_wingman_n" )
+		SetupDevCommand( "Titanfall 2: R101 Assault Rifle", "give mp_weapon_rspn101_og iron_sights" )
+		SetupDevCommand( "Titanfall 2: Proximity Mine", "give mp_weapon_proximity_mine" )
+		SetupDevCommand( " ", "give mp" )
+		SetupDevCommand( " ", "give mp" )
 
-	// Dev
-	SetupDevCommand( "Dev: Softball Apex Version", "give mp_weapon_softball apex_model" )
-	SetupDevCommand( "Dev: Flight Core", "give mp_titanweapon_flightcore_rockets")
-	SetupDevCommand( "Dev: Satchel", "give mp_weapon_satchel")
+		// Dev
+		SetupDevCommand( "Dev: Softball Apex Version", "give mp_weapon_softball apex_model" )
+		SetupDevCommand( "Dev: Flight Core", "give mp_titanweapon_flightcore_rockets" )
+		SetupDevCommand( "Dev: Satchel", "give mp_weapon_satchel" )
 	#endif
 }
 
 void function SetupThrowables()
 {
 	#if UI
-	// Grenades
-	SetupDevCommand( "Grenade: Arc Star", "give mp_weapon_grenade_emp" )
-	SetupDevCommand( "Grenade: Frag", "give mp_weapon_frag_grenade" )
-	SetupDevCommand( "Grenade: Thermite", "give mp_weapon_thermite_grenade" )
-	
-	// Custom Grenades
-	if( GetCurrentPlaylistVarBool( "is_halo_gamemode", false ) )
-	{
-		SetupDevCommand( "Grenade: Halo Frag", "give mp_weapon_frag_grenade_halomod" )
-		SetupDevCommand( "Grenade: Halo Plasma  Frag", "give mp_weapon_plasma_grenade_halomod" )
-	}
+		// Grenades
+		SetupDevCommand( "Grenade: Arc Star", "give mp_weapon_grenade_emp" )
+		SetupDevCommand( "Grenade: Frag", "give mp_weapon_frag_grenade" )
+		SetupDevCommand( "Grenade: Thermite", "give mp_weapon_thermite_grenade" )
+
+		// Custom Grenades
+		if ( GetCurrentPlaylistVarBool( "is_halo_gamemode", false ) )
+		{
+			SetupDevCommand( "Grenade: Halo Frag", "give mp_weapon_frag_grenade_halomod" )
+			SetupDevCommand( "Grenade: Halo Plasma  Frag", "give mp_weapon_plasma_grenade_halomod" )
+		}
 	#endif
 }
 
 void function SetupSurvival()
 {
 	#if UI
-		SetupDevCommand( "Toggle Training Completed", "script GP().SetPersistentVar( \"trainingCompleted\", (GP().GetPersistentVarAsInt( \"trainingCompleted\" ) == 0 ? 1 : 0) )" )
+		SetupDevCommand(
+			"Toggle Training Completed",
+			"script GP().SetPersistentVar( \"trainingCompleted\", (GP().GetPersistentVarAsInt( \"trainingCompleted\" ) == 0 ? 1 : 0) )"
+		)
 		SetupDevCommand( "Enable Survival Dev Mode", "playlist survival_dev" )
 		SetupDevCommand( "Disable Match Ending", "mp_enablematchending 0" )
 		SetupDevCommand( "Drop Care Package R1", "script thread AirdropForRound( gp()[0].GetOrigin(), gp()[0].GetAngles(), 0, null )" )
 		SetupDevCommand( "Drop Care Package R2", "script thread AirdropForRound( gp()[0].GetOrigin(), gp()[0].GetAngles(), 1, null )" )
 		SetupDevCommand( "Drop Care Package R3", "script thread AirdropForRound( gp()[0].GetOrigin(), gp()[0].GetAngles(), 2, null )" )
-		SetupDevCommand( "Force Circle Movement", "script thread FlagWait( \"DeathCircleActive\" );script svGlobal.levelEnt.Signal( \"DeathField_ShrinkNow\" );script FlagClear( \"DeathFieldPaused\" )" )
+		SetupDevCommand(
+			"Force Circle Movement",
+			"script thread FlagWait( \"DeathCircleActive\" );script svGlobal.levelEnt.Signal( \"DeathField_ShrinkNow\" );script FlagClear( \"DeathFieldPaused\" )"
+		)
 		SetupDevCommand( "Pause Circle Movement", "script FlagSet( \"DeathFieldPaused\" )" )
 		SetupDevCommand( "Unpause Circle Movement", "script FlagClear( \"DeathFieldPaused\" )" )
 		SetupDevCommand( "Gladiator Intro Sequence", "script thread DEV_StartGladiatorIntroSequence()" )
@@ -1342,7 +1347,6 @@ void function SetupSurvival()
 		SetupDevCommand( "Drop My Death Box", "script thread SURVIVAL_Death_DropLoot_Internal( gp(), null, 100 )" )
 	#endif
 }
-
 
 void function SetupSurvivalLoot( var categories )
 {
@@ -1354,184 +1358,188 @@ void function SetupSurvivalLoot( var categories )
 void function SetupAbilities()
 {
 	#if UI
-	SetupDevCommand( "Bangalore Tactical", "give mp_weapon_grenade_bangalore" )
-	SetupDevCommand( "Bangalore Ultimate", "give mp_weapon_grenade_creeping_bombardment" )
-	SetupDevCommand( "Bangalore Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_ADRENALINE)" )
-	
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Bloodhound Tactical", "give mp_ability_area_sonar_scan" )
-	SetupDevCommand( "Bloodhound Ultimate", "give mp_ability_hunt_mode" )
-	SetupDevCommand( "Bloodhound Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_TRACKING_VISION)" )
-		
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Caustic Tactical", "give mp_weapon_dirty_bomb" )
-	SetupDevCommand( "Caustic Ultimate", "give mp_weapon_grenade_gas" )
-	SetupDevCommand( "Caustic Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_GAS_PROTECTION);script GivePassive(gp()[0], ePassives.PAS_GAS_GEAR)" )
-			
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Crypto Tactical", "give mp_ability_crypto_drone" )
-	SetupDevCommand( "Crypto Ultimate", "give mp_ability_crypto_drone_emp" )
-	SetupDevCommand( "Crypto Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_CRYPTO)" )
-			
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Gibraltar Tactical", "give mp_weapon_bubble_bunker" )
-	SetupDevCommand( "Gibraltar Ultimate", "give mp_weapon_grenade_defensive_bombardment" )
-	SetupDevCommand( "Gibraltar Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_ADS_SHIELD)" )
-			
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Lifeline Tactical", "give mp_weapon_deployable_medic" )
-	SetupDevCommand( "Lifeline Ultimate", "give mp_ability_care_package" )
-	SetupDevCommand( "Lifeline Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_MEDIC)" )
-			
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Mirage Tactical", "give mp_ability_holopilot" )
-	SetupDevCommand( "Mirage Ultimate", "give mp_ability_mirage_ultimate" )
-	SetupDevCommand( "Mirage Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_MIRAGE)" )
-	
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Octane Tactical", "give mp_ability_heal" )
-	SetupDevCommand( "Octane Ultimate", "give mp_weapon_jump_pad" )
-	SetupDevCommand( "Octane Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_OCTANE)" )
-			
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Pathfinder Tactical", "give mp_ability_grapple" )
-	SetupDevCommand( "Pathfinder Ultimate", "give mp_weapon_zipline" )
-	SetupDevCommand( "Pathfinder Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_PATHFINDER)" )
-			
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Wattson Tactical", "give mp_weapon_tesla_trap" )
-	SetupDevCommand( "Wattson Ultimate", "give mp_weapon_trophy_defense_system"  )
-	SetupDevCommand( "Wattson Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_BATTERY_POWERED)" )
-			
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Wraith Tactical", "give mp_ability_phase_walk" )
-	SetupDevCommand( "Wraith Ultimate", "give mp_weapon_phase_tunnel" )
-	SetupDevCommand( "Wraith Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_VOICES)" )
-			
-	SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
-	
-	SetupDevCommand( "Revenant Tactical", "give mp_ability_silence" )
-	SetupDevCommand( "Revenant Ultimate", "give mp_ability_revenant_death_totem" )
-	SetupDevCommand( "Revenant Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_DEATHSTALKER)" )
+		SetupDevCommand( "Bangalore Tactical", "give mp_weapon_grenade_bangalore" )
+		SetupDevCommand( "Bangalore Ultimate", "give mp_weapon_grenade_creeping_bombardment" )
+		SetupDevCommand( "Bangalore Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_ADRENALINE)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Bloodhound Tactical", "give mp_ability_area_sonar_scan" )
+		SetupDevCommand( "Bloodhound Ultimate", "give mp_ability_hunt_mode" )
+		SetupDevCommand( "Bloodhound Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_TRACKING_VISION)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Caustic Tactical", "give mp_weapon_dirty_bomb" )
+		SetupDevCommand( "Caustic Ultimate", "give mp_weapon_grenade_gas" )
+		SetupDevCommand(
+			"Caustic Passive",
+			"script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_GAS_PROTECTION);script GivePassive(gp()[0], ePassives.PAS_GAS_GEAR)"
+		)
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Crypto Tactical", "give mp_ability_crypto_drone" )
+		SetupDevCommand( "Crypto Ultimate", "give mp_ability_crypto_drone_emp" )
+		SetupDevCommand( "Crypto Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_CRYPTO)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Gibraltar Tactical", "give mp_weapon_bubble_bunker" )
+		SetupDevCommand( "Gibraltar Ultimate", "give mp_weapon_grenade_defensive_bombardment" )
+		SetupDevCommand( "Gibraltar Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_ADS_SHIELD)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Lifeline Tactical", "give mp_weapon_deployable_medic" )
+		SetupDevCommand( "Lifeline Ultimate", "give mp_ability_care_package" )
+		SetupDevCommand( "Lifeline Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_MEDIC)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Mirage Tactical", "give mp_ability_holopilot" )
+		SetupDevCommand( "Mirage Ultimate", "give mp_ability_mirage_ultimate" )
+		SetupDevCommand( "Mirage Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_MIRAGE)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Octane Tactical", "give mp_ability_heal" )
+		SetupDevCommand( "Octane Ultimate", "give mp_weapon_jump_pad" )
+		SetupDevCommand( "Octane Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_OCTANE)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Pathfinder Tactical", "give mp_ability_grapple" )
+		SetupDevCommand( "Pathfinder Ultimate", "give mp_weapon_zipline" )
+		SetupDevCommand( "Pathfinder Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_PATHFINDER)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Wattson Tactical", "give mp_weapon_tesla_trap" )
+		SetupDevCommand( "Wattson Ultimate", "give mp_weapon_trophy_defense_system" )
+		SetupDevCommand( "Wattson Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_BATTERY_POWERED)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Wraith Tactical", "give mp_ability_phase_walk" )
+		SetupDevCommand( "Wraith Ultimate", "give mp_weapon_phase_tunnel" )
+		SetupDevCommand( "Wraith Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_VOICES)" )
+
+		SetupDevCommand( " ", "give dontgiveanything" ) // blank line so Octance is in the same column
+
+		SetupDevCommand( "Revenant Tactical", "give mp_ability_silence" )
+		SetupDevCommand( "Revenant Ultimate", "give mp_ability_revenant_death_totem" )
+		SetupDevCommand( "Revenant Passive", "script TakeAllPassives( gp()[0] );script GivePassive(gp()[0], ePassives.PAS_DEATHSTALKER)" )
 	#endif
 }
-
 
 void function SetupCustomAbilities()
 {
 	#if UI
-	SetupDevCommand( "Tf2: Pulse Blade", "give mp_weapon_grenade_sonar" )
-	SetupDevCommand( "Tf2: Amped Wall", "give mp_weapon_deployable_cover" )
-	SetupDevCommand( "Tf2: Electric Smoke", "give mp_weapon_grenade_electric_smoke" )
-	
-	SetupDevCommand( "Dev: 3Dash", "give mp_ability_3dash" )
-	SetupDevCommand( "Dev: Cloak", "give mp_ability_cloak" )
-	
-	//Husaria
-	SetupDevCommand( "Dev: Concussive Breach", "give mp_weapon_concussive_breach" )
-	SetupDevCommand( "Dev: Flashbang Grenade", "give mp_weapon_grenade_flashbang" )
-	// + passive Shotgun Kick (PAS_SHOTGUN_KICK)
-	
-	//Jericho
-	SetupDevCommand( "Dev: Riot Shield", "give mp_ability_riot_shield" )
-	SetupDevCommand( "Dev: Malestrom Javelin", "give mp_ability_maelstrom_javelin" )
-	
-	//Prophet
-	SetupDevCommand( "Dev: Spotter Sight", "give mp_ability_spotter_sight" )
-	
-	//Nomad
-	SetupDevCommand( "Dev: Loot Compass", "give mp_ability_loot_compass" )
-	
-	//Forge
-	SetupDevCommand( "Dev: Ground Slam", "give mp_ability_ground_slam" )
-	
-	//Skunner
-	SetupDevCommand( "Dev: Debris Trap", "give mp_weapon_debris_trap" )
-	SetupDevCommand( "Dev: Grenade Barrier", "give mp_weapon_grenade_barrier" )
-	// + passive light step (PAS_LIGHT_STEP)
-	
-	SetupDevCommand( "Dev: Cover Wall", "give mp_weapon_cover_wall_proto" )
-	
-	SetupDevCommand( "Dev: Split Timeline", "give mp_ability_split_timeline" )
-	SetupDevCommand( "Dev: Sonic Shout", "give mp_ability_sonic_shout" )
+		SetupDevCommand( "Tf2: Pulse Blade", "give mp_weapon_grenade_sonar" )
+		SetupDevCommand( "Tf2: Amped Wall", "give mp_weapon_deployable_cover" )
+		SetupDevCommand( "Tf2: Electric Smoke", "give mp_weapon_grenade_electric_smoke" )
 
-	SetupDevCommand( "Dev: Haunt", "give mp_ability_haunt" )
-	SetupDevCommand( "Dev: Dodge Roll", "give mp_ability_dodge_roll" )	
+		SetupDevCommand( "Dev: 3Dash", "give mp_ability_3dash" )
+		SetupDevCommand( "Dev: Cloak", "give mp_ability_cloak" )
 
-	// SetupDevCommand( "Tf2: Gravity Star", "give mp_weapon_grenade_gravity" ) //(cafe) it needs to be added to the datatable, but this means a new grenade, we should probably find a different approach for this weapon, probably make it offhand like an ultimate
-	
-	//(cafe) Custom
-	SetupDevCommand( "Custom: Gravity Lift", "give mp_ability_space_elevator_tac" )
-	SetupDevCommand( "Custom: Phase Rewind", "give mp_ability_phase_rewind" )
-	SetupDevCommand( "Custom: Suppressor Turret", "give mp_weapon_turret")
-	SetupDevCommand( "Custom: Phase Chamber", "give mp_ability_phase_chamber")
-	SetupDevCommand( "Custom: Ring Flare", "give mp_weapon_ringflare")
+		// Husaria
+		SetupDevCommand( "Dev: Concussive Breach", "give mp_weapon_concussive_breach" )
+		SetupDevCommand( "Dev: Flashbang Grenade", "give mp_weapon_grenade_flashbang" )
+		// + passive Shotgun Kick (PAS_SHOTGUN_KICK)
+
+		// Jericho
+		SetupDevCommand( "Dev: Riot Shield", "give mp_ability_riot_shield" )
+		SetupDevCommand( "Dev: Malestrom Javelin", "give mp_ability_maelstrom_javelin" )
+
+		// Prophet
+		SetupDevCommand( "Dev: Spotter Sight", "give mp_ability_spotter_sight" )
+
+		// Nomad
+		SetupDevCommand( "Dev: Loot Compass", "give mp_ability_loot_compass" )
+
+		// Forge
+		SetupDevCommand( "Dev: Ground Slam", "give mp_ability_ground_slam" )
+
+		// Skunner
+		SetupDevCommand( "Dev: Debris Trap", "give mp_weapon_debris_trap" )
+		SetupDevCommand( "Dev: Grenade Barrier", "give mp_weapon_grenade_barrier" )
+		// + passive light step (PAS_LIGHT_STEP)
+
+		SetupDevCommand( "Dev: Cover Wall", "give mp_weapon_cover_wall_proto" )
+
+		SetupDevCommand( "Dev: Split Timeline", "give mp_ability_split_timeline" )
+		SetupDevCommand( "Dev: Sonic Shout", "give mp_ability_sonic_shout" )
+
+		SetupDevCommand( "Dev: Haunt", "give mp_ability_haunt" )
+		SetupDevCommand( "Dev: Dodge Roll", "give mp_ability_dodge_roll" )
+
+		// SetupDevCommand( "Tf2: Gravity Star", "give mp_weapon_grenade_gravity" ) //(cafe) it needs to be added to the datatable, but this
+		// means a new grenade, we should probably find a different approach for this weapon, probably make it offhand like an ultimate
+
+		// (cafe) Custom
+		SetupDevCommand( "Custom: Gravity Lift", "give mp_ability_space_elevator_tac" )
+		SetupDevCommand( "Custom: Phase Rewind", "give mp_ability_phase_rewind" )
+		SetupDevCommand( "Custom: Suppressor Turret", "give mp_weapon_turret" )
+		SetupDevCommand( "Custom: Phase Chamber", "give mp_ability_phase_chamber" )
+		SetupDevCommand( "Custom: Ring Flare", "give mp_weapon_ringflare" )
 	#endif
 }
 
 void function SetupSurvivalIncapShieldBot()
 {
 	#if UI
-	SetupDevCommand( "Spawn Bot with Lv 1 Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( 1 )" )
-	SetupDevCommand( "Spawn Bot with Lv 2 Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( 2 )" )
-	SetupDevCommand( "Spawn Bot with Lv 3 Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( 3 )" )
-	SetupDevCommand( "Spawn Bot with Lv 4 Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( 4 )" )
-	SetupDevCommand( "Spawn Bot with a Random Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( -1 )" )
+		SetupDevCommand( "Spawn Bot with Lv 1 Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( 1 )" )
+		SetupDevCommand( "Spawn Bot with Lv 2 Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( 2 )" )
+		SetupDevCommand( "Spawn Bot with Lv 3 Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( 3 )" )
+		SetupDevCommand( "Spawn Bot with Lv 4 Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( 4 )" )
+		SetupDevCommand( "Spawn Bot with a Random Incap Shield", "script Dev_SpawnBotWithIncapShieldToView( -1 )" )
 	#endif
 }
 
 void function SetupFriendlyNPC()
 {
 	#if UI
-	//Friendly NPCs
-	//SetupDevCommand( "Friendly NPC: Stalker", "script DEV_SpawnStalkerAtCrosshair(gp()[0].GetTeam())" )
-	SetupDevCommand( "Friendly NPC: Gunship", "script DEV_SpawnGunshipAtCrosshair(gp()[0].GetTeam())" )
-	SetupDevCommand( "Friendly NPC: Dummie",  "script DEV_SpawnDummyAtCrosshair(gp()[0].GetTeam())" )
-	SetupDevCommand( "Friendly NPC: Plasma Drone", "script DEV_SpawnPlasmaDroneAtCrosshair(gp()[0].GetTeam())" )
-	SetupDevCommand( "Friendly NPC: Rocket Drone", "script DEV_SpawnRocketDroneAtCrosshair(gp()[0].GetTeam())" )
-	SetupDevCommand( "Friendly NPC: Loot Tick", "script SpawnLootTickAtCrosshair()" )
-	SetupDevCommand( "Friendly NPC: Prowler", "script DEV_SpawnProwlerAtCrosshair(gp()[0].GetTeam())" )
-	SetupDevCommand( "Friendly NPC: Marvin", "script DEV_SpawnMarvinAtCrosshair(gp()[0].GetTeam())" )
-	//SetupDevCommand( "Friendly NPC: Soldier", "script DEV_SpawnSoldierAtCrosshair(gp()[0].GetTeam())" )
-	SetupDevCommand( "Friendly NPC: Spider", "script DEV_SpawnSpiderAtCrosshair(gp()[0].GetTeam())" )
-	SetupDevCommand( "Friendly NPC: Infected", "script DEV_SpawnInfectedSoldierAtCrosshair(gp()[0].GetTeam())" )
-	SetupDevCommand( "Friendly NPC: Tick", "script DEV_SpawnExplosiveTickAtCrosshair(gp()[0].GetTeam())" )
+		// Friendly NPCs
+		// SetupDevCommand( "Friendly NPC: Stalker", "script DEV_SpawnStalkerAtCrosshair(gp()[0].GetTeam())" )
+		SetupDevCommand( "Friendly NPC: Gunship", "script DEV_SpawnGunshipAtCrosshair(gp()[0].GetTeam())" )
+		SetupDevCommand( "Friendly NPC: Dummie", "script DEV_SpawnDummyAtCrosshair(gp()[0].GetTeam())" )
+		SetupDevCommand( "Friendly NPC: Plasma Drone", "script DEV_SpawnPlasmaDroneAtCrosshair(gp()[0].GetTeam())" )
+		SetupDevCommand( "Friendly NPC: Rocket Drone", "script DEV_SpawnRocketDroneAtCrosshair(gp()[0].GetTeam())" )
+		SetupDevCommand( "Friendly NPC: Loot Tick", "script SpawnLootTickAtCrosshair()" )
+		SetupDevCommand( "Friendly NPC: Prowler", "script DEV_SpawnProwlerAtCrosshair(gp()[0].GetTeam())" )
+		SetupDevCommand( "Friendly NPC: Marvin", "script DEV_SpawnMarvinAtCrosshair(gp()[0].GetTeam())" )
+		// SetupDevCommand( "Friendly NPC: Soldier", "script DEV_SpawnSoldierAtCrosshair(gp()[0].GetTeam())" )
+		SetupDevCommand( "Friendly NPC: Spider", "script DEV_SpawnSpiderAtCrosshair(gp()[0].GetTeam())" )
+		SetupDevCommand( "Friendly NPC: Infected", "script DEV_SpawnInfectedSoldierAtCrosshair(gp()[0].GetTeam())" )
+		SetupDevCommand( "Friendly NPC: Tick", "script DEV_SpawnExplosiveTickAtCrosshair(gp()[0].GetTeam())" )
 	#endif
 }
 
 void function SetupEnemyNPC()
 {
 	#if UI
-	//Enemy NPCs
-	//SetupDevCommand( "Enemy NPC: Stalker", "script DEV_SpawnStalkerAtCrosshair()" )
-	SetupDevCommand( "Enemy NPC: Gunship", "script DEV_SpawnGunshipAtCrosshair()" )
-	SetupDevCommand( "Enemy NPC: Dummie", "script DEV_SpawnDummyAtCrosshair()" )
-	SetupDevCommand( "Enemy NPC: Plasma Drone", "script DEV_SpawnPlasmaDroneAtCrosshair()" )
-	SetupDevCommand( "Enemy NPC: Rocket Drone", "script DEV_SpawnRocketDroneAtCrosshair()" )
-	SetupDevCommand( "Enemy NPC: Legend", "script DEV_SpawnLegendAtCrosshair()" )
-	SetupDevCommand( "Enemy NPC: Prowler", "script DEV_SpawnProwlerAtCrosshair()" )
-	SetupDevCommand( "Enemy NPC: Marvin", "script DEV_SpawnMarvinAtCrosshair()" )
-	//SetupDevCommand( "Enemy NPC: Soldier", "script DEV_SpawnSoldierAtCrosshair()" )//Come back to this NPC later, we have animations and models but they are unstable -lorrylekral
-	SetupDevCommand( "Enemy NPC: Spider", "script DEV_SpawnSpiderAtCrosshair()" )
-	SetupDevCommand( "Enemy NPC: Infected", "script DEV_SpawnInfectedSoldierAtCrosshair()" )
-	SetupDevCommand( "Enemy NPC: Tick", "script DEV_SpawnExplosiveTickAtCrosshair()" )
+		// Enemy NPCs
+		// SetupDevCommand( "Enemy NPC: Stalker", "script DEV_SpawnStalkerAtCrosshair()" )
+		SetupDevCommand( "Enemy NPC: Gunship", "script DEV_SpawnGunshipAtCrosshair()" )
+		SetupDevCommand( "Enemy NPC: Dummie", "script DEV_SpawnDummyAtCrosshair()" )
+		SetupDevCommand( "Enemy NPC: Plasma Drone", "script DEV_SpawnPlasmaDroneAtCrosshair()" )
+		SetupDevCommand( "Enemy NPC: Rocket Drone", "script DEV_SpawnRocketDroneAtCrosshair()" )
+		SetupDevCommand( "Enemy NPC: Legend", "script DEV_SpawnLegendAtCrosshair()" )
+		SetupDevCommand( "Enemy NPC: Prowler", "script DEV_SpawnProwlerAtCrosshair()" )
+		SetupDevCommand( "Enemy NPC: Marvin", "script DEV_SpawnMarvinAtCrosshair()" )
+		// SetupDevCommand( "Enemy NPC: Soldier", "script DEV_SpawnSoldierAtCrosshair()" )//Come
+		// back to this NPC later, we have animations and models but they are unstable -lorrylekral
+		SetupDevCommand( "Enemy NPC: Spider", "script DEV_SpawnSpiderAtCrosshair()" )
+		SetupDevCommand( "Enemy NPC: Infected", "script DEV_SpawnInfectedSoldierAtCrosshair()" )
+		SetupDevCommand( "Enemy NPC: Tick", "script DEV_SpawnExplosiveTickAtCrosshair()" )
 	#endif
 }
 
 void function SetupEditor()
 {
 	#if UI
-	SetupDevCommand( "Start Editing", "give mp_weapon_editor" )
-	SetupDevCommand( "Zipline", "give mp_weapon_zipline" )
+		SetupDevCommand( "Start Editing", "give mp_weapon_editor" )
+		SetupDevCommand( "Zipline", "give mp_weapon_zipline" )
 	#endif
 }

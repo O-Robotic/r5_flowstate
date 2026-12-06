@@ -83,24 +83,24 @@ global struct GridMenuData
 {
 	// PRIVATE VARS
 	bool isInitialized = false
-	int  currentPage = 0
-	int  lastElemSelected = 0
-	int  lastRowSelected = 0
-	int  lastColSelected = 0
+	int currentPage = 0
+	int lastElemSelected = 0
+	int lastRowSelected = 0
+	int lastColSelected = 0
 	bool busy = false
-	var  lastPageButtonSelected
+	var lastPageButtonSelected
 
 	// PUBLIC VARS
-	int  rows = 2
-	int  columns = 2
-	int  paddingVert = 2
-	int  paddingHorz = 2
-	int  tileWidth = 64
-	int  tileHeight = 64
-	int  numElements = 6
-	int  pageFillDirection = eGridPageFillDirection.RIGHT
-	int  pageType = eGridPageType.VERTICAL
-	int  pageStyle = eGridPageStyle.DEFAULT
+	int rows = 2
+	int columns = 2
+	int paddingVert = 2
+	int paddingHorz = 2
+	int tileWidth = 64
+	int tileHeight = 64
+	int numElements = 6
+	int pageFillDirection = eGridPageFillDirection.RIGHT
+	int pageType = eGridPageType.VERTICAL
+	int pageStyle = eGridPageStyle.DEFAULT
 	bool buttonAspectFixed = false
 
 	int panelLeftPadding = 0
@@ -132,22 +132,22 @@ global struct GridMenuData
 	bool forceHeaderAndFooterLayoutForSinglePage = false
 	bool showSlotsForHiddenButtons = false
 
-	bool functionref( var button, int index )                     initCallback
-	void functionref( var button, int index )                     getFocusCallback
-	void functionref( var button, int index )                     loseFocusCallback
-	void functionref( var button, int index )                     clickCallback
-	void functionref( var button, int index )                     rightClickCallback
-	string functionref( int currentPage, int numPages )           pageNameCallback
+	bool functionref( var button, int index ) initCallback
+	void functionref( var button, int index ) getFocusCallback
+	void functionref( var button, int index ) loseFocusCallback
+	void functionref( var button, int index ) clickCallback
+	void functionref( var button, int index ) rightClickCallback
+	string functionref( int currentPage, int numPages ) pageNameCallback
 	void functionref( var button, int fadeAlpha, float fadeTime ) buttonFadeCallback
 
 	array<var> gridButtons
-	var        currentMenu
+	var currentMenu
 }
 
 struct
 {
 	table<string, GridMenuData> menuData
-	bool                        bumperButtonsRegistered = false
+	bool bumperButtonsRegistered = false
 } file
 
 void function GridMenuInit( var menu, GridMenuData data )
@@ -159,7 +159,7 @@ void function GridMenuInit( var menu, GridMenuData data )
 		realMenu = GetParentMenu( menu )
 
 	string menuName = Hud_GetHudName( menu )
-	if ( !(menuName in file.menuData) )
+	if ( !( menuName in file.menuData ) )
 		file.menuData[ menuName ] <- data
 	file.menuData[ menuName ] = data
 
@@ -249,10 +249,10 @@ void function GridMenuInit( var menu, GridMenuData data )
 				data.pageButtonR = Hud_GetChild( panel, "PageButtonR" )
 				Hud_AddEventHandler( data.pageButtonR, UIE_CLICK, OnBtnNextPage )
 			}
-			//if ( Hud_HasChild( panel, "PageButtonU" ) )
-			//	data.pageButtonU = Hud_GetChild( panel, "PageButtonU" )
-			//if ( Hud_HasChild( panel, "PageButtonD" ) )
-			//	data.pageButtonD = Hud_GetChild( panel, "PageButtonD" )
+			// if ( Hud_HasChild( panel, "PageButtonU" ) )
+			// 	data.pageButtonU = Hud_GetChild( panel, "PageButtonU" )
+			// if ( Hud_HasChild( panel, "PageButtonD" ) )
+			// 	data.pageButtonD = Hud_GetChild( panel, "PageButtonD" )
 		}
 
 		if ( Hud_HasChild( panel, "PanelFrame" ) )
@@ -278,15 +278,15 @@ void function GridMenuInit( var menu, GridMenuData data )
 			if ( data.pageStyle == eGridPageStyle.DEFAULT )
 			{
 				int panelWidth = Hud_GetWidth( panel )
-				int gridWidth  = ContentScaledYAsInt( data.paddingVert ) + (data.columns * (data.tileWidth + ContentScaledYAsInt( data.paddingVert )))
+				int gridWidth = ContentScaledYAsInt( data.paddingVert ) + ( data.columns * ( data.tileWidth + ContentScaledYAsInt( data.paddingVert ) ) )
 
-				int buttonWidth  = Hud_GetWidth( Hud_GetChild( panel, "PageButtonL" ) )
+				int buttonWidth = Hud_GetWidth( Hud_GetChild( panel, "PageButtonL" ) )
 				int buttonHeight = Hud_GetHeight( Hud_GetChild( panel, "PageButtonL" ) )
 
-				int yPos = (((data.rows) * (data.tileHeight + ContentScaledXAsInt( data.paddingHorz ))) / 2) - (buttonHeight / 2)
+				int yPos = ( ( ( data.rows ) * ( data.tileHeight + ContentScaledXAsInt( data.paddingHorz ) ) ) / 2 ) - ( buttonHeight / 2 )
 
 				Hud_SetPos( Hud_GetChild( panel, "PageButtonL" ), 0, yPos )
-				//Hud_SetPos( Hud_GetChild( panel, "PageButtonR" ), gridWidth + (data.paddingHorz)*2, yPos )
+				// Hud_SetPos( Hud_GetChild( panel, "PageButtonR" ), gridWidth + (data.paddingHorz)*2, yPos )
 				Hud_SetPos( Hud_GetChild( panel, "PageButtonR" ), panelWidth - buttonWidth, yPos )
 
 				Hud_GetChild( panel, "PageButtonL" ).s.parentPanel <- menu
@@ -294,11 +294,11 @@ void function GridMenuInit( var menu, GridMenuData data )
 			}
 			else if ( data.pageStyle == eGridPageStyle.BIG )
 			{
-				int buttonWidth       = Hud_GetWidth( Hud_GetChild( panel, "PageButtonL" ) )
-				int buttonHeight      = Hud_GetHeight( Hud_GetChild( panel, "PageButtonL" ) )
-				float placementHeight = ((data.tileHeight * data.rows) + (ContentScaledYAsInt( data.paddingVert ) * (data.rows + 1))) * 0.5
-				Hud_SetPos( Hud_GetChild( panel, "PageButtonL" ), 0, placementHeight - (buttonHeight * 0.5) )
-				Hud_SetPos( Hud_GetChild( panel, "PageButtonR" ), Grid_GetPanelWidth( menu ) - buttonWidth, placementHeight - (buttonHeight * 0.5) )
+				int buttonWidth = Hud_GetWidth( Hud_GetChild( panel, "PageButtonL" ) )
+				int buttonHeight = Hud_GetHeight( Hud_GetChild( panel, "PageButtonL" ) )
+				float placementHeight = ( ( data.tileHeight * data.rows ) + ( ContentScaledYAsInt( data.paddingVert ) * ( data.rows + 1 ) ) ) * 0.5
+				Hud_SetPos( Hud_GetChild( panel, "PageButtonL" ), 0, placementHeight - ( buttonHeight * 0.5 ) )
+				Hud_SetPos( Hud_GetChild( panel, "PageButtonR" ), Grid_GetPanelWidth( menu ) - buttonWidth, placementHeight - ( buttonHeight * 0.5 ) )
 
 				Hud_GetChild( panel, "PageButtonL" ).s.parentPanel <- menu
 				Hud_GetChild( panel, "PageButtonR" ).s.parentPanel <- menu
@@ -306,20 +306,20 @@ void function GridMenuInit( var menu, GridMenuData data )
 
 			if ( numPages > 1 || data.forceHeaderAndFooterLayoutForSinglePage )
 			{
-				int pageButtonWidth  = Hud_GetWidth( Hud_GetChild( panel, PAGE_BTN_PREFIX + "0" ) )
+				int pageButtonWidth = Hud_GetWidth( Hud_GetChild( panel, PAGE_BTN_PREFIX + "0" ) )
 				int pageButtonHeight = Hud_GetHeight( Hud_GetChild( panel, PAGE_BTN_PREFIX + "0" ) )
 
 				int padding = pageButtonWidth
 				if ( data.pageType == eGridPageType.VERTICAL )
 					padding = ContentScaledXAsInt( data.paddingHorz )
 
-				int totalWidth  = padding + (numPages * (pageButtonWidth + padding))
-				int totalHeight = padding + (numPages * (pageButtonHeight + padding))
-				int gridWidth   = ContentScaledYAsInt( data.paddingVert ) + (data.columns * (data.tileWidth + ContentScaledYAsInt( data.paddingVert )))
-				int gridHeight  = ContentScaledXAsInt( data.paddingHorz ) + (data.rows * (data.tileHeight + ContentScaledXAsInt( data.paddingHorz )))
+				int totalWidth = padding + ( numPages * ( pageButtonWidth + padding ) )
+				int totalHeight = padding + ( numPages * ( pageButtonHeight + padding ) )
+				int gridWidth = ContentScaledYAsInt( data.paddingVert ) + ( data.columns * ( data.tileWidth + ContentScaledYAsInt( data.paddingVert ) ) )
+				int gridHeight = ContentScaledXAsInt( data.paddingHorz ) + ( data.rows * ( data.tileHeight + ContentScaledXAsInt( data.paddingHorz ) ) )
 
-				int startX = (gridWidth / 2) - (totalWidth / 2) + padding
-				int startY = (gridHeight / 2) - (totalHeight / 2) + padding
+				int startX = ( gridWidth / 2 ) - ( totalWidth / 2 ) + padding
+				int startY = ( gridHeight / 2 ) - ( totalHeight / 2 ) + padding
 
 				if ( data.pageType == eGridPageType.HORIZONTAL )
 					startY = 0
@@ -334,9 +334,13 @@ void function GridMenuInit( var menu, GridMenuData data )
 					Hud_SetEnabled( pageButton, true )
 
 					if ( data.pageType == eGridPageType.HORIZONTAL )
-						Hud_SetPos( pageButton, startX + (pageButtonWidth + padding) * i, (data.rows) * (data.tileHeight + ContentScaledXAsInt( data.paddingHorz )) + startY )
+						Hud_SetPos(
+							pageButton,
+							startX + ( pageButtonWidth + padding ) * i,
+							( data.rows ) * ( data.tileHeight + ContentScaledXAsInt( data.paddingHorz ) ) + startY
+						)
 					else
-						Hud_SetPos( pageButton, (data.columns) * (data.tileWidth + ContentScaledYAsInt( data.paddingVert )), startY + (pageButtonHeight + padding) * i )
+						Hud_SetPos( pageButton, ( data.columns ) * ( data.tileWidth + ContentScaledYAsInt( data.paddingVert ) ), startY + ( pageButtonHeight + padding ) * i )
 
 					Hud_AddEventHandler( pageButton, UIE_CLICK, OnPageButtonClick )
 				}
@@ -344,13 +348,13 @@ void function GridMenuInit( var menu, GridMenuData data )
 		}
 		else if ( data.pageType == eGridPageType.VERTICAL )
 		{
-			int buttonWidth  = Hud_GetWidth( Hud_GetChild( panel, "PageButtonU" ) )
+			int buttonWidth = Hud_GetWidth( Hud_GetChild( panel, "PageButtonU" ) )
 			int buttonHeight = Hud_GetHeight( Hud_GetChild( panel, "PageButtonU" ) )
 
 			int panelHeight = Hud_GetHeight( panel )
-			int gridHeight  = ContentScaledXAsInt( data.paddingHorz ) + (data.rows * (data.tileHeight + ContentScaledXAsInt( data.paddingHorz )))
+			int gridHeight = ContentScaledXAsInt( data.paddingHorz ) + ( data.rows * ( data.tileHeight + ContentScaledXAsInt( data.paddingHorz ) ) )
 
-			int xPos = (((data.columns) * (data.tileWidth + ContentScaledYAsInt( data.paddingVert ))) / 2) - (buttonWidth / 2)
+			int xPos = ( ( ( data.columns ) * ( data.tileWidth + ContentScaledYAsInt( data.paddingVert ) ) ) / 2 ) - ( buttonWidth / 2 )
 
 			Hud_SetPos( Hud_GetChild( panel, "PageButtonU" ), xPos, 0 )
 			Hud_SetPos( Hud_GetChild( panel, "PageButtonD" ), xPos, Grid_GetPanelHeight( menu ) - buttonHeight )
@@ -363,16 +367,15 @@ void function GridMenuInit( var menu, GridMenuData data )
 	Grid_InitPage( menu, data )
 
 	if ( GetActiveMenu() == data.currentMenu )
-		Hud_SetFocused( Grid_GetButtonAtRowColumn( menu, 0, 0 ) ) //Note: This doesn't actually work! According to Carlos this is because of tabposition. Can do WaitEndFrame to work around this
+		Hud_SetFocused( Grid_GetButtonAtRowColumn( menu, 0, 0 ) ) // Note: This doesn't actually work! According to Carlos this is because of tabposition. Can do WaitEndFrame to work around this
 }
-
 
 void function GridMenuCleanup( var menu, GridMenuData data )
 {
-	//Grid_SetReadyState( menu, false )
+	// Grid_SetReadyState( menu, false )
 
 	var realMenu = data.currentMenu
-	var panel    = Hud_GetChild( menu, GRID_PANEL_NAME )
+	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
 
 	if ( data.isInitialized )
 	{
@@ -422,29 +425,28 @@ void function GridMenuCleanup( var menu, GridMenuData data )
 	}
 }
 
-
 void function Grid_InitPage( var menu, GridMenuData data, bool forceShow = false, bool initData = true )
 {
 	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
 
 	int maxPerPage = Grid_GetMaxPerPage( data )
-	int numPages   = Grid_GetNumPages( data )
+	int numPages = Grid_GetNumPages( data )
 
 	string menuName = Hud_GetHudName( menu )
 
 	int firstElem = data.currentPage * maxPerPage
-	int lastElem  = ((data.currentPage + 1) * maxPerPage) - 1
+	int lastElem = ( ( data.currentPage + 1 ) * maxPerPage ) - 1
 
 	bool isFirstPage = data.currentPage == 0
-	bool isLastPage  = data.currentPage == numPages - 1
+	bool isLastPage = data.currentPage == numPages - 1
 
 	for ( int i = firstElem; i <= lastElem; i++ )
 	{
 		int row = Grid_GetRowFromElementNumber( i, data )
 		int col = Grid_GetColumnFromElementNumber( i, data )
 
-		int xPos = ((ContentScaledXAsInt( data.paddingHorz ) + data.tileWidth) * col) + ContentScaledXAsInt( data.panelLeftPadding )
-		int yPos = ((ContentScaledYAsInt( data.paddingVert ) + data.tileHeight) * row) + ContentScaledYAsInt( data.panelTopPadding )
+		int xPos = ( ( ContentScaledXAsInt( data.paddingHorz ) + data.tileWidth ) * col ) + ContentScaledXAsInt( data.panelLeftPadding )
+		int yPos = ( ( ContentScaledYAsInt( data.paddingVert ) + data.tileHeight ) * row ) + ContentScaledYAsInt( data.panelTopPadding )
 
 		if ( numPages > 1 || data.forceHeaderAndFooterLayoutForSinglePage )
 		{
@@ -466,13 +468,13 @@ void function Grid_InitPage( var menu, GridMenuData data, bool forceShow = false
 				int buttonHeight = Hud_GetHeight( data.pagerPanel )
 				yPos += buttonHeight + ContentScaledYAsInt( data.paddingVert )
 
-				int panelWidth  = Hud_GetWidth( panel ) - ContentScaledXAsInt( data.panelLeftPadding + data.panelRightPadding )
+				int panelWidth = Hud_GetWidth( panel ) - ContentScaledXAsInt( data.panelLeftPadding + data.panelRightPadding )
 				int panelHeight = Hud_GetHeight( panel ) - ContentScaledYAsInt( data.panelTopPadding + data.panelBottomPadding )
 
 				Hud_SetX( data.pagerPanel, ContentScaledXAsInt( data.panelLeftPadding ) )
 				Hud_SetWidth( data.pagerPanel, panelWidth )
 
-				int anchorWidth  = panelWidth
+				int anchorWidth = panelWidth
 				int anchorHeight = Hud_GetHeight( Hud_GetParent( data.pagerPanel_anchor ) )
 
 				Hud_SetWidth( data.pagerPanel_anchor, anchorWidth )
@@ -481,17 +483,17 @@ void function Grid_InitPage( var menu, GridMenuData data, bool forceShow = false
 				Hud_SetWidth( data.pagerPanel_name, panelWidth )
 				Hud_SetWidth( data.pagerPanel_subText, panelWidth )
 
-				//if ( data.pageButtonL )
-				//{
-				//	Hud_SetWidth( data.pageButtonL, data.panelLeftPadding )
-				//	Hud_SetHeight( data.pageButtonL, data.panelLeftPadding * 4 )
-				//}
+				// if ( data.pageButtonL )
+				// {
+				// 	Hud_SetWidth( data.pageButtonL, data.panelLeftPadding )
+				// 	Hud_SetHeight( data.pageButtonL, data.panelLeftPadding * 4 )
+				// }
 				//
-				//if ( data.pageButtonR )
-				//{
-				//	Hud_SetWidth( data.pageButtonR, data.panelRightPadding )
-				//	Hud_SetHeight( data.pageButtonR, data.panelLeftPadding * 4 )
-				//}
+				// if ( data.pageButtonR )
+				// {
+				// 	Hud_SetWidth( data.pageButtonR, data.panelRightPadding )
+				// 	Hud_SetHeight( data.pageButtonR, data.panelLeftPadding * 4 )
+				// }
 
 				var labelRui = Hud_GetRui( data.pagerPanel_label )
 
@@ -622,7 +624,6 @@ void function Grid_InitPage( var menu, GridMenuData data, bool forceShow = false
 					elem.SetNavRight( Grid_GetButtonAtRowColumn( menu, rowIndex, colIndex + 1 ) )
 				}
 
-
 				if ( rowIndex == 0 )
 				{
 					elem.SetNavUp( elem )
@@ -652,7 +653,6 @@ void function Grid_InitPage( var menu, GridMenuData data, bool forceShow = false
 				}
 			}
 		}
-
 		/*
 		for ( int rowIndex = 0; rowIndex < data.rows; rowIndex++ )
 		{
@@ -694,14 +694,14 @@ void function Grid_InitPage( var menu, GridMenuData data, bool forceShow = false
 				}
 			}
 		}
-		*/
+*/
 	}
 	else
 	{
 		for ( int i = firstElem; i < data.numElements && i <= lastElem; i++ )
 		{
-			int row  = Grid_GetRowFromElementNumber( i, data )
-			int col  = Grid_GetColumnFromElementNumber( i, data )
+			int row = Grid_GetRowFromElementNumber( i, data )
+			int col = Grid_GetColumnFromElementNumber( i, data )
 			var elem = Grid_GetButtonAtRowColumn( menu, row, col )
 
 			if ( IsPageDownEdge( row, data ) )
@@ -801,11 +801,10 @@ void function Grid_InitPage( var menu, GridMenuData data, bool forceShow = false
 	}
 }
 
-
 int function GetColumn_BottomMostIndex( var menu, int column )
 {
 	string parentPanelName = Hud_GetHudName( menu )
-	GridMenuData data      = file.menuData[parentPanelName]
+	GridMenuData data = file.menuData[ parentPanelName ]
 
 	var bestButton = null
 	for ( int rowIndex = data.rows - 1; rowIndex >= 0; rowIndex-- )
@@ -824,33 +823,30 @@ int function GetColumn_BottomMostIndex( var menu, int column )
 	return Grid_GetElemNumForButton( bestButton )
 }
 
-
 int function GetColumn_TopMostIndex( var menu, int column )
 {
 	string parentPanelName = Hud_GetHudName( menu )
-	GridMenuData data      = file.menuData[parentPanelName]
+	GridMenuData data = file.menuData[ parentPanelName ]
 
 	var button = Grid_GetButtonAtRowColumn( menu, 0, column )
 
 	return Hud_IsEnabled( button ) ? Grid_GetElemNumForButton( button ) : -1
 }
 
-
 int function GetRow_LeftMostIndex( var menu, int row )
 {
 	string parentPanelName = Hud_GetHudName( menu )
-	GridMenuData data      = file.menuData[parentPanelName]
+	GridMenuData data = file.menuData[ parentPanelName ]
 
 	var button = Grid_GetButtonAtRowColumn( menu, row, 0 )
 
 	return Hud_IsEnabled( button ) ? Grid_GetElemNumForButton( button ) : -1
 }
 
-
 int function GetRow_RightMostIndex( var menu, int row )
 {
 	string parentPanelName = Hud_GetHudName( menu )
-	GridMenuData data      = file.menuData[parentPanelName]
+	GridMenuData data = file.menuData[ parentPanelName ]
 
 	var bestButton = null
 	for ( int colIndex = data.columns - 1; colIndex >= 0; colIndex-- )
@@ -869,22 +865,21 @@ int function GetRow_RightMostIndex( var menu, int row )
 	return Grid_GetElemNumForButton( bestButton )
 }
 
-
 var function GetBestNavFocus( var menu )
 {
 	string parentPanelName = Hud_GetHudName( menu )
-	GridMenuData data      = file.menuData[parentPanelName]
+	GridMenuData data = file.menuData[ parentPanelName ]
 
 	var bestButton = null
-	int lastCol    = data.lastColSelected
-	int lastRow    = data.lastRowSelected
+	int lastCol = data.lastColSelected
+	int lastRow = data.lastRowSelected
 
 	if ( data.pageType == eGridPageType.HORIZONTAL )
 	{
 		if ( lastCol == 0 )
 		{
 			int elemIndex = -1
-			int checkRow  = lastRow
+			int checkRow = lastRow
 			while ( elemIndex == -1 )
 			{
 				elemIndex = GetRow_RightMostIndex( menu, checkRow )
@@ -897,7 +892,7 @@ var function GetBestNavFocus( var menu )
 		else
 		{
 			int elemIndex = -1
-			int checkRow  = lastRow
+			int checkRow = lastRow
 			while ( elemIndex == -1 )
 			{
 				elemIndex = GetRow_LeftMostIndex( menu, checkRow )
@@ -913,7 +908,7 @@ var function GetBestNavFocus( var menu )
 		if ( lastRow == 0 )
 		{
 			int elemIndex = -1
-			int checkCol  = lastCol
+			int checkCol = lastCol
 			while ( elemIndex == -1 )
 			{
 				elemIndex = GetColumn_BottomMostIndex( menu, checkCol )
@@ -926,7 +921,7 @@ var function GetBestNavFocus( var menu )
 		else
 		{
 			int elemIndex = -1
-			int checkCol  = lastCol
+			int checkCol = lastCol
 			while ( elemIndex == -1 )
 			{
 				elemIndex = GetColumn_TopMostIndex( menu, checkCol )
@@ -941,10 +936,9 @@ var function GetBestNavFocus( var menu )
 	unreachable
 }
 
-
 void function SelectPageButton( var menu, GridMenuData data, int pageNum )
 {
-	var panel  = Hud_GetChild( menu, GRID_PANEL_NAME )
+	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
 	var button = Hud_GetChild( panel, PAGE_BTN_PREFIX + pageNum )
 
 	if ( data.lastPageButtonSelected != null )
@@ -956,11 +950,10 @@ void function SelectPageButton( var menu, GridMenuData data, int pageNum )
 	data.lastPageButtonSelected = button
 }
 
-
 void function Grid_RegisterPageNavInputs( var menu )
 {
 	string parentPanelName = Hud_GetHudName( menu )
-	GridMenuData data      = file.menuData[parentPanelName]
+	GridMenuData data = file.menuData[ parentPanelName ]
 
 	// JFS: defensive check
 	if ( !file.bumperButtonsRegistered )
@@ -971,11 +964,10 @@ void function Grid_RegisterPageNavInputs( var menu )
 	}
 }
 
-
 void function Grid_DeregisterPageNavInputs( var menu )
 {
 	string parentPanelName = Hud_GetHudName( menu )
-	GridMenuData data      = file.menuData[parentPanelName]
+	GridMenuData data = file.menuData[ parentPanelName ]
 
 	// JFS: defensive check
 	if ( file.bumperButtonsRegistered )
@@ -986,15 +978,14 @@ void function Grid_DeregisterPageNavInputs( var menu )
 	}
 }
 
-
 void function OnPage_NavLeft( var unusedNull )
 {
-	var menu               = GetActiveMenu()
+	var menu = GetActiveMenu()
 	string parentPanelName = Hud_GetHudName( menu )
 
 	if ( parentPanelName in file.menuData )
 	{
-		GridMenuData data = file.menuData[parentPanelName]
+		GridMenuData data = file.menuData[ parentPanelName ]
 		if ( data.busy )
 			return
 
@@ -1002,22 +993,20 @@ void function OnPage_NavLeft( var unusedNull )
 	}
 }
 
-
 void function OnPage_NavRight( var unusedNull )
 {
-	var menu               = GetActiveMenu()
+	var menu = GetActiveMenu()
 	string parentPanelName = Hud_GetHudName( menu )
 
 	if ( parentPanelName in file.menuData )
 	{
-		GridMenuData data = file.menuData[parentPanelName]
+		GridMenuData data = file.menuData[ parentPanelName ]
 		if ( data.busy )
 			return
 
 		thread OnBtnNextPageInternal( menu, data, data.currentPage + 1, true, true )
 	}
 }
-
 
 void function OnPageButtonClick( var button )
 {
@@ -1028,9 +1017,9 @@ void function OnPageButtonClick( var button )
 
 	var menu = button.s.parentPanel
 
-	string buttonName  = Hud_GetHudName( button )
+	string buttonName = Hud_GetHudName( button )
 	string pgNumString = buttonName.slice( PAGE_BTN_PREFIX.len(), buttonName.len() )
-	int pageNum        = int( pgNumString )
+	int pageNum = int( pgNumString )
 
 	SelectPageButton( menu, data, pageNum )
 
@@ -1043,7 +1032,6 @@ void function OnPageButtonClick( var button )
 		thread TransitionPage( menu, data, pageNum, 1 )
 	}
 }
-
 
 void function OnBtnHiddenNextPage( var button )
 {
@@ -1059,7 +1047,6 @@ void function OnBtnHiddenNextPage( var button )
 	thread OnBtnNextPageInternal( button.s.parentPanel, data, data.currentPage + 1, false, true )
 }
 
-
 void function OnBtnNextPage( var button )
 {
 	GridMenuData data = Grid_GetGridDataForButton( button )
@@ -1074,13 +1061,12 @@ void function OnBtnNextPage( var button )
 	thread OnBtnNextPageInternal( button.s.parentPanel, data, data.currentPage + 1 )
 }
 
-
 void function OnBtnNextPageInternal( var menu, GridMenuData data, int pageNum, bool preserveFocus = false, bool refocusOnButtons = false )
 {
 	int numPages = Grid_GetNumPages( data )
 	if ( pageNum >= numPages )
 		return
-	//pageNum = 0
+	// pageNum = 0
 
 	if ( data.buttonFadeCallback != null )
 	{
@@ -1109,7 +1095,6 @@ void function OnBtnNextPageInternal( var menu, GridMenuData data, int pageNum, b
 	}
 }
 
-
 void function OnBtnHiddenPrevPage( var button )
 {
 	GridMenuData data = Grid_GetGridDataForButton( button )
@@ -1123,7 +1108,6 @@ void function OnBtnHiddenPrevPage( var button )
 
 	thread OnBtnPrevPageInternal( button.s.parentPanel, data, data.currentPage - 1, false, true )
 }
-
 
 void function OnBtnPrevPage( var button )
 {
@@ -1139,11 +1123,10 @@ void function OnBtnPrevPage( var button )
 	thread OnBtnPrevPageInternal( button.s.parentPanel, data, data.currentPage - 1 )
 }
 
-
 void function ReselectLastElementSelected( GridMenuData data, var menu )
 {
-	int row         = data.lastRowSelected
-	int col         = data.lastColSelected
+	int row = data.lastRowSelected
+	int col = data.lastColSelected
 	var focusButton = Grid_GetButtonAtRowColumn( menu, row, col )
 
 	#if DEVELOPER
@@ -1156,13 +1139,12 @@ void function ReselectLastElementSelected( GridMenuData data, var menu )
 		Hud_SetFocused( focusButton )
 }
 
-
 void function OnBtnPrevPageInternal( var menu, GridMenuData data, int pageNum, bool preserveFocus = false, bool refocusOnButtons = false )
 {
 	int numPages = Grid_GetNumPages( data )
 	if ( pageNum < 0 )
 		return
-	//pageNum = numPages - 1
+	// pageNum = numPages - 1
 
 	if ( data.buttonFadeCallback != null )
 	{
@@ -1191,7 +1173,6 @@ void function OnBtnPrevPageInternal( var menu, GridMenuData data, int pageNum, b
 	}
 }
 
-
 void function TransitionPage( var menu, GridMenuData data, int pageNum, int transitionDirection )
 {
 	data.busy = true
@@ -1203,7 +1184,6 @@ void function TransitionPage( var menu, GridMenuData data, int pageNum, int tran
 	PageTransition( menu, data, 255, transitionDirection * -1 )
 	data.busy = false
 }
-
 
 var function Grid_GetButtonAtRowColumn( var menu, int row, int col )
 {
@@ -1219,8 +1199,8 @@ var function Grid_GetSlotAtRowColumn( var menu, int row, int col )
 
 var function Grid_GetButtonForElementNumber( var menu, int elemNum )
 {
-	string menuName   = Hud_GetHudName( menu )
-	GridMenuData data = file.menuData[menuName]
+	string menuName = Hud_GetHudName( menu )
+	GridMenuData data = file.menuData[ menuName ]
 
 	int row = Grid_GetRowFromElementNumber( elemNum, data )
 	int col = Grid_GetColumnFromElementNumber( elemNum, data )
@@ -1228,15 +1208,13 @@ var function Grid_GetButtonForElementNumber( var menu, int elemNum )
 	return Grid_GetButtonAtRowColumn( menu, row, col )
 }
 
-
 GridMenuData function Grid_GetGridDataForButton( var button )
 {
-	var menu               = button.s.parentPanel
+	var menu = button.s.parentPanel
 	string parentPanelName = Hud_GetHudName( menu )
-	GridMenuData data      = file.menuData[ parentPanelName ]
+	GridMenuData data = file.menuData[ parentPanelName ]
 	return data
 }
-
 
 int function Grid_GetElemNumForButton( var button )
 {
@@ -1244,13 +1222,12 @@ int function Grid_GetElemNumForButton( var button )
 	return elemNum
 }
 
-
 void function OnGridButtonGetFocus( var button )
 {
 	if ( !Hud_IsVisible( button ) )
 		return
 
-	int elemNum       = Grid_GetElemNumForButton( button )
+	int elemNum = Grid_GetElemNumForButton( button )
 	GridMenuData data = Grid_GetGridDataForButton( button )
 
 	data.lastElemSelected = elemNum
@@ -1264,13 +1241,12 @@ void function OnGridButtonGetFocus( var button )
 		data.getFocusCallback( button, elemNum )
 }
 
-
 void function OnGridButtonLoseFocus( var button )
 {
 	if ( !Hud_IsVisible( button ) )
 		return
 
-	int elemNum       = Grid_GetElemNumForButton( button )
+	int elemNum = Grid_GetElemNumForButton( button )
 	GridMenuData data = Grid_GetGridDataForButton( button )
 
 	if ( elemNum >= data.numElements )
@@ -1280,46 +1256,42 @@ void function OnGridButtonLoseFocus( var button )
 		data.loseFocusCallback( button, elemNum )
 }
 
-
 void function OnGridButtonRightClick( var button )
 {
 	if ( !Hud_IsVisible( button ) )
 		return
 
-	int elemNum       = Grid_GetElemNumForButton( button )
+	int elemNum = Grid_GetElemNumForButton( button )
 	GridMenuData data = Grid_GetGridDataForButton( button )
 
 	if ( data.rightClickCallback != null )
 		data.rightClickCallback( button, elemNum )
 }
 
-
 void function OnGridButtonClick( var button )
 {
 	if ( !Hud_IsVisible( button ) )
 		return
 
-	int elemNum       = Grid_GetElemNumForButton( button )
+	int elemNum = Grid_GetElemNumForButton( button )
 	GridMenuData data = Grid_GetGridDataForButton( button )
 
 	if ( data.clickCallback != null )
 		data.clickCallback( button, elemNum )
 }
 
-
 int function Grid_GetRowFromElementNumber( int elemNum, GridMenuData data )
 {
-	Assert( data.pageFillDirection == eGridPageFillDirection.DOWN ||
-					data.pageFillDirection == eGridPageFillDirection.RIGHT )
+	Assert( data.pageFillDirection == eGridPageFillDirection.DOWN || data.pageFillDirection == eGridPageFillDirection.RIGHT )
 
 	int row
 
 	if ( data.pageFillDirection == eGridPageFillDirection.RIGHT )
 	{
-		int pageNum      = Grid_GetPageFromElementNumber( elemNum, data )
+		int pageNum = Grid_GetPageFromElementNumber( elemNum, data )
 		int rowsBeforeMe = pageNum * data.rows
 
-		row = (elemNum / data.columns) - rowsBeforeMe
+		row = ( elemNum / data.columns ) - rowsBeforeMe
 	}
 	else
 	{
@@ -1329,11 +1301,9 @@ int function Grid_GetRowFromElementNumber( int elemNum, GridMenuData data )
 	return row
 }
 
-
 int function Grid_GetColumnFromElementNumber( int elemNum, GridMenuData data )
 {
-	Assert( data.pageFillDirection == eGridPageFillDirection.DOWN ||
-					data.pageFillDirection == eGridPageFillDirection.RIGHT )
+	Assert( data.pageFillDirection == eGridPageFillDirection.DOWN || data.pageFillDirection == eGridPageFillDirection.RIGHT )
 
 	int col
 
@@ -1343,27 +1313,25 @@ int function Grid_GetColumnFromElementNumber( int elemNum, GridMenuData data )
 	}
 	else
 	{
-		int pageNum         = Grid_GetPageFromElementNumber( elemNum, data )
+		int pageNum = Grid_GetPageFromElementNumber( elemNum, data )
 		int columnsBeforeMe = pageNum * data.columns
 
-		col = (elemNum / data.rows) - columnsBeforeMe
+		col = ( elemNum / data.rows ) - columnsBeforeMe
 	}
 
 	return col
 }
 
-
 int function Grid_GetPageFromElementNumber( int elemNum, GridMenuData data )
 {
 	int numPerPage = Grid_GetMaxPerPage( data )
-	return (elemNum / numPerPage)
+	return ( elemNum / numPerPage )
 }
-
 
 int function Grid_GetNumPages( GridMenuData data )
 {
 	int maxPerPage = Grid_GetMaxPerPage( data )
-	int numPages   = data.numElements / maxPerPage
+	int numPages = data.numElements / maxPerPage
 
 	if ( data.numElements % maxPerPage > 0 )
 		numPages += 1
@@ -1374,20 +1342,18 @@ int function Grid_GetNumPages( GridMenuData data )
 	return numPages
 }
 
-
 int function Grid_GetMaxPerPage( GridMenuData data )
 {
 	int numPerPage = data.rows * data.columns
 	return numPerPage
 }
 
-
 int function Grid_GetColumnsOnCurrentPage( GridMenuData data )
 {
 	int numPages = Grid_GetNumPages( data )
 	if ( data.currentPage == numPages - 1 )
 	{
-		int maxPerPage  = Grid_GetMaxPerPage( data )
+		int maxPerPage = Grid_GetMaxPerPage( data )
 		int elemsOnPage = data.numElements % maxPerPage
 
 		if ( elemsOnPage == 0 )
@@ -1402,13 +1368,12 @@ int function Grid_GetColumnsOnCurrentPage( GridMenuData data )
 	return data.columns
 }
 
-
 int function Grid_GetRowsOnCurrentPage( GridMenuData data )
 {
 	int numPages = Grid_GetNumPages( data )
 	if ( data.currentPage == numPages - 1 )
 	{
-		int maxPerPage  = Grid_GetMaxPerPage( data )
+		int maxPerPage = Grid_GetMaxPerPage( data )
 		int elemsOnPage = data.numElements % maxPerPage
 
 		if ( elemsOnPage == 0 )
@@ -1421,30 +1386,27 @@ int function Grid_GetRowsOnCurrentPage( GridMenuData data )
 	return data.rows
 }
 
-
 int function Grid_GetPanelWidth( var menu )
 {
-	var panel      = Hud_GetChild( menu, GRID_PANEL_NAME )
+	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
 	int panelWidth = Hud_GetWidth( panel )
 	return panelWidth
 }
 
-
 int function Grid_GetPanelHeight( var menu )
 {
-	var panel       = Hud_GetChild( menu, GRID_PANEL_NAME )
+	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
 	int panelHeight = Hud_GetHeight( panel )
 	return panelHeight
 }
-
 
 int function Grid_GetMaxWidthForSettings( var menu, GridMenuData data )
 {
 	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
 
 	int panelWidth = Hud_GetWidth( panel )
-	int columns    = data.columns
-	int padding    = ContentScaledXAsInt( data.paddingHorz )
+	int columns = data.columns
+	int padding = ContentScaledXAsInt( data.paddingHorz )
 
 	panelWidth -= padding
 	int numPages = Grid_GetNumPages( data )
@@ -1459,22 +1421,21 @@ int function Grid_GetMaxWidthForSettings( var menu, GridMenuData data )
 		else
 		{
 			var pageButton = Hud_GetChild( panel, "PageButtonL" )
-			panelWidth -= (Hud_GetWidth( pageButton ) + padding) * 2
+			panelWidth -= ( Hud_GetWidth( pageButton ) + padding ) * 2
 		}
 	}
 
-	int tileWidth = (panelWidth / columns) - padding
+	int tileWidth = ( panelWidth / columns ) - padding
 	return tileWidth
 }
-
 
 int function Grid_GetMaxHeightForSettings( var menu, GridMenuData data )
 {
 	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
 
 	int panelHeight = Hud_GetHeight( panel )
-	int rows        = data.rows
-	int padding     = ContentScaledYAsInt( data.paddingVert )
+	int rows = data.rows
+	int padding = ContentScaledYAsInt( data.paddingVert )
 
 	panelHeight -= padding
 
@@ -1488,10 +1449,9 @@ int function Grid_GetMaxHeightForSettings( var menu, GridMenuData data )
 		}
 	}
 
-	int tileHeight = (panelHeight / rows) - padding
+	int tileHeight = ( panelHeight / rows ) - padding
 	return tileHeight
 }
-
 
 void function PageTransition( var menu, GridMenuData data, int alpha, int direction = 1 )
 {
@@ -1499,7 +1459,7 @@ void function PageTransition( var menu, GridMenuData data, int alpha, int direct
 
 	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
 
-	float fadeTime  = BTN_FADE_TIME
+	float fadeTime = BTN_FADE_TIME
 	float fadeDelay = BTN_FADE_DELAY
 
 	if ( data.buttonFadeCallback == null )
@@ -1541,18 +1501,16 @@ void function PageTransition( var menu, GridMenuData data, int alpha, int direct
 	}
 }
 
-
 void function Grid_FadeDefaultElementChildren( var elem, int fadeTarget, float fadeTime )
 {
 	Hud_FadeOverTime( Hud_GetChild( elem, "BackgroundNormal" ), fadeTarget, fadeTime )
 	Hud_FadeOverTime( Hud_GetChild( elem, "ImageNormal" ), fadeTarget, fadeTime )
 }
 
-
 void function Grid_AutoTileSettings( var menu, GridMenuData gridData )
 {
-	var panel       = Hud_GetChild( menu, GRID_PANEL_NAME )
-	int panelWidth  = Grid_GetPanelWidth( menu ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
+	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
+	int panelWidth = Grid_GetPanelWidth( menu ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
 	int panelHeight = Grid_GetPanelHeight( menu ) - ContentScaledYAsInt( gridData.panelTopPadding + gridData.panelBottomPadding )
 
 	if ( gridData.pageType == eGridPageType.HORIZONTAL )
@@ -1590,21 +1548,20 @@ void function Grid_AutoTileSettings( var menu, GridMenuData gridData )
 	}
 }
 
-
 void function Grid_AutoAspectSettings( var menu, GridMenuData gridData )
 {
-	var panel       = Hud_GetChild( menu, GRID_PANEL_NAME )
-	int panelWidth  = Grid_GetPanelWidth( menu ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
+	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
+	int panelWidth = Grid_GetPanelWidth( menu ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
 	int panelHeight = Grid_GetPanelHeight( menu ) - ContentScaledYAsInt( gridData.panelTopPadding + gridData.panelBottomPadding )
 
 	int basePanelWidth = panelWidth
 
 	if ( gridData.pageType == eGridPageType.HORIZONTAL )
 	{
-		float baseWidth  = float( gridData.tileWidth )
+		float baseWidth = float( gridData.tileWidth )
 		float baseHeight = float( gridData.tileHeight )
 
-		//int numPages = Grid_GetNumPages( gridData )
+		// int numPages = Grid_GetNumPages( gridData )
 
 		float tileAspectA = baseHeight / baseWidth
 		float tileAspectB = baseWidth / baseHeight
@@ -1615,17 +1572,17 @@ void function Grid_AutoAspectSettings( var menu, GridMenuData gridData )
 		panelWidth -= hPaddingCount * ContentScaledXAsInt( gridData.paddingHorz )
 		panelHeight -= vPaddingCount * ContentScaledYAsInt( gridData.paddingVert )
 
-		//if ( numPages > 1 )
-		//{
-		//	var pageButton = Hud_GetChild( panel, "PageButtonU" )
-		//	panelHeight -= (Hud_GetHeight( pageButton ) + gridData.paddingVert)*2
-		//}
+		// if ( numPages > 1 )
+		// {
+		// 	var pageButton = Hud_GetChild( panel, "PageButtonU" )
+		// 	panelHeight -= (Hud_GetHeight( pageButton ) + gridData.paddingVert)*2
+		// }
 
-		int tileWidthA  = panelWidth / gridData.columns
+		int tileWidthA = panelWidth / gridData.columns
 		int tileHeightA = int( tileWidthA * tileAspectA )
 
 		int tileHeightB = panelHeight / gridData.rows
-		int tileWidthB  = int( tileHeightB * tileAspectB )
+		int tileWidthB = int( tileHeightB * tileAspectB )
 
 		if ( tileHeightB < tileHeightA )
 		{
@@ -1637,29 +1594,28 @@ void function Grid_AutoAspectSettings( var menu, GridMenuData gridData )
 			gridData.tileWidth = tileWidthA
 			gridData.tileHeight = tileHeightA
 		}
-
-		//int paddingCount = gridData.columns - 1
-		//if ( gridData.pageStyle == eGridPageStyle.BIG )
-		//{
-		//	int lPageButtonWidth = Hud_GetWidth( Hud_GetChild( panel, "PageButtonL" ) )
-		//	int rPageButtonWidth = Hud_GetWidth( Hud_GetChild( panel, "PageButtonR" ) )
+		// int paddingCount = gridData.columns - 1
+		// if ( gridData.pageStyle == eGridPageStyle.BIG )
+		// {
+		// 	int lPageButtonWidth = Hud_GetWidth( Hud_GetChild( panel, "PageButtonL" ) )
+		// 	int rPageButtonWidth = Hud_GetWidth( Hud_GetChild( panel, "PageButtonR" ) )
 		//
-		//	panelWidth -= lPageButtonWidth
-		//	panelWidth -= rPageButtonWidth
-		//	paddingCount += 2
-		//}
+		// 	panelWidth -= lPageButtonWidth
+		// 	panelWidth -= rPageButtonWidth
+		// 	paddingCount += 2
+		// }
 		//
-		//panelWidth -= paddingCount * gridData.paddingHorz
+		// panelWidth -= paddingCount * gridData.paddingHorz
 		//
-		//int tileWidth = panelWidth / gridData.columns
+		// int tileWidth = panelWidth / gridData.columns
 		//
-		//gridData.paddingVert = gridData.paddingHorz
-		//gridData.tileWidth = tileWidth
-		//gridData.tileHeight = tileWidth
+		// gridData.paddingVert = gridData.paddingHorz
+		// gridData.tileWidth = tileWidth
+		// gridData.tileHeight = tileWidth
 	}
 	else if ( gridData.pageType == eGridPageType.VERTICAL )
 	{
-		float baseWidth  = float( gridData.tileWidth )
+		float baseWidth = float( gridData.tileWidth )
 		float baseHeight = float( gridData.tileHeight )
 
 		int numPages = Grid_GetNumPages( gridData )
@@ -1676,14 +1632,14 @@ void function Grid_AutoAspectSettings( var menu, GridMenuData gridData )
 		if ( numPages > 1 || gridData.forceHeaderAndFooterLayoutForSinglePage )
 		{
 			var pageButton = Hud_GetChild( panel, "PageButtonU" )
-			panelHeight -= (Hud_GetHeight( pageButton ) + ContentScaledYAsInt( gridData.paddingVert )) * 2
+			panelHeight -= ( Hud_GetHeight( pageButton ) + ContentScaledYAsInt( gridData.paddingVert ) ) * 2
 		}
 
-		int tileWidthA  = panelWidth / gridData.columns
+		int tileWidthA = panelWidth / gridData.columns
 		int tileHeightA = int( tileWidthA * tileAspectA )
 
 		int tileHeightB = panelHeight / gridData.rows
-		int tileWidthB  = int( tileHeightB * tileAspectB )
+		int tileWidthB = int( tileHeightB * tileAspectB )
 
 		if ( tileHeightB < tileHeightA )
 		{
@@ -1698,33 +1654,30 @@ void function Grid_AutoAspectSettings( var menu, GridMenuData gridData )
 	}
 }
 
-
 int function Grid_GetActiveButtonIndexMin( var menu )
 {
-	string menuName       = Hud_GetHudName( menu )
-	GridMenuData gridData = file.menuData[menuName]
+	string menuName = Hud_GetHudName( menu )
+	GridMenuData gridData = file.menuData[ menuName ]
 
 	int maxPerPage = Grid_GetMaxPerPage( gridData )
 
 	return gridData.currentPage * maxPerPage
 }
 
-
 int function Grid_GetActiveButtonIndexMax( var menu )
 {
-	string menuName       = Hud_GetHudName( menu )
-	GridMenuData gridData = file.menuData[menuName]
+	string menuName = Hud_GetHudName( menu )
+	GridMenuData gridData = file.menuData[ menuName ]
 
 	int maxPerPage = Grid_GetMaxPerPage( gridData )
 
-	return (gridData.currentPage + 1) * maxPerPage
+	return ( gridData.currentPage + 1 ) * maxPerPage
 }
-
 
 table<int, var> function Grid_GetActivePageButtons( var menu )
 {
-	string menuName       = Hud_GetHudName( menu )
-	GridMenuData gridData = file.menuData[menuName]
+	string menuName = Hud_GetHudName( menu )
+	GridMenuData gridData = file.menuData[ menuName ]
 
 	int minButtonIndex = Grid_GetActiveButtonIndexMin( menu )
 	int maxButtonIndex = Grid_GetActiveButtonIndexMax( menu )
@@ -1734,49 +1687,45 @@ table<int, var> function Grid_GetActivePageButtons( var menu )
 	{
 		if ( buttonIndex < gridData.numElements )
 		{
-			pageButtons[buttonIndex] <- Grid_GetButtonForElementNumber( menu, buttonIndex )
+			pageButtons[ buttonIndex ] <- Grid_GetButtonForElementNumber( menu, buttonIndex )
 		}
 	}
 
 	return pageButtons
 }
 
-
 int function Grid_GetRowFromButtonName( var button )
 {
 	// Hud_GetChild( panel, GRID_BTN_PREFIX + row + GRID_BTN_DELIM + col )
-	string name     = Hud_GetHudName( button )
+	string name = Hud_GetHudName( button )
 	string rowByCol = name.slice( GRID_BTN_PREFIX.len(), name.len() )
-	int row         = int( split( rowByCol, GRID_BTN_DELIM )[0] )
+	int row = int( split( rowByCol, GRID_BTN_DELIM )[ 0 ] )
 	return row
 }
-
 
 int function Grid_GetColFromButtonName( var button )
 {
 	// Hud_GetChild( panel, GRID_BTN_PREFIX + row + GRID_BTN_DELIM + col )
-	string name     = Hud_GetHudName( button )
+	string name = Hud_GetHudName( button )
 	string rowByCol = name.slice( GRID_BTN_PREFIX.len(), name.len() )
-	int col         = int( split( rowByCol, GRID_BTN_DELIM )[1] )
+	int col = int( split( rowByCol, GRID_BTN_DELIM )[ 1 ] )
 	return col
 }
 
-
 int function Grid_GetFirstPageButtonIndex( var menu, int pageIndex )
 {
-	string menuName       = Hud_GetHudName( menu )
-	GridMenuData gridData = file.menuData[menuName]
+	string menuName = Hud_GetHudName( menu )
+	GridMenuData gridData = file.menuData[ menuName ]
 
 	int maxPerPage = Grid_GetMaxPerPage( gridData )
 
 	return maxPerPage * gridData.currentPage
 }
 
-
 void function Grid_SetName( var menu, string name )
 {
-	string menuName       = Hud_GetHudName( menu )
-	GridMenuData gridData = file.menuData[menuName]
+	string menuName = Hud_GetHudName( menu )
+	GridMenuData gridData = file.menuData[ menuName ]
 
 	if ( Hud_IsRuiPanel( gridData.pagerPanel_name ) )
 	{
@@ -1789,11 +1738,10 @@ void function Grid_SetName( var menu, string name )
 	}
 }
 
-
 void function Grid_SetSubText( var menu, string subText, bool isLocked = false )
 {
-	string menuName       = Hud_GetHudName( menu )
-	GridMenuData gridData = file.menuData[menuName]
+	string menuName = Hud_GetHudName( menu )
+	GridMenuData gridData = file.menuData[ menuName ]
 
 	if ( Hud_IsRuiPanel( gridData.pagerPanel_subText ) )
 	{
@@ -1808,20 +1756,19 @@ void function Grid_SetSubText( var menu, string subText, bool isLocked = false )
 	}
 }
 
-
 void function Grid_SetReadyState( var menu, bool ready )
 {
 	string parentPanelName = Hud_GetHudName( menu )
-	GridMenuData data      = file.menuData[parentPanelName]
+	GridMenuData data = file.menuData[ parentPanelName ]
 
 	var realMenu = menu
 	if ( GetParentMenu( menu ) != null )
 		realMenu = GetParentMenu( menu )
 
-	array<var> buttons    = GetElementsByClassname( realMenu, "GridButtonClass" )
+	array<var> buttons = GetElementsByClassname( realMenu, "GridButtonClass" )
 	array<var> navButtons = GetElementsByClassname( realMenu, "GridButtonNav" )
 
-	var panel   = Hud_GetChild( menu, GRID_PANEL_NAME )
+	var panel = Hud_GetChild( menu, GRID_PANEL_NAME )
 	var spinner = Hud_GetChild( panel, "Spinner" )
 
 	if ( ready == false )
@@ -1853,7 +1800,6 @@ void function Grid_SetReadyState( var menu, bool ready )
 	}
 }
 
-
 bool function IsPageRightEdge( int col, GridMenuData data )
 {
 	bool result = false
@@ -1862,7 +1808,6 @@ bool function IsPageRightEdge( int col, GridMenuData data )
 
 	return result
 }
-
 
 bool function IsPageLeftEdge( int col, GridMenuData data )
 {
@@ -1873,7 +1818,6 @@ bool function IsPageLeftEdge( int col, GridMenuData data )
 	return result
 }
 
-
 bool function IsPageDownEdge( int row, GridMenuData data )
 {
 	bool result = false
@@ -1883,7 +1827,6 @@ bool function IsPageDownEdge( int row, GridMenuData data )
 	return result
 }
 
-
 bool function IsPageUpEdge( int row, GridMenuData data )
 {
 	bool result = false
@@ -1892,7 +1835,6 @@ bool function IsPageUpEdge( int row, GridMenuData data )
 
 	return result
 }
-
 
 bool function IsGridButton( var button, GridMenuData data )
 {

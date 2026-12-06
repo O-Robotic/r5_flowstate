@@ -1,12 +1,12 @@
 global function InitCharacterSkinsPanel
 
-//global function PROTO_TogglePIPThumbnails
+// global function PROTO_TogglePIPThumbnails
 
 struct
 {
-	var               panel
-	var               headerRui
-	var               listPanel
+	var panel
+	var headerRui
+	var listPanel
 	array<ItemFlavor> characterSkinList
 	var blurbPanel
 	var heirloomButton
@@ -27,14 +27,15 @@ void function InitCharacterSkinsPanel( var panel )
 
 	AddPanelFooterOption( panel, LEFT, BUTTON_B, true, "#B_BUTTON_BACK", "#B_BUTTON_BACK" )
 	AddPanelFooterOption( panel, LEFT, BUTTON_A, false, "#A_BUTTON_SELECT", "", null, CustomizeMenus_IsFocusedItem )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK_LEGEND", "#X_BUTTON_UNLOCK_LEGEND", null, CustomizeMenus_IsFocusedItemParentItemLocked )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, CustomizeMenus_IsFocusedItemEquippable )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK_LEGEND",
+	// "#X_BUTTON_UNLOCK_LEGEND", null, CustomizeMenus_IsFocusedItemParentItemLocked )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_EQUIP", "#X_BUTTON_EQUIP", null, CustomizeMenus_IsFocusedItemEquippable )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_X, false, "#X_BUTTON_UNLOCK", "#X_BUTTON_UNLOCK", null, CustomizeMenus_IsFocusedItemLocked )
 	AddPanelFooterOption( panel, LEFT, BUTTON_STICK_LEFT, false, "#MENU_ZOOM_CONTROLS_GAMEPAD", "#MENU_ZOOM_CONTROLS" )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_LEFT, false, "#TRIGGERS_CHANGE_LEGEND", "", CustomizeCharacterMenu_PrevButton_OnActivate )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_RIGHT, false, "", "", CustomizeCharacterMenu_NextButton_OnActivate )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_TRIGGER_LEFT, false, "", "", CustomizeCharacterMenu_PrevButton_OnActivate )
-	//AddPanelFooterOption( panel, LEFT, BUTTON_TRIGGER_RIGHT, false, "", "", CustomizeCharacterMenu_NextButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_LEFT, false, "#TRIGGERS_CHANGE_LEGEND", "", CustomizeCharacterMenu_PrevButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_DPAD_RIGHT, false, "", "", CustomizeCharacterMenu_NextButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_TRIGGER_LEFT, false, "", "", CustomizeCharacterMenu_PrevButton_OnActivate )
+	// AddPanelFooterOption( panel, LEFT, BUTTON_TRIGGER_RIGHT, false, "", "", CustomizeCharacterMenu_NextButton_OnActivate )
 
 	file.heirloomButton = Hud_GetChild( panel, "EquipHeirloomButton" )
 	HudElem_SetRuiArg( file.heirloomButton, "bigText", "" )
@@ -42,13 +43,12 @@ void function InitCharacterSkinsPanel( var panel )
 	HudElem_SetRuiArg( file.heirloomButton, "descText", "" )
 	Hud_AddEventHandler( file.heirloomButton, UIE_CLICK, CustomizeCharacterMenu_HeirloomButton_OnActivate )
 
-	Hud_SetVisible(file.heirloomButton, false)
-	//Hud_SetVisible(Hud_GetChild( panel, "ActionButton" ), false)
+	Hud_SetVisible( file.heirloomButton, false )
+	// Hud_SetVisible(Hud_GetChild( panel, "ActionButton" ), false)
 	file.blurbPanel = Hud_GetChild( panel, "SkinBlurb" )
-	//RegisterSignal( "PROTO_StopButtonThumbnailsThink" )
+	// RegisterSignal( "PROTO_StopButtonThumbnailsThink" )
 	Hud_SetVisible( file.blurbPanel, false )
 }
-
 
 void function CharacterSkinsPanel_OnShow( var panel )
 {
@@ -64,18 +64,15 @@ void function CharacterSkinsPanel_OnShow( var panel )
 	CustomizeCharacterMenu_UpdateHeirloomButton()
 }
 
-
 void function CharacterSkinsPanel_OnHide( var panel )
 {
 	RemoveCallback_OnTopLevelCustomizeContextChanged( panel, CharacterSkinsPanel_Update )
 	Signal( uiGlobal.signalDummy, "TrackIsOverScrollBar" )
 	RunClientScript( "EnableModelTurn" )
 	CharacterSkinsPanel_Update( panel )
-
-	//Signal( panel, "PROTO_StopButtonThumbnailsThink" )
-	//RemoveCallback_ItemFlavorLoadoutSlotDidChange_SpecificPlayer( LocalClientEHI(), Loadout_MeleeSkin( GetTopLevelCustomizeContext() ), OnMeleeSkinChanged )
+	// Signal( panel, "PROTO_StopButtonThumbnailsThink" )
+	// RemoveCallback_ItemFlavorLoadoutSlotDidChange_SpecificPlayer( LocalClientEHI(), Loadout_MeleeSkin( GetTopLevelCustomizeContext() ), OnMeleeSkinChanged )
 }
-
 
 void function CharacterSkinsPanel_Update( var panel )
 {
@@ -99,21 +96,20 @@ void function CharacterSkinsPanel_Update( var panel )
 	{
 		LoadoutEntry entry = Loadout_CharacterSkin( GetTopLevelCustomizeContext() )
 		file.characterSkinList = GetLoadoutItemsSortedForMenu( entry, CharacterSkin_GetSortOrdinal )
-		//FilterCharacterSkinList( file.characterSkinList )
+		// FilterCharacterSkinList( file.characterSkinList )
 
 		Hud_InitGridButtons( file.listPanel, file.characterSkinList.len() )
 		foreach ( int flavIdx, ItemFlavor flav in file.characterSkinList )
 		{
 			var button = Hud_GetChild( scrollPanel, "GridButton" + flavIdx )
-			CustomizeButton_UpdateAndMarkForUpdating( button, [entry], flav, PreviewCharacterSkin, CanEquipCanBuyCharacterItemCheck )
+			CustomizeButton_UpdateAndMarkForUpdating( button, [ entry ], flav, PreviewCharacterSkin, CanEquipCanBuyCharacterItemCheck )
 		}
 
 		CustomizeMenus_SetActionButton( Hud_GetChild( panel, "ActionButton" ) )
 
-		RuiSetString( file.headerRui, "collected", CustomizeMenus_GetCollectedString( entry, file.characterSkinList , false ) )
+		RuiSetString( file.headerRui, "collected", CustomizeMenus_GetCollectedString( entry, file.characterSkinList, false ) )
 	}
 }
-
 
 void function CharacterSkinsPanel_OnFocusChanged( var panel, var oldFocus, var newFocus )
 {
@@ -128,7 +124,6 @@ void function CharacterSkinsPanel_OnFocusChanged( var panel, var oldFocus, var n
 		CustomizeMenus_UpdateActionContext( newFocus )
 }
 
-
 void function PreviewCharacterSkin( ItemFlavor flav )
 {
 	RunClientScript( "UIToClient_PreviewCharacterSkinFromCharacterSkinPanel", ItemFlavor_GetGUID( flav ), ItemFlavor_GetGUID( GetTopLevelCustomizeContext() ) )
@@ -142,11 +137,11 @@ void function PreviewCharacterSkin( ItemFlavor flav )
 
 		var rui = Hud_GetRui( file.blurbPanel )
 		RuiSetString( rui, "buttonText", CharacterSkin_GetStoryBlurbBodyText( flav ) )
-		//RuiSetString( rui, "skinNameText", ItemFlavor_GetLongName( flav ) )
-		//RuiSetString( rui, "bodyText", CharacterSkin_GetStoryBlurbBodyText( flav ) )
-		//RuiSetImage( rui, "portraitIcon", portraitImage )
-		//RuiSetFloat3( rui, "characterColor", SrgbToLinear( colorData.ultimateColor ) )
-		//RuiSetGameTime( rui, "startTime", ClientTime() )
+		// RuiSetString( rui, "skinNameText", ItemFlavor_GetLongName( flav ) )
+		// RuiSetString( rui, "bodyText", CharacterSkin_GetStoryBlurbBodyText( flav ) )
+		// RuiSetImage( rui, "portraitIcon", portraitImage )
+		// RuiSetFloat3( rui, "characterColor", SrgbToLinear( colorData.ultimateColor ) )
+		// RuiSetGameTime( rui, "startTime", ClientTime() )
 	}
 	else
 	{
@@ -154,66 +149,65 @@ void function PreviewCharacterSkin( ItemFlavor flav )
 	}
 }
 
-
-//bool doPIPThumbnails = false
-//bool isPanelShown = false
-//void function PROTO_TogglePIPThumbnails()
-//{
-//	doPIPThumbnails = !doPIPThumbnails
-//}
+// bool doPIPThumbnails = false
+// bool isPanelShown = false
+// void function PROTO_TogglePIPThumbnails()
+// {
+// 	doPIPThumbnails = !doPIPThumbnails
+// }
 //
-//void function PROTO_ButtonThumbnailsThink( var panel )
-//{
-//	EndSignal( panel, "PROTO_StopButtonThumbnailsThink" )
+// void function PROTO_ButtonThumbnailsThink( var panel )
+// {
+// 	EndSignal( panel, "PROTO_StopButtonThumbnailsThink" )
 //
-//	ItemFlavor customizeContext = GetCustomizeContext()
+// 	ItemFlavor customizeContext = GetCustomizeContext()
 //
-//	table<ItemFlavor, bool> activeFlavorSet = {}
+// 	table<ItemFlavor, bool> activeFlavorSet = {}
 //
-//	OnThreadEnd( void function() : ( activeFlavorSet ) {
-//		foreach( ItemFlavor flav, bool unused in activeFlavorSet )
-//			RunClientScript( "UIToClient_PROTO_StopButtonThumbnail", ItemFlavor_GetRef( flav ) )
-//	} )
+// 	OnThreadEnd( void function() : ( activeFlavorSet ) {
+// 		foreach( ItemFlavor flav, bool unused in activeFlavorSet )
+// 			RunClientScript( "UIToClient_PROTO_StopButtonThumbnail", ItemFlavor_GetRef( flav ) )
+// 	} )
 //
-//	var scrollPanel = Hud_GetChild( file.listPanel, "ScrollPanel" )
+// 	var scrollPanel = Hud_GetChild( file.listPanel, "ScrollPanel" )
 //
-//	WaitFrame()
+// 	WaitFrame()
 //
-//	while ( true )
-//	{
-//		if ( customizeContext != GetCustomizeContext() )
-//		{
-//			customizeContext = GetCustomizeContext()
-//			foreach( ItemFlavor flav, bool unused in activeFlavorSet )
-//				RunClientScript( "UIToClient_PROTO_StopButtonThumbnail", ItemFlavor_GetRef( flav ) )
-//			activeFlavorSet.clear()
-//		}
+// 	while ( true )
+// 	{
+// 		if ( customizeContext != GetCustomizeContext() )
+// 		{
+// 			customizeContext = GetCustomizeContext()
+// 			foreach( ItemFlavor flav, bool unused in activeFlavorSet )
+// 				RunClientScript( "UIToClient_PROTO_StopButtonThumbnail", ItemFlavor_GetRef( flav ) )
+// 			activeFlavorSet.clear()
+// 		}
 //
-//		for ( int buttonIndex = 0; buttonIndex < file.characterSkinList.len(); buttonIndex++ )
-//		{
-//			var button            = Hud_GetChild( scrollPanel, "GridButton" + buttonIndex )
-//			ItemFlavor itemFlavor = file.characterSkinList[buttonIndex]
-//			bool isActive         = (itemFlavor in activeFlavorSet)
-//			bool shouldBeActive   = doPIPThumbnails && Hud_IsVisible( button )
+// 		for ( int buttonIndex = 0; buttonIndex < file.characterSkinList.len(); buttonIndex++ )
+// 		{
+// 			var button            = Hud_GetChild( scrollPanel, "GridButton" + buttonIndex )
+// 			ItemFlavor itemFlavor = file.characterSkinList[buttonIndex]
+// 			bool isActive         = (itemFlavor in activeFlavorSet)
+// 			bool shouldBeActive   = doPIPThumbnails && Hud_IsVisible( button )
 //
-//			if ( shouldBeActive )
-//			{
-//				if ( !isActive )
-//				{
-//					activeFlavorSet[itemFlavor] <- true
-//					RunClientScript( "UIToClient_PROTO_StartButtonThumbnail", button, ItemFlavor_GetRef( itemFlavor ) )
-//				}
-//			}
-//			else if ( isActive )
-//			{
-//				delete activeFlavorSet[itemFlavor]
-//				RunClientScript( "UIToClient_PROTO_StopButtonThumbnail", ItemFlavor_GetRef( itemFlavor ) )
-//			}
-//		}
+// 			if ( shouldBeActive )
+// 			{
+// 				if ( !isActive )
+// 				{
+// 					activeFlavorSet[itemFlavor] <- true
+// 					RunClientScript( "UIToClient_PROTO_StartButtonThumbnail", button, ItemFlavor_GetRef( itemFlavor ) )
+// 				}
+// 			}
+// 			else if ( isActive )
+// 			{
+// 				delete activeFlavorSet[itemFlavor]
+// 				RunClientScript( "UIToClient_PROTO_StopButtonThumbnail", ItemFlavor_GetRef( itemFlavor ) )
+// 			}
+// 		}
 //
-//		WaitFrame()
-//	}
-//}
+// 		WaitFrame()
+// 	}
+// }
 
 void function OnMeleeSkinChanged( EHI playerEHI, ItemFlavor flavor )
 {
@@ -240,7 +234,7 @@ void function CustomizeCharacterMenu_UpdateHeirloomButton()
 {
 	Hud_Hide( file.heirloomButton )
 	return
-	
+
 	LoadoutEntry entry = Loadout_MeleeSkin( GetTopLevelCustomizeContext() )
 	ItemFlavor ornull meleeHeirloom = GetMeleeHeirloom( GetTopLevelCustomizeContext() )
 	if ( meleeHeirloom != null )
@@ -249,7 +243,7 @@ void function CustomizeCharacterMenu_UpdateHeirloomButton()
 
 		Hud_Show( file.heirloomButton )
 
-		bool isEquipped = (LoadoutSlot_GetItemFlavor( LocalClientEHI(), entry ) == meleeHeirloom)
+		bool isEquipped = ( LoadoutSlot_GetItemFlavor( LocalClientEHI(), entry ) == meleeHeirloom )
 		bool isEquippable = IsItemFlavorUnlockedForLoadoutSlot( LocalClientEHI(), entry, meleeHeirloom )
 		string meleeName = ItemFlavor_GetLongName( meleeHeirloom )
 
@@ -299,7 +293,7 @@ void function CustomizeCharacterMenu_HeirloomButton_OnActivate( var button )
 
 	foreach ( meleeFlav in meleeSkinList )
 	{
-		bool isEquipped = (LoadoutSlot_GetItemFlavor( LocalClientEHI(), entry ) == meleeFlav )
+		bool isEquipped = ( LoadoutSlot_GetItemFlavor( LocalClientEHI(), entry ) == meleeFlav )
 		if ( !isEquipped )
 		{
 			meleeToEquip = meleeFlav
@@ -315,7 +309,7 @@ void function FilterCharacterSkinList( array<ItemFlavor> characterSkinList )
 {
 	for ( int i = characterSkinList.len() - 1; i >= 0; i-- )
 	{
-		if ( !ShouldDisplayCharacterSkin( characterSkinList[i] ) )
+		if ( !ShouldDisplayCharacterSkin( characterSkinList[ i ] ) )
 			characterSkinList.remove( i )
 	}
 }

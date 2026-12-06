@@ -20,7 +20,7 @@ void function MeleeWraithKunai_Init()
 // - activate = attack start; deactivate = attack finished
 void function OnWeaponActivate_melee_wraith_kunai( entity weapon )
 {
-	//printt( "melee_wraith_kunai activated" )
+	// printt( "melee_wraith_kunai activated" )
 
 	entity owner = weapon.GetWeaponOwner()
 
@@ -47,7 +47,7 @@ void function OnWeaponActivate_melee_wraith_kunai( entity weapon )
 
 void function OnWeaponDeactivate_melee_wraith_kunai( entity weapon )
 {
-	//printt( "melee_wraith_kunai deactivated" )
+	// printt( "melee_wraith_kunai deactivated" )
 
 	weapon.StopWeaponEffect( EFFECT_KUNAI_ATTACK_SWIPE_FP, EFFECT_KUNAI_ATTACK_SWIPE_3P )
 	weapon.StopWeaponEffect( EFFECT_KUNAI_ATTACK_STAB_FP, EFFECT_KUNAI_ATTACK_STAB_3P )

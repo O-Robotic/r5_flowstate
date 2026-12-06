@@ -60,7 +60,7 @@ void function OnSpectatorTargetChanged( entity observer, entity prevTarget, enti
 	if ( observer.GetTeam() != TEAM_SPECTATOR )
 		return
 
-	if( !IsValid(newTarget) )
+	if ( !IsValid( newTarget ) )
 		return
 
 	foreach ( callbackFunc in file.DestroyPlayerPassiveRui )

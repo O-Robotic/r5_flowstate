@@ -4,16 +4,16 @@ global function ControlsGamepadPanel_GetConVarData
 
 struct
 {
-	var                itemDescriptionBox
+	var itemDescriptionBox
 	table<var, string> buttonTitles
 	table<var, string> buttonDescriptions
-	var                detailsPanel
-	array<var>         advanceControlsDisableItems
-	array<var>         advanceControlsVisibleItems
-	array<var>         advanceControlsOffVisibleItems
-	var					advancedLookControlsBtn
+	var detailsPanel
+	array<var> advanceControlsDisableItems
+	array<var> advanceControlsVisibleItems
+	array<var> advanceControlsOffVisibleItems
+	var advancedLookControlsBtn
 
-	array<ConVarData>    conVarDataList
+	array<ConVarData> conVarDataList
 } file
 
 void function InitControlsGamepadPanel( var panel )
@@ -37,40 +37,95 @@ void function InitControlsGamepadPanel( var panel )
 	AddButtonEventHandler( button, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "ControlsAdvancedLookMenu" ) ) )
 	file.advancedLookControlsBtn = button
 
-	button = SetupSettingsButton( Hud_GetChild( contentPanel, "SwchLookSensitivity" ), "#LOOK_SENSITIVITY", "#GAMEPAD_MENU_SENSITIVITY_DESC", $"rui/menu/settings/settings_gamepad" )
+	button =
+		SetupSettingsButton(
+			Hud_GetChild( contentPanel, "SwchLookSensitivity" ),
+			"#LOOK_SENSITIVITY",
+			"#GAMEPAD_MENU_SENSITIVITY_DESC",
+			$"rui/menu/settings/settings_gamepad"
+		)
 	file.advanceControlsDisableItems.append( button )
 
-	button = SetupSettingsButton( Hud_GetChild( contentPanel, "BtnLookSensitivityMenu" ), "#MENU_SENSITIVITY", "#GAMEPAD_MENU_SENSITIVITY_ADS_DESC", $"rui/menu/settings/settings_gamepad" )
+	button =
+		SetupSettingsButton(
+			Hud_GetChild( contentPanel, "BtnLookSensitivityMenu" ),
+			"#MENU_SENSITIVITY",
+			"#GAMEPAD_MENU_SENSITIVITY_ADS_DESC",
+			$"rui/menu/settings/settings_gamepad"
+		)
 	AddButtonEventHandler( button, UIE_CLICK, AdvanceMenuEventHandler( GetMenu( "ControlsAdvancedLookMenuConsole" ) ) )
 	file.advanceControlsDisableItems.append( button )
 
 	SetupSettingsButton( Hud_GetChild( contentPanel, "SwchLookInvert" ), "#LOOK_INVERT", "#GAMEPAD_MENU_INVERT_DESC", $"rui/menu/settings/settings_gamepad" )
 
-	button = SetupSettingsButton( Hud_GetChild( contentPanel, "SwchLookDeadzone" ), "#LOOK_DRIFT_GUARD", "#GAMEPAD_MENU_DRIFT_GUARD_DESC", $"rui/menu/settings/settings_gamepad" )
+	button =
+		SetupSettingsButton(
+			Hud_GetChild( contentPanel, "SwchLookDeadzone" ),
+			"#LOOK_DRIFT_GUARD",
+			"#GAMEPAD_MENU_DRIFT_GUARD_DESC",
+			$"rui/menu/settings/settings_gamepad"
+		)
 	file.advanceControlsDisableItems.append( button )
 
-	SetupSettingsButton( Hud_GetChild( contentPanel, "SwchMoveDeadzone" ), "#MOVE_DRIFT_GUARD", "#GAMEPAD_MENU_MOVE_DRIFT_GUARD_DESC", $"rui/menu/settings/settings_gamepad" )
+	SetupSettingsButton(
+		Hud_GetChild( contentPanel, "SwchMoveDeadzone" ),
+		"#MOVE_DRIFT_GUARD",
+		"#GAMEPAD_MENU_MOVE_DRIFT_GUARD_DESC",
+		$"rui/menu/settings/settings_gamepad"
+	)
 
 	#if DURANGO_PROG
-		button = SetupSettingsButton( Hud_GetChild( contentPanel, "SwchLookAiming" ), "#LOOKSTICK_AIMING", "#GAMEPAD_MENU_LOOK_AIMING_DESC_DURANGO", $"rui/menu/settings/settings_gamepad" )
+		button =
+			SetupSettingsButton(
+				Hud_GetChild( contentPanel, "SwchLookAiming" ),
+				"#LOOKSTICK_AIMING",
+				"#GAMEPAD_MENU_LOOK_AIMING_DESC_DURANGO",
+				$"rui/menu/settings/settings_gamepad"
+			)
 	#else // #if DURANGO_PROG
-		button = SetupSettingsButton( Hud_GetChild( contentPanel, "SwchLookAiming" ), "#LOOKSTICK_AIMING", "#GAMEPAD_MENU_LOOK_AIMING_DESC", $"rui/menu/settings/settings_gamepad" )
+		button =
+			SetupSettingsButton(
+				Hud_GetChild( contentPanel, "SwchLookAiming" ),
+				"#LOOKSTICK_AIMING",
+				"#GAMEPAD_MENU_LOOK_AIMING_DESC",
+				$"rui/menu/settings/settings_gamepad"
+			)
 	#endif // #if DURANGO_PROG
 	file.advanceControlsDisableItems.append( button )
 
 	SetupSettingsButton( Hud_GetChild( contentPanel, "SwchVibration" ), "#VIBRATION", "#GAMEPAD_MENU_VIBRATION_DESC", $"rui/menu/settings/settings_gamepad" )
-	SetupSettingsButton( Hud_GetChild( contentPanel, "SwchHoldToCrouch" ), "#HOLDTOCROUCH", "#GAMEPAD_MENU_HOLDTOCROUCH_DESC", $"rui/menu/settings/settings_gamepad" )
+	SetupSettingsButton(
+		Hud_GetChild( contentPanel, "SwchHoldToCrouch" ),
+		"#HOLDTOCROUCH",
+		"#GAMEPAD_MENU_HOLDTOCROUCH_DESC",
+		$"rui/menu/settings/settings_gamepad"
+	)
 	SetupSettingsButton( Hud_GetChild( contentPanel, "SwchTapToUse" ), "#TAPTOUSE", "#GAMEPAD_MENU_TAPTOUSE_DESC", $"rui/menu/settings/settings_gamepad" )
-	SetupSettingsButton( Hud_GetChild( contentPanel, "SwchToggleGamepadADS" ), "#GAMEPAD_TOGGLE_ADS", "#GAMEPAD_TOGGLE_ADS_DESC", $"rui/menu/settings/settings_gamepad" )
-	SetupSettingsButton( Hud_GetChild( contentPanel, "SwchTriggerDeadzone" ), "#GAMEPAD_TRIGGER_DEADZONES", "#GAMEPAD_TRIGGER_DEADZONES_DESC", $"rui/menu/settings/settings_gamepad" )
-	SetupSettingsSlider( Hud_GetChild( contentPanel, "SldCursorVelocity" ), "#GAMEPAD_CURSOR_VELOCITY", "#GAMEPAD_CURSOR_VELOCITY_DESC", $"rui/menu/settings/settings_gamepad" )
+	SetupSettingsButton(
+		Hud_GetChild( contentPanel, "SwchToggleGamepadADS" ),
+		"#GAMEPAD_TOGGLE_ADS",
+		"#GAMEPAD_TOGGLE_ADS_DESC",
+		$"rui/menu/settings/settings_gamepad"
+	)
+	SetupSettingsButton(
+		Hud_GetChild( contentPanel, "SwchTriggerDeadzone" ),
+		"#GAMEPAD_TRIGGER_DEADZONES",
+		"#GAMEPAD_TRIGGER_DEADZONES_DESC",
+		$"rui/menu/settings/settings_gamepad"
+	)
+	SetupSettingsSlider(
+		Hud_GetChild( contentPanel, "SldCursorVelocity" ),
+		"#GAMEPAD_CURSOR_VELOCITY",
+		"#GAMEPAD_CURSOR_VELOCITY_DESC",
+		$"rui/menu/settings/settings_gamepad"
+	)
 
 	file.advanceControlsVisibleItems.append( Hud_GetChild( contentPanel, "SwchLookSensitivity_AdvLabel" ) )
 	file.advanceControlsVisibleItems.append( Hud_GetChild( contentPanel, "SwchLookSensitivityADS_AdvLabel" ) )
 	file.advanceControlsVisibleItems.append( Hud_GetChild( contentPanel, "SwchLookAiming_AdvLabel" ) )
 	file.advanceControlsVisibleItems.append( Hud_GetChild( contentPanel, "SwchLookDeadzone_AdvLabel" ) )
-	//file.advanceControlsVisibleItems.append( Hud_GetChild( contentPanel, "LblAdvControllerOn" ) )
-	//file.advanceControlsOffVisibleItems.append( Hud_GetChild( contentPanel, "LblAdvControllerOff" ) )
+	// file.advanceControlsVisibleItems.append( Hud_GetChild( contentPanel, "LblAdvControllerOn" ) )
+	// file.advanceControlsOffVisibleItems.append( Hud_GetChild( contentPanel, "LblAdvControllerOff" ) )
 
 	ScrollPanel_InitPanel( panel )
 	ScrollPanel_InitScrollBar( panel, Hud_GetChild( panel, "ScrollBar" ) )
@@ -93,13 +148,11 @@ void function InitControlsGamepadPanel( var panel )
 	file.conVarDataList.append( CreateSettingsConVarData( "gamepad_stick_layout", eConVarType.INT ) )
 }
 
-
 void function OnControlsGamepadPanel_Show( var panel )
 {
 	ScrollPanel_SetActive( panel, true )
 	SetStatesForCustomEnable()
 }
-
 
 void function OnControlsGamepadPanel_Hide( var panel )
 {
@@ -108,7 +161,6 @@ void function OnControlsGamepadPanel_Hide( var panel )
 	SaveSettingsConVars( file.conVarDataList )
 	SavePlayerSettings()
 }
-
 
 bool function IsAffectedByAdvancedControls( var button )
 {
@@ -119,7 +171,6 @@ bool function IsAffectedByAdvancedControls( var button )
 	}
 	return false
 }
-
 
 void function SetStatesForCustomEnable()
 {
@@ -138,7 +189,6 @@ void function SetStatesForCustomEnable()
 		Hud_SetVisible( item, !customGamepadIsEnabled )
 }
 
-
 void function OpenConfirmRestoreGamepadDefaultsDialog( var button )
 {
 	ConfirmDialogData data
@@ -150,7 +200,6 @@ void function OpenConfirmRestoreGamepadDefaultsDialog( var button )
 	AdvanceMenu( GetMenu( "ConfirmDialog" ) )
 }
 
-
 void function OnConfirmDialogResult( int result )
 {
 	switch ( result )
@@ -159,7 +208,6 @@ void function OnConfirmDialogResult( int result )
 			RestoreGamepadDefaults()
 	}
 }
-
 
 void function RestoreGamepadDefaults()
 {
@@ -190,21 +238,19 @@ void function RestoreGamepadDefaults()
 	ExecConfig( "gamepad_stick_layout_default.cfg" )
 	ExecConfig( "gamepad_button_layout_custom.cfg" )
 
-#if CONSOLE_PROG
-	ExecConfig( "config_default_console.cfg" )
-#endif
+	#if CONSOLE_PROG
+		ExecConfig( "config_default_console.cfg" )
+	#endif
 
 	SaveSettingsConVars( file.conVarDataList )
 
 	EmitUISound( "menu_advocategift_open" )
 }
 
-
 void function StickLayout_OnChanged( var button )
 {
 	ExecCurrentGamepadStickConfig()
 }
-
 
 array<ConVarData> function ControlsGamepadPanel_GetConVarData()
 {

@@ -8,11 +8,7 @@ global enum eSurveyType
 	_COUNT
 }
 
-table<int, string> surveyTypeToNameMap = {
-	[eSurveyType.POSTGAME] = "postgame",
-	[eSurveyType.ENTER_LOBBY] = "enter_lobby",
-}
-
+table<int, string> surveyTypeToNameMap = { [eSurveyType.POSTGAME] = "postgame", [eSurveyType.ENTER_LOBBY] = "enter_lobby", }
 
 void function InitSurveys()
 {
@@ -44,35 +40,34 @@ bool function TryOpenSurvey( int surveyType )
 	return false
 }
 
-
 void function OpenSurveyByRef( string surveyRef, float sampleRate )
 {
 	ConfirmDialogData data = GetSurveyDialogDataByRef( surveyRef )
 
 	string questionText = data.messageText
-	string aAnswerText = data.yesText[1]
-	string bAnswerText = data.noText[1]
+	string aAnswerText = data.yesText[ 1 ]
+	string bAnswerText = data.noText[ 1 ]
 
-	data.resultCallback = void function ( int result ) : ( surveyRef, questionText, sampleRate, aAnswerText, bAnswerText )
-	{
-		string answerText = result == eDialogResult.YES ? aAnswerText : bAnswerText
+	data.resultCallback =
+		void function( int result ) : ( surveyRef, questionText, sampleRate, aAnswerText, bAnswerText )
+		{
+			string answerText = result == eDialogResult.YES ? aAnswerText : bAnswerText
 
-		#if DEVELOPER
-			if ( !("mid" in uiGlobal.matchPinData) )
-			{
-				uiGlobal.matchPinData["mid"] <- "[fe80::78dc:e7ef:e13b:68e]:0:37015:1562712876"
-				uiGlobal.matchPinData["map"] <- "mp_rr_box"
-				uiGlobal.matchPinData["match_type"] <- "survival"
-			}
-		#endif
+			#if DEVELOPER
+				if ( !( "mid" in uiGlobal.matchPinData ) )
+				{
+					uiGlobal.matchPinData[ "mid" ] <- "[fe80::78dc:e7ef:e13b:68e]:0:37015:1562712876"
+					uiGlobal.matchPinData[ "map" ] <- "mp_rr_box"
+					uiGlobal.matchPinData[ "match_type" ] <- "survival"
+				}
+			#endif
 
-		PIN_Survey( GetSurveyTypeForRef( surveyRef ), questionText, aAnswerText, bAnswerText, answerText, sampleRate, result == eDialogResult.CANCEL )
-	}
+			PIN_Survey( GetSurveyTypeForRef( surveyRef ), questionText, aAnswerText, bAnswerText, answerText, sampleRate, result == eDialogResult.CANCEL )
+		}
 
 	OpenABDialogFromData( data )
 	lastSurveyDisplayTime = Time()
 }
-
 
 ConfirmDialogData function GetSurveyDialogDataByRef( string surveyRef )
 {
@@ -90,18 +85,17 @@ ConfirmDialogData function GetSurveyDialogDataByRef( string surveyRef )
 	data.contextImage = $"ui/menu/common/dialog_question"
 	if ( CoinFlip() )
 	{
-		data.yesText = [Localize( "#X_BUTTON_N", Localize( aTextKBM ) ), aTextKBM]
-		data.noText = [Localize( "#Y_BUTTON_N", Localize( bTextKBM ) ), bTextKBM]
+		data.yesText = [ Localize( "#X_BUTTON_N", Localize( aTextKBM ) ), aTextKBM ]
+		data.noText = [ Localize( "#Y_BUTTON_N", Localize( bTextKBM ) ), bTextKBM ]
 	}
 	else
 	{
-		data.yesText = [Localize( "#X_BUTTON_N", Localize( bTextKBM ) ), bTextKBM]
-		data.noText = [Localize( "#Y_BUTTON_N", Localize( aTextKBM ) ), aTextKBM]
+		data.yesText = [ Localize( "#X_BUTTON_N", Localize( bTextKBM ) ), bTextKBM ]
+		data.noText = [ Localize( "#Y_BUTTON_N", Localize( aTextKBM ) ), aTextKBM ]
 	}
 
 	return data
 }
-
 
 array<string> function GetSurveysOfType( int surveyType )
 {
@@ -109,12 +103,11 @@ array<string> function GetSurveysOfType( int surveyType )
 	if ( surveyType < 0 || surveyType >= eSurveyType._COUNT )
 		return []
 
-	string typeString = surveyTypeToNameMap[surveyType]
+	string typeString = surveyTypeToNameMap[ surveyType ]
 	array<string> surveyList = split( GetCurrentPlaylistVarString( "survey_list_" + typeString, "" ).tolower(), ";" )
 
 	return surveyList
 }
-
 
 float function GetSurveySampleRateByType( int surveyType )
 {
@@ -124,12 +117,11 @@ float function GetSurveySampleRateByType( int surveyType )
 
 	float sampleRate = GetCurrentPlaylistVarFloat( "survey_sample_rate", 0.0 )
 
-	string typeString = surveyTypeToNameMap[surveyType]
+	string typeString = surveyTypeToNameMap[ surveyType ]
 	sampleRate = GetCurrentPlaylistVarFloat( "survey_sample_rate_" + typeString, sampleRate )
 
 	return sampleRate
 }
-
 
 int function GetSurveyTypeForRef( string surveyRef )
 {

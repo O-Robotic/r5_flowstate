@@ -1,16 +1,16 @@
-//========== Copyright � 2008, Valve Corporation, All rights reserved. ========
+// ========== Copyright � 2008, Valve Corporation, All rights reserved. ========
 //  Purpose: Script initially run after squirrel VM is initialized
 //
 //  !!!NOTE: Reference script only; changes made to this script will not work in game.
-//=============================================================================
+// =============================================================================
 
 global function printl
 global function CodeCallback_Precompile
 
 global struct LocPair
 {
-    vector origin = <0, 0, 0>
-    vector angles = <0, 0, 0>
+	vector origin = < 0, 0, 0 >
+	vector angles = < 0, 0, 0 >
 }
 
 global struct EchoTestStruct
@@ -20,7 +20,7 @@ global struct EchoTestStruct
 	bool test3
 	float test4
 	vector test5
-	int[5] test6
+	int[ 5 ] test6
 }
 
 global struct TraceResults
@@ -220,7 +220,6 @@ global struct OpenInvite
 	array<PartyMember> members
 }
 
-
 global struct Party
 {
 	string partyType
@@ -287,39 +286,39 @@ global struct InboxMessage
 
 global struct MainMenuPromos
 {
-	int prot,
-	int version,
-	string layout,
-	string promoRpak,
+	int prot
+	int version
+	string layout
+	string promoRpak
 	string miniPromoRpak
 }
 
 #if SERVER || UI
-global struct MatchmakingDatacenterETA
-{
-	int datacenterIdx
-	string datacenterName
-	int latency
-	int packetLoss
-	int etaSeconds
-	int idealStartUTC
-	int idealEndUTC
-}
+	global struct MatchmakingDatacenterETA
+	{
+		int datacenterIdx
+		string datacenterName
+		int latency
+		int packetLoss
+		int etaSeconds
+		int idealStartUTC
+		int idealEndUTC
+	}
 #endif // #if SERVER || UI
 
 #if SERVER || UI
-global struct GRXCraftingOffer
-{
-	int itemIdx
-	int craftingPrice
-}
+	global struct GRXCraftingOffer
+	{
+		int itemIdx
+		int craftingPrice
+	}
 
-global struct GRXStoreOffer
-{
-	array< int > items
-	array< array< int > > prices
-	table< string, string > attrs
-}
+	global struct GRXStoreOffer
+	{
+		array<int> items
+		array<array<int> > prices
+		table<string, string> attrs
+	}
 #endif // #if SERVER || UI
 
 global struct GRXUserInfo
@@ -331,7 +330,7 @@ global struct GRXUserInfo
 	int queryState
 	int querySeqNum
 
-	array< int > balances
+	array<int> balances
 
 	int marketplaceEdition
 
@@ -357,11 +356,11 @@ global struct LevelTransitionStruct
 
 	int startPointIndex
 
-	int[3] ints
+	int[ 3 ] ints
 
-	int[2] pilot_mainWeapons = [-1,-1]
-	int[2] pilot_offhandWeapons = [-1,-1]
-	int ornull[2] pilot_weaponMods = [null,null]
+	int[ 2 ] pilot_mainWeapons = [ -1, -1 ]
+	int[ 2 ] pilot_offhandWeapons = [ -1, -1 ]
+	int ornull[ 2 ] pilot_weaponMods = [ null, null ]
 	int pilot_ordnanceAmmo = -1
 
 	int titan_mainWeapon = -1
@@ -465,9 +464,9 @@ global struct ModInventoryItem
 
 global struct OpticAppearanceOverride
 {
-	array<string>	bodygroupNames
-	array<int>		bodygroupValues
-	array<string>	uiDataNames
+	array<string> bodygroupNames
+	array<int> bodygroupValues
+	array<string> uiDataNames
 }
 
 global struct ConsumableInventoryItem
@@ -486,9 +485,9 @@ global struct PingCollection
 
 global struct HudInputContext
 {
-	bool functionref(int) keyInputCallback
-	bool functionref(float, float) viewInputCallback
-	bool functionref(float, float) moveInputCallback
+	bool functionref( int ) keyInputCallback
+	bool functionref( float, float ) viewInputCallback
+	bool functionref( float, float ) moveInputCallback
 	int hudInputFlags
 }
 
@@ -505,33 +504,33 @@ global struct SmartAmmoTarget
 
 global struct StaticPropRui
 {
-	//------------------------------
+	// ------------------------------
 	// These values are ignored by RuiCreateOnStaticProp. They are given to ClientCodeCallback_OnEnumStaticPropRui to be informative.
 	//
 	// If you create a StaticPropRui struct from scratch to pass to RuiCreateOnStaticProp, you can leave these blank.
 
-	string scriptName           // "script_name" in LevelEd.
-	string mockupName           // Name of the mockup material in Maya.
-	string modelName            // Name of the model.
-	vector spawnOrigin			// World coordinates of the model's origin when spawned. Parented static props can move away from here.
-	vector spawnMins			// Minimum world coordinates of the model's bounding box when spawned. This can be wrong for parented static props once the level starts.
-	vector spawnMaxs			// Maximum world coordinates of the model's bounding box when spawned. This can be wrong for parented static props once the level starts.
+	string scriptName // "script_name" in LevelEd.
+	string mockupName // Name of the mockup material in Maya.
+	string modelName // Name of the model.
+	vector spawnOrigin // World coordinates of the model's origin when spawned. Parented static props can move away from here.
+	vector spawnMins // Minimum world coordinates of the model's bounding box when spawned. This can be wrong for parented static props once the level starts.
+	vector spawnMaxs // Maximum world coordinates of the model's bounding box when spawned. This can be wrong for parented static props once the level starts.
 
 	vector spawnForward
 	vector spawnRight
 	vector spawnUp
 
-	//------------------------------
+	// ------------------------------
 	// These values are used by RuiCreateOnStaticProp to create a RUI on a static prop.
 	// They are initialized to default values in ClientCodeCallback_OnEnumStaticPropRui.
 	// You can change them to customize behavior.
 	//
 	// If you create a StaticPropRui struct from scratch to pass to RuiCreateOnStaticProp, you must initialize "ruiName", but "args" can be left empty.
 
-	asset ruiName               //
-	table<string, string> args  //
+	asset ruiName //
+	table<string, string> args //
 
-	//------------------------------
+	// ------------------------------
 	// This magic number is how code knows which prop and RUI mesh to use for the topology. Do not remember this across levels, and do not modify it.
 	// If you want to remember a RUI mesh on a static prop at startup so that you can create a RUI on it later, this is all you have to remember.
 	//
@@ -585,9 +584,9 @@ global struct NavMesh_FindMeshPath_Result
 
 global typedef SettingsAssetGUID int
 
-//-----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // General
-//-----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 
 void function printl( var text )
 {
@@ -596,10 +595,10 @@ void function printl( var text )
 
 void function CodeCallback_Precompile()
 {
-#if DEVELOPER
-	// save the const table for later printing when documenting code consts
-	//if ( Dev_CommandLineHasParm( "-scriptdocs" ) )
+	#if DEVELOPER
+		// save the const table for later printing when documenting code consts
+		// if ( Dev_CommandLineHasParm( "-scriptdocs" ) )
 		getroottable().originalConstTable <- clone getconsttable()
-#endif
+	#endif
 }
 

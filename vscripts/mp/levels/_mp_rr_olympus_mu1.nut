@@ -1,12 +1,13 @@
 global function CodeCallback_MapInit
 
 #if DEVELOPER
-global function DEV_AdScreenToggle
-global function DEV_KoScreenToggle
-global function DEV_StartNodesLinksShow
+	global function DEV_AdScreenToggle
+	global function DEV_KoScreenToggle
+	global function DEV_StartNodesLinksShow
 #endif
 
-struct {
+struct
+{
 	entity adScreenEnt
 	entity koScreenEnt
 	array<entity> racks
@@ -21,15 +22,15 @@ void function CodeCallback_MapInit()
 	Olympus_MapInit_Common()
 	SURVIVAL_SetPlaneHeight( 12500 )
 	SURVIVAL_SetAirburstHeight( 9000 )
-	SURVIVAL_SetMapCenter( <-6900, 2940, 0> )
+	SURVIVAL_SetMapCenter( < -6900, 2940, 0 > )
 	// SURVIVAL_SetMapDelta( 50000 )
 
-	if (MapName() == eMaps.mp_rr_olympus_tt )
+	if ( MapName() == eMaps.mp_rr_olympus_tt )
 		MapZones_RegisterDataTable( $"datatable/map_zones/zones_mp_rr_olympus_tt.rpak" )
 	else
 		MapZones_RegisterDataTable( $"datatable/map_zones/zones_mp_rr_olympus.rpak" )
-	
-	//Clean up unused ents
+
+	// Clean up unused ents
 	AddCallback_EntitiesDidLoad( Olympus_OnEntitiesDidLoad )
 	// AddSpawnCallbackEditorClass( "prop_dynamic", "script_loot_marvin", CleanupEnt )
 	// AddSpawnCallbackEditorClass( "prop_dynamic", "script_survival_crafting_workbench_cluster", CleanupEnt )
@@ -37,95 +38,96 @@ void function CodeCallback_MapInit()
 	// AddSpawnCallbackEditorClass( "player_vehicle", "hover_vehicle", CleanupEnt )
 	// AddSpawnCallbackEditorClass( "prop_script", "control_vehicle_summon_platform", CleanupEnt )
 	AddSpawnCallbackEditorClass( "func_brush", "func_brush_arenas_start_zone", CleanupEnt )
-	
+
 	// AddSpawnCallback( "info_spawnpoint_human", InitSpawnpoint )
 	// AddSpawnCallback( "info_spawnpoint_human_start", InitSpawnpoint )
 	// AddSpawnCallback( "info_spawnpoint_titan", InitSpawnpoint )
 	// AddSpawnCallback( "info_spawnpoint_titan_start", InitSpawnpoint )
 	// AddSpawnCallback( "trigger_multiple", InitTriggerMultiple )
-	
+
 	// AddSpawnCallback( "script_ref", InitScriptRef )
 	// AddSpawnCallback( "info_target", InitInfoTarget )
-	
+
 	AddSpawnCallbackEditorClass( "trigger_multiple", "trigger_warp_gate", InitWarpGateTrigger )
 }
 
-void function Olympus_OnEntitiesDidLoad() 
+void function Olympus_OnEntitiesDidLoad()
 {
-	//Adjust props
+	// Adjust props
 	array<entity> props
 	entity first = Entities_FindByClassname( null, "prop_dynamic" )
 
-	while( IsValid( first ) )
+	while ( IsValid( first ) )
 	{
 		props.append( first )
 		first = Entities_FindByClassname( first, "prop_dynamic" )
 	}
 
-	foreach( ent in props )
+	foreach ( ent in props )
 	{
-		if( ent.GetScriptName() == "path_tt_jumbo_screen_ad" )
+		if ( ent.GetScriptName() == "path_tt_jumbo_screen_ad" )
 		{
 			file.adScreenEnt = ent
 			printt( "Saved AD screen ent" )
 		}
-		else if( ent.GetScriptName() == "path_tt_jumbo_screen_ko" )
+		else if ( ent.GetScriptName() == "path_tt_jumbo_screen_ko" )
 		{
 			file.koScreenEnt = ent
 			printt( "Saved KO screen ent" )
-		} else if( ent.GetScriptName() == "ship_vault_corpse" )
+		}
+		else if ( ent.GetScriptName() == "ship_vault_corpse" )
 		{
 			file.vaultKeys.append( ent )
 		}
 
-		if( ent.GetTargetName() == "vehicle_platform" )
+		if ( ent.GetTargetName() == "vehicle_platform" )
 		{
-			//printt( "Removed vehicle platform" )
-			//ent.Destroy()
+			// printt( "Removed vehicle platform" )
+			// ent.Destroy()
 		}
-		
-		if( ent.GetModelName() == $"mdl/industrial/gun_rack_arm_down.rmdl" )
+
+		if ( ent.GetModelName() == $"mdl/industrial/gun_rack_arm_down.rmdl" )
 		{
 			file.racks.append( ent )
 		}
 	}
 
-	if( Gamemode() == eGamemodes.SURVIVAL )
+	if ( Gamemode() == eGamemodes.SURVIVAL )
 	{
 		SpawnWeaponsonRacks()
-		//if (MapName() == eMaps.mp_rr_olympus_mu1 )
-			//SetupKeyForShipVault()
+		// if (MapName() == eMaps.mp_rr_olympus_mu1 )
+		// SetupKeyForShipVault()
 	}
 
-	PrecacheModel( $"mdl/fx/oly_sphere_edges.rmdl" )		
-	PrecacheModel( $"mdl/fx/oly_sphere_inner_LG.rmdl" )		
-	PrecacheModel( $"mdl/fx/oly_sphere_main_LG.rmdl" )		
-	PrecacheModel( $"mdl/fx/oly_sphere_ring_nrg.rmdl" )	
-	PrecacheModel( $"mdl/fx/holo_branthium_crystal.rmdl" )	
+	PrecacheModel( $"mdl/fx/oly_sphere_edges.rmdl" )
+	PrecacheModel( $"mdl/fx/oly_sphere_inner_LG.rmdl" )
+	PrecacheModel( $"mdl/fx/oly_sphere_main_LG.rmdl" )
+	PrecacheModel( $"mdl/fx/oly_sphere_ring_nrg.rmdl" )
+	PrecacheModel( $"mdl/fx/holo_branthium_crystal.rmdl" )
 	PrecacheModel( $"mdl/fx/holo_branthium_structure.rmdl" )
 	PrecacheModel( $"mdl/fx/holo_branthium_01.rmdl" )
 	PrecacheModel( $"mdl/fx/holo_branthium_02.rmdl" )
 	PrecacheModel( $"mdl/fx/holo_branthium_03.rmdl" )
-	
-	entity sphereedge = CreatePropDynamic( $"mdl/fx/oly_sphere_edges.rmdl", <6290.46, 24305.8, -5529.8>, <0, 0, 0> )
-	entity sphereinner = CreatePropDynamic( $"mdl/fx/oly_sphere_inner_LG.rmdl", <6290.46, 24305.8, -5529.8>, <0, 0, 0> )
-	entity spherering = CreatePropDynamic( $"mdl/fx/oly_sphere_ring_nrg.rmdl", <6290.46, 24305.8, -5529.8>, <0, 0, 0> )
-	entity mainlg = CreatePropDynamic( $"mdl/fx/oly_sphere_main_LG.rmdl", <6290.46, 24305.8, -5529.8>, <0, 0, 0> )
-	entity branthium_crystal = CreatePropDynamic( $"mdl/fx/holo_branthium_crystal.rmdl", <-5347.69, -1035.13, -6060.35>, <-90, 0, 90> )
-	entity branthium_structure = CreatePropDynamic( $"mdl/fx/holo_branthium_structure.rmdl", <-5347.69, -1035.13, -6060.35>, <-90, 0, 90> )
-	entity branthium_01 = CreatePropDynamic( $"mdl/fx/holo_branthium_01.rmdl", <-5347.69, -1035.13, -6060.35>, <-90, 0, 90> )
-	entity branthium_02 = CreatePropDynamic( $"mdl/fx/holo_branthium_02.rmdl", <-5347.69, -1035.13, -6060.35>, <-90, 0, 90> )
-	entity branthium_03 = CreatePropDynamic( $"mdl/fx/holo_branthium_03.rmdl", <-5347.69, -1035.13, -6060.35>, <-90, 0, 90> )
 
-	entity branthium_crystal2 = CreatePropDynamic( $"mdl/fx/holo_branthium_crystal.rmdl", <-5347.72, -1034.98, -5865.16>, <90, 0, -90> )
-	entity branthium_structure2 = CreatePropDynamic( $"mdl/fx/holo_branthium_structure.rmdl", <-5347.72, -1034.98, -5865.16>, <90, 0, -90> )
+	entity sphereedge = CreatePropDynamic( $"mdl/fx/oly_sphere_edges.rmdl", < 6290.46, 24305.8, -5529.8 >, < 0, 0, 0 > )
+	entity sphereinner = CreatePropDynamic( $"mdl/fx/oly_sphere_inner_LG.rmdl", < 6290.46, 24305.8, -5529.8 >, < 0, 0, 0 > )
+	entity spherering = CreatePropDynamic( $"mdl/fx/oly_sphere_ring_nrg.rmdl", < 6290.46, 24305.8, -5529.8 >, < 0, 0, 0 > )
+	entity mainlg = CreatePropDynamic( $"mdl/fx/oly_sphere_main_LG.rmdl", < 6290.46, 24305.8, -5529.8 >, < 0, 0, 0 > )
+	entity branthium_crystal = CreatePropDynamic( $"mdl/fx/holo_branthium_crystal.rmdl", < -5347.69, -1035.13, -6060.35 >, < -90, 0, 90 > )
+	entity branthium_structure = CreatePropDynamic( $"mdl/fx/holo_branthium_structure.rmdl", < -5347.69, -1035.13, -6060.35 >, < -90, 0, 90 > )
+	entity branthium_01 = CreatePropDynamic( $"mdl/fx/holo_branthium_01.rmdl", < -5347.69, -1035.13, -6060.35 >, < -90, 0, 90 > )
+	entity branthium_02 = CreatePropDynamic( $"mdl/fx/holo_branthium_02.rmdl", < -5347.69, -1035.13, -6060.35 >, < -90, 0, 90 > )
+	entity branthium_03 = CreatePropDynamic( $"mdl/fx/holo_branthium_03.rmdl", < -5347.69, -1035.13, -6060.35 >, < -90, 0, 90 > )
+
+	entity branthium_crystal2 = CreatePropDynamic( $"mdl/fx/holo_branthium_crystal.rmdl", < -5347.72, -1034.98, -5865.16 >, < 90, 0, -90 > )
+	entity branthium_structure2 = CreatePropDynamic( $"mdl/fx/holo_branthium_structure.rmdl", < -5347.72, -1034.98, -5865.16 >, < 90, 0, -90 > )
 }
 
 void function SpawnWeaponsonRacks()
 {
-	array<LootData> allWeapons = SURVIVAL_Loot_GetByType_InLevel( eLootType.MAINWEAPON , 2 )
+	array<LootData> allWeapons = SURVIVAL_Loot_GetByType_InLevel( eLootType.MAINWEAPON, 2 )
 
-	foreach( rack in file.racks )
+	foreach ( rack in file.racks )
 	{
 		SpawnWeaponOnRack( rack, allWeapons.getrandom().ref )
 	}
@@ -134,44 +136,46 @@ void function SpawnWeaponsonRacks()
 void function SetupKeyForShipVault()
 {
 	entity chosenKey = file.vaultKeys.getrandom()
-	foreach( key in file.vaultKeys )
+	foreach ( key in file.vaultKeys )
 	{
-		if( key == chosenKey )
+		if ( key == chosenKey )
 			continue
-		
+
 		key.Destroy()
 	}
-	
+
 	SpawnGenericLoot( "data_knife", chosenKey.GetOrigin(), chosenKey.GetAngles(), 1 )
 	printt( "Spawned key for Ship Bridge Vault at ", chosenKey.GetOrigin() )
 	chosenKey.Destroy()
 }
 
 #if DEVELOPER
-void function DEV_AdScreenToggle( bool toggle )
-{
-	if( toggle )
+	void function DEV_AdScreenToggle( bool toggle )
 	{
-		file.adScreenEnt.Hide()
-	}else
-	{
-		file.adScreenEnt.Show()
+		if ( toggle )
+		{
+			file.adScreenEnt.Hide()
+		}
+		else
+		{
+			file.adScreenEnt.Show()
+		}
 	}
-}
 
-void function DEV_KoScreenToggle( bool toggle )
-{
-	if( toggle )
+	void function DEV_KoScreenToggle( bool toggle )
 	{
-		file.adScreenEnt.Hide()
-	}else
-	{
-		file.adScreenEnt.Show()
+		if ( toggle )
+		{
+			file.adScreenEnt.Hide()
+		}
+		else
+		{
+			file.adScreenEnt.Show()
+		}
 	}
-}
 
 #endif
- 
+
 void function InitSpawnpoint( entity spawn )
 {
 	// #if DEVELOPER
@@ -182,28 +186,32 @@ void function InitSpawnpoint( entity spawn )
 
 void function InitInfoTarget( entity infotarget )
 {
-	if( GetEditorClass( infotarget ) == "info_warp_gate_path_node" || GetEditorClass( infotarget ) == "warp_node_rift_exit" || GetEditorClass( infotarget ) == "oly_pr_warn_fx_ref"  )
+	if (
+		GetEditorClass( infotarget ) == "info_warp_gate_path_node" || GetEditorClass( infotarget ) == "warp_node_rift_exit" ||
+		GetEditorClass( infotarget ) == "oly_pr_warn_fx_ref"
+	)
 	{
-		//screen_flash_on_node && cinematic_path_node
-	
+		// screen_flash_on_node && cinematic_path_node
+
 		InitWarpNode( infotarget )
 		return
 	}
 
-	if( infotarget.GetScriptName() == "apex_screen" )
+	if ( infotarget.GetScriptName() == "apex_screen" )
 		return
 
-	if( GetEditorClass( infotarget ) == "" && infotarget.GetScriptName() == "" && infotarget.GetTargetName() == "" )
+	if ( GetEditorClass( infotarget ) == "" && infotarget.GetScriptName() == "" && infotarget.GetTargetName() == "" )
 	{
 		// printt( "Destroyed useless info target ent leftover" )
 		infotarget.Destroy()
 		return
 	}
 
-	// printt( "Interesting Info target started. Editor: ", GetEditorClass( infotarget ), " ScriptRef: ", infotarget.GetScriptName()," Target: ", infotarget.GetTargetName() )
+	// printt( "Interesting Info target started. Editor: ", GetEditorClass( infotarget ), "
+	// ScriptRef: ", infotarget.GetScriptName()," Target: ", infotarget.GetTargetName() )
 
 	#if DEVELOPER
-	// DebugDrawSphere( infotarget.GetOrigin(), 56, 255, 255, 255, true, 999.0 )
+		// DebugDrawSphere( infotarget.GetOrigin(), 56, 255, 255, 255, true, 999.0 )
 	#endif
 
 	infotarget.Destroy()
@@ -213,24 +221,25 @@ void function InitScriptRef( entity scriptref )
 {
 	array<string> stringCats
 
-	if( GetEditorClass( scriptref ) != "" )
+	if ( GetEditorClass( scriptref ) != "" )
 	{
 		stringCats = split( GetEditorClass( scriptref ), "_" )
-		
-		if( stringCats[1] != "survival" )
+
+		if ( stringCats[ 1 ] != "survival" )
 		{
-			// printt( "Removed Unused Script Ref Ent. Editor: ", GetEditorClass( scriptref ), " ScriptRef: ", scriptref.GetScriptName()," Target: ", scriptref.GetTargetName() )
+			// printt( "Removed Unused Script Ref Ent. Editor: ", GetEditorClass( scriptref ), "
+			// ScriptRef: ", scriptref.GetScriptName()," Target: ", scriptref.GetTargetName() )
 			scriptref.Destroy()
 			return
 		}
 	}
-	
-	if( scriptref.GetScriptName() != "" )
+
+	if ( scriptref.GetScriptName() != "" )
 	{
 		// printt( "Script Ref started. Editor: ", GetEditorClass( scriptref ), " ScriptRef: ", scriptref.GetScriptName()," Target: ", scriptref.GetTargetName() )
 	}
 
-	if( scriptref.GetTargetName() != "" )
+	if ( scriptref.GetTargetName() != "" )
 	{
 		// printt( "Script Ref started. Editor: ", GetEditorClass( scriptref ), " ScriptRef: ", scriptref.GetScriptName()," Target: ", scriptref.GetTargetName() )
 	}
@@ -238,7 +247,10 @@ void function InitScriptRef( entity scriptref )
 
 void function InitTriggerMultiple( entity trigger )
 {
-	if( GetEditorClass( trigger ) == "trigger_skydive" || GetEditorClass( trigger ) == "trigger_pve_zone" || GetEditorClass( trigger ) == "trigger_warp_gate" || trigger.GetScriptName() == "path_tt_ring_trig" )
+	if (
+		GetEditorClass( trigger ) == "trigger_skydive" || GetEditorClass( trigger ) == "trigger_pve_zone" || GetEditorClass( trigger ) == "trigger_warp_gate" ||
+		trigger.GetScriptName() == "path_tt_ring_trig"
+	)
 	{
 		// #if DEVELOPER
 		// DebugDrawSphere( trigger.GetOrigin(), 128, 255, 255, 0, true, 999.0 )
@@ -251,34 +263,34 @@ void function InitTriggerMultiple( entity trigger )
 
 void function CleanupEnt( entity ent )
 {
-	if( !IsValid( ent ) )
+	if ( !IsValid( ent ) )
 		return
 
 	ent.Destroy()
 }
 
-//Warp Tunnels
-// ██     ██  █████  ██████  ██████      ████████ ██    ██ ███    ██ ███    ██ ███████ ██      ███████ 
-// ██     ██ ██   ██ ██   ██ ██   ██        ██    ██    ██ ████   ██ ████   ██ ██      ██      ██      
-// ██  █  ██ ███████ ██████  ██████         ██    ██    ██ ██ ██  ██ ██ ██  ██ █████   ██      ███████ 
-// ██ ███ ██ ██   ██ ██   ██ ██             ██    ██    ██ ██  ██ ██ ██  ██ ██ ██      ██           ██ 
- // ███ ███  ██   ██ ██   ██ ██             ██     ██████  ██   ████ ██   ████ ███████ ███████ ███████
+// Warp Tunnels
+// ██     ██  █████  ██████  ██████      ████████ ██    ██ ███    ██ ███    ██ ███████ ██      ███████
+// ██     ██ ██   ██ ██   ██ ██   ██        ██    ██    ██ ████   ██ ████   ██ ██      ██      ██
+// ██  █  ██ ███████ ██████  ██████         ██    ██    ██ ██ ██  ██ ██ ██  ██ █████   ██      ███████
+// ██ ███ ██ ██   ██ ██   ██ ██             ██    ██    ██ ██  ██ ██ ██  ██ ██ ██      ██           ██
+// ███ ███  ██   ██ ██   ██ ██             ██     ██████  ██   ████ ██   ████ ███████ ███████ ███████
 
 void function InitWarpGateTrigger( entity ent )
 {
-	if( Gamemode() != eGamemodes.SURVIVAL )
+	if ( Gamemode() != eGamemodes.SURVIVAL )
 		return
 
 	WarpTunnel_SetupEnterTrigger( ent )
 
 	ent.e.warpEntrancePath.clear()
 
-	//should_teleport_to_first_node
-	//warp_travel_speed
+	// should_teleport_to_first_node
+	// warp_travel_speed
 
 	ent.e.warpEntrancePath = GenerateWarpBasePathForTrigger( ent )
 	array<vector> portalNodes
-	foreach( node in ent.e.warpEntrancePath )
+	foreach ( node in ent.e.warpEntrancePath )
 	{
 		portalNodes.append( node.GetOrigin() )
 	}
@@ -290,76 +302,77 @@ void function InitWarpGateTrigger( entity ent )
 void function InitWarpNode( entity infotarget )
 {
 	file.nodes.append( infotarget )
-	
+
 	#if DEVELOPER
-	if( infotarget.GetLinkEntArray().len() == 2 )
-	{
-		DebugDrawSphere( infotarget.GetOrigin(), 80, 255, 0, 255, true, 999.0 ) //purple
-		DebugDrawLine( infotarget.GetOrigin(), infotarget.GetLinkEntArray()[0].GetOrigin(), 255, 0, 255, true, 999 )
-		DebugDrawLine( infotarget.GetOrigin(), infotarget.GetLinkEntArray()[1].GetOrigin(), 0, 255, 0, true, 999 )
-	}
-	else if( infotarget.GetLinkEntArray().len() == 1 )
-	{
-		DebugDrawSphere( infotarget.GetOrigin(), 80, 0, 0, 255, true, 999.0 ) //blue
-		foreach( link in infotarget.GetLinkEntArray() )
+		if ( infotarget.GetLinkEntArray().len() == 2 )
 		{
-			DebugDrawLine( infotarget.GetOrigin(), link.GetOrigin(), 0, 0, 255, true, 999 )
+			DebugDrawSphere( infotarget.GetOrigin(), 80, 255, 0, 255, true, 999.0 ) // purple
+			DebugDrawLine( infotarget.GetOrigin(), infotarget.GetLinkEntArray()[ 0 ].GetOrigin(), 255, 0, 255, true, 999 )
+			DebugDrawLine( infotarget.GetOrigin(), infotarget.GetLinkEntArray()[ 1 ].GetOrigin(), 0, 255, 0, true, 999 )
 		}
-	} else if( infotarget.GetLinkEntArray().len() == 0 )
-	{
-		DebugDrawSphere( infotarget.GetOrigin(), 80, 0, 255, 0, true, 999.0 ) //green
-		foreach( link in infotarget.GetLinkEntArray() )
+		else if ( infotarget.GetLinkEntArray().len() == 1 )
 		{
-			DebugDrawLine( infotarget.GetOrigin(), link.GetOrigin(), 0, 255, 0, true, 999 )
+			DebugDrawSphere( infotarget.GetOrigin(), 80, 0, 0, 255, true, 999.0 ) // blue
+			foreach ( link in infotarget.GetLinkEntArray() )
+			{
+				DebugDrawLine( infotarget.GetOrigin(), link.GetOrigin(), 0, 0, 255, true, 999 )
+			}
 		}
-	}
+		else if ( infotarget.GetLinkEntArray().len() == 0 )
+		{
+			DebugDrawSphere( infotarget.GetOrigin(), 80, 0, 255, 0, true, 999.0 ) // green
+			foreach ( link in infotarget.GetLinkEntArray() )
+			{
+				DebugDrawLine( infotarget.GetOrigin(), link.GetOrigin(), 0, 255, 0, true, 999 )
+			}
+		}
 	#endif
 }
 
 #if DEVELOPER
-void function DEV_StartNodesLinksShow()
-{
-	foreach( node in file.nodes )
+	void function DEV_StartNodesLinksShow()
 	{
-		if( node.GetLinkEntArray().len() != 2 )
-			continue
+		foreach ( node in file.nodes )
+		{
+			if ( node.GetLinkEntArray().len() != 2 )
+				continue
 
-		DebugDrawSphere( node.GetOrigin(), 80, 255, 0, 255, true, 3.0 ) //purple
-		
-		printt( "purple:", node.GetLinkEntArray()[0], node.GetLinkEntArray()[0].GetOrigin() )
-		printt( "green:", node.GetLinkEntArray()[1], node.GetLinkEntArray()[1].GetOrigin() )
-		DebugDrawLine( node.GetOrigin(), node.GetLinkEntArray()[0].GetOrigin(), 255, 0, 255, true, 3.0 )
-		DebugDrawLine( node.GetOrigin(), node.GetLinkEntArray()[1].GetOrigin(), 0, 255, 0, true, 3.0 )
+			DebugDrawSphere( node.GetOrigin(), 80, 255, 0, 255, true, 3.0 ) // purple
 
-		wait 3
+			printt( "purple:", node.GetLinkEntArray()[ 0 ], node.GetLinkEntArray()[ 0 ].GetOrigin() )
+			printt( "green:", node.GetLinkEntArray()[ 1 ], node.GetLinkEntArray()[ 1 ].GetOrigin() )
+			DebugDrawLine( node.GetOrigin(), node.GetLinkEntArray()[ 0 ].GetOrigin(), 255, 0, 255, true, 3.0 )
+			DebugDrawLine( node.GetOrigin(), node.GetLinkEntArray()[ 1 ].GetOrigin(), 0, 255, 0, true, 3.0 )
+
+			wait 3
+		}
 	}
-}
 #endif
 
 array<entity> function GenerateWarpBasePathForTrigger( entity ent )
 {
 	array<entity> nodes
 	array<entity> linkedEnts = ent.GetLinkEntArray()
-	
+
 	foreach ( entity link in linkedEnts )
 	{
-		if( GetEditorClass( link ) != "info_warp_gate_path_node" )
+		if ( GetEditorClass( link ) != "info_warp_gate_path_node" )
 			continue
-				
-		if( link.GetLinkEntArray().len() == 0 )
+
+		if ( link.GetLinkEntArray().len() == 0 )
 		{
 			nodes.append( link )
 		}
 	}
-	
+
 	entity nextEnt
 	int type
 	foreach ( entity link in linkedEnts )
 	{
-		if( GetEditorClass( link ) != "info_warp_gate_path_node" )
+		if ( GetEditorClass( link ) != "info_warp_gate_path_node" )
 			continue
-		
-		if( link.GetLinkEntArray().len() == 2 || link.GetLinkEntArray().len() == 1 )
+
+		if ( link.GetLinkEntArray().len() == 2 || link.GetLinkEntArray().len() == 1 )
 		{
 			type = link.GetLinkEntArray().len()
 
@@ -367,59 +380,59 @@ array<entity> function GenerateWarpBasePathForTrigger( entity ent )
 			nodes.append( link )
 		}
 	}
-	
-	if( !IsValid( nextEnt ) )
+
+	if ( !IsValid( nextEnt ) )
 		return []
 
 	int added
 	int runs
 
-	while( true )
+	while ( true )
 	{
 		array<entity> newNodes = nextEnt.GetLinkEntArray()
-		foreach( entity newLink in newNodes )
+		foreach ( entity newLink in newNodes )
 		{
-			if( newLink.GetClassName() != "info_target" && type == 2 && nodes.len() < 5 )
-				continue
-			
-			if( newLink.GetClassName() == "script_ref" )
+			if ( newLink.GetClassName() != "info_target" && type == 2 && nodes.len() < 5 )
 				continue
 
-			if( !nodes.contains( newLink ) && newLink != nextEnt )
+			if ( newLink.GetClassName() == "script_ref" )
+				continue
+
+			if ( !nodes.contains( newLink ) && newLink != nextEnt )
 			{
 				nodes.append( newLink )
 				printt( "added link", newLink, newLink.GetOrigin() )
 				nextEnt = newLink
 				added++
-				
+
 				continue
 			}
 		}
 		runs++
 		// printt( type, runs, added )
-		if( runs != added )
+		if ( runs != added )
 			break
 	}
 
 	// nodes.removebyvalue( nodes[0] ) //Eliminar el nodo verde del comienzo, no es necesario
-	
-	//R5RDEV-1
-	//Eliminar los trigger multiple que se hayan agregado
+
+	// R5RDEV-1
+	// Eliminar los trigger multiple que se hayan agregado
 	// foreach( node in nodes )
 	// {
-		// if( node.GetClassName() != "info_target" )
-		// {
-			// nodes.removebyvalue( node )
-		// }
+	// if( node.GetClassName() != "info_target" )
+	// {
+	// nodes.removebyvalue( node )
 	// }
-	
+	// }
+
 	nodes.remove( 0 )
-	
+
 	int maxIter = nodes.len() - 1
-	
-	for( int i = maxIter; i >= 0; i-- )
+
+	for ( int i = maxIter; i >= 0; i-- )
 	{
-		if( nodes[i].GetClassName() != "info_target" )
+		if ( nodes[ i ].GetClassName() != "info_target" )
 		{
 			nodes.remove( i )
 		}
@@ -428,50 +441,50 @@ array<entity> function GenerateWarpBasePathForTrigger( entity ent )
 	return nodes
 }
 
-array<vector> function GenerateSmoothPathForBasePath( array<vector> path ) 
+array<vector> function GenerateSmoothPathForBasePath( array<vector> path )
 {
 	printt( "generating smooth points for path with len", path.len() )
-	if( path.len() == 0 )
+	if ( path.len() == 0 )
 		return []
 
-    array<vector> smoothPath
+	array<vector> smoothPath
 	array<vector> points = clone path
-	
+
 	int numPoints = 10
 
-	points.insert( 0, points[0] )
-	points.removebyvalue( points[points.len()-1] )
-	if( path.len() == 7 )
-		points.removebyvalue( points[points.len()-1] )
-	points.insert( points.len(), points[points.len()-1] )
+	points.insert( 0, points[ 0 ] )
+	points.removebyvalue( points[ points.len() - 1 ] )
+	if ( path.len() == 7 )
+		points.removebyvalue( points[ points.len() - 1 ] )
+	points.insert( points.len(), points[ points.len() - 1 ] )
 
-    for (int i = 0; i < points.len() - 3; i++)
-    {
-        for (int j = 0; j < numPoints; j++)
-        {
-            float t = float( j ) / float( numPoints )
-            smoothPath.append( CatmullRom( points[i], points[i+1], points[i+2], points[i+3], t) )
-        }
-    }
-    return smoothPath
+	for ( int i = 0; i < points.len() - 3; i++ )
+	{
+		for ( int j = 0; j < numPoints; j++ )
+		{
+			float t = float( j ) / float( numPoints )
+			smoothPath.append( CatmullRom( points[ i ], points[ i + 1 ], points[ i + 2 ], points[ i + 3 ], t ) )
+		}
+	}
+	return smoothPath
 }
 
-vector function CatmullRom( vector p0, vector p1, vector p2, vector p3, float t)
+vector function CatmullRom( vector p0, vector p1, vector p2, vector p3, float t )
 {
-    vector v0 = p1
-    vector v1 = 0.5 * (p2 - p0)
-    vector v2 = p0 - 2.5 * p1 + 2 * p2 - 0.5 * p3
-    vector v3 = 0.5 * (p3 - p0) + 1.5 * (p1 - p2)
+	vector v0 = p1
+	vector v1 = 0.5 * ( p2 - p0 )
+	vector v2 = p0 - 2.5 * p1 + 2 * p2 - 0.5 * p3
+	vector v3 = 0.5 * ( p3 - p0 ) + 1.5 * ( p1 - p2 )
 
-    return v0 + v1 * t + v2 * t * t + v3 * t * t * t;
+	return v0 + v1 * t + v2 * t * t + v3 * t * t * t
 }
 
 void function WarpTunnel_MoveEntAlongPath( entity player, array<entity> entNodes, entity trigger )
 {
-	if( entNodes.len() == 0 )
+	if ( entNodes.len() == 0 )
 		return
 
-	if( player.Player_IsFreefalling() )
+	if ( player.Player_IsFreefalling() )
 	{
 		Signal( player, "PlayerSkyDive" )
 		WaitFrame()
@@ -479,8 +492,8 @@ void function WarpTunnel_MoveEntAlongPath( entity player, array<entity> entNodes
 
 	array<vector> portalNodes
 	array<vector> pathAngles
-	
-	foreach( node in entNodes )
+
+	foreach ( node in entNodes )
 	{
 		portalNodes.append( node.GetOrigin() )
 		pathAngles.append( node.GetAngles() )
@@ -488,32 +501,32 @@ void function WarpTunnel_MoveEntAlongPath( entity player, array<entity> entNodes
 
 	int typeOfTunnel = entNodes.len() == 7 ? 2 : entNodes.len() == 6 ? 2 : 1
 
-	if( typeOfTunnel == 2 )
+	if ( typeOfTunnel == 2 )
 	{
 		portalNodes.clear()
 		portalNodes = clone trigger.e.warpEntranceSmoothedPath
-		portalNodes.append( entNodes[entNodes.len()-1].GetOrigin() )
+		portalNodes.append( entNodes[ entNodes.len() - 1 ].GetOrigin() )
 	}
-	
+
 	#if DEVELOPER
-	foreach( point in trigger.e.warpEntranceSmoothedPath )
-	{
-		DebugDrawSphere( point, 80, 255, 0, 255, true, 999 ) //morado
-	}
+		foreach ( point in trigger.e.warpEntranceSmoothedPath )
+		{
+			DebugDrawSphere( point, 80, 255, 0, 255, true, 999 ) // morado
+		}
 	#endif
 
 	player.EndSignal( "OnDeath" )
-	
+
 	player.Zipline_Stop()
 	player.ClearTraverse()
 	player.SetPredictionEnabled( false )
 	player.FreezeControlsOnServer()
 
-	//Don't re-enable weapons if player is carrying loot.
-	if ( !SURVIVAL_IsPlayerCarryingLoot( player ) && !Bleedout_IsBleedingOut( player )  )
+	// Don't re-enable weapons if player is carrying loot.
+	if ( !SURVIVAL_IsPlayerCarryingLoot( player ) && !Bleedout_IsBleedingOut( player ) )
 		HolsterAndDisableWeapons( player )
 
-	entity mover = CreateScriptMover( portalNodes[0], pathAngles[0] )
+	entity mover = CreateScriptMover( portalNodes[ 0 ], pathAngles[ 0 ] )
 
 	mover.EnableNonPhysicsMoveInterpolation( false ) // works around bug R5DEV-49571
 
@@ -523,8 +536,8 @@ void function WarpTunnel_MoveEntAlongPath( entity player, array<entity> entNodes
 		function() : ( player, mover )
 		{
 			player.ClearParent()
-			player.SetVelocity( <0,0,0> )
-			
+			player.SetVelocity( < 0, 0, 0 > )
+
 			StopSoundOnEntity( player, "Wraith_PhaseGate_Travel_1p" )
 			StopSoundOnEntity( player, "Wraith_PhaseGate_Travel_3p" )
 
@@ -532,12 +545,11 @@ void function WarpTunnel_MoveEntAlongPath( entity player, array<entity> entNodes
 				mover.Destroy()
 
 			player.UnfreezeControlsOnServer()
-			
 
-			thread function () : ( player )
+			thread function() : ( player )
 			{
 				wait 2
-				
+
 				if ( IsValid( player ) )
 				{
 					CancelPhaseShift( player )
@@ -565,36 +577,36 @@ void function WarpTunnel_MoveEntAlongPath( entity player, array<entity> entNodes
 
 	ViewConeZeroInstant( player )
 
-	vector anglesToUse = GetNextAngleToLookAt(1, 1, portalNodes)
+	vector anglesToUse = GetNextAngleToLookAt( 1, 1, portalNodes )
 
-	player.SetAbsOrigin( portalNodes[0] )
-	player.SetAbsAngles( anglesToUse + <0, -180, 0> )
+	player.SetAbsOrigin( portalNodes[ 0 ] )
+	player.SetAbsAngles( anglesToUse + < 0, -180, 0 > )
 	// player.SetAngles(anglesToUse + <0, -180, 0> )
-	printt( "angles to use: ", anglesToUse, pathAngles[0], anglesToUse + <0, -180, 0>  )
-	mover.SetAbsAngles( anglesToUse + <0, -180, 0> )
+	printt( "angles to use: ", anglesToUse, pathAngles[ 0 ], anglesToUse + < 0, -180, 0 > )
+	mover.SetAbsAngles( anglesToUse + < 0, -180, 0 > )
 
-	thread function () : ( mover, pathAngles, player, portalNodes, anglesToUse)
+	thread function() : ( mover, pathAngles, player, portalNodes, anglesToUse )
 	{
 		WaitFrame()
-	
-		if( !IsValid( player ) || !IsAlive( player ) || !player.e.isInPhaseTunnel )
+
+		if ( !IsValid( player ) || !IsAlive( player ) || !player.e.isInPhaseTunnel )
 			return
 
-		player.SetAbsOrigin( portalNodes[0] )
-		player.SetAbsAngles( anglesToUse + <0, -180, 0> )
+		player.SetAbsOrigin( portalNodes[ 0 ] )
+		player.SetAbsAngles( anglesToUse + < 0, -180, 0 > )
 		// player.SetAngles(anglesToUse + <0, -180, 0> )
-		printt( "angles to use: ", anglesToUse, pathAngles[0], anglesToUse + <0, -180, 0>  )
+		printt( "angles to use: ", anglesToUse, pathAngles[ 0 ], anglesToUse + < 0, -180, 0 > )
 		// mover.SetAbsAngles( anglesToUse + <0, -180, 0> )
 	}()
 
-	player.SetParent( mover, "REF", true )	
-	
-	//Play Warp Screen Flash
+	player.SetParent( mover, "REF", true )
+
+	// Play Warp Screen Flash
 	entity fx = PlayFXOnEntity( $"P_wrth_tt_portal_screen_flash", player )
 
 	float travelSpeed = 3500
-	
-	if( trigger.HasKey( "warp_travel_speed" ) )
+
+	if ( trigger.HasKey( "warp_travel_speed" ) )
 		travelSpeed = expect string( trigger.kv.warp_travel_speed ).tofloat()
 
 	float phaseTime
@@ -602,29 +614,29 @@ void function WarpTunnel_MoveEntAlongPath( entity player, array<entity> entNodes
 	float startTime = Time()
 	float elapsedTime
 
-	//Phase Shift Player
+	// Phase Shift Player
 	PhaseShift( player, 0.0, 999, eShiftStyle.Gate )
-	
+
 	int actualmovements
 
-	foreach( int i, node in portalNodes )
+	foreach ( int i, node in portalNodes )
 	{
-		if( i == 0 || i == 4 && typeOfTunnel == 1 )
+		if ( i == 0 || i == 4 && typeOfTunnel == 1 )
 		{
 			continue
 		}
 
-		if( i == 3 && typeOfTunnel == 1 )
+		if ( i == 3 && typeOfTunnel == 1 )
 		{
 			continue
 		}
 
-		if( node == portalNodes[portalNodes.len()-2] )
+		if ( node == portalNodes[ portalNodes.len() - 2 ] )
 		{
 			continue
 		}
 
-		if( i == portalNodes.len()-1 )
+		if ( i == portalNodes.len() - 1 )
 		{
 			break
 		}
@@ -632,24 +644,24 @@ void function WarpTunnel_MoveEntAlongPath( entity player, array<entity> entNodes
 		actualmovements++
 	}
 
-	foreach( int i, node in portalNodes )
+	foreach ( int i, node in portalNodes )
 	{
-		anglesToUse = GetNextAngleToLookAt(i, 1, portalNodes)
+		anglesToUse = GetNextAngleToLookAt( i, 1, portalNodes )
 
 		elapsedTime = Time() - startTime
 
-		if( i == 0 || i == 4 && typeOfTunnel == 1 )
+		if ( i == 0 || i == 4 && typeOfTunnel == 1 )
 		{
 			// mover.SetAngles( anglesToUse )
 			// player.SetAbsAngles( anglesToUse )
-			
+
 			// mover.NonPhysicsRotateTo( anglesToUse + <0, -180, 0>, 0.01, 0, 0 )
 			// mover.SetOrigin( portalNodes[ i + 1 ] )
 			// mover.SetAngles( pathAngles[ i + 1 ] )
 			continue
 		}
 
-		if( i == 3 && typeOfTunnel == 1 )
+		if ( i == 3 && typeOfTunnel == 1 )
 		{
 			entity fx2 = PlayFXOnEntity( $"P_wrth_tt_portal_screen_flash", player )
 			mover.SetOrigin( portalNodes[ i + 1 ] )
@@ -658,65 +670,65 @@ void function WarpTunnel_MoveEntAlongPath( entity player, array<entity> entNodes
 			continue
 		}
 
-		if( node == portalNodes[portalNodes.len()-2] && entNodes.len() != 6 )
+		if ( node == portalNodes[ portalNodes.len() - 2 ] && entNodes.len() != 6 )
 		{
 			printt( "flashing screen" )
 			entity fx2 = PlayFXOnEntity( $"P_wrth_tt_portal_screen_flash", player )
 			continue
 		}
 
-		if( i == portalNodes.len()-1 )
+		if ( i == portalNodes.len() - 1 )
 		{
 			player.ClearParent()
-			player.SetVelocity(<0,0,0>)
+			player.SetVelocity( < 0, 0, 0 > )
 			player.SetAbsOrigin( node )
 
 			WaitFrame()
-			player.SetAbsAngles( pathAngles[ pathAngles.len()-1 ] )
+			player.SetAbsAngles( pathAngles[ pathAngles.len() - 1 ] )
 			break
 		}
 
 		distanceToNextNode = Distance( mover.GetOrigin(), node )
-		
+
 		float distanceToFinalNode = 0
-		for( int j = i ; j < portalNodes.len()-2; j++)
+		for ( int j = i; j < portalNodes.len() - 2; j++ )
 		{
-			if( i == 3 && typeOfTunnel == 1 )
+			if ( i == 3 && typeOfTunnel == 1 )
 				continue
 
-			distanceToFinalNode += Distance( portalNodes[j - 1], portalNodes[j] )
+			distanceToFinalNode += Distance( portalNodes[ j - 1 ], portalNodes[ j ] )
 		}
 
 		phaseTime = distanceToNextNode / travelSpeed // :)
-	
+
 		// printt( "travelling to warp node - Elapsed time: ", elapsedTime)// , "Total movements", actualmovements, phaseTime )
 		// printt( "distanceToNextNode: ", distanceToNextNode, "- distanceToFinalNode ", distanceToFinalNode )
 
 		mover.NonPhysicsMoveTo( node, phaseTime, 0, 0 )
-		mover.NonPhysicsRotateTo( anglesToUse + <0, -180, 0>, phaseTime, 0, 0 )
+		mover.NonPhysicsRotateTo( anglesToUse + < 0, -180, 0 >, phaseTime, 0, 0 )
 		wait phaseTime - 0.055
 	}
-	
+
 	#if DEVELOPER
-		printt( "travel finished in ", elapsedTime, "s.")
+		printt( "travel finished in ", elapsedTime, "s." )
 	#endif
 }
 
-vector function GetNextAngleToLookAt( int currentIndex, int step, array< vector > pathNodeDataArray )
+vector function GetNextAngleToLookAt( int currentIndex, int step, array<vector> pathNodeDataArray )
 {
 	int lookAhead = 2
 	int total = 1
-	vector startPosition = pathNodeDataArray[currentIndex]
+	vector startPosition = pathNodeDataArray[ currentIndex ]
 	int nextIndex = currentIndex - step
 
 	if ( nextIndex < 0 )
-		return <0,0,0>
+		return < 0, 0, 0 >
 
 	vector nextPosition = startPosition
 
 	while ( nextIndex >= 0 && lookAhead > 0 )
 	{
-		nextPosition = nextPosition + pathNodeDataArray[nextIndex]
+		nextPosition = nextPosition + pathNodeDataArray[ nextIndex ]
 
 		lookAhead--
 		total++
@@ -736,7 +748,7 @@ void function WarpTunnel_SetupEnterTrigger( entity trigger )
 
 void function WarpTunnel_OnStartTouch( entity trigger, entity player, entity caller, var value )
 {
-	if( player.IsPhaseShifted() || player.e.isInPhaseTunnel )
+	if ( player.IsPhaseShifted() || player.e.isInPhaseTunnel )
 		return
 
 	#if DEVELOPER

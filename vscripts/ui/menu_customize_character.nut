@@ -44,12 +44,10 @@ void function InitCustomizeCharacterMenu( var newMenuArg )
 	AddMenuEventHandler( menu, eUIEvent.MENU_NAVIGATE_BACK, CustomizeCharacterMenu_OnNavigateBack )
 }
 
-
 void function CustomizeCharacterMenu_SetCharacter( ItemFlavor character )
 {
 	file.characterOrNull = character
 }
-
 
 void function CustomizeCharacterMenu_OnOpen()
 {
@@ -71,16 +69,14 @@ void function CustomizeCharacterMenu_OnOpen()
 		TabData tabData = GetTabDataForPanel( file.menu )
 		ActivateTab( tabData, 0 )
 	}
-	//else
-	//	ActivateTab( file.menu, GetMenuActiveTabIndex( file.menu ) )
+	// else
+	// 	ActivateTab( file.menu, GetMenuActiveTabIndex( file.menu ) )
 
 	RuiSetString( file.titleRui, "title", Localize( ItemFlavor_GetLongName( character ) ).toupper() )
 	RuiSetGameTime( file.decorationRui, "initTime", Time() )
 
 	RegisterNewnessCallbacks( character )
-
 }
-
 
 void function CustomizeCharacterMenu_OnClose()
 {
@@ -93,26 +89,49 @@ void function CustomizeCharacterMenu_OnClose()
 	RunMenuClientFunction( "ClearAllCharacterPreview" )
 }
 
-
 void function RegisterNewnessCallbacks( ItemFlavor character )
 {
 	string cardPanelString = "CharacterCardsPanelV2"
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterSkinsTab[character], OnNewnessQueryChangedUpdatePanelTab, GetPanel( "CharacterSkinsPanel" ) )
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterCardTab[character], OnNewnessQueryChangedUpdatePanelTab, GetPanel( cardPanelString ) )
-	//Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterQuipsTab[character], OnNewnessQueryChangedUpdatePanelTab, GetPanel( "CharacterQuipsPanel" ) )
-	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterFinishersTab[character], OnNewnessQueryChangedUpdatePanelTab, GetPanel( "CharacterExecutionsPanel" ) )
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterSkinsTab[ character ],
+		OnNewnessQueryChangedUpdatePanelTab,
+		GetPanel( "CharacterSkinsPanel" )
+	)
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterCardTab[ character ],
+		OnNewnessQueryChangedUpdatePanelTab,
+		GetPanel( cardPanelString )
+	)
+	// Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterQuipsTab[character],
+	// OnNewnessQueryChangedUpdatePanelTab, GetPanel( "CharacterQuipsPanel" ) )
+	Newness_AddCallbackAndCallNow_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterFinishersTab[ character ],
+		OnNewnessQueryChangedUpdatePanelTab,
+		GetPanel( "CharacterExecutionsPanel" )
+	)
 }
-
 
 void function DeregisterNewnessCallbacks( ItemFlavor character )
 {
 	string cardPanelString = "CharacterCardsPanelV2"
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterSkinsTab[character], OnNewnessQueryChangedUpdatePanelTab, GetPanel( "CharacterSkinsPanel" ) )
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterCardTab[character], OnNewnessQueryChangedUpdatePanelTab, GetPanel( cardPanelString ) )
-	//Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterQuipsTab[character], OnNewnessQueryChangedUpdatePanelTab, GetPanel( "CharacterQuipsPanel" ) )
-	Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterFinishersTab[character], OnNewnessQueryChangedUpdatePanelTab, GetPanel( "CharacterExecutionsPanel" ) )
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterSkinsTab[ character ],
+		OnNewnessQueryChangedUpdatePanelTab,
+		GetPanel( "CharacterSkinsPanel" )
+	)
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterCardTab[ character ],
+		OnNewnessQueryChangedUpdatePanelTab,
+		GetPanel( cardPanelString )
+	)
+	// Newness_RemoveCallback_OnRerverseQueryUpdated( NEWNESS_QUERIES.CharacterQuipsTab[character],
+	// OnNewnessQueryChangedUpdatePanelTab, GetPanel( "CharacterQuipsPanel" ) )
+	Newness_RemoveCallback_OnRerverseQueryUpdated(
+		NEWNESS_QUERIES.CharacterFinishersTab[ character ],
+		OnNewnessQueryChangedUpdatePanelTab,
+		GetPanel( "CharacterExecutionsPanel" )
+	)
 }
-
 
 void function CustomizeCharacterMenu_OnNavigateBack()
 {
@@ -123,24 +142,21 @@ void function CustomizeCharacterMenu_OnNavigateBack()
 	CloseActiveMenu()
 }
 
-
 void function CustomizeCharacterMenu_PrevButton_OnActivate( var button )
 {
 	SwitchCharacters( PREV )
 }
-
 
 void function CustomizeCharacterMenu_NextButton_OnActivate( var button )
 {
 	SwitchCharacters( NEXT )
 }
 
-
 void function SwitchCharacters( bool direction )
 {
 	Assert( direction == NEXT || direction == PREV )
 	Assert( file.characterOrNull != null )
-	ItemFlavor currentCharacter = expect ItemFlavor(file.characterOrNull)
+	ItemFlavor currentCharacter = expect ItemFlavor( file.characterOrNull )
 	DeregisterNewnessCallbacks( currentCharacter )
 
 	array<ItemFlavor> allCharacters = GetAllCharacters()
@@ -150,16 +166,16 @@ void function SwitchCharacters( bool direction )
 	if ( direction == NEXT )
 	{
 		if ( index + 1 < allCharacters.len() )
-			nextCharacter = allCharacters[index + 1]
+			nextCharacter = allCharacters[ index + 1 ]
 		else
-			nextCharacter = allCharacters[0]
+			nextCharacter = allCharacters[ 0 ]
 	}
 	else
 	{
 		if ( index - 1 >= 0 )
-			nextCharacter = allCharacters[index - 1]
+			nextCharacter = allCharacters[ index - 1 ]
 		else
-			nextCharacter = allCharacters[allCharacters.len() - 1]
+			nextCharacter = allCharacters[ allCharacters.len() - 1 ]
 	}
 
 	RegisterNewnessCallbacks( nextCharacter )
@@ -167,5 +183,4 @@ void function SwitchCharacters( bool direction )
 	SetTopLevelCustomizeContext( nextCharacter )
 	RuiSetString( file.titleRui, "title", Localize( ItemFlavor_GetLongName( nextCharacter ) ).toupper() )
 }
-
 

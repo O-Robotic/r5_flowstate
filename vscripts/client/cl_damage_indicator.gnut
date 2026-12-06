@@ -6,7 +6,7 @@ global function GrenadeArrowThink
 global function RumbleForTitanDamage
 
 global function ServerCallback_PlayerTookDamage
-//global function ClientCodeCallback_OnMissileCreation
+// global function ClientCodeCallback_OnMissileCreation
 global function ClientCodeCallback_CreateGrenadeIndicator
 
 global function ShowGrenadeArrow
@@ -25,37 +25,29 @@ const float DAMAGEHUD_GRENADE_DEBOUNCE_TIME_LOWSPEED_VELOCITYCUTOFF = 500.0
 
 const float GRENADE_INDICATOR_LIMIT = 128.0
 
-
-struct {
+struct
+{
 	array<table> damageArrows
 	int currentDamageArrow = 0
 	int numDamageArrows = 16
 	float damageArrowFadeDuration = 1.0
 	float damageArrowTime = 0.0
-	vector damageArrowAngles = <0,0,0>
-	vector damageArrowPointCenter = <0,0,0>
+	vector damageArrowAngles = < 0, 0, 0 >
+	vector damageArrowPointCenter = < 0, 0, 0 >
 
-	table whizByFX = {
-		small = null,
-		large = null,
-		titan = null,
-	}
+	table whizByFX = { small = null, large = null, titan = null, }
 
 	array<table> arrowIncomingAnims = [
 		{ anim = "damage_incoming_small", duration = 1.5 },
 		{ anim = "damage_incoming", duration = 1.75 },
-		{ anim = "damage_incoming_large", duration = 2.00 },
+		{ anim = "damage_incoming_large", duration = 2.0 }
 	]
 
 	int damageIndicatorCount = 0
 	array<entity> liveGrenadeIndicators
-	
-	array<int> nonIndicatorModes = 
-	[
-		ePlaylists.fs_lgduels_1v1,
-		ePlaylists.fs_vamp_1v1
-	]
-	
+
+	array<int> nonIndicatorModes = [ ePlaylists.fs_lgduels_1v1, ePlaylists.fs_vamp_1v1 ]
+
 	bool bIndicatorsDisabled = false
 } file
 
@@ -69,11 +61,11 @@ void function ClDamageIndicator_Init()
 	PrecacheParticleSystem( $"P_wpn_grenade_frag_icon" )
 	PrecacheParticleSystem( $"P_wpn_grenade_frag_blue_icon" )
 	PrecacheParticleSystem( $"P_wpn_grenade_smoke_icon" )
-	
+
 	if ( !IsLobby() )
 		AddCallback_EntitiesDidLoad( InitDamageArrows )
-		
-	if( file.nonIndicatorModes.contains( Playlist() ) )
+
+	if ( file.nonIndicatorModes.contains( Playlist() ) )
 		file.bIndicatorsDisabled = true
 }
 
@@ -86,14 +78,14 @@ string function DevBuildAttackerDesc( entity localViewPlayer, entity ent )
 		return "<self>"
 
 	if ( ent.IsPlayer() )
-		return ("'" + ent.GetPlayerName() + "' " + ent.GetPlayerSettings())
+		return ( "'" + ent.GetPlayerName() + "' " + ent.GetPlayerSettings() )
 
 	entity bossPlayer = ent.GetBossPlayer()
-	string ownerString = ((bossPlayer != null) ? (bossPlayer.GetPlayerName() + "'s ") : "")
+	string ownerString = ( ( bossPlayer != null ) ? ( bossPlayer.GetPlayerName() + "'s " ) : "" )
 
 	var classname = ent.GetNetworkedClassName()
-	string debugName = (classname != null) ? expect string( classname ) : ent.GetCodeClassName()
-	return (ownerString + debugName)
+	string debugName = ( classname != null ) ? expect string( classname ) : ent.GetCodeClassName()
+	return ( ownerString + debugName )
 }
 
 void function DebugTookDamagePrint( entity localViewPlayer, entity attacker, float damage, int damageSourceId, bool isHeadShot, bool isKillShot, bool isCritical )
@@ -102,12 +94,8 @@ void function DebugTookDamagePrint( entity localViewPlayer, entity attacker, flo
 	string attackerDesc = DevBuildAttackerDesc( localViewPlayer, attacker )
 	string timePrint = format( "%d:%.2f", FrameCount(), PlatformTime() )
 	printt(
-				"{"+timePrint+"} TOOK DAMAGE: " + damage +
-						(isHeadShot ? " (headshot)" : "") +
-						(isCritical ? " (critical)" : "") +
-						(isKillShot ? " (KILLED)" : "") +
-				"   " + attackerDesc +
-				"  w/ " + GetObitFromDamageSourceID( damageSourceId )
+		"{" + timePrint + "} TOOK DAMAGE: " + damage + ( isHeadShot ? " (headshot)" : "" ) + ( isCritical ? " (critical)" : "" ) + ( isKillShot ? " (KILLED)" : "" ) +
+			"   " + attackerDesc + "  w/ " + GetObitFromDamageSourceID( damageSourceId )
 	)
 }
 
@@ -125,7 +113,7 @@ void function PlayVictimHeadshotConfirmation( bool isKillShot )
 
 void function RumbleForPilotDamage( float damageAmount, int damageType, int damageSourceId )
 {
-	bool isDeathField = (damageSourceId == eDamageSourceId.deathField)
+	bool isDeathField = ( damageSourceId == eDamageSourceId.deathField )
 
 	if ( isDeathField )
 	{
@@ -151,7 +139,7 @@ void function RumbleForTitanDamage( float damageAmount )
 
 bool function ShouldShowMeleeFlashForDamage( float damage, int damageType, int damageSourceId )
 {
-	if ( !(damageType & DF_MELEE) )
+	if ( !( damageType & DF_MELEE ) )
 		return false
 
 	if ( damageSourceId == eDamageSourceId.prowler_melee )
@@ -162,7 +150,7 @@ bool function ShouldShowMeleeFlashForDamage( float damage, int damageType, int d
 
 void function DoDamageFlashForDamageRecieved( entity player, float damage, int damageType, int damageSourceId )
 {
-	bool isDeathField = (damageSourceId == eDamageSourceId.deathField)
+	bool isDeathField = ( damageSourceId == eDamageSourceId.deathField )
 
 	if ( isDeathField )
 	{
@@ -177,11 +165,11 @@ void function DoDamageFlashForDamageRecieved( entity player, float damage, int d
 	}
 
 	// Non-regen health:
-	//float healthFrac = (float( player.GetHealth() ) / float( player.GetMaxHealth() ))
-	//float redScale = GraphCapped( healthFrac, 0.0, 1.0, 0.75, 0.4 )
-	//float holdTime = GraphCapped( healthFrac, 0.0, 1.0, 0.25, 0.1 )
-	//float fadeTime = GraphCapped( healthFrac, 0.0, 1.0, 0.5, 0.15 )
-	//ScreenFlash( redScale * 2, 0.5, 0.5, holdTime, fadeTime )
+	// float healthFrac = (float( player.GetHealth() ) / float( player.GetMaxHealth() ))
+	// float redScale = GraphCapped( healthFrac, 0.0, 1.0, 0.75, 0.4 )
+	// float holdTime = GraphCapped( healthFrac, 0.0, 1.0, 0.25, 0.1 )
+	// float fadeTime = GraphCapped( healthFrac, 0.0, 1.0, 0.5, 0.15 )
+	// ScreenFlash( redScale * 2, 0.5, 0.5, holdTime, fadeTime )
 
 	float holdTime = GraphCapped( min( damage / 100.0, 1.0 ), 0.0, 1.0, 0.0, 0.25 )
 	ScreenFlash( 2, 2, 2, holdTime, 0.2 )
@@ -195,26 +183,26 @@ void function ServerCallback_PlayerTookDamage( float damage, vector damageOrigin
 	entity attacker = attackerEHandle != 0 ? GetHeavyWeightEntityFromEncodedEHandle( attackerEHandle ) : null
 	entity localViewPlayer = GetLocalViewPlayer()
 
-	bool isHeadShot = (damageType & DF_HEADSHOT) ? true : false
-	bool isKillShot = (damageType & DF_KILLSHOT) ? true : false
+	bool isHeadShot = ( damageType & DF_HEADSHOT ) ? true : false
+	bool isKillShot = ( damageType & DF_KILLSHOT ) ? true : false
 
 	if ( isHeadShot )
 		PlayVictimHeadshotConfirmation( isKillShot )
 
-	//Jolt view if player is getting meleed
-	//if ( damageSourceId == eDamageSourceId.human_melee )
+	// Jolt view if player is getting meleed
+	// if ( damageSourceId == eDamageSourceId.human_melee )
 	if ( damageType & DF_MELEE )
 	{
 		vector joltDir = Normalize( localViewPlayer.CameraPosition() - damageOrigin )
-		localViewPlayer.CockpitJolt( joltDir * 100.0,  0.25 )
+		localViewPlayer.CockpitJolt( joltDir * 100.0, 0.25 )
 
-		//clear melee assist when you get meleed
+		// clear melee assist when you get meleed
 		localViewPlayer.Lunge_ClearTarget()
 	}
 
 	if ( DebugVictimClientDamageFeedbackIsEnabled() && !IsWatchingReplay() )
 	{
-		bool isCritical = (damageType & DF_CRITICAL) ? true : false
+		bool isCritical = ( damageType & DF_CRITICAL ) ? true : false
 		DebugTookDamagePrint( localViewPlayer, attacker, damage, damageSourceId, isHeadShot, isKillShot, isCritical )
 	}
 
@@ -229,12 +217,13 @@ void function ServerCallback_PlayerTookDamage( float damage, vector damageOrigin
 		case eDamageSourceId.deathField: // Circle damage
 			EmitSoundOnEntity( localViewPlayer, "Survival_Circle_ElectricalDamage_1P" )
 			break
+
 		case eDamageSourceId.burn:
 			EmitSoundOnEntity( localViewPlayer, "flesh_fire_damage_1p" )
 			break
 	}
 
-/*
+	/*
 	if ( GetCurrentPlaylistVarBool( "log_damage_to_obituary", false ) )
 	{
 		string logStr
@@ -272,10 +261,9 @@ void function ClientCodeCallback_CreateGrenadeIndicator( entity missileEnt, stri
 	if ( !IsValid( missileEnt ) )
 		return
 
-	//Called for all projectiles, not just missiles.
+	// Called for all projectiles, not just missiles.
 	TryAddGrenadeIndicator( missileEnt )
 }
-
 
 void function DamageIndicators( vector origin, entity attacker, int damageSourceId )
 {
@@ -310,10 +298,10 @@ void function DamageIndicators( vector origin, entity attacker, int damageSource
 	const int DAMAGE_INDICATOR_STYLE_2D_ONLY = 0
 	const int DAMAGE_INDICATOR_STYLE_BOTH = 1
 	const int DAMAGE_INDICATOR_STYLE_3D_ONLY = 2
-	
-	int styleSetting = (localViewPlayer.IsTitan() ? DAMAGE_INDICATOR_STYLE_2D_ONLY : GetConVarInt( "damage_indicator_style_pilot" ))
-	bool show2DIndicator = (styleSetting == DAMAGE_INDICATOR_STYLE_2D_ONLY || styleSetting == DAMAGE_INDICATOR_STYLE_BOTH)
-	bool show3DIndicator = (styleSetting == DAMAGE_INDICATOR_STYLE_3D_ONLY || styleSetting == DAMAGE_INDICATOR_STYLE_BOTH)
+
+	int styleSetting = ( localViewPlayer.IsTitan() ? DAMAGE_INDICATOR_STYLE_2D_ONLY : GetConVarInt( "damage_indicator_style_pilot" ) )
+	bool show2DIndicator = ( styleSetting == DAMAGE_INDICATOR_STYLE_2D_ONLY || styleSetting == DAMAGE_INDICATOR_STYLE_BOTH )
+	bool show3DIndicator = ( styleSetting == DAMAGE_INDICATOR_STYLE_3D_ONLY || styleSetting == DAMAGE_INDICATOR_STYLE_BOTH )
 
 	if ( show2DIndicator )
 		thread DamageIndicatorRui( origin, arrowType )
@@ -324,9 +312,9 @@ void function DamageIndicators( vector origin, entity attacker, int damageSource
 
 bool function ShouldShowDamageArrows( int damageSourceId )
 {
-	if( file.bIndicatorsDisabled )
+	if ( file.bIndicatorsDisabled )
 		return false
-		
+
 	switch ( damageSourceId )
 	{
 		case eDamageSourceId.outOfBounds:
@@ -350,7 +338,8 @@ void function DamageIndicatorRui( vector damageOrigin, int arrowType )
 	// slop
 	float distance = Length( damageOrigin - GetLocalViewPlayer().CameraPosition() )
 	float randomRange = GraphCapped( distance, 0.0, 2048, 0.0, 256.0 )
-	damageOrigin = <damageOrigin.x + RandomFloatRange( randomRange, -randomRange ), damageOrigin.y + RandomFloatRange( randomRange, -randomRange ), damageOrigin.z>
+	damageOrigin =
+		< damageOrigin.x + RandomFloatRange( randomRange, -randomRange ), damageOrigin.y + RandomFloatRange( randomRange, -randomRange ), damageOrigin.z >
 
 	float startTime = Time()
 
@@ -376,8 +365,8 @@ void function DamageIndicatorRui( vector damageOrigin, int arrowType )
 		vecToDamage.z = 0
 		vecToDamage = Normalize( vecToDamage )
 		RuiSetFloat3( rui, "vecToDamage2D", vecToDamage )
-		RuiSetFloat3( rui, "camVec2D", Normalize( AnglesToForward( <0, GetLocalViewPlayer().CameraAngles().y, 0> ) ) )
-		RuiSetFloat( rui, "sideDot", vecToDamage.Dot( CrossProduct( <0,0,1>, Normalize( AnglesToForward( <0, GetLocalViewPlayer().CameraAngles().y, 0> ) ) ) ) )
+		RuiSetFloat3( rui, "camVec2D", Normalize( AnglesToForward( < 0, GetLocalViewPlayer().CameraAngles().y, 0 > ) ) )
+		RuiSetFloat( rui, "sideDot", vecToDamage.Dot( CrossProduct( < 0, 0, 1 >, Normalize( AnglesToForward( < 0, GetLocalViewPlayer().CameraAngles().y, 0 > ) ) ) ) )
 		WaitFrame()
 	}
 }
@@ -400,37 +389,41 @@ vector function GetRandomOriginWithinBounds( entity ent )
 	vector boundingMins = ent.GetBoundingMins()
 	vector boundingMaxs = ent.GetBoundingMaxs()
 
-	vector randomOffset = <RandomFloatRange( boundingMins.x, boundingMaxs.x ), RandomFloatRange( boundingMins.y, boundingMaxs.y ), RandomFloatRange( boundingMins.z, boundingMaxs.z )>
+	vector randomOffset = <
+		RandomFloatRange( boundingMins.x, boundingMaxs.x ),
+		RandomFloatRange( boundingMins.y, boundingMaxs.y ),
+		RandomFloatRange( boundingMins.z, boundingMaxs.z )
+	>
 
 	return ent.GetOrigin() + randomOffset
 }
 
 void function GrenadeArrowThink( entity player, entity grenade, float damageRadius, float startDelay, bool requireLos, string requiredPlayerState = "any" )
 {
-	EndSignal( grenade, "OnDeath" ) //On death added primarily for frag_drones
+	EndSignal( grenade, "OnDeath" ) // On death added primarily for frag_drones
 	EndSignal( grenade, "OnDestroy" )
 	EndSignal( player, "OnDeath" )
 
 	wait startDelay
 
 	asset grenadeModel = GetIndicatorModel( grenade )
-	vector grenadeOffset = <-5,0,0>
+	vector grenadeOffset = < -5, 0, 0 >
 
-	entity arrow = CreateClientSidePropDynamic( <0,0,0>, <0,0,0>, GRENADE_INDICATOR_ARROW_MODEL )
-	entity mdl = CreateClientSidePropDynamic( <0,0,0>, <0,0,0>, grenadeModel )
-	EndSignal( arrow, "OnDestroy")
+	entity arrow = CreateClientSidePropDynamic( < 0, 0, 0 >, < 0, 0, 0 >, GRENADE_INDICATOR_ARROW_MODEL )
+	entity mdl = CreateClientSidePropDynamic( < 0, 0, 0 >, < 0, 0, 0 >, grenadeModel )
+	EndSignal( arrow, "OnDestroy" )
 
-	if (file.liveGrenadeIndicators.len() + 1 > GRENADE_INDICATOR_LIMIT)
+	if ( file.liveGrenadeIndicators.len() + 1 > GRENADE_INDICATOR_LIMIT )
 		return
 
-	file.liveGrenadeIndicators.append(arrow)
+	file.liveGrenadeIndicators.append( arrow )
 
 	OnThreadEnd(
 		function() : ( arrow, mdl )
 		{
 			if ( IsValid( arrow ) )
 			{
-				file.liveGrenadeIndicators.removebyvalue(arrow)
+				file.liveGrenadeIndicators.removebyvalue( arrow )
 				arrow.Destroy()
 			}
 			if ( IsValid( mdl ) )
@@ -447,7 +440,7 @@ void function GrenadeArrowThink( entity player, entity grenade, float damageRadi
 	EndSignal( cockpit, "OnDestroy" )
 
 	arrow.SetParent( cockpit, "CAMERA_BASE" )
-	arrow.SetAttachOffsetOrigin( <25,0,-4> )
+	arrow.SetAttachOffsetOrigin( < 25, 0, -4 > )
 
 	mdl.SetParent( arrow, "BACK" )
 	mdl.SetAttachOffsetOrigin( grenadeOffset )
@@ -464,12 +457,15 @@ void function GrenadeArrowThink( entity player, entity grenade, float damageRadi
 			case "any":
 				shouldBeVisible = true
 				break
+
 			case "pilot":
 				shouldBeVisible = !player.IsTitan()
 				break
+
 			case "titan":
 				shouldBeVisible = player.IsTitan()
 				break
+
 			default:
 				Assert( false, "Invalid player state! Allower states: 'any' 'pilot' 'titan'" )
 		}
@@ -490,7 +486,13 @@ void function GrenadeArrowThink( entity player, entity grenade, float damageRadi
 				if ( requireLos )
 				{
 					vector traceOffset = GetIndicatorTraceOffset( grenade )
-					TraceResults result = TraceLine( grenade.GetOrigin() + traceOffset, GetRandomOriginWithinBounds( player ), grenade, TRACE_MASK_SHOT, TRACE_COLLISION_GROUP_NONE )
+					TraceResults result = TraceLine(
+						grenade.GetOrigin() + traceOffset,
+						GetRandomOriginWithinBounds( player ),
+						grenade,
+						TRACE_MASK_SHOT,
+						TRACE_COLLISION_GROUP_NONE
+					)
 
 					if ( result.fraction == 1.0 )
 						tracePassed = true
@@ -521,7 +523,7 @@ void function GrenadeArrowThink( entity player, entity grenade, float damageRadi
 			mdl.EnableRenderWithHud()
 
 			vector damageArrowAngles = AnglesInverse( player.EyeAngles() )
-			vector vecToDamage = grenade.GetOrigin() - (player.EyePosition() + (player.GetViewVector() * 20.0))
+			vector vecToDamage = grenade.GetOrigin() - ( player.EyePosition() + ( player.GetViewVector() * 20.0 ) )
 
 			// reparent for embark/disembark
 			if ( arrow.GetParent() == null )
@@ -554,16 +556,14 @@ asset function GetIndicatorModel( entity grenade )
 	}
 	else if ( grenade.GetTargetName() == "creeping_bombardment_projectile" )
 		return GRENADE_INDICATOR_BOMB
-
-    else if ( grenade.GetTargetName() == CARE_PACKAGE_PROXY )
-        return GRENADE_INDICATOR_GENERIC
-	
+	else if ( grenade.GetTargetName() == CARE_PACKAGE_PROXY )
+		return GRENADE_INDICATOR_GENERIC
 	else if ( grenade.GetModelName() == $"mdl/weapons/shuriken/w_shuriken.rmdl" )
 		return GRENADE_INDICATOR_EMP_MODEL
-	
+
 	if ( grenade instanceof C_PlayerWaypoint )
 	{
-		switch( grenade.GetWaypointInt( 0 ) )
+		switch ( grenade.GetWaypointInt( 0 ) )
 		{
 			case eThreatIndicatorID.GRENADE_INDICATOR_FRAG_MODEL:
 				return GRENADE_INDICATOR_FRAG_MODEL
@@ -592,9 +592,9 @@ asset function GetIndicatorModel( entity grenade )
 vector function GetIndicatorTraceOffset( entity grenade )
 {
 	if ( grenade.GetTargetName() == "creeping_bombardment_projectile" )
-		return <0,0,16>
+		return < 0, 0, 16 >
 
-	return <0,0,0>
+	return < 0, 0, 0 >
 }
 
 void function Create_DamageIndicatorHUD()
@@ -611,16 +611,15 @@ void function SCB_AddGrenadeIndicatorForEntity( entity owner, entity ent, float 
 			return
 	#endif
 
-	int team = owner.GetTeam() //may be invalid, confirm
+	int team = owner.GetTeam() // may be invalid, confirm
 	entity player = GetLocalViewPlayer()
 
 	if ( !IsValid( ent ) )
 		return
 
-	if ( IsFriendlyTeam( team, player.GetTeam() ) && (owner != player) )
+	if ( IsFriendlyTeam( team, player.GetTeam() ) && ( owner != player ) )
 		return
-
-	//TryAddGrenadeIndicator( ent ) // TODO: make function handle non-grenade ents
+	// TryAddGrenadeIndicator( ent ) // TODO: make function handle non-grenade ents
 }
 
 void function TryAddGrenadeIndicator( entity grenade )
@@ -653,7 +652,10 @@ void function TryAddGrenadeIndicator( entity grenade )
 	float startDelay = 0.0
 	if ( grenade.GetOwner() == player )
 	{
-		if ( !grenade.GetProjectileWeaponSettingBool( eWeaponVar.projectile_damages_owner ) && !grenade.GetProjectileWeaponSettingBool( eWeaponVar.explosion_damages_owner ) )
+		if (
+			!grenade.GetProjectileWeaponSettingBool( eWeaponVar.projectile_damages_owner ) &&
+			!grenade.GetProjectileWeaponSettingBool( eWeaponVar.explosion_damages_owner )
+		)
 			return
 
 		float relVelocity = Length( grenade.GetVelocity() - player.GetVelocity() )
@@ -669,19 +671,18 @@ void function TryAddGrenadeIndicator( entity grenade )
 
 	float padding = player.IsTitan() ? 204.0 : 65.0
 
-	//AddGrenadeIndicator( grenade, radius + padding, startDelay, false )
+	// AddGrenadeIndicator( grenade, radius + padding, startDelay, false )
 	ShowGrenadeArrow( player, grenade, radius + padding, startDelay )
-
-	//thread ShowRuiGrenadeThreatIndicator( grenade, float( radius ) + padding )
+	// thread ShowRuiGrenadeThreatIndicator( grenade, float( radius ) + padding )
 }
 
 void function ShowRuiGrenadeThreatIndicator( entity grenade, float radius )
 {
 	var rui = RuiCreate( $"ui/grenade_threat_indicator.rpak", clGlobal.topoFullscreenHudPermanent, RUI_DRAW_HUD, 0 )
-	//var rui = CreateCockpitRui( $"ui/grenade_threat_indicator.rpak", 0 )
+	// var rui = CreateCockpitRui( $"ui/grenade_threat_indicator.rpak", 0 )
 	RuiSetGameTime( rui, "startTime", Time() )
 	RuiSetFloat( rui, "damageRadius", radius )
-	//RuiTrackFloat3( rui, "pos", grenade, RUI_TRACK_ABSORIGIN_FOLLOW )`
+	// RuiTrackFloat3( rui, "pos", grenade, RUI_TRACK_ABSORIGIN_FOLLOW )`
 	RuiTrackFloat3( rui, "pos", grenade, RUI_TRACK_POINT_FOLLOW, grenade.LookupAttachment( "BACK" ) )
 
 	OnThreadEnd(
@@ -694,17 +695,15 @@ void function ShowRuiGrenadeThreatIndicator( entity grenade, float radius )
 	grenade.WaitSignal( "OnDestroy" )
 }
 
-
-
 void function InitDamageArrows()
 {
 	for ( int i = 0; i < file.numDamageArrows; i++ )
 	{
 		table arrowData = {
-			grenade = null
-			grenadeRadius = 0.0
-			damageOrigin = <0,0,0>,
-			damageDirection = <0,0,0>,
+			grenade = null,
+			grenadeRadius = 0.0,
+			damageOrigin = < 0, 0, 0 >,
+			damageDirection = < 0, 0, 0 >,
 			endTime = -99.0 + DAMAGEARROW_DURATION,
 			startTime = -99.0,
 			isDying = false,
@@ -714,7 +713,7 @@ void function InitDamageArrows()
 			randomAngle = 0 // Repeated shots from the same attacker randomize the angle of the arrow.
 		}
 
-		entity arrow = CreateClientSidePropDynamic( <0,0,0>, <0,0,0>, DAMAGEARROW_MODEL )
+		entity arrow = CreateClientSidePropDynamic( < 0, 0, 0 >, < 0, 0, 0 >, DAMAGEARROW_MODEL )
 		arrow.SetCanCloak( false )
 		arrow.SetVisibleForLocalPlayer( 0 )
 		arrow.DisableDraw()
@@ -725,11 +724,10 @@ void function InitDamageArrows()
 		file.damageArrows.append( arrowData )
 	}
 
-	entity arrow = CreateClientSidePropDynamic( <0,0,0>, <0,0,0>, DAMAGEARROW_MODEL )
+	entity arrow = CreateClientSidePropDynamic( < 0, 0, 0 >, < 0, 0, 0 >, DAMAGEARROW_MODEL )
 	file.damageArrowFadeDuration = arrow.GetSequenceDuration( DAMAGEARROW_FADEANIM ) // 0.266
 	arrow.Destroy()
 }
-
 
 void function DamageArrow_CockpitInit( entity cockpit )
 {
@@ -742,7 +740,7 @@ void function ShowDamageArrow( entity player, vector damageOrigin, int arrowType
 	if ( file.damageArrows.len() == 0 ) // not yet initialized
 		return
 
-	table arrowData = file.damageArrows[file.currentDamageArrow]
+	table arrowData = file.damageArrows[ file.currentDamageArrow ]
 	entity arrow = expect entity( arrowData.arrow )
 
 	file.currentDamageArrow++
@@ -751,21 +749,21 @@ void function ShowDamageArrow( entity player, vector damageOrigin, int arrowType
 
 	float time = Time()
 
-	if (Flowstate_Is4DMode())
+	if ( Flowstate_Is4DMode() )
 	{
 		vector victimOrigin = player.GetOrigin()
-		
-		int playerDimension = ((victimOrigin.x) > 0 ? 1 : 0)
-		int victimDimension = ((damageOrigin.x) > 0 ? 1 : 0)
-		if (playerDimension != victimDimension)
+
+		int playerDimension = ( ( victimOrigin.x ) > 0 ? 1 : 0 )
+		int victimDimension = ( ( damageOrigin.x ) > 0 ? 1 : 0 )
+		if ( playerDimension != victimDimension )
 		{
-			if (victimDimension == 01)
+			if ( victimDimension == 01 )
 			{
-				damageOrigin -= <30000,0,0>
+				damageOrigin -= < 30000, 0, 0 >
 			}
 			else
 			{
-				damageOrigin += <30000,0,0>
+				damageOrigin += < 30000, 0, 0 >
 			}
 		}
 	}
@@ -776,7 +774,7 @@ void function ShowDamageArrow( entity player, vector damageOrigin, int arrowType
 	arrow.s.arrowData.endTime = time + file.arrowIncomingAnims[ arrowType ].duration
 	arrow.s.arrowData.startTime = time
 	arrow.s.arrowData.isDying = false
-	arrow.s.arrowData.whizby = false	//	hack until we get a new model/shader for the whizby indicator
+	arrow.s.arrowData.whizby = false // 	hack until we get a new model/shader for the whizby indicator
 	arrow.s.arrowData.attacker = attacker
 
 	if ( !arrow.s.arrowData.isVisible )
@@ -795,9 +793,8 @@ void function ShowDamageArrow( entity player, vector damageOrigin, int arrowType
 		arrow.EnableRenderWithHud()
 
 		arrow.SetParent( cockpit, "CAMERA_BASE" )
-		arrow.SetAttachOffsetOrigin( <20,0,-2> )
+		arrow.SetAttachOffsetOrigin( < 20, 0, -2 > )
 	}
-
 
 	PulseDamageArrow( arrow, arrowType )
 	UpdateDamageArrowVars( player )
@@ -827,7 +824,7 @@ void function UpdateDamageArrowAngle( table arrowData )
 
 	float roll = sin( DegToRad( eyeAngles.y - anglesToDamage.y ) )
 
-	arrowData.arrow.SetAttachOffsetAngles( AnglesCompose( file.damageArrowAngles, anglesToDamage ) + <arrowData.randomAngle, 0, roll * 90.0> )
+	arrowData.arrow.SetAttachOffsetAngles( AnglesCompose( file.damageArrowAngles, anglesToDamage ) + < arrowData.randomAngle, 0, roll * 90.0 > )
 	arrowData.damageDirection = Normalize( vecToDamage )
 }
 
@@ -877,7 +874,7 @@ void function UpdateDamageArrows( entity localViewPlayer, entity cockpit )
 					arrowData.endTime = 0.0
 			}
 
-			if ( (file.damageArrowTime >= arrowData.endTime) || inPhaseShift )
+			if ( ( file.damageArrowTime >= arrowData.endTime ) || inPhaseShift )
 			{
 				arrowData.arrow.DisableDraw()
 				arrowData.arrow.ClearParent()
@@ -902,6 +899,6 @@ void function UpdateDamageArrows( entity localViewPlayer, entity cockpit )
 			}
 		}
 
-		wait( 0.0 )
+		wait ( 0.0 )
 	}
 }

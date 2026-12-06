@@ -15,13 +15,13 @@ const bool MINIPROMO_PAGE_FORMAT_OPENPACK = false
 
 struct MiniPromoPageData
 {
-	bool          isValid = false
-	bool          format = MINIPROMO_PAGE_FORMAT_DEFAULT
-	asset         image = $""
-	string		  imageName = ""
-	string        text1 = ""
-	string        text2 = ""
-	string        linkType = ""
+	bool isValid = false
+	bool format = MINIPROMO_PAGE_FORMAT_DEFAULT
+	asset image = $""
+	string imageName = ""
+	string text1 = ""
+	string text2 = ""
+	string linkType = ""
 	array<string> linkData
 }
 
@@ -30,18 +30,16 @@ struct
 	bool grxCallbacksRegistered = false
 
 	array<MiniPromoPageData> allPages
-	int                      activePageIndex = -1
-	var                      button
+	int activePageIndex = -1
+	var button
 
 	table signalDummy
 
-	bool  navInputCallbacksRegistered = false
+	bool navInputCallbacksRegistered = false
 	float stickDeflection = 0
-	int   lastStickState = eStickState.NEUTRAL
-
+	int lastStickState = eStickState.NEUTRAL
 	//
 } file
-
 
 void function InitMiniPromo( var button )
 {
@@ -54,7 +52,6 @@ void function InitMiniPromo( var button )
 	Hud_AddEventHandler( button, UIE_LOSE_FOCUS, MiniPromoButton_OnLoseFocus )
 }
 
-
 void function MiniPromo_Start()
 {
 	//
@@ -64,8 +61,8 @@ void function MiniPromo_Start()
 
 	UpdatePromoData()
 
-	//if ( !IsPromoDataProtocolValid() )
-	//	return
+	// if ( !IsPromoDataProtocolValid() )
+	// 	return
 
 	file.allPages = InitPages()
 
@@ -76,7 +73,6 @@ void function MiniPromo_Start()
 		file.grxCallbacksRegistered = true
 	}
 }
-
 
 void function MiniPromo_Stop()
 {
@@ -92,7 +88,6 @@ void function MiniPromo_Stop()
 	}
 }
 
-
 //
 //
 //
@@ -101,7 +96,6 @@ void function MiniPromo_Stop()
 //
 //
 //
-
 
 void function OnGRXStateChanged()
 {
@@ -126,7 +120,7 @@ void function OnGRXStateChanged()
 			SetPage( file.activePageIndex, true )
 			thread AutoAdvancePages()
 		}
-		else if ( !IsPageValidToShow( file.allPages[file.activePageIndex] ) )
+		else if ( !IsPageValidToShow( file.allPages[ file.activePageIndex ] ) )
 		{
 			ChangePage( MINIPROMO_NAV_RIGHT )
 			thread AutoAdvancePages()
@@ -142,14 +136,12 @@ void function OnGRXStateChanged()
 	}
 }
 
-
 void function MiniPromo_Reset()
 {
 	Signal( uiGlobal.signalDummy, "EndAutoAdvancePages" )
 	file.activePageIndex = -1
 	Hud_Hide( file.button )
 }
-
 
 void function UpdateValidityOfPages( array<MiniPromoPageData> pages )
 {
@@ -171,7 +163,7 @@ void function UpdateValidityOfPages( array<MiniPromoPageData> pages )
 				break
 
 			case "storeskin":
-				ItemFlavor item = GetItemFlavorByHumanReadableRef( page.linkData[0] )
+				ItemFlavor item = GetItemFlavorByHumanReadableRef( page.linkData[ 0 ] )
 				page.isValid = GRX_GetStoreOfferItems().contains( item ) && !GRX_IsItemOwnedByPlayer( item )
 				break
 
@@ -186,7 +178,7 @@ void function UpdateValidityOfPages( array<MiniPromoPageData> pages )
 					themedShopItems = GRX_GetLocationOfferItems( location )
 				}
 
-				ItemFlavor item = GetItemFlavorByHumanReadableRef( page.linkData[0] )
+				ItemFlavor item = GetItemFlavorByHumanReadableRef( page.linkData[ 0 ] )
 				page.isValid = themedShopItems.contains( item ) && !GRX_IsItemOwnedByPlayer( item )
 				break
 
@@ -197,12 +189,10 @@ void function UpdateValidityOfPages( array<MiniPromoPageData> pages )
 	}
 }
 
-
 bool function IsPageValidToShow( MiniPromoPageData page )
 {
 	return page.isValid
 }
-
 
 int function GetValidPageCount()
 {
@@ -217,24 +207,23 @@ int function GetValidPageCount()
 	return validPageCount
 }
 
-
 int function GetActivePageIndexForRui()
 {
 	int index = 0
 
 	for ( int i = 0; i < file.activePageIndex; i++ )
 	{
-		if ( file.allPages[i].isValid )
+		if ( file.allPages[ i ].isValid )
 			index++
 	}
 
 	return index
 }
 
-//<m|ASSET STRING|TEXT 1|TEXT 2|Link Type>
-//Link type can be custom, openpack, or url:linkhere
-//there is also battlepass, storecharacter, storeskin, and themedstoreskin but we wont really use these
-//promos will display in the order you place them here
+// <m|ASSET STRING|TEXT 1|TEXT 2|Link Type>
+// Link type can be custom, openpack, or url:linkhere
+// there is also battlepass, storecharacter, storeskin, and themedstoreskin but we wont really use these
+// promos will display in the order you place them here
 array<string> miniPromosData = [
 	"<m|rui/menu/maps/mp_rr_olympus_big_icon|Welcome to|R5Reloaded|custom>",
 	"<m|rui/menu/maps/mp_rr_canyonlands_mu2_tt_big_icon|Join the Discord|Click me to join|url:https://discord.com/invite/jqMkUdXrBr>",
@@ -243,9 +232,9 @@ array<string> miniPromosData = [
 
 array<MiniPromoPageData> function InitPages()
 {
-	string content = miniPromosData.join("")
+	string content = miniPromosData.join( "" )
 
-	array< array<string> > matches = RegexpFindAll( content, "<m\\|([^>\\|]*)\\|([^>\\|]*)\\|([^>\\|]*)\\|([^>\\|]+)>" )
+	array<array<string> > matches = RegexpFindAll( content, "<m\\|([^>\\|]*)\\|([^>\\|]*)\\|([^>\\|]*)\\|([^>\\|]+)>" )
 	if ( matches.len() > MINIPROMO_MAX_PAGES )
 	{
 		Warning( "Ignoring extra mini promo pages! Found " + matches.len() + " pages and only " + MINIPROMO_MAX_PAGES + " are supported." )
@@ -257,27 +246,27 @@ array<MiniPromoPageData> function InitPages()
 	foreach ( idx, vals in matches )
 	{
 		MiniPromoPageData newPage
-		newPage.imageName = vals[1]
-		newPage.text1 = vals[2]
-		newPage.text2 = vals[3]
+		newPage.imageName = vals[ 1 ]
+		newPage.text1 = vals[ 2 ]
+		newPage.text2 = vals[ 3 ]
 
-		if ( vals[4].slice( 0, 4 ).tolower() == "url:" ) //
+		if ( vals[ 4 ].slice( 0, 4 ).tolower() == "url:" ) //
 		{
 			newPage.linkType = "url"
-			newPage.linkData.append( vals[4].slice( 4, vals[4].len() ) )
+			newPage.linkData.append( vals[ 4 ].slice( 4, vals[ 4 ].len() ) )
 		}
 		else
 		{
-			array<string> linkVals = split( vals[4], ":" )
+			array<string> linkVals = split( vals[ 4 ], ":" )
 			if ( linkVals.len() > 0 )
 			{
-				newPage.linkType = linkVals[0]
+				newPage.linkType = linkVals[ 0 ]
 				linkVals.remove( 0 )
 				newPage.linkData = linkVals
 			}
 		}
 
-		newPage.image = GetPromoImage( newPage.imageName, newPage.linkType != "openpack"  )
+		newPage.image = GetPromoImage( newPage.imageName, newPage.linkType != "openpack" )
 
 		if ( IsLinkFormatValid( newPage.linkType, newPage.linkData ) )
 		{
@@ -286,19 +275,21 @@ array<MiniPromoPageData> function InitPages()
 		}
 		else
 		{
-			Warning( "Ignoring invalid mini promo link format (" + vals[4] + ")!" )
+			Warning( "Ignoring invalid mini promo link format (" + vals[ 4 ] + ")!" )
 		}
 	}
 
 	return pages
 }
 
-
 bool function IsLinkFormatValid( string linkType, array<string> linkData )
 {
 	if ( linkType == "openpack" && linkData.len() == 0 )
 		return true
-	else if ( (linkType == "battlepass" || linkType == "storecharacter" || linkType == "storeskin" || linkType == "themedstoreskin") && linkData.len() == 1 && IsValidItemFlavorHumanReadableRef( linkData[0] ) )
+	else if (
+		( linkType == "battlepass" || linkType == "storecharacter" || linkType == "storeskin" || linkType == "themedstoreskin" ) && linkData.len() == 1 &&
+		IsValidItemFlavorHumanReadableRef( linkData[ 0 ] )
+	)
 		return true
 	else if ( linkType == "url" && linkData.len() == 1 ) //
 		return true
@@ -308,7 +299,6 @@ bool function IsLinkFormatValid( string linkType, array<string> linkData )
 	return false
 }
 
-
 void function AutoAdvancePages()
 {
 	Signal( uiGlobal.signalDummy, "EndAutoAdvancePages" )
@@ -316,7 +306,7 @@ void function AutoAdvancePages()
 
 	while ( true )
 	{
-		float delay = file.allPages[file.activePageIndex].linkType == "openpack" ? MINIPROMO_PAGE_CHANGE_DELAY * 3 : MINIPROMO_PAGE_CHANGE_DELAY
+		float delay = file.allPages[ file.activePageIndex ].linkType == "openpack" ? MINIPROMO_PAGE_CHANGE_DELAY * 3 : MINIPROMO_PAGE_CHANGE_DELAY
 		wait delay
 
 		while ( GetFocus() == file.button )
@@ -326,20 +316,19 @@ void function AutoAdvancePages()
 	}
 }
 
-
 void function ChangePage( bool direction )
 {
 	Assert( direction == MINIPROMO_NAV_LEFT || direction == MINIPROMO_NAV_RIGHT )
 	Assert( file.activePageIndex != -1 )
 
-	int numPages      = file.allPages.len()
+	int numPages = file.allPages.len()
 	int nextPageIndex = file.activePageIndex
 
 	for ( int i = 1; i < numPages; i++ )
 	{
-		int candidatePageIndex          = direction == MINIPROMO_NAV_RIGHT ? (file.activePageIndex + i) % numPages : (file.activePageIndex - i + numPages) % numPages
+		int candidatePageIndex = direction == MINIPROMO_NAV_RIGHT ? ( file.activePageIndex + i ) % numPages : ( file.activePageIndex - i + numPages ) % numPages
 
-		MiniPromoPageData candidatePage = file.allPages[candidatePageIndex]
+		MiniPromoPageData candidatePage = file.allPages[ candidatePageIndex ]
 		if ( IsPageValidToShow( candidatePage ) )
 		{
 			nextPageIndex = candidatePageIndex
@@ -351,7 +340,6 @@ void function ChangePage( bool direction )
 		SetPage( nextPageIndex )
 }
 
-
 void function SetPage( int pageIndex, bool instant = false )
 {
 	var rui = Hud_GetRui( file.button )
@@ -362,11 +350,11 @@ void function SetPage( int pageIndex, bool instant = false )
 	int lastActivePage = file.activePageIndex
 	file.activePageIndex = pageIndex
 
-	MiniPromoPageData lastPage = file.allPages[lastActivePage]
+	MiniPromoPageData lastPage = file.allPages[ lastActivePage ]
 
 	RuiSetImage( rui, "lastImageAsset", lastPage.image )
 
-	if(lastPage.linkType == "openpack")
+	if ( lastPage.linkType == "openpack" )
 	{
 		RuiSetBool( rui, "lastFormat", true )
 		RuiSetString( rui, "lastText1", "APEX PACK SIMULATOR" )
@@ -379,11 +367,11 @@ void function SetPage( int pageIndex, bool instant = false )
 		RuiSetString( rui, "lastText2", lastPage.text2 )
 	}
 
-	MiniPromoPageData page = file.allPages[file.activePageIndex]
+	MiniPromoPageData page = file.allPages[ file.activePageIndex ]
 
 	RuiSetImage( rui, "imageAsset", page.image )
 
-	if(page.linkType == "openpack")
+	if ( page.linkType == "openpack" )
 	{
 		RuiSetBool( rui, "format", true )
 		RuiSetString( rui, "text1", "APEX PACK SIMULATOR" )
@@ -406,20 +394,20 @@ void function SetPage( int pageIndex, bool instant = false )
 		ItemFlavor ornull pack = GetNextLootBox()
 		expect ItemFlavor( pack )
 
-		asset packIcon            = GRXPack_GetOpenButtonIcon( pack )
-		int packRarity            = ItemFlavor_GetQuality( pack )
+		asset packIcon = GRXPack_GetOpenButtonIcon( pack )
+		int packRarity = ItemFlavor_GetQuality( pack )
 		vector ornull customColor = GRXPack_GetCustomColor( pack, 0 )
 
-		vector packColor = <1, 1, 1>
+		vector packColor = < 1, 1, 1 >
 		if ( customColor != null )
 			packColor = expect vector( customColor )
 		else
 			packColor = GetKeyColor( COLORID_TEXT_LOOT_TIER0, packRarity + 1 ) / 255.0
 
-		vector countTextCol              = <255, 78, 29> * 1.0 / 255.0
+		vector countTextCol = < 255, 78, 29 > * 1.0 / 255.0
 		vector ornull customCountTextCol = GRXPack_GetCustomCountTextCol( pack )
 		if ( customCountTextCol != null )
-			countTextCol = expect vector(customCountTextCol)
+			countTextCol = expect vector( customCountTextCol )
 
 		vector rarityColor = GetKeyColor( COLORID_TEXT_LOOT_TIER0, packRarity + 1 ) / 255.0
 
@@ -430,10 +418,9 @@ void function SetPage( int pageIndex, bool instant = false )
 	}
 }
 
-
 void function MiniPromoButton_OnActivate( var button )
 {
-	MiniPromoPageData page = file.allPages[file.activePageIndex]
+	MiniPromoPageData page = file.allPages[ file.activePageIndex ]
 
 	if ( page.linkType == "openpack" )
 	{
@@ -454,7 +441,7 @@ void function MiniPromoButton_OnActivate( var button )
 	}
 	else if ( page.linkType == "storecharacter" )
 	{
-		ItemFlavor character = GetItemFlavorByHumanReadableRef( page.linkData[0] )
+		ItemFlavor character = GetItemFlavorByHumanReadableRef( page.linkData[ 0 ] )
 		if ( GRX_IsItemOwnedByPlayer( character ) )
 			return
 
@@ -463,7 +450,7 @@ void function MiniPromoButton_OnActivate( var button )
 	}
 	else if ( page.linkType == "storeskin" )
 	{
-		ItemFlavor skin = GetItemFlavorByHumanReadableRef( page.linkData[0] )
+		ItemFlavor skin = GetItemFlavorByHumanReadableRef( page.linkData[ 0 ] )
 		if ( GRX_IsItemOwnedByPlayer( skin ) )
 			return
 
@@ -472,7 +459,7 @@ void function MiniPromoButton_OnActivate( var button )
 	}
 	else if ( page.linkType == "themedstoreskin" )
 	{
-		ItemFlavor skin = GetItemFlavorByHumanReadableRef( page.linkData[0] )
+		ItemFlavor skin = GetItemFlavorByHumanReadableRef( page.linkData[ 0 ] )
 		if ( GRX_IsItemOwnedByPlayer( skin ) )
 			return
 
@@ -482,10 +469,9 @@ void function MiniPromoButton_OnActivate( var button )
 	else if ( page.linkType == "url" )
 	{
 		EmitUISound( "UI_Menu_Accept" )
-		LaunchExternalWebBrowser( page.linkData[0], WEBBROWSER_FLAG_NONE )
+		LaunchExternalWebBrowser( page.linkData[ 0 ], WEBBROWSER_FLAG_NONE )
 	}
 }
-
 
 void function MiniPromoButton_OnGetFocus( var button )
 {
@@ -499,7 +485,6 @@ void function MiniPromoButton_OnGetFocus( var button )
 	file.navInputCallbacksRegistered = true
 }
 
-
 void function MiniPromoButton_OnLoseFocus( var button )
 {
 	if ( !file.navInputCallbacksRegistered )
@@ -511,10 +496,9 @@ void function MiniPromoButton_OnLoseFocus( var button )
 	file.navInputCallbacksRegistered = false
 }
 
-
 void function OnStickMoved( ... )
 {
-	float stickDeflection = expect float( vargv[1] )
+	float stickDeflection = expect float( vargv[ 1 ] )
 
 	int stickState = eStickState.NEUTRAL
 	if ( stickDeflection > 0.25 )
@@ -539,7 +523,6 @@ void function OnStickMoved( ... )
 	file.lastStickState = stickState
 }
 
-
 void function ChangePromoPageToLeft()
 {
 	if ( file.activePageIndex == -1 )
@@ -548,7 +531,6 @@ void function ChangePromoPageToLeft()
 	ChangePage( MINIPROMO_NAV_LEFT )
 	thread AutoAdvancePages()
 }
-
 
 void function ChangePromoPageToRight()
 {

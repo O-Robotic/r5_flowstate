@@ -11,42 +11,42 @@ global function ShouldShowObituaryLineForPlayer
 global function Thread_StartFakeObituaries
 global function Flowstate_ForceRemoveAllObituaries
 
-const NUM_OBITUARY_LINES    = 4
-const obituaryTextBoxWidth  = 500
+const NUM_OBITUARY_LINES = 4
+const obituaryTextBoxWidth = 500
 const obituaryTextBoxHeight = 20
 const defaultCharacterWidth = 5
 
 struct ObituaryData
 {
 	float startTime
-	var	rui
+	var rui
 }
 
 struct
 {
-	array<ObituaryData>	obituaryQueue = []
+	array<ObituaryData> obituaryQueue = []
 	bool obituariesEnabled = true
-	int indexOffest      = 0
+	int indexOffest = 0
 	int horizontalOffset = 0
 } file
 
 struct ObitEntityInfo
 {
-	string displayName    = ""
-	vector displayColor   = OBITUARY_COLOR_WEAPON
+	string displayName = ""
+	vector displayColor = OBITUARY_COLOR_WEAPON
 	string petDisplayName = ""
 }
 
 global struct ObitStringData
 {
-	string attackerName            = ""
-	string attackerPetName         = ""
-	string victimName              = ""
-	string victimPetName           = ""
-	string weaponLocalizedName     = ""
+	string attackerName = ""
+	string attackerPetName = ""
+	string victimName = ""
+	string victimPetName = ""
+	string weaponLocalizedName = ""
 	string attackerLocalizedString = "#OBIT_PLAYER_STRING"
-	string victimLocalizedString   = "#OBIT_PLAYER_STRING"
-	string weaponLocalizedString   = "#OBIT_BRACKETED_STRING"
+	string victimLocalizedString = "#OBIT_PLAYER_STRING"
+	string weaponLocalizedString = "#OBIT_BRACKETED_STRING"
 }
 
 void function ClObituary_Init()
@@ -76,19 +76,18 @@ ObitEntityInfo function Obituary_GetEntityInfo( entity ent, int damageSourceId, 
 
 	entity localPlayer = GetLocalClientPlayer()
 
-	info.displayColor = localPlayer.GetTeam() == ent.GetTeam() ? GetPlayerInfoColor( ent ) : <255, 255, 255>//
+	info.displayColor = localPlayer.GetTeam() == ent.GetTeam() ? GetPlayerInfoColor( ent ) : < 255, 255, 255 > //
 
 	return info
 }
-
 
 void function Obituary( entity attacker, string attackerClass, entity victim, int scriptDamageType, int damageSourceId, int obitFlags, bool victimIsOwnedTitan = false, bool forceDisplay = false )
 {
 	if ( GetConVarInt( "hud_setting_showObituary" ) == 0 )
 		return
 
-	bool isHeadShot = (obitFlags & OBIT_FLAG_HEADSHOT) > 0
-	bool isDownShot = (obitFlags & OBIT_FLAG_DOWNED) > 0
+	bool isHeadShot = ( obitFlags & OBIT_FLAG_HEADSHOT ) > 0
+	bool isDownShot = ( obitFlags & OBIT_FLAG_DOWNED ) > 0
 
 	if ( !forceDisplay )
 	{
@@ -112,11 +111,11 @@ void function Obituary( entity attacker, string attackerClass, entity victim, in
 	if ( damageSourceId == eDamageSourceId.round_end )
 		return
 
-	/***************************************************************/
-	/***************************************************************/
-	/***************************************************************/
+	/* ************************************************************* */
+	/* ************************************************************* */
+	/* ************************************************************* */
 
-	bool isRelatedAttacker = (victim.GetTeam() == GetLocalClientPlayer().GetTeam())
+	bool isRelatedAttacker = ( victim.GetTeam() == GetLocalClientPlayer().GetTeam() )
 	ObitEntityInfo attackerInfo = Obituary_GetEntityInfo( attacker, damageSourceId, isRelatedAttacker )
 	ObitEntityInfo victimInfo = Obituary_GetEntityInfo( victim, damageSourceId, false )
 	bool isDeathSuicide = IsSuicide( attacker, victim, damageSourceId )
@@ -137,9 +136,9 @@ void function Obituary( entity attacker, string attackerClass, entity victim, in
 
 	sourceDisplayName = GetObitFromDamageSourceID( damageSourceId )
 
-	/***************************************************************/
-	/***************************************************************/
-	/***************************************************************/
+	/* ************************************************************* */
+	/* ************************************************************* */
+	/* ************************************************************* */
 
 	bool printDebugInfo = false
 	string debugSourceDisplayName = sourceDisplayName
@@ -188,9 +187,9 @@ void function Obituary( entity attacker, string attackerClass, entity victim, in
 		printt( "------------------------------------------" )
 	}
 
-	/***************************************************************/
-	/***************************************************************/
-	/***************************************************************/
+	/* ************************************************************* */
+	/* ************************************************************* */
+	/* ************************************************************* */
 
 	if ( isDeathSuicide )
 	{
@@ -224,10 +223,10 @@ void function Obituary( entity attacker, string attackerClass, entity victim, in
 
 	string localizedObit = Localize( "#OBIT_ENT_WEAPON_ENT", attackerString, Localize( sourceDisplayName ), victimString )
 
-	float backgroundAlpha = (attacker == GetLocalClientPlayer() || victim == GetLocalClientPlayer()) ? 0.5 : 0.0
+	float backgroundAlpha = ( attacker == GetLocalClientPlayer() || victim == GetLocalClientPlayer() ) ? 0.5 : 0.0
 
-	bool shouldShowForVictim = (IsValid( victim ) && victim.IsPlayer() && ShouldShowObituaryLineForPlayer( victim ) )
-	bool shouldShowForAttacker = (IsValid( attacker ) && attacker.IsPlayer() && ShouldShowObituaryLineForPlayer( attacker ) )
+	bool shouldShowForVictim = ( IsValid( victim ) && victim.IsPlayer() && ShouldShowObituaryLineForPlayer( victim ) )
+	bool shouldShowForAttacker = ( IsValid( attacker ) && attacker.IsPlayer() && ShouldShowObituaryLineForPlayer( attacker ) )
 	if ( !shouldShowForVictim && !shouldShowForAttacker )
 		return
 
@@ -238,45 +237,77 @@ void function Obituary( entity attacker, string attackerClass, entity victim, in
 		modifierIcon = $"rui/hud/obituary/obituary_headshot"
 
 	if ( weaponIcon == $"" )
-		Obituary_Print_Localized( localizedObit, attackerInfo.displayColor, victimInfo.displayColor, <255,255,255>, <0, 0, 0>, 0 )
+		Obituary_Print_Localized( localizedObit, attackerInfo.displayColor, victimInfo.displayColor, < 255, 255, 255 >, < 0, 0, 0 >, 0 )
 	else
-		Obituary_Print_PlayerDeath( attackerString, weaponIcon, modifierIcon, victimString, attackerInfo.displayColor, victimInfo.displayColor, <255, 255, 255>, isMainWeapon )
+		Obituary_Print_PlayerDeath(
+			attackerString,
+			weaponIcon,
+			modifierIcon,
+			victimString,
+			attackerInfo.displayColor,
+			victimInfo.displayColor,
+			< 255, 255, 255 >,
+			isMainWeapon
+		)
 
 	if ( GetCurrentPlaylistVarBool( "enabled_killstreak_obituary", false ) )
-		ShowKillStreakObituary(attacker, victim, attackerInfo, victimInfo)
+		ShowKillStreakObituary( attacker, victim, attackerInfo, victimInfo )
 }
 
-void function ShowKillStreakObituary(entity attacker, entity victim, ObitEntityInfo attackerInfo, ObitEntityInfo victimInfo)
+void function ShowKillStreakObituary( entity attacker, entity victim, ObitEntityInfo attackerInfo, ObitEntityInfo victimInfo )
 {
-	//Killstreak
-	if(attacker.IsPlayer() && attackerInfo.displayName != "")
+	// Killstreak
+	if ( attacker.IsPlayer() && attackerInfo.displayName != "" )
 	{
 		attacker.p.killstreak++
 
-		if(attacker.p.killstreak >= 5)
+		if ( attacker.p.killstreak >= 5 )
 			attacker.p.isonkillstreak = true
 
-		if(attacker.p.killstreak == 5 || attacker.p.killstreak == 10 || attacker.p.killstreak == 15 || attacker.p.killstreak == 20 || attacker.p.killstreak == 25 || attacker.p.killstreak == 30|| attacker.p.killstreak == 35|| attacker.p.killstreak == 40|| attacker.p.killstreak == 45|| attacker.p.killstreak == 50)
-			Obituary_Print_Localized( Localize( "#PLAYER_KILLSTREAK", attackerInfo.displayName , attacker.p.killstreak), <255,100,100>, <255,100,100>, <255,255,255>, <0, 0, 0>, 0 )
-	}
-	
-	//Death Check
-	if(victim.p.isonkillstreak)
-	{
-		if(attacker.IsPlayer() && attackerInfo.displayName != "")
-			Obituary_Print_Localized( Localize( "#PLAYER_ENDED_KILLSTREAK", attackerInfo.displayName , victimInfo.displayName), <255,100,100>, <255,100,100>, <255,255,255>, <0, 0, 0>, 0 )
-		else
-			Obituary_Print_Localized( Localize( "#PLAYER_ENDED_OWN_KILLSTREAK", victimInfo.displayName), <255,100,100>, <255,100,100>, <255,255,255>, <0, 0, 0>, 0 )
+		if (
+			attacker.p.killstreak == 5 || attacker.p.killstreak == 10 || attacker.p.killstreak == 15 || attacker.p.killstreak == 20 || attacker.p.killstreak == 25 ||
+			attacker.p.killstreak == 30 || attacker.p.killstreak == 35 || attacker.p.killstreak == 40 || attacker.p.killstreak == 45 || attacker.p.killstreak == 50
+		)
+			Obituary_Print_Localized(
+				Localize( "#PLAYER_KILLSTREAK", attackerInfo.displayName, attacker.p.killstreak ),
+				< 255, 100, 100 >,
+				< 255, 100, 100 >,
+				< 255, 255, 255 >,
+				< 0, 0, 0 >,
+				0
+			)
 	}
 
-	//Reset victim
-	if(victim.IsPlayer() && victimInfo.displayName != "")
+	// Death Check
+	if ( victim.p.isonkillstreak )
+	{
+		if ( attacker.IsPlayer() && attackerInfo.displayName != "" )
+			Obituary_Print_Localized(
+				Localize( "#PLAYER_ENDED_KILLSTREAK", attackerInfo.displayName, victimInfo.displayName ),
+				< 255, 100, 100 >,
+				< 255, 100, 100 >,
+				< 255, 255, 255 >,
+				< 0, 0, 0 >,
+				0
+			)
+		else
+			Obituary_Print_Localized(
+				Localize( "#PLAYER_ENDED_OWN_KILLSTREAK", victimInfo.displayName ),
+				< 255, 100, 100 >,
+				< 255, 100, 100 >,
+				< 255, 255, 255 >,
+				< 0, 0, 0 >,
+				0
+			)
+	}
+
+	// Reset victim
+	if ( victim.IsPlayer() && victimInfo.displayName != "" )
 	{
 		victim.p.killstreak = 0
 		victim.p.isonkillstreak = false
 	}
 }
-
 
 bool function ShouldShowObituaryLineForPlayer( entity player )
 {
@@ -297,8 +328,11 @@ bool function ShouldShowObituaryLineForPlayer( entity player )
 	return true
 }
 
-
-void function Obituary_Print_Localized( string localizedPrint, vector altColor1 = <255,255,255>, vector altColor2 = <255,255,255>, vector altColor3 = <255,255,255>, vector backgroundColor = <255,255,255>, float backgroundAlpha = 0.0 )
+void function Obituary_Print_Localized( string localizedPrint, vector altColor1 = < 255, 255, 255 >, vector altColor2 = < 255, 255, 255 >, vector altColor3 = <
+	255,
+	255,
+	255
+>, vector backgroundColor = < 255, 255, 255 >, float backgroundAlpha = 0.0 )
 {
 	if ( !file.obituariesEnabled )
 		return
@@ -322,8 +356,11 @@ void function Obituary_Print_Localized( string localizedPrint, vector altColor1 
 	UpdateObituaryQueue()
 }
 
-
-void function Obituary_Print_PlayerDeath( string attackerString, asset weaponIcon, asset modifierIcon, string victimString, vector attackerColor = <255,255,255>, vector victimColor = <255,255,255>, vector weaponColor = <255,255,255>, bool tempIsMainWeapon = false )
+void function Obituary_Print_PlayerDeath( string attackerString, asset weaponIcon, asset modifierIcon, string victimString, vector attackerColor = <
+	255,
+	255,
+	255
+>, vector victimColor = < 255, 255, 255 >, vector weaponColor = < 255, 255, 255 >, bool tempIsMainWeapon = false )
 {
 	if ( !file.obituariesEnabled )
 		return
@@ -353,17 +390,16 @@ void function Obituary_Print_PlayerDeath( string attackerString, asset weaponIco
 	UpdateObituaryQueue()
 }
 
-
 void function UpdateObituaryQueue()
 {
 	int EXTRA_OFFSET = 0
 
-	if( Gamemode() == eGamemodes.WINTEREXPRESS )
+	if ( Gamemode() == eGamemodes.WINTEREXPRESS )
 		EXTRA_OFFSET = 4
 
 	for ( int index = file.obituaryQueue.len() - 1; index >= 0; index-- )
 	{
-		ObituaryData obitData = file.obituaryQueue[index]
+		ObituaryData obitData = file.obituaryQueue[ index ]
 
 		if ( Time() - obitData.startTime >= OBITUARY_DURATION || index > 20 )
 		{
@@ -372,8 +408,8 @@ void function UpdateObituaryQueue()
 			continue
 		}
 
-		RuiSetInt( obitData.rui, "offset", (EXTRA_OFFSET + index + file.indexOffest) )
-		RuiSetInt( obitData.rui, "horizontalOffset", file.horizontalOffset  )
+		RuiSetInt( obitData.rui, "offset", ( EXTRA_OFFSET + index + file.indexOffest ) )
+		RuiSetInt( obitData.rui, "horizontalOffset", file.horizontalOffset )
 		RuiSetGameTime( obitData.rui, "updateTime", Time() )
 	}
 }
@@ -382,7 +418,7 @@ void function Flowstate_ForceRemoveAllObituaries()
 {
 	for ( int index = file.obituaryQueue.len() - 1; index >= 0; index-- )
 	{
-		ObituaryData obitData = file.obituaryQueue[index]
+		ObituaryData obitData = file.obituaryQueue[ index ]
 
 		RuiDestroyIfAlive( obitData.rui )
 		file.obituaryQueue.remove( index )
@@ -408,163 +444,163 @@ void function Obituary_SetHorizontalOffset( int offset )
 	UpdateObituaryQueue()
 }
 
-array <string> fakeNames = [
-"PixelPwnz",
-"lOrdMcSnugglepants",
-"NinjaNacho",
-"BubblegumBrawler",
-"SirSassALot",
-"GlitterGunslinger",
-"CaptainCouchPotato",
-"DonutDestroyer",
-"FluffyFury",
-"MasterMemeLord",
-"SparklesMcSnark",
-"ProfessorPwnage",
-"ZombeeZapper",
-"LOLlord",
-"DarkKnightRises",
-"Stormbringer99",
-"ArchonXandros",
-"NovaSparks",
-"ValkyrieVixen",
-"ShadowAssassinX",
-"CelestialCrusader",
-"ThunderboltTitan",
-"FrostbiteFury",
-"InfernoInquisitor",
-"StarlightSentinel",
-"QuantumQuestor",
-"AetheriusAce",
-"EmberEclipse",
-"CosmicCrusader",
-"ByteBandit",
-"PixelPioneer",
-"GameGenie2000",
-"CtrlAltWin",
-"FPS_Fanatic",
-"LagLord99",
-"JoystickJedi",
-"ScreenSavvy",
-"ByteBrawler",
-"PixelPwnzor",
-"TechTitan99",
-"GameGuru2000",
-"CPU_Crusher",
-"RAM_Rampage",
-"GPU_Gladiator",
-"PizzaPwnz",
-"DonutDestroyer",
-"SushiSensei",
-"TacoTerror",
-"CoffeeCrusader",
-"BurgerBaron",
-"FriesFanatic",
-"SodaSlayer",
-"MuffinMaster",
-"IceCreamInquisitor",
-"CandyCaneCrusher",
-"PizzaPartyPete",
-"BagelBrawler",
-"CerealKiller",
-"FruitFury",
-"WolfWarrior99",
-"LionLord2000",
-"TigerTamer99",
-"BearBrawler",
-"EagleEye99",
-"SharkAttack99",
-"DolphinDynamo",
-"ButterflyBrawler",
-"HoneyBadgerHero",
-"KoalaKrusader",
-"PandaPwnz",
-"RaccoonRampage",
-"SnakeSlayer99",
-"TurtleTitan",
-"FalconFury",
-"GuitarGuru99",
-"DJ_Dynamo",
-"RhapsodyRampage",
-"MelodyMaven",
-"HarmonyHero",
-"AriaAce",
-"SymphonySlayer",
-"RiffRampage",
-"BeatBrawler",
-"ChordCrusader",
-"LyricLord",
-"OperaObliterator",
-"JazzJester",
-"FunkFury",
-"ClassicalCrusader",
-"SpartanSlayer",
-"VikingVandal",
-"KnightKrusader",
-"SamuraiSentinel",
-"GladiatorGoliath",
-"PharaohPwnz",
-"ZeusZapper",
-"ThorThunderbolt",
-"OdinObliterator",
-"HerculesHero",
-"ApolloAce",
-"AthenaAssassin",
-"PoseidonPwnz",
-"HadesHavoc",
-"PerseusPwnz",
-"AstroAce",
-"QuantumQuest",
-"NovaNemesis",
-"CosmicCrusader",
-"StellarSlayer",
-"GalacticGoliath",
-"NebulaNemesis",
-"BlackHoleBrawler",
-"GravityGuru",
-"EinsteinEagle",
-"HawkingHero",
-"NewtonNemesis",
-"MarsMarauder",
-"JupiterJuggernaut",
-"SaturnSlayer",
-"SherlockSlayer",
-"BatmanBrawler",
-"SpidermanSentinel",
-"HarryPotterHero",
-"CaptainAmericaCrusader",
-"IronManInquisitor",
-"ThorThunderbolt",
-"DoctorWhoDynamo",
-"SherlockHolmesHero",
-"JamesBondJuggernaut",
-"LukeSkywalkerLegend",
-"HanSoloHero",
-"DarthVaderVandal",
-"YodaYanker",
-"ChewbaccaCrusader",
-"PineapplePwnz",
-"SpaceInvader99",
-"DiscoDynamo",
-"RobotRampage",
-"NinjaNacho",
-"BubblegumBrawler",
-"GlitterGunslinger",
-"SirSassALot",
-"LOLlord",
-"MasterMemeLord",
-"SparklesMcSnark",
-"ProfessorPwnage",
-"ZombeeZapper",
-"FluffyFury",
-"CaptainCouchPotato"
+array<string> fakeNames = [
+	"PixelPwnz",
+	"lOrdMcSnugglepants",
+	"NinjaNacho",
+	"BubblegumBrawler",
+	"SirSassALot",
+	"GlitterGunslinger",
+	"CaptainCouchPotato",
+	"DonutDestroyer",
+	"FluffyFury",
+	"MasterMemeLord",
+	"SparklesMcSnark",
+	"ProfessorPwnage",
+	"ZombeeZapper",
+	"LOLlord",
+	"DarkKnightRises",
+	"Stormbringer99",
+	"ArchonXandros",
+	"NovaSparks",
+	"ValkyrieVixen",
+	"ShadowAssassinX",
+	"CelestialCrusader",
+	"ThunderboltTitan",
+	"FrostbiteFury",
+	"InfernoInquisitor",
+	"StarlightSentinel",
+	"QuantumQuestor",
+	"AetheriusAce",
+	"EmberEclipse",
+	"CosmicCrusader",
+	"ByteBandit",
+	"PixelPioneer",
+	"GameGenie2000",
+	"CtrlAltWin",
+	"FPS_Fanatic",
+	"LagLord99",
+	"JoystickJedi",
+	"ScreenSavvy",
+	"ByteBrawler",
+	"PixelPwnzor",
+	"TechTitan99",
+	"GameGuru2000",
+	"CPU_Crusher",
+	"RAM_Rampage",
+	"GPU_Gladiator",
+	"PizzaPwnz",
+	"DonutDestroyer",
+	"SushiSensei",
+	"TacoTerror",
+	"CoffeeCrusader",
+	"BurgerBaron",
+	"FriesFanatic",
+	"SodaSlayer",
+	"MuffinMaster",
+	"IceCreamInquisitor",
+	"CandyCaneCrusher",
+	"PizzaPartyPete",
+	"BagelBrawler",
+	"CerealKiller",
+	"FruitFury",
+	"WolfWarrior99",
+	"LionLord2000",
+	"TigerTamer99",
+	"BearBrawler",
+	"EagleEye99",
+	"SharkAttack99",
+	"DolphinDynamo",
+	"ButterflyBrawler",
+	"HoneyBadgerHero",
+	"KoalaKrusader",
+	"PandaPwnz",
+	"RaccoonRampage",
+	"SnakeSlayer99",
+	"TurtleTitan",
+	"FalconFury",
+	"GuitarGuru99",
+	"DJ_Dynamo",
+	"RhapsodyRampage",
+	"MelodyMaven",
+	"HarmonyHero",
+	"AriaAce",
+	"SymphonySlayer",
+	"RiffRampage",
+	"BeatBrawler",
+	"ChordCrusader",
+	"LyricLord",
+	"OperaObliterator",
+	"JazzJester",
+	"FunkFury",
+	"ClassicalCrusader",
+	"SpartanSlayer",
+	"VikingVandal",
+	"KnightKrusader",
+	"SamuraiSentinel",
+	"GladiatorGoliath",
+	"PharaohPwnz",
+	"ZeusZapper",
+	"ThorThunderbolt",
+	"OdinObliterator",
+	"HerculesHero",
+	"ApolloAce",
+	"AthenaAssassin",
+	"PoseidonPwnz",
+	"HadesHavoc",
+	"PerseusPwnz",
+	"AstroAce",
+	"QuantumQuest",
+	"NovaNemesis",
+	"CosmicCrusader",
+	"StellarSlayer",
+	"GalacticGoliath",
+	"NebulaNemesis",
+	"BlackHoleBrawler",
+	"GravityGuru",
+	"EinsteinEagle",
+	"HawkingHero",
+	"NewtonNemesis",
+	"MarsMarauder",
+	"JupiterJuggernaut",
+	"SaturnSlayer",
+	"SherlockSlayer",
+	"BatmanBrawler",
+	"SpidermanSentinel",
+	"HarryPotterHero",
+	"CaptainAmericaCrusader",
+	"IronManInquisitor",
+	"ThorThunderbolt",
+	"DoctorWhoDynamo",
+	"SherlockHolmesHero",
+	"JamesBondJuggernaut",
+	"LukeSkywalkerLegend",
+	"HanSoloHero",
+	"DarthVaderVandal",
+	"YodaYanker",
+	"ChewbaccaCrusader",
+	"PineapplePwnz",
+	"SpaceInvader99",
+	"DiscoDynamo",
+	"RobotRampage",
+	"NinjaNacho",
+	"BubblegumBrawler",
+	"GlitterGunslinger",
+	"SirSassALot",
+	"LOLlord",
+	"MasterMemeLord",
+	"SparklesMcSnark",
+	"ProfessorPwnage",
+	"ZombeeZapper",
+	"FluffyFury",
+	"CaptainCouchPotato"
 ]
 
 void function Thread_StartFakeObituaries()
 {
 	EndSignal( GetLocalClientPlayer(), "OnDestroy" )
-	
-	while( true )
+
+	while ( true )
 	{
 		thread BuildFakeObituary()
 		wait RandomIntRangeInclusive( 1, 10 )
@@ -573,12 +609,12 @@ void function Thread_StartFakeObituaries()
 
 void function BuildFakeObituary()
 {
-	if( fakeNames.len() < 2 )
+	if ( fakeNames.len() < 2 )
 		return
 
 	string attacker = fakeNames.getrandom()
 	fakeNames.removebyvalue( attacker )
-	
+
 	string victim = fakeNames.getrandom()
 	fakeNames.removebyvalue( victim )
 	fakeNames.append( attacker )
@@ -589,7 +625,7 @@ void function BuildFakeObituary()
 	ObitEntityInfo victimInfo
 	victimInfo.displayName = victim
 
-	int damageSourceId = RandomIntRangeInclusive( 40, 65 ) //s3 default apex weapons
+	int damageSourceId = RandomIntRangeInclusive( 40, 65 ) // s3 default apex weapons
 
 	bool isMainWeapon = false
 	string damageRef = GetRefFromDamageSourceID( damageSourceId )
@@ -610,13 +646,22 @@ void function BuildFakeObituary()
 
 	if ( CoinFlip() )
 		modifierIcon = $"rui/hud/obituary/obituary_downed"
-	else if( !isMainWeapon )
+	else if ( !isMainWeapon )
 		modifierIcon = $"rui/hud/obituary/obituary_headshot"
 	else
 		modifierIcon = $"rui/hud/obituary/obituary_downed"
 
 	if ( weaponIcon == $"" )
-		Obituary_Print_Localized( localizedObit, attackerInfo.displayColor, victimInfo.displayColor, <255,255,255>, <0, 0, 0>, 0 )
+		Obituary_Print_Localized( localizedObit, attackerInfo.displayColor, victimInfo.displayColor, < 255, 255, 255 >, < 0, 0, 0 >, 0 )
 	else
-		Obituary_Print_PlayerDeath( attackerString, weaponIcon, modifierIcon, victimString, attackerInfo.displayColor, victimInfo.displayColor, <255, 255, 255>, isMainWeapon )
+		Obituary_Print_PlayerDeath(
+			attackerString,
+			weaponIcon,
+			modifierIcon,
+			victimString,
+			attackerInfo.displayColor,
+			victimInfo.displayColor,
+			< 255, 255, 255 >,
+			isMainWeapon
+		)
 }

@@ -4,18 +4,18 @@ global function GamemodeSelectV2_UpdateSelectButton
 global function GamemodeSelectV2_PlayVideo
 global function GamemodeSelectV2_PlaylistIsDefaultSlot
 
-struct {
+struct
+{
 	var menu
 	var closeButton
 	var selectionPanel
 
-	int   videoChannel = -1
+	int videoChannel = -1
 	asset currentVideoAsset = $""
 
-	array<var>         modeSelectButtonList
+	array<var> modeSelectButtonList
 	table<var, string> selectButtonPlaylistNameMap
 } file
-
 
 const int MAX_DISPLAYED_MODES = 5
 
@@ -52,12 +52,10 @@ const table<string, asset> GAMEMODE_BINK_MAP = {
 	worlds_edge_after_dark = $"media/gamemodes/wead.bik",
 }
 
-
 bool function GamemodeSelectV2_IsEnabled()
 {
 	return GetCurrentPlaylistVarBool( "gamemode_select_v2_enable", true )
 }
-
 
 //
 const int DRAW_NONE = 0
@@ -83,17 +81,16 @@ void function GamemodeSelectV2_UpdateSelectButton( var button, string playlistNa
 
 	RuiSetBool( rui, "isLimitedTime", GetPlaylistVarBool( playlistName, "is_limited_time", false ) )
 
-	string imageKey  = GetPlaylistVarString( playlistName, "image", "" )
+	string imageKey = GetPlaylistVarString( playlistName, "image", "" )
 	asset imageAsset = $"white"
 	if ( imageKey != "" )
 	{
 		if ( imageKey in GAMEMODE_IMAGE_MAP )
-			imageAsset = GAMEMODE_IMAGE_MAP[imageKey]
+			imageAsset = GAMEMODE_IMAGE_MAP[ imageKey ]
 		else
 			Warning( "Playlist '%s' has invalid value for 'image': %s", playlistName, imageKey )
 	}
 	RuiSetImage( Hud_GetRui( button ), "modeImage", imageAsset )
-
 
 	bool isPlaylistAvailable = Lobby_IsPlaylistAvailable( playlistName )
 	Hud_SetLocked( button, !isPlaylistAvailable )
@@ -117,18 +114,17 @@ void function GamemodeSelectV2_UpdateSelectButton( var button, string playlistNa
 	}
 	RuiSetInt( rui, "emblemMode", emblemMode )
 
-	file.selectButtonPlaylistNameMap[button] <- playlistName
+	file.selectButtonPlaylistNameMap[ button ] <- playlistName
 }
-
 
 void function GamemodeSelectV2_PlayVideo( var button, string playlistName )
 {
-	string videoKey         = GetPlaylistVarString( playlistName, "video", "" )
+	string videoKey = GetPlaylistVarString( playlistName, "video", "" )
 	asset desiredVideoAsset = $""
 	if ( videoKey != "" )
 	{
 		if ( videoKey in GAMEMODE_BINK_MAP )
-			desiredVideoAsset = GAMEMODE_BINK_MAP[videoKey]
+			desiredVideoAsset = GAMEMODE_BINK_MAP[ videoKey ]
 		else
 			Warning( "Playlist '%s' has invalid value for 'video': %s", playlistName, videoKey )
 	}
@@ -154,30 +150,31 @@ void function GamemodeSelectV2_PlayVideo( var button, string playlistName )
 		thread VideoStopThread( button )
 }
 
-
 void function VideoStopThread( var button )
 {
 	EndSignal( uiGlobal.signalDummy, "GamemodeSelectV2_EndVideoStopThread" )
 
-	OnThreadEnd( function() : ( button ) {
-		if ( IsValid( button ) )
+	OnThreadEnd(
+		function() : ( button )
 		{
-			var rui = Hud_GetRui( button )
-			RuiSetInt( rui, "channel", -1 )
+			if ( IsValid( button ) )
+			{
+				var rui = Hud_GetRui( button )
+				RuiSetInt( rui, "channel", -1 )
+			}
+			if ( file.currentVideoAsset != $"" )
+			{
+				StopVideoOnChannel( file.videoChannel )
+				file.currentVideoAsset = $""
+			}
 		}
-		if ( file.currentVideoAsset != $"" )
-		{
-			StopVideoOnChannel( file.videoChannel )
-			file.currentVideoAsset = $""
-		}
-	} )
+	)
 
 	while ( GetFocus() == button )
 		WaitFrame()
 
 	wait 0.3
 }
-
 
 void function InitGamemodeSelectV2Dialog( var newMenuArg ) //
 {
@@ -214,7 +211,7 @@ const string DEFAULT_PLAYLIST_UI_SLOT_NAME = "regular_1"
 bool function GamemodeSelectV2_PlaylistIsDefaultSlot( string playlist )
 {
 	string uiSlot = GetPlaylistVarString( playlist, "ui_slot", "" )
-	return (uiSlot == DEFAULT_PLAYLIST_UI_SLOT_NAME)
+	return ( uiSlot == DEFAULT_PLAYLIST_UI_SLOT_NAME )
 }
 
 void function OnOpenModeSelectDialog()
@@ -223,13 +220,7 @@ void function OnOpenModeSelectDialog()
 
 	file.selectButtonPlaylistNameMap.clear()
 
-	table<string, string> slotToPlaylistNameMap = {
-		training = "",
-		firing_range = "",
-		regular_1 = "",
-		regular_2 = "",
-		ltm = "",
-	}
+	table<string, string> slotToPlaylistNameMap = { training = "", firing_range = "", regular_1 = "", regular_2 = "", ltm = "", }
 
 	foreach ( string candidatePlaylistName in GetVisiblePlaylistNames() )
 	{
@@ -238,28 +229,28 @@ void function OnOpenModeSelectDialog()
 		{
 			if ( uiSlot in slotToPlaylistNameMap )
 			{
-				if ( slotToPlaylistNameMap[uiSlot] == "" )
-					slotToPlaylistNameMap[uiSlot] = candidatePlaylistName
+				if ( slotToPlaylistNameMap[ uiSlot ] == "" )
+					slotToPlaylistNameMap[ uiSlot ] = candidatePlaylistName
 				else
-					Warning( "Playlist '%s' and '%s' specify the same 'ui_slot': %s", candidatePlaylistName, slotToPlaylistNameMap[uiSlot], uiSlot )
+					Warning( "Playlist '%s' and '%s' specify the same 'ui_slot': %s", candidatePlaylistName, slotToPlaylistNameMap[ uiSlot ], uiSlot )
 			}
 			else
 				Warning( "Playlist '%s' has invalid value for 'ui_slot': %s", candidatePlaylistName, uiSlot )
 		}
 	}
 
-	table<string, var > slotToButtonMap = {
-		training =		Hud_GetChild( file.menu, "GamemodeButton0" ),
-		firing_range =	Hud_GetChild( file.menu, "GamemodeButton1" ),
-		regular_1 =		Hud_GetChild( file.menu, "GamemodeButton2" ),
-		regular_2 =		Hud_GetChild( file.menu, "GamemodeButton3" ),
-		ltm =			Hud_GetChild( file.menu, "GamemodeButton4" ),
+	table<string, var> slotToButtonMap = {
+		training = Hud_GetChild( file.menu, "GamemodeButton0" ),
+		firing_range = Hud_GetChild( file.menu, "GamemodeButton1" ),
+		regular_1 = Hud_GetChild( file.menu, "GamemodeButton2" ),
+		regular_2 = Hud_GetChild( file.menu, "GamemodeButton3" ),
+		ltm = Hud_GetChild( file.menu, "GamemodeButton4" ),
 	}
 
 	int drawWidth = 0
 	foreach ( string slot, var button in slotToButtonMap )
 	{
-		string playlistName = slotToPlaylistNameMap[slot]
+		string playlistName = slotToPlaylistNameMap[ slot ]
 		if ( playlistName == "" )
 		{
 			Hud_Hide( button )
@@ -271,7 +262,7 @@ void function OnOpenModeSelectDialog()
 		Hud_SetX( button, REPLACEHud_GetBasePos( button ).x )
 		Hud_SetWidth( button, Hud_GetBaseWidth( button ) )
 		Hud_Show( button )
-		drawWidth += (REPLACEHud_GetPos( button ).x + Hud_GetWidth( button ))
+		drawWidth += ( REPLACEHud_GetPos( button ).x + Hud_GetWidth( button ) )
 
 		GamemodeSelectV2_UpdateSelectButton( button, playlistName )
 	}
@@ -280,12 +271,11 @@ void function OnOpenModeSelectDialog()
 	float scale = float( GetScreenSize().width ) / 1920.0
 	drawWidth += int( 48 * scale )
 
-	bool hasLimitedMode = (slotToPlaylistNameMap["ltm"] != "")
+	bool hasLimitedMode = ( slotToPlaylistNameMap[ "ltm" ] != "" )
 	RuiSetBool( Hud_GetRui( file.selectionPanel ), "hasLimitedMode", hasLimitedMode )
-	RuiSetFloat( Hud_GetRui( file.selectionPanel ), "drawWidth", (drawWidth / scale) )
+	RuiSetFloat( Hud_GetRui( file.selectionPanel ), "drawWidth", ( drawWidth / scale ) )
 	Hud_SetWidth( file.selectionPanel, drawWidth )
 }
-
 
 void function OnCloseModeSelectDialog()
 {
@@ -298,7 +288,6 @@ void function OnCloseModeSelectDialog()
 	Lobby_OnGamemodeSelectV2Close()
 }
 
-
 void function GamemodeButton_Activate( var button )
 {
 	if ( Hud_IsLocked( button ) )
@@ -307,31 +296,27 @@ void function GamemodeButton_Activate( var button )
 		return
 	}
 
-	string playlistName = file.selectButtonPlaylistNameMap[button]
+	string playlistName = file.selectButtonPlaylistNameMap[ button ]
 	Lobby_SetSelectedPlaylist( playlistName )
 
 	CloseAllDialogs()
 }
 
-
 void function GamemodeButton_OnGetFocus( var button )
 {
 	//
 
-	string playlistName = file.selectButtonPlaylistNameMap[button]
+	string playlistName = file.selectButtonPlaylistNameMap[ button ]
 	GamemodeSelectV2_PlayVideo( button, playlistName )
 }
-
 
 void function GamemodeButton_OnLoseFocus( var button )
 {
 	//
 }
 
-
 void function OnCloseButton_Activate( var button )
 {
 	CloseAllDialogs()
 }
-
 

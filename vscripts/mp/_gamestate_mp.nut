@@ -71,9 +71,8 @@ bool function ShouldRunEvac()
 	return true
 }
 
-void function GiveTitanToPlayer(entity player)
+void function GiveTitanToPlayer( entity player )
 {
-
 }
 
 float function GetTimeLimit_ForGameMode()
@@ -90,10 +89,10 @@ void function SetGameState( int newState )
 	SetServerVar( "gameState", newState )
 
 	#if DEVELOPER
-	printt( "GAME STATE CHANGED TO: ", DEV_GetEnumStringSafe( "eGameState", newState ) ) //debug game state. Cafe
+		printt( "GAME STATE CHANGED TO: ", DEV_GetEnumStringSafe( "eGameState", newState ) ) // debug game state. Cafe
 	#endif
 
-	if( Flag( "EntitiesDidLoad" ) && Gamemode() != eGamemodes.SURVIVAL )
+	if ( Flag( "EntitiesDidLoad" ) && Gamemode() != eGamemodes.SURVIVAL )
 		SetGlobalNetInt( "gameState", newState )
 
 	// added in AddCallback_GameStateEnter
@@ -107,5 +106,4 @@ void function SetGameState( int newState )
 
 void function GameState_EntitiesDidLoad()
 {
-
 }

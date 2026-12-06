@@ -2,12 +2,12 @@ global function PIN_Init
 global function PIN_Customization
 
 #if UI
-global function UICodeCallback_PINEvent
-global function PIN_Shutdown
-global function PIN_PageView
-global function PIN_Message
-global function PIN_Survey
-global function PIN_Settings
+	global function UICodeCallback_PINEvent
+	global function PIN_Shutdown
+	global function PIN_PageView
+	global function PIN_Message
+	global function PIN_Survey
+	global function PIN_Settings
 #endif
 
 struct
@@ -24,37 +24,33 @@ table function PIN_StandardHeader()
 	entity player = GetLocalClientPlayer()
 
 	return {
-		pid				= player.GetPINNucleusPid()
-		pidm			=
-		{
-			nucleus		= player.GetPINNucleusId(),
-			uid			= player.GetPINPlatformId(),
-		},
-		pidt			= "persona",
-		game_type		= "online",
-		mode_type		= "multiplayer",
+		pid = player.GetPINNucleusPid(),
+		pidm = { nucleus = player.GetPINNucleusId(), uid = player.GetPINPlatformId(), },
+		pidt = "persona",
+		game_type = "online",
+		mode_type = "multiplayer",
 		#if CLIENT
-			game_mode	= GAMETYPE,
-			map			= GetMapName(),
+			game_mode = GAMETYPE,
+			map = GetMapName(),
 		#endif
-		plat			= player.GetPlayerPINPlatformName(),
-		title_id		= player.GetPlayerPINTitleId(),
-		sid				= PIN_GetSessionId(),
+		plat = player.GetPlayerPINPlatformName(),
+		title_id = player.GetPlayerPINTitleId(),
+		sid = PIN_GetSessionId(),
 	}
 }
-
 
 void function PIN_Init()
 {
 	file.startupTime = Time()
 
 	#if UI
-		CreatePINTelemetryHeader( 2,0, // version 2.0
-			{
-			}
+		CreatePINTelemetryHeader(
+			2,
+			0, // version 2.0
+			{}
 		)
 
-//		thread PIN_PageView_Think()
+		// 		thread PIN_PageView_Think()
 	#endif
 
 	#if CLIENT
@@ -63,125 +59,96 @@ void function PIN_Init()
 }
 
 #if UI
-void function UICodeCallback_PINEvent( string eventName, table params )
-{
-	if ( eventName == "boot_start" )
-		file.startupTime = Time() // "All session specific timers should be reset when boot_start is triggered"
+	void function UICodeCallback_PINEvent( string eventName, table params )
+	{
+		if ( eventName == "boot_start" )
+			file.startupTime = Time() // "All session specific timers should be reset when boot_start is triggered"
 
-	AddPINTelemetryEvent( eventName, PIN_StandardHeader(), params )
-}
+		AddPINTelemetryEvent( eventName, PIN_StandardHeader(), params )
+	}
 
-void function PIN_Shutdown()
-{
-	AddPINTelemetryEvent( "boot_end",
-		PIN_StandardHeader(),
-		{
-			end_reason = "normal",
-			sdur = PIN_GetSessionDuration(),
-		}
-	)
-}
+	void function PIN_Shutdown()
+	{
+		AddPINTelemetryEvent( "boot_end", PIN_StandardHeader(), { end_reason = "normal", sdur = PIN_GetSessionDuration(), } )
+	}
 #endif //UI
 
 #if UI
-void function PIN_PageView( string menuName, float openDuration, string fromId, bool isDialog )
-{
-	if ( openDuration < 1.0 )
-		return
-
-	AddPINTelemetryEvent( "page_view",
-		PIN_StandardHeader(),
-		{
-			ldur = 0
-			pgdur = int( openDuration )
-			pgid = menuName.tolower()
-			fromid = fromId.tolower()
-			type = isDialog ? "popup" : "menu"
-		}
-	)
-}
-#endif
-
-
-#if UI
-void function PIN_Message( string titleText, string messageText )
-{
-	string msg_idString = titleText.len() > 128 ? titleText.tolower().slice( 0, 128 ) : titleText.tolower()
-	printt( msg_idString )
-	AddPINTelemetryEvent( "message",
-		PIN_StandardHeader(), {
-			sdur 	= PIN_GetSessionDuration()
-			msg_id  = msg_idString
-			service = "game"
-			status  = "impression"
-			type    = "in_game"
-		}
-	)
-}
-#endif
-
-
-#if UI
-void function PIN_Survey( int surveyType, string questionText, string aOptionText, string bOptionText, string answerText, float sampleRate, bool ignored )
-{
-	if ( surveyType == eSurveyType.POSTGAME )
+	void function PIN_PageView( string menuName, float openDuration, string fromId, bool isDialog )
 	{
-		if ( !("mid" in uiGlobal.matchPinData) )
+		if ( openDuration < 1.0 )
 			return
-		if ( !("map" in uiGlobal.matchPinData) )
-			return
-		if ( !("match_type" in uiGlobal.matchPinData) )
-			return
+
+		AddPINTelemetryEvent(
+			"page_view",
+			PIN_StandardHeader(),
+			{ ldur = 0, pgdur = int( openDuration ), pgid = menuName.tolower(), fromid = fromId.tolower(), type = isDialog ? "popup" : "menu" }
+		)
 	}
-
-	string msg_idString = questionText.len() > 128 ? questionText.tolower().slice( 0, 128 ) : questionText.tolower()
-	AddPINTelemetryEvent( "survey",
-		PIN_StandardHeader(), {
-			complete_flag = ignored ? "empty" : "complete",
-			status = "sent",
-			survey_id = msg_idString,
-			type = GetEnumString( "eSurveyType", surveyType ).tolower(),
-			//
-
-			json = {
-				properties = {
-					sample_rate = sampleRate
-					mid = uiGlobal.matchPinData["mid"]
-					map = uiGlobal.matchPinData["map"]
-					match_type = uiGlobal.matchPinData["match_type"]
-				}
-
-				choices = [
-					aOptionText,
-					bOptionText
-				]
-
-				responses = [
-					ignored ? "NA" : answerText
-				]
-
-				questionText = questionText
-			}
-		}
-	)
-}
 #endif
-
 
 #if UI
-void function PIN_Settings( table settingsTable )
-{
-	AddPINTelemetryEvent( "settings",
-		PIN_StandardHeader(),
-		{
-			settings = settingsTable
-			status  = "update"
-			type    = "preferences"
-		}
-	)
-}
+	void function PIN_Message( string titleText, string messageText )
+	{
+		string msg_idString = titleText.len() > 128 ? titleText.tolower().slice( 0, 128 ) : titleText.tolower()
+		printt( msg_idString )
+		AddPINTelemetryEvent(
+			"message",
+			PIN_StandardHeader(),
+			{ sdur = PIN_GetSessionDuration(), msg_id = msg_idString, service = "game", status = "impression", type = "in_game" }
+		)
+	}
 #endif
 
+#if UI
+	void function PIN_Survey( int surveyType, string questionText, string aOptionText, string bOptionText, string answerText, float sampleRate, bool ignored )
+	{
+		if ( surveyType == eSurveyType.POSTGAME )
+		{
+			if ( !( "mid" in uiGlobal.matchPinData ) )
+				return
+			if ( !( "map" in uiGlobal.matchPinData ) )
+				return
+			if ( !( "match_type" in uiGlobal.matchPinData ) )
+				return
+		}
+
+		string msg_idString = questionText.len() > 128 ? questionText.tolower().slice( 0, 128 ) : questionText.tolower()
+		AddPINTelemetryEvent(
+			"survey",
+			PIN_StandardHeader(),
+			{
+				complete_flag = ignored ? "empty" : "complete",
+				status = "sent",
+				survey_id = msg_idString,
+				type = GetEnumString( "eSurveyType", surveyType ).tolower(),
+				//
+
+				json = {
+					properties = {
+						sample_rate = sampleRate,
+						mid = uiGlobal.matchPinData[ "mid" ],
+						map = uiGlobal.matchPinData[ "map" ],
+						match_type = uiGlobal.matchPinData[ "match_type" ]
+					},
+
+					choices = [ aOptionText, bOptionText ],
+
+					responses = [ ignored ? "NA" : answerText ],
+
+					questionText = questionText
+				}
+			}
+		)
+	}
+#endif
+
+#if UI
+	void function PIN_Settings( table settingsTable )
+	{
+		AddPINTelemetryEvent( "settings", PIN_StandardHeader(), { settings = settingsTable, status = "update", type = "preferences" } )
+	}
+#endif
 
 void function PIN_Customization( ItemFlavor ornull context, ItemFlavor itemFlavor, int index = 0 )
 {
@@ -196,26 +163,31 @@ void function PIN_Customization( ItemFlavor ornull context, ItemFlavor itemFlavo
 	string selection3 = "NULL"
 	string selection3_rarity = "NULL"
 
-	string customizeQuality = ItemFlavor_HasQuality( itemFlavor  ) ? GetPINRarity( ItemFlavor_GetQuality( itemFlavor ) + 1 ) : GetPINRarity( eQuality.COMMON )
+	string customizeQuality = ItemFlavor_HasQuality( itemFlavor ) ? GetPINRarity( ItemFlavor_GetQuality( itemFlavor ) + 1 ) : GetPINRarity( eQuality.COMMON )
 
 	switch ( ItemFlavor_GetType( itemFlavor ) )
 	{
 		case eItemType.weapon_skin:
 			customizeTarget = "weapon"
 			customizeType = "skin"
-			//customizeClass = ItemFlavor_GetHumanReadableRef( context ) // would be nice if this were the weapon itself
+			// customizeClass = ItemFlavor_GetHumanReadableRef( context ) // would be nice if this were the weapon itself
 			break
 
 		case eItemType.gladiator_card_stat_tracker:
 			customizeType = customizeType == "" ? "stat_tracker" : customizeType
+
 		case eItemType.gladiator_card_badge:
 			customizeType = customizeType == "" ? "badge" : customizeType
+
 		case eItemType.gladiator_card_stance:
 			customizeType = customizeType == "" ? "pose" : customizeType
+
 		case eItemType.gladiator_card_frame:
 			customizeType = customizeType == "" ? "frame" : customizeType
+
 		case eItemType.gladiator_card_kill_quip:
 			customizeType = customizeType == "" ? "kill_quip" : customizeType
+
 		case eItemType.gladiator_card_intro_quip:
 			customizeType = customizeType == "" ? "intro_quip" : customizeType
 			customizeTarget = "gladiator_card"
@@ -225,8 +197,10 @@ void function PIN_Customization( ItemFlavor ornull context, ItemFlavor itemFlavo
 
 		case eItemType.character_skin:
 			customizeType = customizeType == "" ? "skin" : customizeType
+
 		case eItemType.character_execution:
 			customizeType = customizeType == "" ? "finisher" : customizeType
+
 		case eItemType.melee_skin:
 			customizeType = customizeType == "" ? "melee" : customizeType
 			customizeTarget = "character"
@@ -251,37 +225,36 @@ void function PIN_Customization( ItemFlavor ornull context, ItemFlavor itemFlavo
 		selection3_rarity = customizeQuality.tolower()
 	}
 
-	//printt( index )
-	//printt( customizeQuality )
-	//printt( ItemFlavor_GetHumanReadableRef( context ) )
-	//printt( ItemFlavor_GetHumanReadableRef( itemFlavor ) )
-	//printt( customizeTarget )
-	//printt( customizeType )
+	// printt( index )
+	// printt( customizeQuality )
+	// printt( ItemFlavor_GetHumanReadableRef( context ) )
+	// printt( ItemFlavor_GetHumanReadableRef( itemFlavor ) )
+	// printt( customizeTarget )
+	// printt( customizeType )
 
-	AddPINTelemetryEvent( "customization",
+	AddPINTelemetryEvent(
+		"customization",
 		PIN_StandardHeader(),
 		{
-			selection =
-			{
-				selection1 = selection1
-				selection1_rarity = selection1_rarity
-				selection2 = selection2
-				selection2_rarity = selection2_rarity
-				selection3 = selection3
-				selection3_rarity = selection3_rarity
+			selection = {
+				selection1 = selection1,
+				selection1_rarity = selection1_rarity,
+				selection2 = selection2,
+				selection2_rarity = selection2_rarity,
+				selection3 = selection3,
+				selection3_rarity = selection3_rarity,
 				s_class = customizeClass
 			},
-			target  = customizeTarget,
-			type    = customizeType,
+			target = customizeTarget,
+			type = customizeType,
 		}
 	)
 }
 
-
 string function GetPINRarity( int tier )
 {
 	switch ( tier )
-			{
+	{
 		case 0:
 		case 1:
 			return "common"
@@ -301,18 +274,18 @@ string function GetPINRarity( int tier )
 		default:
 			Assert( false, "Unhandled loot rarity " + tier )
 			return "unknown_" + tier
-		}
+	}
 
 	unreachable
 }
 
 #if CLIENT
-void function OnPINWaypointCreated( entity wp )
-{
-	file.networkWaypoint = wp
+	void function OnPINWaypointCreated( entity wp )
+	{
+		file.networkWaypoint = wp
 
-	RunUIScript( "UpdateMatchPINData", "mid", wp.GetWaypointString( 0 ) )
-	RunUIScript( "UpdateMatchPINData", "map", GetMapName() )
-	RunUIScript( "UpdateMatchPINData", "match_type", GetCurrentPlaylistVarString( "pin_match_type", "survival" ) )
-}
+		RunUIScript( "UpdateMatchPINData", "mid", wp.GetWaypointString( 0 ) )
+		RunUIScript( "UpdateMatchPINData", "map", GetMapName() )
+		RunUIScript( "UpdateMatchPINData", "match_type", GetCurrentPlaylistVarString( "pin_match_type", "survival" ) )
+	}
 #endif

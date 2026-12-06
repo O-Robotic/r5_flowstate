@@ -1,6 +1,5 @@
 untyped
 
-
 global function ServerCallback_ResetEntSkyScale
 global function ServerCallback_SetEntSkyScale
 global function ServerCallback_ResetMapSettings
@@ -16,7 +15,7 @@ void function SetEncerronaNightParams_Test()
 	// entity lightTest = GetEntByScriptName( "lockout1_test" )
 	// lightTest.SetTweakLightRealtimeShadows( true )
 	// lightTest.SetTweakLightUpdateShadowsEveryFrame( true )
-			
+
 	SetConVarFloat( "mat_autoexposure_max", 1.0 )
 	SetConVarFloat( "mat_autoexposure_max_multiplier", 0.3 )
 	SetConVarFloat( "mat_autoexposure_min", 0.3 )
@@ -26,14 +25,13 @@ void function SetEncerronaNightParams_Test()
 	SetConVarString( "mat_sky_color", "1.0 1.0 1.0 1.0" )
 	SetConVarFloat( "mat_sun_scale", 1.0 )
 	SetConVarString( "mat_sun_color", "1.0 1.5 2.0 1.0" )
-
 	// entity clight = GetLightEnvironmentEntity()
 	// //clight.Destroy()
 	// printt( "sun origin ", clight.GetLocalOrigin() )
 	// clight.ClearParent()
 	// clight.kv.in_skybox = 0
 	// clight.SetLocalOrigin( clight.GetLocalOrigin() + Vector( 0,0,30000) )
-	// printt( "new sun origin ", clight.GetLocalOrigin() )	
+	// printt( "new sun origin ", clight.GetLocalOrigin() )
 }
 
 void function SetPitLightning()
@@ -64,7 +62,7 @@ void function ServerCallback_SetEntSkyScale( int handle, float skyScale, float t
 
 void function ServerCallback_ResetMapSettings()
 {
-	ServerCallback_SetMapSettings() //default parameters reset it
+	ServerCallback_SetMapSettings() // default parameters reset it
 }
 
 void function ServerCallback_SetMapSettings( float bloomScale = 1.0, bool fogEnabled = true, float csmTexel1 = 1.0, float csmTexel2 = 1.0, float csmStartDistance = 0.0, sunAngX = null, sunAngY = null, float sunScale = 1.0, float skyScale = 1.0 )
@@ -104,10 +102,10 @@ void function CinematicTonemappingThread( float toneMax = 20.0, float toneMin = 
 		float time = Time() - startTime
 		float factor = GraphCapped( time, 0.0, START_DURATION, 1.0, 0.0 )
 		factor = factor * factor * factor
-		float toneMapScale = TONEMAP_MIN + (TONEMAP_MAX - TONEMAP_MIN) * factor
+		float toneMapScale = TONEMAP_MIN + ( TONEMAP_MAX - TONEMAP_MIN ) * factor
 		AutoExposureSetExposureCompensationBias( toneMapScale )
 		AutoExposureSnap()
-		wait  0
+		wait 0
 		if ( factor == 0 )
 			break
 	}
@@ -121,10 +119,10 @@ void function CinematicTonemappingThread( float toneMax = 20.0, float toneMin = 
 	{
 		float time = Time() - startTime
 		float factor = GraphCapped( time, 0.0, START_DURATION, 1.0, 0.0 )
-		float toneMapScale = TONEMAP_MIN + (TONEMAP_MAX - TONEMAP_MIN) * factor
+		float toneMapScale = TONEMAP_MIN + ( TONEMAP_MAX - TONEMAP_MIN ) * factor
 		AutoExposureSetExposureCompensationBias( toneMapScale )
 		AutoExposureSnap()
-		wait  0
+		wait 0
 		if ( factor == 0 )
 			break
 	}
@@ -140,9 +138,9 @@ void function CinematicTonemappingThread( float toneMax = 20.0, float toneMin = 
 	{
 		float time = Time() - startTime
 		float factor = GraphCapped( time, 0.0, TONEMAP_3_START_DURATION, 1.0, 0.0 )
-		float scale = TONEMAP_3_MIN + (TONEMAP_3_MAX - TONEMAP_3_MIN) * factor
+		float scale = TONEMAP_3_MIN + ( TONEMAP_3_MAX - TONEMAP_3_MIN ) * factor
 		AutoExposureSetMaxExposureMultiplier( scale )
-		wait  0
+		wait 0
 		if ( factor == 0 )
 			break
 	}

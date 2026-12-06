@@ -1,8 +1,8 @@
 untyped
 
-//=========================================================
-//	_clientcommands.gnut
-//=========================================================
+// =========================================================
+// 	_clientcommands.gnut
+// =========================================================
 
 global function ClientCommands_Init
 
@@ -21,10 +21,10 @@ bool function ClientCommand_noclip( entity player, array<string> args )
 {
 	if ( GetConVarInt( "sv_cheats" ) != 1 )
 		return true
-	
+
 	if ( IsValid( player.GetParent() ) )
 		return false
-				
+
 	if ( player.IsPhaseShifted() )
 		return false
 
@@ -32,7 +32,7 @@ bool function ClientCommand_noclip( entity player, array<string> args )
 		player.SetPhysics( MOVETYPE_WALK )
 	else
 		player.SetPhysics( MOVETYPE_NOCLIP )
-			
+
 	return true
 }
 
@@ -41,16 +41,16 @@ bool function ClientCommand_ToggleThirdPerson( entity player, array<string> args
 	if ( GetConVarInt( "sv_cheats" ) != 1 )
 		return false
 	if ( player.IsThirdPersonShoulderModeOn() )
-		player.SetThirdPersonShoulderModeOff() 	
+		player.SetThirdPersonShoulderModeOff()
 	else
-		player.SetThirdPersonShoulderModeOn() 	
-			
+		player.SetThirdPersonShoulderModeOn()
+
 	return true
 }
 
 bool function ClientCommand_ToggleHUD( entity player, array<string> args )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return true
 
 	if ( !( "hudVisible" in player.s ) )
@@ -58,16 +58,14 @@ bool function ClientCommand_ToggleHUD( entity player, array<string> args )
 
 	player.s.hudVisible = !player.s.hudVisible
 
-	array<int> flagsForHudVisibilityControl = [
-		CE_FLAG_HIDE_MAIN_HUD_INSTANT,
-		CE_FLAG_HIDE_PERMANENT_HUD
-	]
+	array<int> flagsForHudVisibilityControl = [ CE_FLAG_HIDE_MAIN_HUD_INSTANT, CE_FLAG_HIDE_PERMANENT_HUD ]
 
 	if ( player.s.hudVisible )
 	{
 		foreach ( flag in flagsForHudVisibilityControl )
 			RemoveCinematicFlag( player, flag )
-	} else
+	}
+	else
 	{
 		foreach ( flag in flagsForHudVisibilityControl )
 			AddCinematicFlag( player, flag )
@@ -79,55 +77,56 @@ bool function ClientCommand_ToggleHUD( entity player, array<string> args )
 // Gives a gun infinite reloads
 bool function ClientCommand_infinite_ammo( entity player, array<string> args )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return false
 
 	if ( GetConVarInt( "sv_cheats" ) != 1 )
 		return false
 
-	foreach( entity weapon in GetEntArrayByClass_Expensive("weaponx") ) 
+	foreach ( entity weapon in GetEntArrayByClass_Expensive( "weaponx" ) )
 	{
-		if( weapon.HasMod( "survival_finite_ammo" ) )
+		if ( weapon.HasMod( "survival_finite_ammo" ) )
 			weapon.RemoveMod( "survival_finite_ammo" )
 	}
-	
+
 	return true
 }
 
 bool function ClientCommand_finite_ammo( entity player, array<string> args )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return false
 
 	if ( GetConVarInt( "sv_cheats" ) != 1 )
 		return false
-		
-	foreach( entity weapon in GetEntArrayByClass_Expensive("weaponx") ) 
+
+	foreach ( entity weapon in GetEntArrayByClass_Expensive( "weaponx" ) )
 	{
-		if( !weapon.HasMod( "survival_finite_ammo" ) )
+		if ( !weapon.HasMod( "survival_finite_ammo" ) )
 			weapon.AddMod( "survival_finite_ammo" )
 	}
-	
+
 	return true
 }
 
 // Instantly fills a player's abilities
 bool function ClientCommand_recharge( entity player, array<string> args )
 {
-	if( !IsValid( player ) )
+	if ( !IsValid( player ) )
 		return false
 
 	if ( GetConVarInt( "sv_cheats" ) != 1 )
 		return false
-    
-	if(IsValid(player.GetOffhandWeapon( OFFHAND_INVENTORY )))
+
+	if ( IsValid( player.GetOffhandWeapon( OFFHAND_INVENTORY ) ) )
 		player.GetOffhandWeapon( OFFHAND_INVENTORY ).SetWeaponPrimaryClipCount( player.GetOffhandWeapon( OFFHAND_INVENTORY ).GetWeaponPrimaryClipCountMax() )
-	if(IsValid(player.GetOffhandWeapon( OFFHAND_LEFT ))){
+	if ( IsValid( player.GetOffhandWeapon( OFFHAND_LEFT ) ) )
+	{
 		player.GetOffhandWeapon( OFFHAND_LEFT ).SetWeaponPrimaryClipCount( player.GetOffhandWeapon( OFFHAND_LEFT ).GetWeaponPrimaryClipCountMax() )
-		
-		//Fix for grapple not recharging after grappling server created props
-		player.SetSuitGrapplePower(100)
+
+		// Fix for grapple not recharging after grappling server created props
+		player.SetSuitGrapplePower( 100 )
 	}
-	
+
 	return true
 }

@@ -46,24 +46,24 @@ global enum eGridPanelFillDirection
 	GridMenuInit( menu, data )
 */
 
-//global function GridPanel_InitPage
-//global function GridPanel_GetGridDataForButton
-//global function GridPanel_GetRowFromElementNumber
-//global function GridPanel_GetColumnFromElementNumber
-//global function GridPanel_GetButtonAtRowColumn
-//global function GridPanel_GetButtonForElementNumber
-//global function GridPanel_GetMaxWidthForSettings
-//global function GridPanel_GetMaxHeightForSettings
-//global function GridPanel_AutoTileSettings
-//global function GridPanel_AutoAspectSettings
-//global function GridPanel_GetFirstPageButtonIndex
-//global function GridPanel_SetName
-//global function GridPanel_SetSubText
-//global function GridPanel_GetNumPages
-//global function GridPanel_GetElemNumForButton
+// global function GridPanel_InitPage
+// global function GridPanel_GetGridDataForButton
+// global function GridPanel_GetRowFromElementNumber
+// global function GridPanel_GetColumnFromElementNumber
+// global function GridPanel_GetButtonAtRowColumn
+// global function GridPanel_GetButtonForElementNumber
+// global function GridPanel_GetMaxWidthForSettings
+// global function GridPanel_GetMaxHeightForSettings
+// global function GridPanel_AutoTileSettings
+// global function GridPanel_AutoAspectSettings
+// global function GridPanel_GetFirstPageButtonIndex
+// global function GridPanel_SetName
+// global function GridPanel_SetSubText
+// global function GridPanel_GetNumPages
+// global function GridPanel_GetElemNumForButton
 //
-//global function IsGridButton
-//global function OnGridButtonGetFocus
+// global function IsGridButton
+// global function OnGridButtonGetFocus
 
 global function GridPanel_Refresh
 
@@ -84,20 +84,20 @@ struct GridPanelData
 
 	// PRIVATE VARS
 	bool isEnabled = true
-	int  lastRowSelected = 0
-	int  lastColSelected = 0
+	int lastRowSelected = 0
+	int lastColSelected = 0
 
 	bool staticSize = false
 
 	// PUBLIC VARS
-	int  rows = 2
-	int  columns = 2
-	int  paddingVert = 8
-	int  paddingHorz = 8
-	int  tileWidth = 64
-	int  tileHeight = 64
-	int  numElements = 6
-	int  pageFillDirection = eGridPanelFillDirection.RIGHT
+	int rows = 2
+	int columns = 2
+	int paddingVert = 8
+	int paddingHorz = 8
+	int tileWidth = 64
+	int tileHeight = 64
+	int numElements = 6
+	int pageFillDirection = eGridPanelFillDirection.RIGHT
 
 	int panelLeftPadding = 0
 	int panelRightPadding = 0
@@ -109,14 +109,14 @@ struct GridPanelData
 	void functionref( var panel, var button, int index ) clickRightCallback
 	void functionref( var panel, var button, int index ) getFocusCallback
 	void functionref( var panel, var button, int index ) loseFocusCallback
-	int  functionref( var panel )                        itemCountCallback
+	int functionref( var panel ) itemCountCallback
 	void functionref( var panel, var button, int index, string command ) commandHandler
 
 	bool functionref( var panel, var button, int position, int keyId, bool isDown ) keyPressHandler
 
 	array<var> gridButtonElements
 
-	GridElementData&[MAX_ROWS][MAX_COLS] gridButtonGrid
+	GridElementData&[ MAX_ROWS ][ MAX_COLS ] gridButtonGrid
 
 	table<string, GridElementData> gridTileTable
 
@@ -126,17 +126,12 @@ struct GridPanelData
 struct
 {
 	table<string, GridPanelData> gridPanels
-	bool                         bumperButtonsRegistered = false
-
-
+	bool bumperButtonsRegistered = false
 } file
-
 
 void function GridPanelInit()
 {
-
 }
-
 
 void function GridPanel_Init( var panel, int numRows, int numCols, void functionref( var panel, var button, int index ) bindCallback, int functionref( var panel ) itemCountCallback, void functionref( var button ) buttonInitCallback )
 {
@@ -146,10 +141,10 @@ void function GridPanel_Init( var panel, int numRows, int numCols, void function
 	GridPanelData data
 	data.panel = panel
 
-	if ( !(string(panel) in file.gridPanels) )
-		file.gridPanels[string(panel)] <- data
+	if ( !( string( panel ) in file.gridPanels ) )
+		file.gridPanels[ string( panel ) ] <- data
 
-	file.gridPanels[string(panel)] = data
+	file.gridPanels[ string( panel ) ] = data
 
 	data.rows = numRows
 	data.columns = numCols
@@ -182,8 +177,8 @@ void function GridPanel_Init( var panel, int numRows, int numCols, void function
 			Hud_AddKeyPressHandler( gridButton, OnGridTileKeyPress )
 			Hud_SetCommandHandler( gridButton, OnGridTileCommandEvent )
 
-			//int elemNum = (row * column) + column
-			//Hud_SetKeyValue( gridButton, "elemNum", elemNum )
+			// int elemNum = (row * column) + column
+			// Hud_SetKeyValue( gridButton, "elemNum", elemNum )
 			Hud_SetKeyValue( gridButton, "parentPanel", data.panel )
 
 			data.gridButtonElements.append( gridButton )
@@ -192,8 +187,8 @@ void function GridPanel_Init( var panel, int numRows, int numCols, void function
 			buttonData.button = gridButton
 			buttonData.assignedIndex = -1
 
-			data.gridButtonGrid[row][column] = buttonData
-			data.gridTileTable[string(gridButton)] <- buttonData
+			data.gridButtonGrid[ row ][ column ] = buttonData
+			data.gridTileTable[ string( gridButton ) ] <- buttonData
 
 			Hud_Hide( gridButton )
 			Hud_SetEnabled( gridButton, false )
@@ -214,13 +209,12 @@ void function GridPanel_Init( var panel, int numRows, int numCols, void function
 	UpdateTileElements( data )
 }
 
-
 void function GridPanel_SetNavUp( var panel, var navUpElement, int singleColumn = -1 )
 {
 	GridPanelData data = GetDataForPanel( panel )
 	if ( singleColumn > -1 )
 	{
-		GridElementData buttonData = data.gridButtonGrid[0][singleColumn]
+		GridElementData buttonData = data.gridButtonGrid[ 0 ][ singleColumn ]
 		Hud_SetNavUp( buttonData.button, navUpElement )
 		Hud_SetNavDown( navUpElement, buttonData.button )
 	}
@@ -228,18 +222,17 @@ void function GridPanel_SetNavUp( var panel, var navUpElement, int singleColumn 
 	{
 		for ( int column = 0; column < data.columns; column++ )
 		{
-			GridElementData buttonData = data.gridButtonGrid[0][column]
+			GridElementData buttonData = data.gridButtonGrid[ 0 ][ column ]
 			Hud_SetNavUp( buttonData.button, navUpElement )
 			Hud_SetNavDown( navUpElement, buttonData.button )
 		}
 	}
 }
 
-
 void function GridPanel_SetButtonHandler( var panel, int eventType, void functionref( var panel, var button, int index ) eventCallback )
 {
 	GridPanelData data = GetDataForPanel( panel )
-	switch( eventType )
+	switch ( eventType )
 	{
 		case UIE_CLICK:
 			data.clickCallback = eventCallback
@@ -268,7 +261,6 @@ void function GridPanel_SetKeyPressHandler( var panel, bool functionref( var pan
 	data.keyPressHandler = keyPressHandler
 }
 
-
 void function GridPanel_SetEnabled( var panel, bool state )
 {
 	GridPanelData data = GetDataForPanel( panel )
@@ -277,19 +269,18 @@ void function GridPanel_SetEnabled( var panel, bool state )
 	UpdateTileElements( data )
 }
 
-
 void function InitPanelLayout( GridPanelData data, bool initData = true )
 {
 	for ( int row = 0; row < data.rows; row++ )
 	{
 		for ( int column = 0; column < data.columns; column++ )
 		{
-			GridElementData buttonData = data.gridButtonGrid[row][column]
+			GridElementData buttonData = data.gridButtonGrid[ row ][ column ]
 
-			buttonData.assignedIndex = (column * data.rows) + row
+			buttonData.assignedIndex = ( column * data.rows ) + row
 
-			int xPos = ((ContentScaledXAsInt( data.paddingHorz ) + data.tileWidth) * column) + ContentScaledXAsInt( data.panelLeftPadding )
-			int yPos = ((ContentScaledYAsInt( data.paddingVert ) + data.tileHeight) * row) + ContentScaledYAsInt( data.panelTopPadding )
+			int xPos = ( ( ContentScaledXAsInt( data.paddingHorz ) + data.tileWidth ) * column ) + ContentScaledXAsInt( data.panelLeftPadding )
+			int yPos = ( ( ContentScaledYAsInt( data.paddingVert ) + data.tileHeight ) * row ) + ContentScaledYAsInt( data.panelTopPadding )
 
 			if ( !data.staticSize )
 				Hud_SetSize( buttonData.button, data.tileWidth, data.tileHeight )
@@ -300,14 +291,14 @@ void function InitPanelLayout( GridPanelData data, bool initData = true )
 
 			if ( row < data.rows - 1 )
 			{
-				Hud_SetNavDown( buttonData.button, data.gridButtonGrid[row + 1][column].button )
-				Hud_SetNavUp( data.gridButtonGrid[row + 1][column].button, buttonData.button )
+				Hud_SetNavDown( buttonData.button, data.gridButtonGrid[ row + 1 ][ column ].button )
+				Hud_SetNavUp( data.gridButtonGrid[ row + 1 ][ column ].button, buttonData.button )
 			}
 
 			if ( column < data.columns - 1 )
 			{
-				Hud_SetNavRight( buttonData.button, data.gridButtonGrid[row][column + 1].button )
-				Hud_SetNavLeft( data.gridButtonGrid[row][column + 1].button, buttonData.button )
+				Hud_SetNavRight( buttonData.button, data.gridButtonGrid[ row ][ column + 1 ].button )
+				Hud_SetNavLeft( data.gridButtonGrid[ row ][ column + 1 ].button, buttonData.button )
 			}
 
 			Hud_Show( buttonData.button )
@@ -316,13 +307,11 @@ void function InitPanelLayout( GridPanelData data, bool initData = true )
 	}
 }
 
-
 void function GridPanel_SetCommandHandler( var panel, void functionref( var panel, var button, int index, string command ) commandHandler )
 {
 	GridPanelData data = GetDataForPanel( panel )
 	data.commandHandler = commandHandler
 }
-
 
 void function UpdateTileElements( GridPanelData data )
 {
@@ -333,7 +322,7 @@ void function UpdateTileElements( GridPanelData data )
 	{
 		for ( int column = 0; column < data.columns; column++ )
 		{
-			GridElementData buttonData = data.gridButtonGrid[row][column]
+			GridElementData buttonData = data.gridButtonGrid[ row ][ column ]
 
 			int elemNum = buttonData.assignedIndex
 			if ( elemNum < numTiles )
@@ -352,8 +341,9 @@ void function UpdateTileElements( GridPanelData data )
 		}
 	}
 
-	int numCols     = int( ceil( numTiles / float( data.rows ) ) )
-	int panelWidth = numCols * data.tileWidth + ContentScaledYAsInt( data.panelLeftPadding ) + ContentScaledYAsInt( data.panelLeftPadding ) + ((numCols - 1) * ContentScaledYAsInt( data.paddingHorz ))
+	int numCols = int( ceil( numTiles / float( data.rows ) ) )
+	int panelWidth = numCols * data.tileWidth + ContentScaledYAsInt( data.panelLeftPadding ) + ContentScaledYAsInt( data.panelLeftPadding ) +
+		( ( numCols - 1 ) * ContentScaledYAsInt( data.paddingHorz ) )
 
 	if ( !data.staticSize )
 	{
@@ -363,20 +353,17 @@ void function UpdateTileElements( GridPanelData data )
 	}
 }
 
-
 GridPanelData function GetDataForPanel( var panel )
 {
 	Assert( string( panel ) in file.gridPanels )
-	return file.gridPanels[string(panel)]
+	return file.gridPanels[ string( panel ) ]
 }
-
 
 GridElementData function GetDataForButton( GridPanelData gridData, var button )
 {
 	Assert( string( button ) in gridData.gridTileTable )
-	return gridData.gridTileTable[string(button)]
+	return gridData.gridTileTable[ string( button ) ]
 }
-
 
 int function GetColumn_BottomMostIndex( var panel, int column )
 {
@@ -399,7 +386,6 @@ int function GetColumn_BottomMostIndex( var panel, int column )
 	return GridPanel_GetElemNumForButton( bestButton )
 }
 
-
 int function GetColumn_TopMostIndex( var panel, int column )
 {
 	GridPanelData data = GetDataForPanel( panel )
@@ -409,7 +395,6 @@ int function GetColumn_TopMostIndex( var panel, int column )
 	return Hud_IsEnabled( button ) ? GridPanel_GetElemNumForButton( button ) : -1
 }
 
-
 int function GetRow_LeftMostIndex( var panel, int row )
 {
 	GridPanelData data = GetDataForPanel( panel )
@@ -418,7 +403,6 @@ int function GetRow_LeftMostIndex( var panel, int row )
 
 	return Hud_IsEnabled( button ) ? GridPanel_GetElemNumForButton( button ) : -1
 }
-
 
 int function GetRow_RightMostIndex( var panel, int row )
 {
@@ -441,11 +425,10 @@ int function GetRow_RightMostIndex( var panel, int row )
 	return GridPanel_GetElemNumForButton( bestButton )
 }
 
-
 void function ReselectLastElementSelected( GridPanelData data, var menu )
 {
-	int row         = data.lastRowSelected
-	int col         = data.lastColSelected
+	int row = data.lastRowSelected
+	int col = data.lastColSelected
 	var focusButton = GridPanel_GetButtonAtRowColumn( menu, row, col )
 
 	Hud_Show( focusButton )
@@ -454,12 +437,10 @@ void function ReselectLastElementSelected( GridPanelData data, var menu )
 		Hud_SetFocused( focusButton )
 }
 
-
 var function GridPanel_GetButtonAtRowColumn( var panel, int row, int col )
 {
 	return Hud_GetChild( panel, GRID_BTN_PREFIX + row + GRID_BTN_DELIM + col )
 }
-
 
 var function GridPanel_GetButtonForElementNumber( var panel, int elemNum )
 {
@@ -471,13 +452,11 @@ var function GridPanel_GetButtonForElementNumber( var panel, int elemNum )
 	return GridPanel_GetButtonAtRowColumn( panel, row, col )
 }
 
-
 int function GridPanel_GetElemNumForButton( var button )
 {
 	int elemNum = expect int( button.s.elemNum )
 	return elemNum
 }
-
 
 void function OnGridTileGetFocus( var button )
 {
@@ -488,7 +467,6 @@ void function OnGridTileGetFocus( var button )
 		data.getFocusCallback( data.panel, button, buttonData.assignedIndex )
 }
 
-
 void function OnGridTileLoseFocus( var button )
 {
 	GridPanelData data = GetDataForPanel( Hud_GetValueForKey( button, "parentPanel" ) )
@@ -498,7 +476,6 @@ void function OnGridTileLoseFocus( var button )
 		data.loseFocusCallback( data.panel, button, buttonData.assignedIndex )
 }
 
-
 void function OnGridTileRightClick( var button )
 {
 	GridPanelData data = GetDataForPanel( Hud_GetValueForKey( button, "parentPanel" ) )
@@ -507,7 +484,6 @@ void function OnGridTileRightClick( var button )
 	if ( data.clickRightCallback != null )
 		data.clickRightCallback( data.panel, button, buttonData.assignedIndex )
 }
-
 
 void function OnGridTileClick( var button )
 {
@@ -533,7 +509,6 @@ void function OnGridTileCommandEvent( var button, string command )
 	data.commandHandler( data.panel, button, buttonData.assignedIndex, command )
 }
 
-
 bool function OnGridTileKeyPress( var button, int keyId, bool isDown )
 {
 	GridPanelData data = GetDataForPanel( Hud_GetValueForKey( button, "parentPanel" ) )
@@ -549,9 +524,8 @@ int function GridPanel_GetRowFromElementNumber( int elemNum, GridPanelData data 
 {
 	Assert( data.pageFillDirection == eGridPanelFillDirection.RIGHT )
 
-	return (elemNum / data.columns)
+	return ( elemNum / data.columns )
 }
-
 
 int function GridPanel_GetColumnFromElementNumber( int elemNum, GridPanelData data )
 {
@@ -560,18 +534,15 @@ int function GridPanel_GetColumnFromElementNumber( int elemNum, GridPanelData da
 	return elemNum % data.columns
 }
 
-
 int function GridPanel_GetPageFromElementNumber( int elemNum, GridPanelData data )
 {
 	return 1
 }
 
-
 int function GridPanel_GetNumPages( GridPanelData data )
 {
 	return 1
 }
-
 
 int function GetMaxButtonsPerPage( GridPanelData data )
 {
@@ -579,13 +550,11 @@ int function GetMaxButtonsPerPage( GridPanelData data )
 	return numPerPage
 }
 
-
 int function GridPanel_GetPanelWidth( var panel )
 {
 	int panelWidth = Hud_GetWidth( panel )
 	return panelWidth
 }
-
 
 int function GridPanel_GetPanelHeight( var panel )
 {
@@ -593,16 +562,15 @@ int function GridPanel_GetPanelHeight( var panel )
 	return panelHeight
 }
 
-
 int function GridPanel_GetMaxHeightForSettings( var panel, GridPanelData data )
 {
 	int panelHeight = Hud_GetHeight( panel )
-	int rows        = data.rows
-	int padding     = ContentScaledYAsInt( data.paddingVert )
+	int rows = data.rows
+	int padding = ContentScaledYAsInt( data.paddingVert )
 
 	panelHeight -= padding
 
-	int tileHeight = (panelHeight / rows) - padding
+	int tileHeight = ( panelHeight / rows ) - padding
 	return tileHeight
 }
 
@@ -616,17 +584,17 @@ void function GridPanel_InitStatic( var panel, int tileWidth, int tileHeight )
 	gridData.tileWidth = tileWidth
 	gridData.tileHeight = tileHeight
 
-	int panelWidth  = GridPanel_GetPanelWidth( gridData.panel ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
+	int panelWidth = GridPanel_GetPanelWidth( gridData.panel ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
 	int panelHeight = GridPanel_GetPanelHeight( gridData.panel ) - ContentScaledYAsInt( gridData.panelTopPadding + gridData.panelBottomPadding )
 
-	//Assert( tileWidth * gridData.columns <= panelWidth, "tileWidth " + tileWidth + " is too large for container panel with width " + panelWidth )
-	//Assert( tileHeight * gridData.rows <= panelHeight, "tileHeight " + tileHeight + " is too large for container panel with height " + panelHeight )
+	// Assert( tileWidth * gridData.columns <= panelWidth, "tileWidth " + tileWidth + " is too large for container panel with width " + panelWidth )
+	// Assert( tileHeight * gridData.rows <= panelHeight, "tileHeight " + tileHeight + " is too large for container panel with height " + panelHeight )
 
 	int columnPaddingCount = gridData.columns - 1
 	int rowPaddingCount = gridData.rows - 1
 
-	int paddingHorz = ((panelWidth - (tileWidth * gridData.columns)) / columnPaddingCount)
-	int paddingVert = ((panelHeight - (tileHeight * gridData.rows)) / rowPaddingCount)
+	int paddingHorz = ( ( panelWidth - ( tileWidth * gridData.columns ) ) / columnPaddingCount )
+	int paddingVert = ( ( panelHeight - ( tileHeight * gridData.rows ) ) / rowPaddingCount )
 
 	gridData.paddingHorz = int( paddingHorz / GetContentScaleFactor( GetMenu( "MainMenu" ) ).x )
 	gridData.paddingVert = int( paddingVert / GetContentScaleFactor( GetMenu( "MainMenu" ) ).y )
@@ -635,11 +603,10 @@ void function GridPanel_InitStatic( var panel, int tileWidth, int tileHeight )
 	UpdateTileElements( gridData )
 }
 
-
 // Automatically size tiles to panel width with a forced number of columns
 void function InitTileSizes( GridPanelData gridData, float tileAspectRatio = 1.0 )
 {
-	int panelWidth  = GridPanel_GetPanelWidth( gridData.panel ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
+	int panelWidth = GridPanel_GetPanelWidth( gridData.panel ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
 	int panelHeight = GridPanel_GetPanelHeight( gridData.panel ) - ContentScaledYAsInt( gridData.panelTopPadding + gridData.panelBottomPadding )
 
 	int paddingCount = gridData.columns - 1
@@ -653,17 +620,16 @@ void function InitTileSizes( GridPanelData gridData, float tileAspectRatio = 1.0
 	gridData.tileHeight = int( tileWidth / tileAspectRatio )
 }
 
-
 void function GridPanel_AutoAspectSettings( var panel )
 {
 	GridPanelData gridData = GetDataForPanel( panel )
 
-	int panelWidth  = GridPanel_GetPanelWidth( panel ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
+	int panelWidth = GridPanel_GetPanelWidth( panel ) - ContentScaledXAsInt( gridData.panelLeftPadding + gridData.panelRightPadding )
 	int panelHeight = GridPanel_GetPanelHeight( panel ) - ContentScaledYAsInt( gridData.panelTopPadding + gridData.panelBottomPadding )
 
 	int basePanelWidth = panelWidth
 
-	float baseWidth  = float( gridData.tileWidth )
+	float baseWidth = float( gridData.tileWidth )
 	float baseHeight = float( gridData.tileHeight )
 
 	float tileAspectA = baseHeight / baseWidth
@@ -675,11 +641,11 @@ void function GridPanel_AutoAspectSettings( var panel )
 	panelWidth -= hPaddingCount * ContentScaledXAsInt( gridData.paddingHorz )
 	panelHeight -= vPaddingCount * ContentScaledYAsInt( gridData.paddingVert )
 
-	int tileWidthA  = panelWidth / gridData.columns
+	int tileWidthA = panelWidth / gridData.columns
 	int tileHeightA = int( tileWidthA * tileAspectA )
 
 	int tileHeightB = panelHeight / gridData.rows
-	int tileWidthB  = int( tileHeightB * tileAspectB )
+	int tileWidthB = int( tileHeightB * tileAspectB )
 
 	if ( tileHeightB < tileHeightA )
 	{
@@ -693,26 +659,23 @@ void function GridPanel_AutoAspectSettings( var panel )
 	}
 }
 
-
 int function GridPanel_GetRowFromButtonName( var button )
 {
 	// Hud_GetChild( panel, GRID_BTN_PREFIX + row + GRID_BTN_DELIM + col )
-	string name     = Hud_GetHudName( button )
+	string name = Hud_GetHudName( button )
 	string rowByCol = name.slice( GRID_BTN_PREFIX.len(), name.len() )
-	int row         = int( split( rowByCol, GRID_BTN_DELIM )[0] )
+	int row = int( split( rowByCol, GRID_BTN_DELIM )[ 0 ] )
 	return row
 }
-
 
 int function GridPanel_GetColFromButtonName( var button )
 {
 	// Hud_GetChild( panel, GRID_BTN_PREFIX + row + GRID_BTN_DELIM + col )
-	string name     = Hud_GetHudName( button )
+	string name = Hud_GetHudName( button )
 	string rowByCol = name.slice( GRID_BTN_PREFIX.len(), name.len() )
-	int col         = int( split( rowByCol, GRID_BTN_DELIM )[1] )
+	int col = int( split( rowByCol, GRID_BTN_DELIM )[ 1 ] )
 	return col
 }
-
 
 void function GridPanel_Refresh( var panel )
 {

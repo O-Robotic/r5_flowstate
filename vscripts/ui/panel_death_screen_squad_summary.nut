@@ -3,23 +3,22 @@ global function UI_UpdateSquadSummary
 
 struct panelData
 {
-	var              panel
+	var panel
 	table<var, bool> cardsInitialized
-	array<var>       gCards
+	array<var> gCards
 }
 
 struct
 {
-	var                    panel
-	table<var, panelData>  panelData
-	table<var, string>     buttonToUID
-	array<var>             buttons
+	var panel
+	table<var, panelData> panelData
+	table<var, string> buttonToUID
+	array<var> buttons
 } file
-
 
 void function InitDeathScreenSquadSummaryPanel( var panel )
 {
-	AddUICallback_UIShutdown( SquadSummaryMenu_Shutdown )    //
+	AddUICallback_UIShutdown( SquadSummaryMenu_Shutdown ) //
 
 	file.panel = panel
 
@@ -110,7 +109,6 @@ void function InitDeathScreenSquadSummaryPanel( var panel )
 	InitDeathScreenPanelFooter( panel, eDeathScreenPanel.SQUAD_SUMMARY )
 }
 
-
 void function SquadSummaryOnOpenPanel( var panel )
 {
 	//
@@ -147,11 +145,37 @@ void function SquadSummaryOnOpenPanel( var panel )
 		RunClientScript( "UICallback_PopulatePlayerStatsRui", cardElem, i )
 
 		int presentation = eGladCardPresentation.FRONT_CLEAN //
-		RunClientScript( "UICallback_PopulateClientGladCard", panel, cardElem, muteButton, mutePingButton, muteChatButton, reportButton, null, overlayButton, disconnectedElem, i, Time(), presentation )
+		RunClientScript(
+			"UICallback_PopulateClientGladCard",
+			panel,
+			cardElem,
+			muteButton,
+			mutePingButton,
+			muteChatButton,
+			reportButton,
+			null,
+			overlayButton,
+			disconnectedElem,
+			i,
+			Time(),
+			presentation
+		)
 		RunClientScript( "UICallback_UpdateGladCardVisibility", panel, cardElem, i )
-		RunClientScript( "UICallback_PlayerStatusUpdateThread", panel, cardElem, muteButton, mutePingButton, muteChatButton, reportButton, inviteButton, null, null, i )
+		RunClientScript(
+			"UICallback_PlayerStatusUpdateThread",
+			panel,
+			cardElem,
+			muteButton,
+			mutePingButton,
+			muteChatButton,
+			reportButton,
+			inviteButton,
+			null,
+			null,
+			i
+		)
 
-		file.panelData[panel].cardsInitialized[cardElem] = true
+		file.panelData[ panel ].cardsInitialized[ cardElem ] = true
 
 		if ( Hud_GetHudName( cardElem ) == "GCard0" && GetExpectedSquadSize( GetLocalClientPlayer() ) == 2 )
 		{
@@ -166,7 +190,6 @@ void function SquadSummaryOnOpenPanel( var panel )
 	RunClientScript( "UICallback_SquadSummaryDisplayed" )
 }
 
-
 void function UI_UpdateSquadSummary()
 {
 	SquadSummaryOnOpenPanel( file.panel )
@@ -178,14 +201,13 @@ void function SquadSummaryOnClosePanel( var panel )
 
 	foreach ( elem in file.panelData[ panel ].gCards )
 	{
-		if ( file.panelData[panel].cardsInitialized[elem] )
+		if ( file.panelData[ panel ].cardsInitialized[ elem ] )
 		{
 			RunClientScript( "UICallback_DestroyClientGladCardData", elem )
-			file.panelData[panel].cardsInitialized[elem] = false
+			file.panelData[ panel ].cardsInitialized[ elem ] = false
 		}
 	}
 }
-
 
 void function SquadSummaryMenu_Shutdown()
 {
@@ -193,24 +215,20 @@ void function SquadSummaryMenu_Shutdown()
 		RunClientScript( "UICallback_DestroyAllClientGladCardData" )
 }
 
-
 void function OnMuteButtonClick( var button )
 {
 	RunClientScript( "UICallback_ToggleMute", button )
 }
-
 
 void function OnMutePingButtonClick( var button )
 {
 	RunClientScript( "UICallback_ToggleMutePing", button )
 }
 
-
 void function OnMuteChatButtonClick( var button )
 {
 	RunClientScript( "UICallback_ToggleMuteChat", button )
 }
-
 
 void function OnInviteButtonClick( var button )
 {
@@ -220,20 +238,17 @@ void function OnInviteButtonClick( var button )
 	RunClientScript( "UICallback_InviteSquadMate", button )
 }
 
-
 void function OnReportButtonClick( var button )
 {
 	RunClientScript( "UICallback_ReportSquadMate", button )
 }
-
 
 void function OnButtonFocus( var button )
 {
 	UpdateFooterOptions()
 }
 
-
 bool function IsNotFocusedOnAButton()
 {
-	return (file.buttons.contains( GetFocus() ))
+	return ( file.buttons.contains( GetFocus() ) )
 }

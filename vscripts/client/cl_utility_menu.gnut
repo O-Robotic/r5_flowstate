@@ -44,13 +44,13 @@ void function VisGroup_Init( VisGroup visGroup )
 
 void function VisGroup_AddElement( VisGroup visGroup, var elem )
 {
-	//Assert( hudElem instanceof HudElement )
+	// Assert( hudElem instanceof HudElement )
 	Assert( elem.GetVisGroupID() <= 0 )
 
 	string name = Hud_GetHudName( elem )
 
-	Assert( !(name in visGroup.hudElements), name + " already in menu!" )
-	visGroup.hudElements[name] <- elem
+	Assert( !( name in visGroup.hudElements ), name + " already in menu!" )
+	visGroup.hudElements[ name ] <- elem
 
 	elem.SetVisGroupID( visGroup.visGroupID )
 	elem.UpdateVisibility()
@@ -79,7 +79,6 @@ void function CLUtilityMenu_Init()
 	// make the default visgroup
 	VisGroup_Init( clGlobal.menuVisGroup )
 
-
 	class HudElementGroup
 	{
 		groupName = null
@@ -87,7 +86,7 @@ void function CLUtilityMenu_Init()
 		elementsArray = null
 		isVisible = null
 		ownerHud = null
-		parentMenu = null	// the CMenu or CHudMenu that owns us; if this is non-null "Show()" and "Hide()" behave differently
+		parentMenu = null // the CMenu or CHudMenu that owns us; if this is non-null "Show()" and "Hide()" behave differently
 		hideWithMenus = null
 
 		constructor( groupName, ownerHud = null )
@@ -117,25 +116,25 @@ void function CLUtilityMenu_Init()
 
 			if ( !this.hideWithMenus && this.groupName in level.menuHideGroups )
 			{
-				delete level.menuHideGroups[this.groupName]
+				delete level.menuHideGroups[ this.groupName ]
 				this.parentMenu = null
 			}
-			else if ( this.hideWithMenus && !(this.groupName in level.menuHideGroups) )
+			else if ( this.hideWithMenus && !( this.groupName in level.menuHideGroups ) )
 			{
-				level.menuHideGroups[this.groupName] <- this
+				level.menuHideGroups[ this.groupName ] <- this
 				this.parentMenu = GetLocalViewPlayer()
 			}
 		}
 
 		function AddElement( hudElem )
 		{
-			//Assert( hudElem instanceof HudElement )
-			//Assert( hudElem.ownerHud == this.ownerHud )
+			// Assert( hudElem instanceof HudElement )
+			// Assert( hudElem.ownerHud == this.ownerHud )
 
 			string name = Hud_GetHudName( hudElem )
 
-			Assert( !(name in this.elements) )
-			this.elements[name] <- hudElem
+			Assert( !( name in this.elements ) )
+			this.elements[ name ] <- hudElem
 			this.elementsArray.append( hudElem )
 
 			if ( this.parentMenu != -1 )
@@ -157,7 +156,7 @@ void function CLUtilityMenu_Init()
 			local elems = group.GetElements()
 			foreach ( elem in elems )
 			{
-				//Assert( elem.ownerHud == this.ownerHud )
+				// Assert( elem.ownerHud == this.ownerHud )
 				this.AddElement( elem )
 			}
 		}
@@ -166,34 +165,34 @@ void function CLUtilityMenu_Init()
 		{
 			if ( _ownerHud == null )
 				_ownerHud = this.ownerHud
-			Assert( !(name in this.elements), "hud element already exists " + name )
-			this.elements[name] <- HudElement( name, _ownerHud )
-			this.elementsArray.append( this.elements[name] )
+			Assert( !( name in this.elements ), "hud element already exists " + name )
+			this.elements[ name ] <- HudElement( name, _ownerHud )
+			this.elementsArray.append( this.elements[ name ] )
 
 			if ( this.parentMenu != -1 )
 			{
-				this.elements[name].SetVisGroupID( this.parentMenu )
-				this.elements[name].UpdateVisibility()
+				this.elements[ name ].SetVisGroupID( this.parentMenu )
+				this.elements[ name ].UpdateVisibility()
 			}
 
-			return this.elements[name]
+			return this.elements[ name ]
 		}
 
 		function GetOrCreateElement( name, _ownerHud = null )
 		{
 			if ( _ownerHud == null )
 				_ownerHud = this.ownerHud
-			Assert( !(name in this.elements), "hud element already exists " + name )
-			this.elements[name] <- _ownerHud.GetOrCreateHudElement( name )
-			this.elementsArray.append( this.elements[name] )
+			Assert( !( name in this.elements ), "hud element already exists " + name )
+			this.elements[ name ] <- _ownerHud.GetOrCreateHudElement( name )
+			this.elementsArray.append( this.elements[ name ] )
 
 			if ( this.parentMenu != -1 )
 			{
-				this.elements[name].SetVisGroupID( this.parentMenu )
-				this.elements[name].UpdateVisibility()
+				this.elements[ name ].SetVisGroupID( this.parentMenu )
+				this.elements[ name ].UpdateVisibility()
 			}
 
-			return this.elements[name]
+			return this.elements[ name ]
 		}
 
 		function SetClampToScreen( state )
@@ -238,13 +237,13 @@ void function CLUtilityMenu_Init()
 				Hud_ClearPulsate( element )
 		}
 
-		function SetEntity( ent, offset = <0,0,0>, screenXOffset = 0, screenYOffset = 0 )
+		function SetEntity( ent, offset = < 0, 0, 0 >, screenXOffset = 0, screenYOffset = 0 )
 		{
 			foreach ( element in this.elements )
 				Hud_SetEntity( element, ent, offset, screenXOffset, screenYOffset )
 		}
 
-		function SetEntityOverhead( ent, offset = <0,0,0>, screenXOffset = 0, screenYOffset = 0 )
+		function SetEntityOverhead( ent, offset = < 0, 0, 0 >, screenXOffset = 0, screenYOffset = 0 )
 		{
 			foreach ( element in this.elements )
 				Hud_SetEntityOverhead( element, ent, offset, screenXOffset, screenYOffset )
@@ -345,7 +344,7 @@ void function CLUtilityMenu_Init()
 			}
 			else if ( ( arg0 != null ) && ( arg1 != null ) && ( arg2 != null ) && ( arg3 != null ) )
 			{
-				local args = [arg0, arg1, arg2, arg3]
+				local args = [ arg0, arg1, arg2, arg3 ]
 
 				foreach ( element in this.elements )
 					Hud_SetColor( element, args )
@@ -356,7 +355,7 @@ void function CLUtilityMenu_Init()
 			}
 		}
 
-		function SetText( text, arg0=null, arg1=null, arg2=null, arg3=null, arg4=null )
+		function SetText( text, arg0 = null, arg1 = null, arg2 = null, arg3 = null, arg4 = null )
 		{
 			foreach ( element in this.elements )
 				Hud_SetText( element, text, arg0, arg1, arg2, arg3, arg4 )
@@ -555,11 +554,11 @@ function HudElement( name, ownerHud = null )
 
 		if ( name in level.hudElements )
 		{
-			return level.hudElements[name]
+			return level.hudElements[ name ]
 		}
 
-		level.hudElements[name] <- ownerHud.HudElement( name )
-		return level.hudElements[name]
+		level.hudElements[ name ] <- ownerHud.HudElement( name )
+		return level.hudElements[ name ]
 	}
 	else
 	{
@@ -572,8 +571,8 @@ table<int, float> function ClientCodeCallback_GetContentScaleFactor()
 	UIScaleFactor scaleFactor = GetContentScaleFactor( Hud )
 
 	table<int, float> scaleFactorTable // TODO: Change type code expects. It expects table for now.
-	scaleFactorTable[0] <- scaleFactor.x
-	scaleFactorTable[1] <- scaleFactor.y
+	scaleFactorTable[ 0 ] <- scaleFactor.x
+	scaleFactorTable[ 1 ] <- scaleFactor.y
 
 	return scaleFactorTable
 }
@@ -596,7 +595,7 @@ enum Interpolators_e
 	INTERPOLATOR_PULSE,
 	INTERPOLATOR_FLICKER,
 	INTERPOLATOR_SIMPLESPLINE, // ease in / out
-	INTERPOLATOR_BOUNCE,	   // gravitational bounce
+	INTERPOLATOR_BOUNCE, // gravitational bounce
 
 	INTERPOLATOR_COUNT,
 }
@@ -607,18 +606,25 @@ function GetInterpolationFunc( interpolator )
 	{
 		case Interpolators_e.INTERPOLATOR_LINEAR:
 			return Anim_Linear
+
 		case Interpolators_e.INTERPOLATOR_ACCEL:
 			return Anim_EaseIn
+
 		case Interpolators_e.INTERPOLATOR_DEACCEL:
 			return Anim_EaseOut
+
 		case Interpolators_e.INTERPOLATOR_PULSE:
 			return Anim_Linear
+
 		case Interpolators_e.INTERPOLATOR_FLICKER:
 			return Anim_Linear
+
 		case Interpolators_e.INTERPOLATOR_SIMPLESPLINE:
 			return Anim_SCurve
+
 		case Interpolators_e.INTERPOLATOR_BOUNCE:
 			return Anim_Linear
+
 		default:
 			break
 	}
@@ -632,13 +638,13 @@ function Anim_Linear( x )
 function Anim_EaseInSlow( x )
 {
 	x = x - 1
-	return 1 - (pow( x, 2 ))
+	return 1 - ( pow( x, 2 ) )
 }
 
 function Anim_EaseIn( x )
 {
 	x = x - 1
-	return 1 - (pow( x, 6 ))
+	return 1 - ( pow( x, 6 ) )
 }
 
 function Anim_EaseOut( x )
@@ -648,17 +654,17 @@ function Anim_EaseOut( x )
 
 function Anim_SCurve( x )
 {
-	return x*x*(3 - 2*x)
+	return x * x * ( 3 - 2 * x )
 }
 
 function Anim_SCurve2( x )
 {
-	return x*x*x*(10 + x*(6*x - 15))
+	return x * x * x * ( 10 + x * ( 6 * x - 15 ) )
 }
 
 function Anim_Sin( x )
 {
-	return (1 - cos( PI*x )) / 2
+	return ( 1 - cos( PI * x ) ) / 2
 }
 
 void function UIToClient_SettingsUpdated()
@@ -685,13 +691,13 @@ void function SetDefaultBloomScale( entity player )
 
 void function SetMenuOpenState( int state )
 {
-	clGlobal.isMenuOpen = (state == 1)
+	clGlobal.isMenuOpen = ( state == 1 )
 	clGlobal.lastMenuToggleTime = Time()
 	if ( !IsLobby() )
 	{
 		bool wasSoloDialogMenuOpen = clGlobal.isSoloDialogMenuOpen
 
-		clGlobal.isSoloDialogMenuOpen = (state == 2)
+		clGlobal.isSoloDialogMenuOpen = ( state == 2 )
 		if ( clGlobal.isSoloDialogMenuOpen != wasSoloDialogMenuOpen )
 			UpdateMainHudVisibility( GetLocalClientPlayer() )
 

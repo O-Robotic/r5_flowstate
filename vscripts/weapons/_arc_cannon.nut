@@ -19,64 +19,63 @@ global function GetArcCannonChargeFraction
 global function IsEntANeutralMegaTurret
 global function CreateArcCannonBeam
 
-
 // Aiming & Range
-global const DEFAULT_ARC_CANNON_FOVDOT			= 0.98		// First target must be within this dot to be zapped and start a chain
-global const DEFAULT_ARC_CANNON_FOVDOT_MISSILE	= 0.95		// First target must be within this dot to be zapped and start a chain ( if it's a missile, we allow more leaniency )
-global const ARC_CANNON_RANGE_CHAIN				= 400		// Max distance we can arc from one target to another
-global const ARC_CANNON_TITAN_RANGE_CHAIN		= 900		// Max distance we can arc from one target to another
-global const ARC_CANNON_CHAIN_COUNT_MIN			= 5			// Max number of chains at no charge
-global const ARC_CANNON_CHAIN_COUNT_MAX			= 5			// Max number of chains at full charge
-global const ARC_CANNON_CHAIN_COUNT_NPC			= 2			// Number of chains when an NPC fires the weapon
-global const ARC_CANNON_FORK_COUNT_MAX			= 1			// Number of forks that can come out of one target to other targets
-global const ARC_CANNON_FORK_DELAY				= 0.1
+global const DEFAULT_ARC_CANNON_FOVDOT = 0.98 // First target must be within this dot to be zapped and start a chain
+global const DEFAULT_ARC_CANNON_FOVDOT_MISSILE = 0.95 // First target must be within this dot to be zapped and start a chain ( if it's a missile, we allow more leaniency )
+global const ARC_CANNON_RANGE_CHAIN = 400 // Max distance we can arc from one target to another
+global const ARC_CANNON_TITAN_RANGE_CHAIN = 900 // Max distance we can arc from one target to another
+global const ARC_CANNON_CHAIN_COUNT_MIN = 5 // Max number of chains at no charge
+global const ARC_CANNON_CHAIN_COUNT_MAX = 5 // Max number of chains at full charge
+global const ARC_CANNON_CHAIN_COUNT_NPC = 2 // Number of chains when an NPC fires the weapon
+global const ARC_CANNON_FORK_COUNT_MAX = 1 // Number of forks that can come out of one target to other targets
+global const ARC_CANNON_FORK_DELAY = 0.1
 
-global const ARC_CANNON_RANGE_CHAIN_BURN		= 400
-global const ARC_CANNON_TITAN_RANGE_CHAIN_BURN	= 900
-global const ARC_CANNON_CHAIN_COUNT_MIN_BURN	= 100		// Max number of chains at no charge
-global const ARC_CANNON_CHAIN_COUNT_MAX_BURN	= 100		// Max number of chains at full charge
-global const ARC_CANNON_CHAIN_COUNT_NPC_BURN	= 10		// Number of chains when an NPC fires the weapon
-global const ARC_CANNON_FORK_COUNT_MAX_BURN		= 10		// Number of forks that can come out of one target to other targets
-global const ARC_CANNON_BEAM_LIFETIME_BURN		= 1.0
+global const ARC_CANNON_RANGE_CHAIN_BURN = 400
+global const ARC_CANNON_TITAN_RANGE_CHAIN_BURN = 900
+global const ARC_CANNON_CHAIN_COUNT_MIN_BURN = 100 // Max number of chains at no charge
+global const ARC_CANNON_CHAIN_COUNT_MAX_BURN = 100 // Max number of chains at full charge
+global const ARC_CANNON_CHAIN_COUNT_NPC_BURN = 10 // Number of chains when an NPC fires the weapon
+global const ARC_CANNON_FORK_COUNT_MAX_BURN = 10 // Number of forks that can come out of one target to other targets
+global const ARC_CANNON_BEAM_LIFETIME_BURN = 1.0
 
 // Visual settings
-global const ARC_CANNON_BOLT_RADIUS_MIN 		= 32		// Bolt radius at no charge ( not actually sure what this does to the beam lol )
-global const ARC_CANNON_BOLT_RADIUS_MAX 		= 640		// Bold radius at full charge ( not actually sure what this does to the beam lol )
-global const ARC_CANNON_BOLT_WIDTH_MIN 			= 1			// Bolt width at no charge
-global const ARC_CANNON_BOLT_WIDTH_MAX 			= 26		// Bolt width at full charge
-global const ARC_CANNON_BOLT_WIDTH_NPC			= 8			// Bolt width when used by NPC
-global const ARC_CANNON_BEAM_COLOR				= "150 190 255"
-global const ARC_CANNON_BEAM_LIFETIME			= 0.75
+global const ARC_CANNON_BOLT_RADIUS_MIN = 32 // Bolt radius at no charge ( not actually sure what this does to the beam lol )
+global const ARC_CANNON_BOLT_RADIUS_MAX = 640 // Bold radius at full charge ( not actually sure what this does to the beam lol )
+global const ARC_CANNON_BOLT_WIDTH_MIN = 1 // Bolt width at no charge
+global const ARC_CANNON_BOLT_WIDTH_MAX = 26 // Bolt width at full charge
+global const ARC_CANNON_BOLT_WIDTH_NPC = 8 // Bolt width when used by NPC
+global const ARC_CANNON_BEAM_COLOR = "150 190 255"
+global const ARC_CANNON_BEAM_LIFETIME = 0.75
 
 // Player Effects
-global const ARC_CANNON_TITAN_SCREEN_SFX 		= "Null_Remove_SoundHook"
-global const ARC_CANNON_PILOT_SCREEN_SFX 		= "Null_Remove_SoundHook"
-global const ARC_CANNON_EMP_DURATION_MIN 		= 0.1
-global const ARC_CANNON_EMP_DURATION_MAX		= 1.8
-global const ARC_CANNON_EMP_FADEOUT_DURATION	= 0.4
-global const ARC_CANNON_SCREEN_EFFECTS_MIN 		= 0.01
-global const ARC_CANNON_SCREEN_EFFECTS_MAX 		= 0.02
-global const ARC_CANNON_SCREEN_THRESHOLD		= 0.3385
+global const ARC_CANNON_TITAN_SCREEN_SFX = "Null_Remove_SoundHook"
+global const ARC_CANNON_PILOT_SCREEN_SFX = "Null_Remove_SoundHook"
+global const ARC_CANNON_EMP_DURATION_MIN = 0.1
+global const ARC_CANNON_EMP_DURATION_MAX = 1.8
+global const ARC_CANNON_EMP_FADEOUT_DURATION = 0.4
+global const ARC_CANNON_SCREEN_EFFECTS_MIN = 0.01
+global const ARC_CANNON_SCREEN_EFFECTS_MAX = 0.02
+global const ARC_CANNON_SCREEN_THRESHOLD = 0.3385
 global const ARC_CANNON_3RD_PERSON_EFFECT_MIN_DURATION = 0.2
 
 // Damage
-global const ARC_CANNON_DAMAGE_FALLOFF_SCALER		= 0.75		// Amount of damage carried on to the next target in the chain lightning. If 0.75, then a target that would normally take 100 damage will take 75 damage if they are one chain deep, or 56 damage if 2 levels deep
-global const ARC_CANNON_DAMAGE_CHARGE_RATIO			= 0.85		// What amount of charge is required for full damage.
-global const ARC_CANNON_DAMAGE_CHARGE_RATIO_BURN	= 0.676		// What amount of charge is required for full damage.
-global const ARC_CANNON_CAPACITOR_CHARGE_RATIO		= 1.0
+global const ARC_CANNON_DAMAGE_FALLOFF_SCALER = 0.75 // Amount of damage carried on to the next target in the chain lightning. If 0.75, then a target that would normally take 100 damage will take 75 damage if they are one chain deep, or 56 damage if 2 levels deep
+global const ARC_CANNON_DAMAGE_CHARGE_RATIO = 0.85 // What amount of charge is required for full damage.
+global const ARC_CANNON_DAMAGE_CHARGE_RATIO_BURN = 0.676 // What amount of charge is required for full damage.
+global const ARC_CANNON_CAPACITOR_CHARGE_RATIO = 1.0
 
 // Options
-global const ARC_CANNON_TARGETS_MISSILES 			= 1			// 1 = arc cannon zaps missiles that are active, 0 = missiles are ignored by arc cannon
+global const ARC_CANNON_TARGETS_MISSILES = 1 // 1 = arc cannon zaps missiles that are active, 0 = missiles are ignored by arc cannon
 
-//Mods
-global const OVERCHARGE_MAX_SHIELD_DECAY       		= 0.2
-global const OVERCHARGE_SHIELD_DECAY_MULTIPLIER 	= 0.04
-global const OVERCHARGE_BONUS_CHARGE_FRACTION		= 0.05
+// Mods
+global const OVERCHARGE_MAX_SHIELD_DECAY = 0.2
+global const OVERCHARGE_SHIELD_DECAY_MULTIPLIER = 0.04
+global const OVERCHARGE_BONUS_CHARGE_FRACTION = 0.05
 
-global const SPLITTER_DAMAGE_FALLOFF_SCALER			= 0.6
-global const SPLITTER_FORK_COUNT_MAX				= 10
+global const SPLITTER_DAMAGE_FALLOFF_SCALER = 0.6
+global const SPLITTER_FORK_COUNT_MAX = 10
 
-global const ARC_CANNON_SIGNAL_DEACTIVATED	= "ArcCannonDeactivated"
+global const ARC_CANNON_SIGNAL_DEACTIVATED = "ArcCannonDeactivated"
 global const ARC_CANNON_SIGNAL_CHARGEEND = "ArcCannonChargeEnd"
 
 global const ARC_CANNON_BEAM_EFFECT = $"wpn_arc_cannon_beam"
@@ -85,32 +84,33 @@ global const ARC_CANNON_BEAM_EFFECT_MOD = $"wpn_arc_cannon_beam_mod"
 global const ARC_CANNON_FX_TABLE = "exp_arc_cannon"
 
 global const ArcCannonTargetClassnames = {
-	[ "npc_drone" ] 			= true,
-	[ "npc_dropship" ] 			= true,
-	[ "npc_marvin" ] 			= true,
-	[ "npc_prowler" ]			= true,
-	[ "npc_spider" ]			= true,
-	[ "npc_soldier" ] 			= true,
-	[ "npc_soldier_heavy" ] 	= true,
-	[ "npc_soldier_shield" ]	= true,
-	[ "npc_spectre" ] 			= true,
-	[ "npc_stalker" ] 			= true,
-	[ "npc_super_spectre" ]		= true,
-	[ "npc_titan" ] 			= true,
-	[ "npc_turret_floor" ] 		= true,
-	[ "npc_turret_mega" ]		= true,
-	[ "npc_turret_sentry" ] 	= true,
-	[ "npc_frag_drone" ] 		= true,
-	[ "player" ] 				= true,
-	[ "prop_dynamic" ] 			= true,
-	[ "prop_script" ] 			= true,
-	[ "grenade_frag" ] 			= true,
-	[ "rpg_missile" ] 			= true,
-	[ "script_mover" ] 			= true,
-	[ "turret" ] 				= true,
+	["npc_drone"] = true,
+	["npc_dropship"] = true,
+	["npc_marvin"] = true,
+	["npc_prowler"] = true,
+	["npc_spider"] = true,
+	["npc_soldier"] = true,
+	["npc_soldier_heavy"] = true,
+	["npc_soldier_shield"] = true,
+	["npc_spectre"] = true,
+	["npc_stalker"] = true,
+	["npc_super_spectre"] = true,
+	["npc_titan"] = true,
+	["npc_turret_floor"] = true,
+	["npc_turret_mega"] = true,
+	["npc_turret_sentry"] = true,
+	["npc_frag_drone"] = true,
+	["player"] = true,
+	["prop_dynamic"] = true,
+	["prop_script"] = true,
+	["grenade_frag"] = true,
+	["rpg_missile"] = true,
+	["script_mover"] = true,
+	["turret"] = true,
 }
 
-struct {
+struct
+{
 	array<string> missileCheckTargetnames = [
 		// "Arc Pylon",
 		"Arc Ball"
@@ -211,45 +211,45 @@ void function ArcCannon_ChargeEnd( entity weapon, entity player = null )
 }
 
 #if SERVER
-void function ConvertTitanShieldIntoBonusCharge( entity soul, entity weapon )
-{
-	weapon.EndSignal( ARC_CANNON_SIGNAL_CHARGEEND )
-	weapon.EndSignal( "OnDestroy" )
-
-	float maxShieldDecay = OVERCHARGE_MAX_SHIELD_DECAY
-	float bonusChargeFraction = OVERCHARGE_BONUS_CHARGE_FRACTION
-	float shieldDecayMultiplier = OVERCHARGE_SHIELD_DECAY_MULTIPLIER
-	int shieldHealthMax = soul.GetShieldHealthMax()
-	float chargeRatio = GetArcCannonChargeFraction( weapon )
-
-	while ( 1 )
+	void function ConvertTitanShieldIntoBonusCharge( entity soul, entity weapon )
 	{
-		if ( !IsValid( soul ) || !IsValid( weapon ) )
-			break
+		weapon.EndSignal( ARC_CANNON_SIGNAL_CHARGEEND )
+		weapon.EndSignal( "OnDestroy" )
 
-		float baseCharge = GetWeaponChargeFrac( weapon ) // + GetOverchargeBonusChargeFraction()
-		float charge = clamp( baseCharge * ( 1 / chargeRatio ), 0.0, 1.0 )
-		if ( charge < 1.0 || maxShieldDecay > 0)
+		float maxShieldDecay = OVERCHARGE_MAX_SHIELD_DECAY
+		float bonusChargeFraction = OVERCHARGE_BONUS_CHARGE_FRACTION
+		float shieldDecayMultiplier = OVERCHARGE_SHIELD_DECAY_MULTIPLIER
+		int shieldHealthMax = soul.GetShieldHealthMax()
+		float chargeRatio = GetArcCannonChargeFraction( weapon )
+
+		while ( 1 )
 		{
-			int shieldHealth = soul.GetShieldHealth()
+			if ( !IsValid( soul ) || !IsValid( weapon ) )
+				break
 
-			//Slight inconsistency in server updates, this ensures it never takes too much.
-			if ( shieldDecayMultiplier > maxShieldDecay )
-				shieldDecayMultiplier = maxShieldDecay
-			maxShieldDecay -= shieldDecayMultiplier
+			float baseCharge = GetWeaponChargeFrac( weapon ) // + GetOverchargeBonusChargeFraction()
+			float charge = clamp( baseCharge * ( 1 / chargeRatio ), 0.0, 1.0 )
+			if ( charge < 1.0 || maxShieldDecay > 0 )
+			{
+				int shieldHealth = soul.GetShieldHealth()
 
-			float shieldDecayAmount = shieldHealthMax * shieldDecayMultiplier
-			float newShieldAmount = shieldHealth - shieldDecayAmount
-			soul.SetShieldHealth( max( newShieldAmount, 0 ) )
-			soul.nextRegenTime = Time() + GetShieldRegenTime( soul )
+				// Slight inconsistency in server updates, this ensures it never takes too much.
+				if ( shieldDecayMultiplier > maxShieldDecay )
+					shieldDecayMultiplier = maxShieldDecay
+				maxShieldDecay -= shieldDecayMultiplier
 
-			if ( shieldDecayAmount > shieldHealth )
-				bonusChargeFraction = bonusChargeFraction * ( shieldHealth / shieldDecayAmount )
-			weapon.SetWeaponChargeFraction( baseCharge + bonusChargeFraction )
+				float shieldDecayAmount = shieldHealthMax * shieldDecayMultiplier
+				float newShieldAmount = shieldHealth - shieldDecayAmount
+				soul.SetShieldHealth( max( newShieldAmount, 0 ) )
+				soul.nextRegenTime = Time() + GetShieldRegenTime( soul )
+
+				if ( shieldDecayAmount > shieldHealth )
+					bonusChargeFraction = bonusChargeFraction * ( shieldHealth / shieldDecayAmount )
+				weapon.SetWeaponChargeFraction( baseCharge + bonusChargeFraction )
+			}
+			wait 0.1
 		}
-		wait 0.1
 	}
-}
 #endif
 
 int function FireArcCannon( entity weapon, WeaponPrimaryAttackParams attackParams )
@@ -267,7 +267,7 @@ int function FireArcCannon( entity weapon, WeaponPrimaryAttackParams attackParam
 	Assert( attachmentIndex >= 0 )
 	vector muzzleOrigin = weapon.GetAttachmentOrigin( attachmentIndex )
 
-	//printt( "-------- FIRING ARC CANNON --------" )
+	// printt( "-------- FIRING ARC CANNON --------" )
 
 	table firstTargetInfo = GetFirstArcCannonTarget( weapon, attackParams )
 	if ( !IsValid( firstTargetInfo.target ) )
@@ -280,14 +280,14 @@ int function FireArcCannon( entity weapon, WeaponPrimaryAttackParams attackParam
 
 table function GetFirstArcCannonTarget( entity weapon, WeaponPrimaryAttackParams attackParams )
 {
-	entity owner 				= weapon.GetWeaponOwner()
-	float coneHeight 			= weapon.GetMaxDamageFarDist()
+	entity owner = weapon.GetWeaponOwner()
+	float coneHeight = weapon.GetMaxDamageFarDist()
 
-	float angleToAxis 			= 2.0 // set this too high and auto-titans using it will error on FindVisibleEntitiesInCone
+	float angleToAxis = 2.0 // set this too high and auto-titans using it will error on FindVisibleEntitiesInCone
 	array<entity> ignoredEntities = [ owner, weapon ]
-	int traceMask 				= TRACE_MASK_SHOT
-	int flags					= VIS_CONE_ENTS_TEST_HITBOXES
-	entity antilagPlayer		= null
+	int traceMask = TRACE_MASK_SHOT
+	int flags = VIS_CONE_ENTS_TEST_HITBOXES
+	entity antilagPlayer = null
 	if ( owner.IsPlayer() )
 	{
 		angleToAxis = weapon.GetAttackSpreadAngle() * 0.11
@@ -311,7 +311,16 @@ table function GetFirstArcCannonTarget( entity weapon, WeaponPrimaryAttackParams
 
 		coneAngle = clamp( coneAngle, 0.1, 89.9 )
 
-		array<VisibleEntityInCone> results = FindVisibleEntitiesInCone( attackParams.pos, attackParams.dir, coneHeight, coneAngle, ignoredEntities, traceMask, flags, antilagPlayer )
+		array<VisibleEntityInCone> results = FindVisibleEntitiesInCone(
+			attackParams.pos,
+			attackParams.dir,
+			coneHeight,
+			coneAngle,
+			ignoredEntities,
+			traceMask,
+			flags,
+			antilagPlayer
+		)
 		foreach ( result in results )
 		{
 			entity visibleEnt = result.ent
@@ -350,7 +359,7 @@ table function GetFirstArcCannonTarget( entity weapon, WeaponPrimaryAttackParams
 			break
 		}
 	}
-	//Creating a whiz-by sound.
+	// Creating a whiz-by sound.
 	WeaponFireBulletSpecialParams fireBulletParams
 	fireBulletParams.pos = attackParams.pos
 	fireBulletParams.dir = attackParams.dir
@@ -375,7 +384,13 @@ void function FireArcNoTargets( entity weapon, WeaponPrimaryAttackParams attackP
 	float chargeFrac = GetWeaponChargeFrac( weapon )
 	vector beamVec = attackParams.dir * weapon.GetMaxDamageFarDist()
 	vector playerEyePos = player.EyePosition()
-	TraceResults traceResults = TraceLineHighDetail( playerEyePos, (playerEyePos + beamVec), weapon, (TRACE_MASK_PLAYERSOLID_BRUSHONLY | TRACE_MASK_BLOCKLOS), TRACE_COLLISION_GROUP_NONE )
+	TraceResults traceResults = TraceLineHighDetail(
+		playerEyePos,
+		( playerEyePos + beamVec ),
+		weapon,
+		( TRACE_MASK_PLAYERSOLID_BRUSHONLY | TRACE_MASK_BLOCKLOS ),
+		TRACE_COLLISION_GROUP_NONE
+	)
 	vector beamEnd = traceResults.endPos
 
 	VortexBulletHit ornull vortexHit = VortexBulletHitCheck( player, playerEyePos, beamEnd )
@@ -441,18 +456,24 @@ void function FireArcWithTargets( entity weapon, table firstTargetInfo, WeaponPr
 		maxChains = int( Graph( chargeFrac, 0, 1, minChains, maxChains ) )
 
 	table zapInfo
-	zapInfo.weapon 			<- weapon
-	zapInfo.player 			<- player
-	zapInfo.muzzleOrigin	<- muzzleOrigin
-	zapInfo.radius			<- radius
-	zapInfo.boltWidth		<- boltWidth
-	zapInfo.maxChains		<- maxChains
-	zapInfo.chargeFrac		<- chargeFrac
-	zapInfo.zappedTargets 	<- {}
+	zapInfo.weapon <- weapon
+	zapInfo.player <- player
+	zapInfo.muzzleOrigin <- muzzleOrigin
+	zapInfo.radius <- radius
+	zapInfo.boltWidth <- boltWidth
+	zapInfo.maxChains <- maxChains
+	zapInfo.chargeFrac <- chargeFrac
+	zapInfo.zappedTargets <- {}
 	zapInfo.zappedTargets[ firstTargetInfo.target ] <- true
-	zapInfo.dmgSourceID 	<- weapon.GetDamageSourceID()
+	zapInfo.dmgSourceID <- weapon.GetDamageSourceID()
 	int chainNum = 1
-	thread ZapTargetRecursive( expect entity( firstTargetInfo.target), zapInfo, expect vector( zapInfo.muzzleOrigin ), expect vector( firstTargetInfo.hitLocation ), chainNum )
+	thread ZapTargetRecursive(
+		expect entity( firstTargetInfo.target ),
+		zapInfo,
+		expect vector( zapInfo.muzzleOrigin ),
+		expect vector( firstTargetInfo.hitLocation ),
+		chainNum
+	)
 }
 
 void function ZapTargetRecursive( entity target, table zapInfo, vector beamStartPos, vector ornull firstTargetBeamEndPos = null, int chainNum = 1 )
@@ -498,17 +519,17 @@ void function ZapTargetRecursive( entity target, table zapInfo, vector beamStart
 
 		if ( IsValid( zapInfo.player ) && zapInfo.player.IsPlayer() && zapInfo.zappedTargets.len() >= 5 )
 		{
-			//#if HAS_STATS
-			//if ( chainNum == 5 )
-			//	UpdatePlayerStat( expect entity( zapInfo.player ), "misc_stats", "arcCannonMultiKills", 1 )
-			//#endif
+			// #if HAS_STATS
+			// if ( chainNum == 5 )
+			// 	UpdatePlayerStat( expect entity( zapInfo.player ), "misc_stats", "arcCannonMultiKills", 1 )
+			// #endif
 		}
 	#endif
 }
 
 void function ZapTarget( table zapInfo, entity target, vector beamStartPos, vector beamEndPos, int chainNum = 1 )
 {
-	//DebugDrawLine( beamStartPos, beamEndPos, 255, 0, 0, true, 5.0 )
+	// DebugDrawLine( beamStartPos, beamEndPos, 255, 0, 0, true, 5.0 )
 
 	bool firstBeam = ( chainNum == 1 )
 	#if SERVER
@@ -518,7 +539,17 @@ void function ZapTarget( table zapInfo, entity target, vector beamStartPos, vect
 		}
 	#endif
 
-	thread CreateArcCannonBeam( expect entity( zapInfo.weapon ), target, beamStartPos, beamEndPos, expect entity( zapInfo.player ), ARC_CANNON_BEAM_LIFETIME, zapInfo.radius, 5, firstBeam )
+	thread CreateArcCannonBeam(
+		expect entity( zapInfo.weapon ),
+		target,
+		beamStartPos,
+		beamEndPos,
+		expect entity( zapInfo.player ),
+		ARC_CANNON_BEAM_LIFETIME,
+		zapInfo.radius,
+		5,
+		firstBeam
+	)
 
 	#if SERVER
 		bool isMissile = ( target.GetClassName() == "rpg_missile" )
@@ -587,11 +618,10 @@ void function ZapTarget( table zapInfo, entity target, vector beamStartPos, vect
 
 				if ( target.IsNPC() )
 				{
-					damageMin *= 3	// more powerful against NPC humans so they die easy
+					damageMin *= 3 // more powerful against NPC humans so they die easy
 					damageMax *= 3
 				}
 			}
-
 
 			float chargeRatio = GetArcCannonChargeFraction( expect entity( zapInfo.weapon ) )
 			if ( IsValid( zapInfo.weapon ) && !zapInfo.weapon.GetWeaponSettingBool( eWeaponVar.charge_require_input ) )
@@ -641,11 +671,16 @@ void function ZapTarget( table zapInfo, entity target, vector beamStartPos, vect
 				// Do 3rd person effect on the body
 				asset effect
 				string tag
-				target.TakeDamage( damageAmount, zapInfo.player, zapInfo.player, { origin = beamEndPos, force = <0,0,0>, scriptType = deathPackage, weapon = zapInfo.weapon, damageSourceId = dmgSourceID } )
-				//vector dir = Normalize( beamEndPos - beamStartPos )
-				//vector velocity = dir * 600
-				//PushPlayerAway( target, velocity )
-				//PushPlayerAway( expect entity( zapInfo.player ), -velocity )
+				target.TakeDamage(
+					damageAmount,
+					zapInfo.player,
+					zapInfo.player,
+					{ origin = beamEndPos, force = < 0, 0, 0 >, scriptType = deathPackage, weapon = zapInfo.weapon, damageSourceId = dmgSourceID }
+				)
+				// vector dir = Normalize( beamEndPos - beamStartPos )
+				// vector velocity = dir * 600
+				// PushPlayerAway( target, velocity )
+				// PushPlayerAway( expect entity( zapInfo.player ), -velocity )
 
 				if ( IsValid( zapInfo.weapon ) && hasFastPacitor )
 				{
@@ -689,7 +724,7 @@ void function ZapTarget( table zapInfo, entity target, vector beamStartPos, vect
 			}
 			else
 			{
-				//Don't bounce if the beam is set to do 0 damage.
+				// Don't bounce if the beam is set to do 0 damage.
 				chainNum = expect int( zapInfo.maxChains )
 			}
 
@@ -703,123 +738,135 @@ void function ZapTarget( table zapInfo, entity target, vector beamStartPos, vect
 	#endif // SERVER
 }
 
-
 #if SERVER
 
-void function PushEntForTime( entity ent, vector velocity, float time )
-{
-	ent.EndSignal( "OnDeath" )
-	float endTime = Time() + time
-	float startTime = Time()
-	for ( ;; )
+	void function PushEntForTime( entity ent, vector velocity, float time )
 	{
-		if ( Time() >= endTime )
-			break
-		float multiplier = Graph( Time(), startTime, endTime, 1.0, 0.0 )
-		vector currentVel = ent.GetVelocity()
-		currentVel += velocity * multiplier
-		ent.SetVelocity( currentVel )
-		WaitFrame()
+		ent.EndSignal( "OnDeath" )
+		float endTime = Time() + time
+		float startTime = Time()
+		for ( ; ; )
+		{
+			if ( Time() >= endTime )
+				break
+			float multiplier = Graph( Time(), startTime, endTime, 1.0, 0.0 )
+			vector currentVel = ent.GetVelocity()
+			currentVel += velocity * multiplier
+			ent.SetVelocity( currentVel )
+			WaitFrame()
+		}
 	}
-}
 
-array<entity> function GetArcCannonChainTargets( vector fromOrigin, entity fromTarget, table zapInfo )
-{
-	// NOTE: fromTarget could be null/invalid if it was a drone
-	array<entity> results = []
-	if ( !IsValid( zapInfo.player ) )
+	array<entity> function GetArcCannonChainTargets( vector fromOrigin, entity fromTarget, table zapInfo )
+	{
+		// NOTE: fromTarget could be null/invalid if it was a drone
+		array<entity> results = []
+		if ( !IsValid( zapInfo.player ) )
+			return results
+
+		int playerTeam = expect entity( zapInfo.player ).GetTeam()
+		array<entity> allTargets = GetArcCannonTargetsInRange( fromOrigin, playerTeam, expect entity( zapInfo.weapon ) )
+		allTargets = ArrayClosest( allTargets, fromOrigin )
+
+		vector viewVector
+		if ( zapInfo.player.IsPlayer() )
+			viewVector = expect entity( zapInfo.player ).GetViewVector()
+		else
+			viewVector = AnglesToForward( zapInfo.player.EyeAngles() )
+
+		vector eyePosition = expect entity( zapInfo.player ).EyePosition()
+
+		foreach ( ent in allTargets )
+		{
+			int forkCount = ARC_CANNON_FORK_COUNT_MAX
+			if ( zapInfo.weapon.HasMod( "splitter" ) )
+				forkCount = SPLITTER_FORK_COUNT_MAX
+			else if ( zapInfo.weapon.HasMod( "burn_mod_titan_arc_cannon" ) )
+				forkCount = ARC_CANNON_FORK_COUNT_MAX_BURN
+
+			if ( results.len() >= forkCount )
+				break
+
+			if ( ent.IsPhaseShifted() )
+				continue
+
+			if ( ent.IsPlayer() )
+			{
+				// Ignore players that are passing damage to their parent. This is to address zapping a friendly rodeo player
+				entity entParent = ent.GetParent()
+				if ( IsValid( entParent ) && ent.kv.PassDamageToParent.tointeger() )
+					continue
+
+				// only chains to other titan players for now
+				if ( !ent.IsTitan() )
+					continue
+			}
+
+			if ( ent.GetClassName() == "script_mover" )
+				continue
+
+			if ( IsEntANeutralMegaTurret( ent, playerTeam ) )
+				continue
+
+			if ( !IsAlive( ent ) )
+				continue
+
+			// Don't consider targets that already got zapped
+			if ( ent in zapInfo.zappedTargets )
+				continue
+
+			// Preventing the arc-cannon from firing behind.
+			vector vecToEnt = ( ent.GetWorldSpaceCenter() - eyePosition )
+			vecToEnt.Norm()
+			float dotVal = DotProduct( vecToEnt, viewVector )
+			if ( dotVal < 0 )
+				continue
+
+			// Check if we can see them, they aren't behind a wall or something
+			array<entity> ignoreEnts = [ expect entity( zapInfo.player ), ent ]
+
+			foreach ( zappedTarget, val in zapInfo.zappedTargets )
+			{
+				expect entity( zappedTarget )
+				if ( IsValid( zappedTarget ) )
+					ignoreEnts.append( zappedTarget )
+			}
+
+			TraceResults traceResult = TraceLineHighDetail(
+				fromOrigin,
+				ent.GetWorldSpaceCenter(),
+				ignoreEnts,
+				( TRACE_MASK_PLAYERSOLID_BRUSHONLY | TRACE_MASK_BLOCKLOS ),
+				TRACE_COLLISION_GROUP_NONE
+			)
+
+			// Trace failed, lets try an eye to eye trace
+			if ( traceResult.fraction < 1 )
+			{
+				// 'fromTarget' may be invalid
+				if ( IsValid( fromTarget ) )
+					traceResult =
+						TraceLineHighDetail(
+							fromTarget.EyePosition(),
+							ent.EyePosition(),
+							ignoreEnts,
+							( TRACE_MASK_PLAYERSOLID_BRUSHONLY | TRACE_MASK_BLOCKLOS ),
+							TRACE_COLLISION_GROUP_NONE
+						)
+			}
+
+			if ( traceResult.fraction < 1 )
+				continue
+
+			// Enemy is in visible, and within range.
+			if ( !results.contains( ent ) )
+				results.append( ent )
+		}
+
+		// printt( "NEARBY TARGETS VALID AND VISIBLE:", results.len() )
+
 		return results
-
-	int playerTeam = expect entity( zapInfo.player ).GetTeam()
-	array<entity> allTargets = GetArcCannonTargetsInRange( fromOrigin, playerTeam, expect entity( zapInfo.weapon ) )
-	allTargets = ArrayClosest( allTargets, fromOrigin )
-
-	vector viewVector
-	if ( zapInfo.player.IsPlayer() )
-		viewVector = expect entity( zapInfo.player ).GetViewVector()
-	else
-		viewVector = AnglesToForward( zapInfo.player.EyeAngles() )
-
-	vector eyePosition = expect entity( zapInfo.player ).EyePosition()
-
-	foreach ( ent in allTargets )
-	{
-		int forkCount = ARC_CANNON_FORK_COUNT_MAX
-		if ( zapInfo.weapon.HasMod( "splitter" ) )
-			forkCount = SPLITTER_FORK_COUNT_MAX
-		else if ( zapInfo.weapon.HasMod( "burn_mod_titan_arc_cannon" ) )
-			forkCount = ARC_CANNON_FORK_COUNT_MAX_BURN
-
-		if ( results.len() >= forkCount )
-			break
-
-		if ( ent.IsPhaseShifted() )
-			continue
-
-		if ( ent.IsPlayer() )
-		{
-			// Ignore players that are passing damage to their parent. This is to address zapping a friendly rodeo player
-			entity entParent = ent.GetParent()
-			if ( IsValid( entParent ) && ent.kv.PassDamageToParent.tointeger() )
-				continue
-
-			// only chains to other titan players for now
-			if ( !ent.IsTitan() )
-				continue
-		}
-
-		if ( ent.GetClassName() == "script_mover" )
-			continue
-
-		if ( IsEntANeutralMegaTurret( ent, playerTeam ) )
-			continue
-
-		if ( !IsAlive( ent ) )
-			continue
-
-		// Don't consider targets that already got zapped
-		if ( ent in zapInfo.zappedTargets )
-			continue
-
-		//Preventing the arc-cannon from firing behind.
-		vector vecToEnt = ( ent.GetWorldSpaceCenter() - eyePosition )
-		vecToEnt.Norm()
-		float dotVal = DotProduct( vecToEnt, viewVector )
-		if ( dotVal < 0 )
-			continue
-
-		// Check if we can see them, they aren't behind a wall or something
-		array<entity> ignoreEnts = [ expect entity( zapInfo.player ), ent ]
-
-		foreach ( zappedTarget, val in zapInfo.zappedTargets )
-		{
-			expect entity( zappedTarget )
-			if ( IsValid( zappedTarget ) )
-				ignoreEnts.append( zappedTarget )
-		}
-
-		TraceResults traceResult = TraceLineHighDetail( fromOrigin, ent.GetWorldSpaceCenter(), ignoreEnts, (TRACE_MASK_PLAYERSOLID_BRUSHONLY | TRACE_MASK_BLOCKLOS), TRACE_COLLISION_GROUP_NONE )
-
-		// Trace failed, lets try an eye to eye trace
-		if ( traceResult.fraction < 1 )
-		{
-			// 'fromTarget' may be invalid
-			if ( IsValid( fromTarget ) )
-				traceResult = TraceLineHighDetail( fromTarget.EyePosition(), ent.EyePosition(), ignoreEnts, (TRACE_MASK_PLAYERSOLID_BRUSHONLY | TRACE_MASK_BLOCKLOS), TRACE_COLLISION_GROUP_NONE )
-		}
-
-		if ( traceResult.fraction < 1 )
-			continue
-
-		// Enemy is in visible, and within range.
-		if ( !results.contains( ent ) )
-			results.append( ent )
 	}
-
-	//printt( "NEARBY TARGETS VALID AND VISIBLE:", results.len() )
-
-	return results
-}
 #endif // SERVER
 
 bool function IsEntANeutralMegaTurret( entity ent, int playerTeam )
@@ -850,7 +897,7 @@ void function ArcCannon_HideIdleEffect( entity weapon, float delay )
 		return
 
 	entity weaponOwner = weapon.GetWeaponOwner()
-	//The weapon can be valid, but the player isn't a Titan during melee execute.
+	// The weapon can be valid, but the player isn't a Titan during melee execute.
 	// JFS: threads with waits should just end on "OnDestroy"
 	if ( !IsValid( weaponOwner ) )
 		return
@@ -870,62 +917,62 @@ void function ArcCannon_HideIdleEffect( entity weapon, float delay )
 }
 
 #if SERVER
-void function AddToArcCannonTargets( entity ent )
-{
-	AddToScriptManagedEntArray( level._arcCannonTargetsArrayID, ent )
-}
-
-void function RemoveArcCannonTarget( entity ent )
-{
-	RemoveFromScriptManagedEntArray( level._arcCannonTargetsArrayID, ent )
-}
-
-array<entity> function GetArcCannonTargets( vector origin, int team )
-{
-	array<entity> targets = GetScriptManagedEntArrayWithinCenter( level._arcCannonTargetsArrayID, team, origin, ARC_CANNON_TITAN_RANGE_CHAIN )
-
-	if ( ARC_CANNON_TARGETS_MISSILES )
-		targets.extend( GetProjectileArrayEx( "rpg_missile", TEAM_ANY, team, origin, ARC_CANNON_TITAN_RANGE_CHAIN ) )
-
-	return targets
-}
-
-array<entity> function GetArcCannonTargetsInRange( vector origin, int team, entity weapon )
-{
-	array<entity> allTargets = GetArcCannonTargets( origin, team )
-	array<entity> targetsInRange
-
-	float titanDistSq
-	float distSq
-	if ( weapon.HasMod( "burn_mod_titan_arc_cannon" ) )
+	void function AddToArcCannonTargets( entity ent )
 	{
-		titanDistSq = ARC_CANNON_TITAN_RANGE_CHAIN_BURN * ARC_CANNON_TITAN_RANGE_CHAIN_BURN
-		distSq = ARC_CANNON_RANGE_CHAIN_BURN * ARC_CANNON_RANGE_CHAIN_BURN
-	}
-	else
-	{
-		titanDistSq = ARC_CANNON_TITAN_RANGE_CHAIN * ARC_CANNON_TITAN_RANGE_CHAIN
-		distSq = ARC_CANNON_RANGE_CHAIN * ARC_CANNON_RANGE_CHAIN
+		AddToScriptManagedEntArray( level._arcCannonTargetsArrayID, ent )
 	}
 
-	foreach ( target in allTargets )
+	void function RemoveArcCannonTarget( entity ent )
 	{
-		float d = DistanceSqr( target.GetOrigin(), origin )
-		float validDist = target.IsTitan() ? titanDistSq : distSq
-		if ( d <= validDist )
-			targetsInRange.append( target )
+		RemoveFromScriptManagedEntArray( level._arcCannonTargetsArrayID, ent )
 	}
 
-	return targetsInRange
-}
+	array<entity> function GetArcCannonTargets( vector origin, int team )
+	{
+		array<entity> targets = GetScriptManagedEntArrayWithinCenter( level._arcCannonTargetsArrayID, team, origin, ARC_CANNON_TITAN_RANGE_CHAIN )
+
+		if ( ARC_CANNON_TARGETS_MISSILES )
+			targets.extend( GetProjectileArrayEx( "rpg_missile", TEAM_ANY, team, origin, ARC_CANNON_TITAN_RANGE_CHAIN ) )
+
+		return targets
+	}
+
+	array<entity> function GetArcCannonTargetsInRange( vector origin, int team, entity weapon )
+	{
+		array<entity> allTargets = GetArcCannonTargets( origin, team )
+		array<entity> targetsInRange
+
+		float titanDistSq
+		float distSq
+		if ( weapon.HasMod( "burn_mod_titan_arc_cannon" ) )
+		{
+			titanDistSq = ARC_CANNON_TITAN_RANGE_CHAIN_BURN * ARC_CANNON_TITAN_RANGE_CHAIN_BURN
+			distSq = ARC_CANNON_RANGE_CHAIN_BURN * ARC_CANNON_RANGE_CHAIN_BURN
+		}
+		else
+		{
+			titanDistSq = ARC_CANNON_TITAN_RANGE_CHAIN * ARC_CANNON_TITAN_RANGE_CHAIN
+			distSq = ARC_CANNON_RANGE_CHAIN * ARC_CANNON_RANGE_CHAIN
+		}
+
+		foreach ( target in allTargets )
+		{
+			float d = DistanceSqr( target.GetOrigin(), origin )
+			float validDist = target.IsTitan() ? titanDistSq : distSq
+			if ( d <= validDist )
+				targetsInRange.append( target )
+		}
+
+		return targetsInRange
+	}
 #endif // SERVER
 
 // TODO: target, radius, and noiseAmplitude not used
 void function CreateArcCannonBeam( entity weapon, entity target, vector startPos, vector endPos, entity player, float lifeDuration = ARC_CANNON_BEAM_LIFETIME, radius = 256, noiseAmplitude = 5, bool firstBeam = false )
 {
-	//**************************
+	// **************************
 	// 	LIGHTNING BEAM EFFECT
-	//**************************
+	// **************************
 	if ( weapon.HasMod( "burn_mod_titan_arc_cannon" ) )
 		lifeDuration = ARC_CANNON_BEAM_LIFETIME_BURN
 	// If it's the first beam and on client we do a special beam so it's lined up with the muzzle origin
@@ -951,7 +998,7 @@ void function CreateArcCannonBeam( entity weapon, entity target, vector startPos
 		zapBeam.SetOrigin( startPos )
 		if ( firstBeam )
 		{
-			zapBeam.kv.VisibilityFlags = (ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY)	// everyone but owner
+			zapBeam.kv.VisibilityFlags = ( ENTITY_VISIBLE_TO_FRIENDLY | ENTITY_VISIBLE_TO_ENEMY ) // everyone but owner
 			zapBeam.SetParent( player.GetActiveWeapon( eActiveInventorySlot.mainHand ), "muzzle_flash", false, 0.0 )
 		}
 		DispatchSpawn( zapBeam )
@@ -972,36 +1019,36 @@ asset function GetBeamEffect( entity weapon )
 }
 
 #if CLIENT
-void function CreateClientArcBeam( entity weapon, vector endPos, float lifeDuration )
-{
-	Assert( IsClient() )
+	void function CreateClientArcBeam( entity weapon, vector endPos, float lifeDuration )
+	{
+		Assert( IsClient() )
 
-	asset beamEffect = GetBeamEffect( weapon )
+		asset beamEffect = GetBeamEffect( weapon )
 
-	// HACK HACK HACK HACK
-	string tag = "muzzle_flash"
-	if ( weapon.GetWeaponInfoFileKeyField( "client_tag_override" ) != null )
-		tag = expect string( weapon.GetWeaponInfoFileKeyField( "client_tag_override" ) )
+		// HACK HACK HACK HACK
+		string tag = "muzzle_flash"
+		if ( weapon.GetWeaponInfoFileKeyField( "client_tag_override" ) != null )
+			tag = expect string( weapon.GetWeaponInfoFileKeyField( "client_tag_override" ) )
 
-	int handle = weapon.PlayWeaponEffectReturnViewEffectHandle( beamEffect, $"", tag )
-	if ( !EffectDoesExist( handle ) )
-		return
+		int handle = weapon.PlayWeaponEffectReturnViewEffectHandle( beamEffect, $"", tag )
+		if ( !EffectDoesExist( handle ) )
+			return
 
-	EffectSetControlPointVector( handle, 1, endPos )
+		EffectSetControlPointVector( handle, 1, endPos )
 
-	if ( weapon.HasMod( "burn_mod_titan_arc_cannon" ) )
-		lifeDuration = ARC_CANNON_BEAM_LIFETIME_BURN
+		if ( weapon.HasMod( "burn_mod_titan_arc_cannon" ) )
+			lifeDuration = ARC_CANNON_BEAM_LIFETIME_BURN
 
-	wait( lifeDuration )
+		wait ( lifeDuration )
 
-	if ( IsValid( weapon ) )
-		weapon.StopWeaponEffect( beamEffect, $"" )
-}
+		if ( IsValid( weapon ) )
+			weapon.StopWeaponEffect( beamEffect, $"" )
+	}
 
-void function ClientDestroyCallback_ArcCannon_Stop( entity ent )
-{
-	ArcCannon_Stop( ent )
-}
+	void function ClientDestroyCallback_ArcCannon_Stop( entity ent )
+	{
+		ArcCannon_Stop( ent )
+	}
 #endif // CLIENT
 
 float function GetArcCannonChargeFraction( entity weapon )

@@ -1,4 +1,4 @@
-global function InitConfirmRestDialog													//mkos
+global function InitConfirmRestDialog // mkos
 global function ConfirmRestDialog_Open
 global function ServerCallback_UiConfirmRest
 
@@ -8,11 +8,10 @@ struct
 {
 	var menu
 	var contentRui
-	
+
 	float nextAllowCloseTime
 	float nextAllowConfirmTime
 	string warningString = "#FS_REST_CONFIRM"
-	
 } file
 
 void function InitConfirmRestDialog( var newMenuArg )
@@ -73,7 +72,6 @@ void function ConfirmRestDialog_Open()
 	OpenConfirmDialogFromData( data )
 }
 
-
 void function OnRestDialogResult( int result )
 {
 	if ( result != eDialogResult.YES )
@@ -81,10 +79,9 @@ void function OnRestDialogResult( int result )
 		file.nextAllowCloseTime = Time() + 0.1
 		return
 	}
-	
+
 	RunClientScript( "UiToClient_ConfirmRest", REST_CONFIRM_CMD )
 }
-
 
 void function ConfirmRestDialog_OnNavigateBack()
 {

@@ -24,21 +24,21 @@ void function OnWeaponActivate_weapon_smart_pistol( entity weapon )
 	{
 		weapon.s.damageValue <- weapon.GetWeaponInfoFileKeyField( "damage_near_value" )
 		SmartAmmo_SetAllowUnlockedFiring( weapon, true )
-		SmartAmmo_SetUnlockAfterBurst( weapon, (SMART_AMMO_PLAYER_MAX_LOCKS > 1) )
+		SmartAmmo_SetUnlockAfterBurst( weapon, ( SMART_AMMO_PLAYER_MAX_LOCKS > 1 ) )
 		SmartAmmo_SetWarningIndicatorDelay( weapon, 0.0 )
 
 		weapon.s.initialized <- true
 
-#if SERVER
-		weapon.s.lockStartTime <- Time()
-		weapon.s.locking <- true
-#endif
+		#if SERVER
+			weapon.s.lockStartTime <- Time()
+			weapon.s.locking <- true
+		#endif
 	}
 
-#if SERVER
-	weapon.s.locking = true
-	weapon.s.lockStartTime = Time()
-#endif
+	#if SERVER
+		weapon.s.locking = true
+		weapon.s.lockStartTime = Time()
+	#endif
 }
 
 void function OnWeaponDeactivate_weapon_smart_pistol( entity weapon )
@@ -69,7 +69,7 @@ void function SmartWeaponFireSound( entity weapon, target )
 
 void function OnWeaponBulletHit_weapon_smart_pistol( entity weapon, WeaponBulletHitParams hitParams )
 {
-	//if ( weapon.HasMod( "proto_tracker" ) ) //Recheck for this once we make it mod only
+	// if ( weapon.HasMod( "proto_tracker" ) ) //Recheck for this once we make it mod only
 	entity hitEnt = hitParams.hitEnt
 	if ( IsValid( hitEnt ) )
 	{
@@ -78,17 +78,15 @@ void function OnWeaponBulletHit_weapon_smart_pistol( entity weapon, WeaponBullet
 		#if SERVER
 			if ( weapon.GetWeaponSettingBool( eWeaponVar.smart_ammo_player_targets_must_be_tracked ) )
 			{
-				if ( hitEnt.IsPlayer() &&  !hitEnt.IsTitan() ) //Note that there is a max of 10 status effects, which means that if you theoreteically get hit as a pilot 10 times without somehow dying, you could knock out other status effects like emp slow etc
+				if ( hitEnt.IsPlayer() && !hitEnt.IsTitan() ) // Note that there is a max of 10 status effects, which means that if you theoreteically get hit as a pilot 10 times without somehow dying, you could knock out other status effects like emp slow etc
 					StatusEffect_AddTimed( hitEnt, eStatusEffect.lockon_detected, 1.0, SMART_PISTOL_TRACKER_TIME, 0.0 )
 			}
 		#endif
 	}
-
 }
 
 void function OnWeaponStartZoomIn_weapon_smart_pistol( entity weapon )
 {
-
 	if ( !weapon.HasMod( "ads_smaller_lock_on" ) )
 	{
 		array<string> mods = weapon.GetMods()
@@ -105,5 +103,4 @@ void function OnWeaponStartZoomOut_weapon_smart_pistol( entity weapon )
 		mods.fastremovebyvalue( "ads_smaller_lock_on" )
 		weapon.SetMods( mods )
 	}
-
 }

@@ -11,7 +11,7 @@ struct
 void function OpenValkSimulatorSettings()
 {
 	CloseAllMenus()
-	EmitUISound("UI_Menu_SelectMode_Extend")
+	EmitUISound( "UI_Menu_SelectMode_Extend" )
 	AdvanceMenu( file.menu )
 }
 
@@ -24,8 +24,8 @@ void function InitValkSimulatorSettings( var newMenuArg )
 {
 	var menu = GetMenu( "ValkSimulatorSettings" )
 	file.menu = menu
-	
-    AddMenuEventHandler( menu, eUIEvent.MENU_SHOW, OnR5RSB_Show )
+
+	AddMenuEventHandler( menu, eUIEvent.MENU_SHOW, OnR5RSB_Show )
 	AddMenuEventHandler( menu, eUIEvent.MENU_OPEN, OnR5RSB_Open )
 	AddMenuEventHandler( menu, eUIEvent.MENU_CLOSE, OnR5RSB_Close )
 	AddMenuEventHandler( menu, eUIEvent.MENU_NAVIGATE_BACK, OnR5RSB_NavigateBack )
@@ -39,8 +39,8 @@ void function InitValkSimulatorSettings( var newMenuArg )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "SelectBeamToModifyButton_Local" ) ), "status", eFriendStatus.ONLINE_INGAME )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "SelectBeamToModifyButton_Enemy" ) ), "status", eFriendStatus.ONLINE_AWAY )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "SelectBeamToModifyButton_Enemy2" ) ), "status", eFriendStatus.ONLINE_INGAME )
-	
-	//Mode
+
+	// Mode
 	AddButtonEventHandler( Hud_GetChild( file.menu, "Mode1_Button" ), UIE_CLICK, Mode1Select )
 	AddButtonEventHandler( Hud_GetChild( file.menu, "Mode2_Button" ), UIE_CLICK, Mode2Select )
 	AddButtonEventHandler( Hud_GetChild( file.menu, "Mode3_Button" ), UIE_CLICK, Mode3Select )
@@ -50,7 +50,7 @@ void function InitValkSimulatorSettings( var newMenuArg )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode2_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode3_Button" ) ), "status", eFriendStatus.ONLINE_AWAY )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode4_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
-	
+
 	BeamToModifyChanged_Enemy( null )
 }
 
@@ -70,11 +70,11 @@ void function FormationChanged_Squad( var button )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "FormationSquad_Button" ) ), "status", eFriendStatus.ONLINE_AWAY )
 }
 
-void function Mode1Select( var button ) 
+void function Mode1Select( var button )
 {
 	ClientCommand( "CC_AimTrainer_ValkUlt_Mode 0" )
-	SetConVarInt( "hud_setting_accessibleChat", 3000)
-	ClientCommand( "CC_AimTrainer_ValkUlt_Height 3000")
+	SetConVarInt( "hud_setting_accessibleChat", 3000 )
+	ClientCommand( "CC_AimTrainer_ValkUlt_Height 3000" )
 
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode1_Button" ) ), "status", eFriendStatus.ONLINE_AWAY )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode2_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
@@ -82,11 +82,11 @@ void function Mode1Select( var button )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode4_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
 }
 
-void function Mode2Select( var button ) 
+void function Mode2Select( var button )
 {
 	ClientCommand( "CC_AimTrainer_ValkUlt_Mode 1" )
-	SetConVarInt( "hud_setting_accessibleChat", 3500)
-	ClientCommand( "CC_AimTrainer_ValkUlt_Height 3500")
+	SetConVarInt( "hud_setting_accessibleChat", 3500 )
+	ClientCommand( "CC_AimTrainer_ValkUlt_Height 3500" )
 
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode1_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode2_Button" ) ), "status", eFriendStatus.ONLINE_AWAY )
@@ -94,11 +94,11 @@ void function Mode2Select( var button )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode4_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
 }
 
-void function Mode3Select( var button ) 
+void function Mode3Select( var button )
 {
 	ClientCommand( "CC_AimTrainer_ValkUlt_Mode 2" )
-	SetConVarInt( "hud_setting_accessibleChat", 6000)
-	ClientCommand( "CC_AimTrainer_ValkUlt_Height 6000")
+	SetConVarInt( "hud_setting_accessibleChat", 6000 )
+	ClientCommand( "CC_AimTrainer_ValkUlt_Height 6000" )
 
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode1_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode2_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
@@ -106,11 +106,11 @@ void function Mode3Select( var button )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode4_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
 }
 
-void function Mode4Select( var button ) 
+void function Mode4Select( var button )
 {
 	ClientCommand( "CC_AimTrainer_ValkUlt_Mode 3" )
-	SetConVarInt( "hud_setting_accessibleChat", 6000)
-	ClientCommand( "CC_AimTrainer_ValkUlt_Height 6000")
+	SetConVarInt( "hud_setting_accessibleChat", 6000 )
+	ClientCommand( "CC_AimTrainer_ValkUlt_Height 6000" )
 
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode1_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "Mode2_Button" ) ), "status", eFriendStatus.ONLINE_INGAME )
@@ -146,7 +146,7 @@ void function BeamToModifyChanged_Enemy( var button )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "SelectBeamToModifyButton_Local" ) ), "status", eFriendStatus.ONLINE_INGAME )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "SelectBeamToModifyButton_Enemy" ) ), "status", eFriendStatus.ONLINE_AWAY )
 	RuiSetInt( Hud_GetRui( Hud_GetChild( file.menu, "SelectBeamToModifyButton_Enemy2" ) ), "status", eFriendStatus.ONLINE_INGAME )
-	
+
 	Hud_SetVisible( Hud_GetChild( file.menu, "GButtonText" ), true )
 	Hud_SetVisible( Hud_GetChild( file.menu, "GButton" ), true )
 	Hud_SetVisible( Hud_GetChild( file.menu, "GTextBox" ), true )
@@ -186,8 +186,7 @@ void function SetSettingsMenuOpen( bool open )
 	// RunClientScript( "LGDuels_SetSettingsMenuOpen", open )
 }
 
-
-void function RButton(var button)
+void function RButton( var button )
 {
 	float desiredVar = GetConVarFloat( "hud_setting_adsDof" )
 	ClientCommand( "CC_AimTrainer_ValkUlt_DiveAngle " + desiredVar.tostring() )
@@ -195,14 +194,13 @@ void function RButton(var button)
 
 void function OnR5RSB_Show()
 {
-    //
+	//
 }
 
 void function OnR5RSB_Open()
 {
 	//
 }
-
 
 void function OnR5RSB_Close()
 {

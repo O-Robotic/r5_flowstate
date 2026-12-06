@@ -11,11 +11,10 @@ global function ServerToClient_ScreenCoverTransition
 global const float SCREEN_COVER_TRANSITION_IN_DURATION = 0.7
 global const float SCREEN_COVER_TRANSITION_OUT_DURATION = 0.9
 
-
 struct
 {
-	var                screenFade = null
-	int                lastAlpha = -1
+	var screenFade = null
+	int lastAlpha = -1
 	void functionref() screenFadeFunc
 
 	float screenCoverEndTime = 0.0
@@ -37,28 +36,26 @@ void function ClScreenfade_Init()
 	if ( IsLobby() )
 		return
 
-	RuiSetFloat3( file.screenFade, "fadeColor", <0, 0, 0> )
+	RuiSetFloat3( file.screenFade, "fadeColor", < 0, 0, 0 > )
 	RuiSetFloat( file.screenFade, "fadeAlpha", 0.0 )
 	RuiSetImage( file.screenFade, "emblemImage", GetModeEmblemImage( GetCurrentPlaylistName() ) )
 }
 
-
 void function ScreenCoverTransition( float endTime )
 {
 	// #if DEVELOPER
-		// DumpStack()
-		// printt( "Calling ScreenCoverTransition with endTime", endTime, " at time", Time() )
+	// DumpStack()
+	// printt( "Calling ScreenCoverTransition with endTime", endTime, " at time", Time() )
 	// #endif
 	// can be called from server
 	// returns the time remaining until the out transition plays
 
-	//ScreenFade( GetLocalViewPlayer(), 0, 1, 1, 255, screenFadeInOutDuration, screenFadeHoldDuration, FFADE_PURGE | FFADE_INOUT | FFADE_NOT_IN_REPLAY )
+	// ScreenFade( GetLocalViewPlayer(), 0, 1, 1, 255, screenFadeInOutDuration, screenFadeHoldDuration, FFADE_PURGE | FFADE_INOUT | FFADE_NOT_IN_REPLAY )
 	if ( endTime > file.screenCoverEndTime )
 	{
 		Chroma_BeginBannerTransition()
 
 		string sound = "UI_Survival_Intro_Banner_Appear"
-
 
 		file.screenCoverEndTime = endTime
 		RuiSetGameTime( file.screenFade, "coverEndTime", endTime )
@@ -71,19 +68,19 @@ void function ScreenCoverTransition( float endTime )
 
 		array<entity> teamPlayers = GetPlayerArrayOfTeam( GetLocalClientPlayer().GetTeam() )
 		ArrayRemoveInvalid( teamPlayers )
-		for ( int index = 0 ; index < 4 ; index++ )
+		for ( int index = 0; index < 4; index++ )
 		{
 			if ( index < teamPlayers.len() )
 			{
-				RuiSetString( file.screenFade, "playerName" + (index + 1), teamPlayers[index].GetPlayerName() )
-				RuiTrackInt( file.screenFade, "playerMic" + (index + 1), teamPlayers[index], RUI_TRACK_MIC_STATUS )
-				RuiSetBool( file.screenFade, "playerAvailable" + (index + 1), true )
+				RuiSetString( file.screenFade, "playerName" + ( index + 1 ), teamPlayers[ index ].GetPlayerName() )
+				RuiTrackInt( file.screenFade, "playerMic" + ( index + 1 ), teamPlayers[ index ], RUI_TRACK_MIC_STATUS )
+				RuiSetBool( file.screenFade, "playerAvailable" + ( index + 1 ), true )
 			}
 			else
 			{
-				RuiSetString( file.screenFade, "playerName" + (index + 1), "" )
-				RuiSetInt( file.screenFade, "playerMic" + (index + 1), -1 )
-				RuiSetBool( file.screenFade, "playerAvailable" + (index + 1), false )
+				RuiSetString( file.screenFade, "playerName" + ( index + 1 ), "" )
+				RuiSetInt( file.screenFade, "playerMic" + ( index + 1 ), -1 )
+				RuiSetBool( file.screenFade, "playerAvailable" + ( index + 1 ), false )
 			}
 		}
 
@@ -91,7 +88,6 @@ void function ScreenCoverTransition( float endTime )
 
 		if ( IsEliteGame() )
 			sound = "UI_Survival_Intro_BannerTop5_Disappear"
-
 
 		EmitSoundOnEntityAfterDelay( GetLocalClientPlayer(), sound, max( 0, endTime - Time() - SCREEN_COVER_TRANSITION_OUT_DURATION - 0.1 ) )
 	}
@@ -101,37 +97,33 @@ void function ScreenCoverTransition( float endTime )
 	Chroma_EndBannerTransition()
 }
 
-
 void function ServerToClient_ScreenCoverTransition( float endTime )
 {
 	thread ScreenCoverTransition( endTime )
 }
-
 
 void function UpdateScreenFade()
 {
 	file.screenFadeFunc()
 }
 
-
 void function UpdateScreenFadeInternal()
 {
 	table fadeParams = expect table( GetFadeParams() )
 
-	//For debugging screen fade
+	// For debugging screen fade
 	/*int alpha = expect int(fadeParams.a )
 
 
 	file.lastAlpha = alpha*/
 
-	RuiSetFloat3( file.screenFade, "fadeColor", <expect int( fadeParams.r ) / 255.0, expect int( fadeParams.g ) / 255.0, expect int( fadeParams.b ) / 255.0> )
+	RuiSetFloat3( file.screenFade, "fadeColor", < expect int( fadeParams.r ) / 255.0, expect int( fadeParams.g ) / 255.0, expect int( fadeParams.b ) / 255.0 > )
 	RuiSetFloat( file.screenFade, "fadeAlpha", expect int( fadeParams.a ) / 255.0 )
 }
 
-
 void function UpdateScreenFade_SpFirstFrame()
 {
-	RuiSetFloat3( file.screenFade, "fadeColor", <0, 0, 0> )
+	RuiSetFloat3( file.screenFade, "fadeColor", < 0, 0, 0 > )
 	RuiSetFloat( file.screenFade, "fadeAlpha", 255 )
 	file.screenFadeFunc = UpdateScreenFadeInternal
 }
@@ -144,16 +136,15 @@ void function RegisterDoomProtectionHintDamage( float newAmount )
 	const float LOCKOUT_TIME = 20.0
 	if ( newAmount < 0.0 )
 		return
-	if ( (Time() - g_doomProtectionHintLastShowedTime) < LOCKOUT_TIME )
+	if ( ( Time() - g_doomProtectionHintLastShowedTime ) < LOCKOUT_TIME )
 		return
 
 	g_doomProtectionHintDamage += newAmount
-	
+
 	#if DEVELOPER
 		printt( "g_doomProtectionHintDamage is now:", g_doomProtectionHintDamage )
 	#endif
 }
-
 
 void function DoomProtectionHintThread()
 {
@@ -188,19 +179,17 @@ void function DoomProtectionHintThread()
 	}
 }
 
-
 string function GetPainSound( entity player, string varName )
 {
 	return player.GetPlayerSettingString( varName )
 }
 
-
 void function PlayerDeathfieldSoundThread()
 {
 	entity ourPlayer = null
-	bool arePlaying  = false
+	bool arePlaying = false
 
-	const float START_PLAYING_DIST = -30.0		// postive distance is inside safe zone
+	const float START_PLAYING_DIST = -30.0 // postive distance is inside safe zone
 	const float STOP_PLAYING_DIST = 0.0
 
 	const string SOUND_DEATHFIELD_START = "Survival_Circle_Enter"
@@ -221,17 +210,17 @@ void function PlayerDeathfieldSoundThread()
 		else if ( !DeathField_IsActive() )
 		{
 		}
-		else if ( (ourPlayer != null) && (ourPlayer != localViewPlayer) )
+		else if ( ( ourPlayer != null ) && ( ourPlayer != localViewPlayer ) )
 		{
 		}
 		else
 		{
-			//eye
-			vector eyePos      = localViewPlayer.EyePosition()
+			// eye
+			vector eyePos = localViewPlayer.EyePosition()
 			float frontierDist = DeathField_PointDistanceFromFrontier( eyePos )
-			if ( arePlaying && (frontierDist < STOP_PLAYING_DIST) )
+			if ( arePlaying && ( frontierDist < STOP_PLAYING_DIST ) )
 				shouldPlay = true
-			if ( !arePlaying && (frontierDist < START_PLAYING_DIST) )
+			if ( !arePlaying && ( frontierDist < START_PLAYING_DIST ) )
 				shouldPlay = true
 		}
 
@@ -263,56 +252,55 @@ void function PlayerDeathfieldSoundThread()
 	}
 }
 
-
 void function PlayerPainSoundThread()
 {
-	if( Playlist() == ePlaylists.fs_lgduels_1v1 )
+	if ( Playlist() == ePlaylists.fs_lgduels_1v1 )
 		return
 
 	// Each layer has:
-	//: begin threshold (health falls below XX)
-	//: end threshold (health has risen back up above YY)
-	//: looping sound
-	//: endcap sound
+	// : begin threshold (health falls below XX)
+	// : end threshold (health has risen back up above YY)
+	// : looping sound
+	// : endcap sound
 
-	float HEALTH_PERCENT_LAYER1     = 0.85
+	float HEALTH_PERCENT_LAYER1 = 0.85
 	float HEALTH_PERCENT_LAYER1_END = 0.85
-	float HEALTH_PERCENT_LAYER2     = 0.55
+	float HEALTH_PERCENT_LAYER2 = 0.55
 	float HEALTH_PERCENT_LAYER2_END = 0.55
-	float HEALTH_PERCENT_LAYER3     = 0.55
+	float HEALTH_PERCENT_LAYER3 = 0.55
 	float HEALTH_PERCENT_LAYER3_END = 0.59
 
-	if ( true )	// ( GameRules_GetGameMode() == SURVIVAL )
+	if ( true ) // ( GameRules_GetGameMode() == SURVIVAL )
 	{
-		HEALTH_PERCENT_LAYER1      = 0.66
-		HEALTH_PERCENT_LAYER1_END  = 0.66
-		HEALTH_PERCENT_LAYER2      = 0.33
-		HEALTH_PERCENT_LAYER2_END  = 0.33
-		HEALTH_PERCENT_LAYER3      = 0.33 // Player settings intentionally sets no sound for layer 3, so value here not that important
-		HEALTH_PERCENT_LAYER3_END  = 0.33 // Player settings intentionally sets no sound for layer 3, so value here not that important
+		HEALTH_PERCENT_LAYER1 = 0.66
+		HEALTH_PERCENT_LAYER1_END = 0.66
+		HEALTH_PERCENT_LAYER2 = 0.33
+		HEALTH_PERCENT_LAYER2_END = 0.33
+		HEALTH_PERCENT_LAYER3 = 0.33 // Player settings intentionally sets no sound for layer 3, so value here not that important
+		HEALTH_PERCENT_LAYER3_END = 0.33 // Player settings intentionally sets no sound for layer 3, so value here not that important
 	}
 
-	entity ourPlayer      = null
+	entity ourPlayer = null
 	bool arePlayingLayer1 = false
 	bool arePlayingLayer2 = false
 	bool arePlayingLayer3 = false
 
 	string soundLayer1Start = ""
-	string soundLayer1Loop  = ""
-	string soundLayer1End   = ""
+	string soundLayer1Loop = ""
+	string soundLayer1End = ""
 	string soundLayer2Start = ""
-	string soundLayer2Loop  = ""
-	string soundLayer2End   = ""
+	string soundLayer2Loop = ""
+	string soundLayer2End = ""
 	string soundLayer3Start = ""
-	string soundLayer3Loop  = ""
-	string soundLayer3End   = ""
+	string soundLayer3Loop = ""
+	string soundLayer3End = ""
 
 	while ( true )
 	{
-		bool shouldPlayLayer1  = false
-		bool shouldPlayLayer2  = false
-		bool shouldPlayLayer3  = false
-		bool endcapsAllowed    = false
+		bool shouldPlayLayer1 = false
+		bool shouldPlayLayer2 = false
+		bool shouldPlayLayer3 = false
+		bool endcapsAllowed = false
 		entity localViewPlayer = GetLocalViewPlayer()
 
 		if ( !IsValid( localViewPlayer ) )
@@ -321,7 +309,7 @@ void function PlayerPainSoundThread()
 		else if ( !IsAlive( localViewPlayer ) )
 		{
 		}
-		else if ( (ourPlayer != null) && (ourPlayer != localViewPlayer) )
+		else if ( ( ourPlayer != null ) && ( ourPlayer != localViewPlayer ) )
 		{
 		}
 		else if ( !localViewPlayer.LowHealthEffectsEnabled() )
@@ -336,23 +324,23 @@ void function PlayerPainSoundThread()
 		{
 			endcapsAllowed = true
 
-			int health          = localViewPlayer.GetHealth()
-			int maxHealth       = localViewPlayer.GetMaxHealth()
+			int health = localViewPlayer.GetHealth()
+			int maxHealth = localViewPlayer.GetMaxHealth()
 			float healthPercent = maxHealth > 0 ? float( health ) / float( maxHealth ) : 1.0
 
-			if ( !arePlayingLayer1 && (healthPercent <= HEALTH_PERCENT_LAYER1) )
+			if ( !arePlayingLayer1 && ( healthPercent <= HEALTH_PERCENT_LAYER1 ) )
 				shouldPlayLayer1 = true
-			else if ( arePlayingLayer1 && (healthPercent <= HEALTH_PERCENT_LAYER1_END) )
+			else if ( arePlayingLayer1 && ( healthPercent <= HEALTH_PERCENT_LAYER1_END ) )
 				shouldPlayLayer1 = true
 
-			if ( !arePlayingLayer2 && (healthPercent <= HEALTH_PERCENT_LAYER2) )
+			if ( !arePlayingLayer2 && ( healthPercent <= HEALTH_PERCENT_LAYER2 ) )
 				shouldPlayLayer2 = true
-			else if ( arePlayingLayer2 && (healthPercent <= HEALTH_PERCENT_LAYER2_END) )
+			else if ( arePlayingLayer2 && ( healthPercent <= HEALTH_PERCENT_LAYER2_END ) )
 				shouldPlayLayer2 = true
 
-			if ( !arePlayingLayer3 && (healthPercent <= HEALTH_PERCENT_LAYER3) )
+			if ( !arePlayingLayer3 && ( healthPercent <= HEALTH_PERCENT_LAYER3 ) )
 				shouldPlayLayer3 = true
-			else if ( arePlayingLayer3 && (healthPercent <= HEALTH_PERCENT_LAYER3_END) )
+			else if ( arePlayingLayer3 && ( healthPercent <= HEALTH_PERCENT_LAYER3_END ) )
 				shouldPlayLayer3 = true
 		}
 
@@ -360,9 +348,9 @@ void function PlayerPainSoundThread()
 		{
 			if ( shouldPlayLayer1 )
 			{
-				//printt( "LAYER 1 STARTS" )
+				// printt( "LAYER 1 STARTS" )
 				arePlayingLayer1 = true
-				Assert( (ourPlayer == null) || (ourPlayer == localViewPlayer) )
+				Assert( ( ourPlayer == null ) || ( ourPlayer == localViewPlayer ) )
 				ourPlayer = localViewPlayer
 
 				soundLayer1Start = GetPainSound( ourPlayer, "sound_pain_layer1_start" )
@@ -377,7 +365,7 @@ void function PlayerPainSoundThread()
 			}
 			else
 			{
-				//printt( "LAYER 1 _stop_" )
+				// printt( "LAYER 1 _stop_" )
 				if ( IsValid( ourPlayer ) )
 				{
 					if ( soundLayer1Start != "" )
@@ -386,7 +374,7 @@ void function PlayerPainSoundThread()
 					if ( soundLayer1Loop != "" )
 						StopSoundOnEntity( ourPlayer, soundLayer1Loop )
 
-					if ( endcapsAllowed && (soundLayer1End != "") )
+					if ( endcapsAllowed && ( soundLayer1End != "" ) )
 						EmitSoundOnEntity( ourPlayer, soundLayer1End )
 				}
 				arePlayingLayer1 = false
@@ -397,9 +385,9 @@ void function PlayerPainSoundThread()
 		{
 			if ( shouldPlayLayer2 )
 			{
-				//printt( "LAYER 2 STARTS" )
+				// printt( "LAYER 2 STARTS" )
 				arePlayingLayer2 = true
-				Assert( (ourPlayer == null) || (ourPlayer == localViewPlayer) )
+				Assert( ( ourPlayer == null ) || ( ourPlayer == localViewPlayer ) )
 				ourPlayer = localViewPlayer
 
 				soundLayer2Start = GetPainSound( ourPlayer, "sound_pain_layer2_start" )
@@ -414,7 +402,7 @@ void function PlayerPainSoundThread()
 			}
 			else
 			{
-				//printt( "LAYER 2 _stop_" )
+				// printt( "LAYER 2 _stop_" )
 				if ( IsValid( ourPlayer ) )
 				{
 					if ( soundLayer2Start != "" )
@@ -423,7 +411,7 @@ void function PlayerPainSoundThread()
 					if ( soundLayer2Loop != "" )
 						StopSoundOnEntity( ourPlayer, soundLayer2Loop )
 
-					if ( endcapsAllowed && (soundLayer2End != "") )
+					if ( endcapsAllowed && ( soundLayer2End != "" ) )
 						EmitSoundOnEntity( ourPlayer, soundLayer2End )
 				}
 				arePlayingLayer2 = false
@@ -434,9 +422,9 @@ void function PlayerPainSoundThread()
 		{
 			if ( shouldPlayLayer3 )
 			{
-				//printt( "LAYER 3 STARTS" )
+				// printt( "LAYER 3 STARTS" )
 				arePlayingLayer3 = true
-				Assert( (ourPlayer == null) || (ourPlayer == localViewPlayer) )
+				Assert( ( ourPlayer == null ) || ( ourPlayer == localViewPlayer ) )
 				ourPlayer = localViewPlayer
 
 				soundLayer3Start = GetPainSound( ourPlayer, "sound_pain_layer3_start" )
@@ -451,7 +439,7 @@ void function PlayerPainSoundThread()
 			}
 			else
 			{
-				//printt( "LAYER 3 _stop_" )
+				// printt( "LAYER 3 _stop_" )
 				if ( IsValid( ourPlayer ) )
 				{
 					if ( soundLayer3Start != "" )
@@ -460,7 +448,7 @@ void function PlayerPainSoundThread()
 					if ( soundLayer3Loop != "" )
 						StopSoundOnEntity( ourPlayer, soundLayer3Loop )
 
-					if ( endcapsAllowed && (soundLayer3End != "") )
+					if ( endcapsAllowed && ( soundLayer3End != "" ) )
 						EmitSoundOnEntity( ourPlayer, soundLayer3End )
 				}
 				arePlayingLayer3 = false
@@ -473,7 +461,6 @@ void function PlayerPainSoundThread()
 		WaitFrame()
 	}
 }
-
 
 /*
 void function ClientSetPilotPainFlashColor( entity player, int a )
