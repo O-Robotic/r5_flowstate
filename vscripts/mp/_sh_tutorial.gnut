@@ -388,7 +388,7 @@ void function ShTutorial_Init()
 #elseif CLIENT
 	void function OnLocalClientConnected( entity player )
 	{
-	/*
+		/*
 	int usedIndices = 0
 	foreach ( index, inputHint in file.inputHints )
 	{

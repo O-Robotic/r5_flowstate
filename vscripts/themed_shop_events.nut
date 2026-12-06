@@ -54,7 +54,7 @@
 	FileStruct_LifetimeLevel& fileLevel //
 
 	struct
-	{//
+	{ //
 	} fileVM //
 #endif
 

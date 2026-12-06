@@ -23,7 +23,7 @@ void function TitanCockpitHudInit( entity cockpit )
 
 void function TitanCockpitHudInit_Internal( entity cockpit )
 {
-/*
+	/*
 	OnThreadEnd(
 		function () : ()
 		{
@@ -169,7 +169,7 @@ void function TitanCockpit_WarningAudio( entity cockpit, entity player )
 
 void function UpdateHudEMPState( entity player, entity cockpit )
 {
-/*
+	/*
 	// Get Alpha
 	int alpha = 255
 	if ( cockpit.s.empInfo.startTime != 0 )

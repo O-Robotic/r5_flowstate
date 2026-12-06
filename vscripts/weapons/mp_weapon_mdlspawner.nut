@@ -11,8 +11,7 @@ const MASTIFF_BLAST_PATTERN_LEN = 1
 
 struct
 {
-	float[ 2 ][ MASTIFF_BLAST_PATTERN_LEN ] boltOffsets = [
-		[ 0.0, 0.0 ] //
+	float[ 2 ][ MASTIFF_BLAST_PATTERN_LEN ] boltOffsets = [ [ 0.0, 0.0 ] //
 	]
 
 	/*array boltOffsets = [

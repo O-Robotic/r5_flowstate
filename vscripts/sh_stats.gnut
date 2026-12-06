@@ -375,7 +375,7 @@ global function ShStats_LevelInit
 		StatTemplate& s03_duos_tiers_earned
 	}
 	global struct MatchStats
-	{// StatTemplate& kills
+	{ // StatTemplate& kills
 	}
 #endif
 

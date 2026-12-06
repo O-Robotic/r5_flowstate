@@ -6,7 +6,7 @@
 	const bool DEBUG_QUEUE_PRINTS = false
 	global function PlayClientDialogue_Internal
 
-	global table<string, bool> FORBIDDEN_DIALOGUE_EVENT_NAMES = {// only use this in case of emergencies!
+	global table<string, bool> FORBIDDEN_DIALOGUE_EVENT_NAMES = { // only use this in case of emergencies!
 	// diag_mp_pathfinder_ping_helpcall_1p = true, // example
 	}
 #endif

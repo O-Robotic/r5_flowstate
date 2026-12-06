@@ -4535,9 +4535,7 @@ string function GetSpawnSetByMapEnumKey()
 		array<LocPair> spawns
 
 		// add sq code spawns for usage with DEV_LoadPak()
-		spawns =
-			[
-			]
+		spawns = []
 
 		return spawns
 	}

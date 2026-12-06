@@ -38,7 +38,7 @@ global struct AirdropData
 global array<AirdropData> calculatedAirdropData
 
 struct
-{#if SERVER
+{ #if SERVER
 
 #endif
 

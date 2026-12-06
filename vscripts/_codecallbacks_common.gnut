@@ -220,8 +220,7 @@ struct
 } file
 
 struct
-{
-} settings
+{} settings
 
 void function CodeCallbacksCommon_Init()
 {

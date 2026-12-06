@@ -10,7 +10,7 @@
 
 #if CLIENT || UI
 	struct FileStruct_LifetimeLevel
-	{//
+	{ //
 	}
 #endif
 
@@ -20,7 +20,7 @@
 	FileStruct_LifetimeLevel& fileLevel //
 
 	struct
-	{//
+	{ //
 	} fileVM //
 #endif
 

@@ -45,7 +45,7 @@ global typedef PlaylistVarName string
 // /////////////////////
 #if SERVER || CLIENT || UI
 	struct FileStruct_LifetimeLevel
-	{//
+	{ //
 	}
 	FileStruct_LifetimeLevel& fileLevel
 #endif

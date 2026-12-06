@@ -1,8 +1,7 @@
 global function ClientCodeCallback_MapInit
 
 struct
-{
-} file
+{} file
 
 void function ClientCodeCallback_MapInit()
 {

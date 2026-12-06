@@ -2760,7 +2760,9 @@ typedef SerializedData string
 					{
 						totalDamageToVictim += event.damage
 
-						string mul = event.hitCount > 1 ? "s" : "" // go away
+						string mul = event.hitCount > 1
+							? "s"
+							: "" // go away
 
 						logString += "{" + GetPlayerUIDFromHandle( event.attackerHandle ) + "}{" + attackerName + "} dealt:"
 

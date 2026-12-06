@@ -264,7 +264,7 @@ void function CallDLCStoreCallback_Safe()
 
 void function OnGRXStoreUpdate()
 {
-/*
+	/*
 	TabData tabData = GetTabDataForPanel( file.storePanel )
 	int numTabs     = tabData.tabDefs.len()
 

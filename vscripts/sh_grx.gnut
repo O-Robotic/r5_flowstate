@@ -2879,7 +2879,7 @@ int function SortScriptOffer( GRXScriptOffer a, GRXScriptOffer b )
 	}
 
 	const array<string> CUSTOM_UNLOCKED_REFS = // (mk): if this list grows large, make table and use ( ref in tbl ) within IsCustomUnlock()
-	[// "weapon_skin_flatline_legendary_03" //example
+	[ // "weapon_skin_flatline_legendary_03" //example
 	]
 
 	bool function IsCustomUnlock( ItemFlavor flavor )

@@ -150,7 +150,7 @@ global const table<asset, array<asset> > S03E01_HARD_CODED_BONUS_QUIPS = {
 	FileStruct_LifetimeLevel& fileLevel //
 
 	struct
-	{//
+	{ //
 	} fileVM //
 #endif
 

@@ -193,7 +193,7 @@ table<int, string> itemTypeNameMap = {
 	[eItemType.character_skin] = "#itemtype_character_skin_NAME",
 	[eItemType.character_execution] = "#itemtype_character_execution_NAME",
 	[eItemType.music_pack] = "#itemtype_music_pack_NAME",
-	[eItemType.loadscreen] = "#itemtype_loadscreen_NAME"#if(false)
+	[eItemType.loadscreen] = "#itemtype_loadscreen_NAME" #if(false)
 
 	#endif
 	,

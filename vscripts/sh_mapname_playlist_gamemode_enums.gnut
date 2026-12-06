@@ -178,8 +178,7 @@ const array<int> playlist1v1Types = [
 	ePlaylists.fs_scenarios
 ]
 
-const array<int> gamemode1v1Types = [
-]
+const array<int> gamemode1v1Types = []
 
 const PRINT_GAMEMODE_DEBUGS = true
 // ////////////////////////////////////////

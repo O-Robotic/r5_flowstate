@@ -3315,7 +3315,7 @@ struct
 
 	void function ShowBattlePassItem_MusicPack( ItemFlavor item, float scale, bool shouldPlayAudioPreview )
 	{
-	/*
+		/*
 	int itemType = ItemFlavor_GetType( item )
 	Assert( itemType == eItemType.music_pack )
 

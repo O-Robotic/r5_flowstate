@@ -17,8 +17,7 @@ const float TITANSWORD_MELEE_KNOCKBACK_SCALE = 150.0
 const float TITANSWORD_LAUNCHER_MELEE_KNOCKBACK_SCALE = 50.0
 
 struct
-{
-} file
+{} file
 
 void function MpWeaponTitanSword_Launcher_Init()
 {
